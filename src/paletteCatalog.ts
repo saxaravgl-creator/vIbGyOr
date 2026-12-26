@@ -131,18 +131,20 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
     const loadedThemes = Array.isArray(loaded?.themes) ? loaded.themes.filter(isValidTheme) : [];
     // Tombstones belong to the background catalog only. Never let them hide or
     // delete legacy full themes that happen to share an ID/category.
-    const customThemes = loadedThemes.filter(theme =>
-        !theme.isPreset && (!isBackgroundCatalogEntry(theme) ||
-            (!removedThemeIds.includes(theme.id) && !removedCategoryIds.includes(theme.category)))
-    );
-    const themes = [
-        ...defaults.themes.filter(theme =>
-            !isBackgroundCatalogEntry(theme) ||
-            (!removedThemeIds.includes(theme.id) && !removedCategoryIds.includes(theme.category))
-        ),
+    const shouldKeepTheme = (theme: T): boolean => {
+        if (isBackgroundCatalogEntry(theme)) {
+            return !removedThemeIds.includes(theme.id) && !removedCategoryIds.includes(theme.category);
+        }
+        // Older versions wrote every theme in a deleted category into removedThemeIds.
+        // A category tombstone therefore takes precedence for legacy themes, preserving them.
+        return !removedThemeIds.includes(theme.id) || removedCategoryIds.includes(theme.category);
+    };
+    const customThemes = loadedThemes.filter(theme => !theme.isPreset && shouldKeepTheme(theme));
+    const combinedThemes = [
+        ...defaults.themes.filter(shouldKeepTheme),
         ...customThemes
     ];
-    const deduplicatedThemes = [...new Map(themes.map(theme => [theme.id, theme])).values()];
+    const themes = [...new Map(combinedThemes.map(theme => [theme.id, theme])).values()];
 
     const categoryMap = new Map<string, {id: string; name: string}>();
     const addCategory = (category: unknown) => {
@@ -168,7 +170,10 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
     const archivedById = new Map<string, T>();
     if (Array.isArray(loaded?.archivedThemes)) {
         loaded.archivedThemes.forEach(theme => {
-            if (theme && theme.id) archivedById.set(theme.id, theme);
+            if (theme && typeof theme.id === "string" && theme.id &&
+                typeof theme.name === "string" && typeof theme.category === "string") {
+                archivedById.set(theme.id, theme);
+            }
         });
     }
     const archivedThemes = [...archivedById.values()];
