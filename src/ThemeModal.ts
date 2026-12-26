@@ -1,5 +1,6 @@
 import {App, Modal, Setting, Notice, TFile, ColorComponent, DropdownComponent, SliderComponent} from "obsidian";
 import VibgyorPlugin from "./main";
+import {isBackgroundCatalogEntry} from "./settings";
 
 export class ThemeModal extends Modal {
     plugin: VibgyorPlugin;
@@ -136,7 +137,7 @@ export class ThemeModal extends Modal {
         // Theme Selection Dropdown
         const options: Record<string, string> = isAdvancedOnly ? {} : { "custom": "Custom Colors..." };
         this.plugin.settings.themes
-            .filter(t => this.selectedCategory === "all" || t.category === this.selectedCategory)
+            .filter(t => !isBackgroundCatalogEntry(t) && (this.selectedCategory === "all" || t.category === this.selectedCategory))
             .forEach(t => {
                 options[t.id] = t.name;
             });
