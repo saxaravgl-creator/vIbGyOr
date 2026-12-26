@@ -2,39 +2,65 @@ import {App, Modal, Notice, Setting} from "obsidian";
 import VibgyorPlugin from "./main";
 import {ThemeEntry} from "./settings";
 
-type PaletteColors = {
-    background: string;
-    text: string;
-    muted: string;
-    accent: string;
-    link: string;
-    link_hover: string;
-    border: string;
-};
+const HEX_COLOR = /^#(?:[\\da-f]{3}|[\\da-f]{6})$/i;
 
-function mixHex(foreground: string, background: string, amount: number): string {
-    const normalize = (value: string) => {
-        const hex = value.replace("#", "");
-        const full = hex.length === 3 ? [...hex].map(char => char + char).join("") : hex;
-        return [0, 2, 4].map(index => parseInt(full.slice(index, index + 2), 16));
-    };
-    const a = normalize(foreground);
-    const b = normalize(background);
-    return "#" + a.map((channel, index) =>
-        Math.round(channel * amount + (b[index] ?? 0) * (1 - amount)).toString(16).padStart(2, "0")
-    ).join("");
+function getPreviewTextColor(background: string): string {
+    const hex = HEX_COLOR.test(background) ? background.slice(1) : "f4f1e8";
+    const fullHex = hex.length === 3 ? [...hex].map(char => char + char).join("") : hex;
+    const channels = [0, 2, 4].map(index => parseInt(fullHex.slice(index, index + 2), 16) / 255);
+    const linear = channels.map(channel =>
+        channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+    );
+    const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    return luminance > 0.42 ? "#202124" : "#ffffff";
 }
 
-function toBridgeColors(theme: ThemeEntry): PaletteColors {
-    return {
-        background: theme.pageColor,
-        text: theme.penColor,
-        muted: mixHex(theme.penColor, theme.pageColor, 0.62),
-        accent: theme.accentColor,
-        link: theme.linkColor,
-        link_hover: theme.accentColor,
-        border: mixHex(theme.penColor, theme.pageColor, 0.24),
-    };
+class BackgroundEditorModal extends Modal {
+    private name = "";
+    private color = "#f4f1e8";
+    private onSave: (name: string, color: string) => Promise<void>;
+
+    constructor(app: App, onSave: (name: string, color: string) => Promise<void>) {
+        super(app);
+        this.onSave = onSave;
+    }
+
+    onOpen(): void {
+        this.contentEl.createEl("h2", {text: "Добавить фон"});
+        new Setting(this.contentEl)
+            .setName("Название")
+            .addText(text => text
+                .setPlaceholder("Например: Тёплая бумага")
+                .onChange(value => this.name = value.trim()));
+        new Setting(this.contentEl)
+            .setName("Цвет фона")
+            .addColorPicker(picker => picker
+                .setValue(this.color)
+                .onChange(value => this.color = value));
+        new Setting(this.contentEl)
+            .addButton(button => button
+                .setButtonText("Отмена")
+                .onClick(() => this.close()))
+            .addButton(button => button
+                .setButtonText("Добавить")
+                .setCta()
+                .onClick(async () => {
+                    if (!this.name) {
+                        new Notice("Введите название фона.");
+                        return;
+                    }
+                    if (!HEX_COLOR.test(this.color)) {
+                        new Notice("Укажите корректный HEX-цвет.");
+                        return;
+                    }
+                    await this.onSave(this.name, this.color);
+                    this.close();
+                }));
+    }
+
+    onClose(): void {
+        this.contentEl.empty();
+    }
 }
 
 class PaletteConfirmModal extends Modal {
@@ -188,11 +214,11 @@ export class PaletteBrowserModal extends Modal {
                         new Notice("Введите название категории.");
                         return;
                     }
-                    const id = this.createId(name);
-                    if (this.plugin.settings.themeCategories.some(item => item.id === id)) {
-                        new Notice("Такая категория уже существует.");
+                    if (this.plugin.settings.themeCategories.some(item => item.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase())) {
+                        new Notice("Категория с таким названием уже существует.");
                         return;
                     }
+                    const id = this.createId(name);
                     this.plugin.settings.themeCategories.push({id, name});
                     await this.plugin.saveSettings();
                     this.newCategoryName = "";
@@ -207,19 +233,14 @@ export class PaletteBrowserModal extends Modal {
             cls: "vibgyor-palette-preview",
             attr: {type: "button", "aria-label": `Применить палитру ${theme.name}`}
         });
+        const previewText = getPreviewTextColor(theme.pageColor);
         preview.style.backgroundColor = theme.pageColor;
-        preview.style.color = theme.penColor;
-        preview.style.borderColor = mixHex(theme.penColor, theme.pageColor, 0.24);
+        preview.style.color = previewText;
+        preview.style.borderColor = previewText;
 
-        const heading = preview.createEl("span", {text: "Aa", cls: "vibgyor-preview-heading"});
-        heading.style.color = theme.accentColor;
-        preview.createEl("span", {text: "Заголовок", cls: "vibgyor-preview-title"});
-        preview.createEl("span", {text: "Текст заметки", cls: "vibgyor-preview-text"});
-        const link = preview.createEl("span", {text: "Ссылка", cls: "vibgyor-preview-link"});
-        link.style.color = theme.linkColor;
-        preview.createEl("span", {text: "────────", cls: "vibgyor-preview-rule"});
-        preview.createEl("span", {text: "Важная мысль", cls: "vibgyor-preview-muted"})
-            .style.color = mixHex(theme.penColor, theme.pageColor, 0.62);
+        preview.createEl("span", {text: "Заголовок", cls: "vibgyor-preview-heading"});
+        preview.createEl("span", {text: "Подзаголовок", cls: "vibgyor-preview-title"});
+        preview.createEl("span", {text: "Пример обычного текста на выбранном фоне.", cls: "vibgyor-preview-text"});
         preview.addEventListener("click", () => void this.applyPalette(theme));
 
         const footer = card.createDiv({cls: "vibgyor-palette-card-footer"});
@@ -272,20 +293,24 @@ export class PaletteBrowserModal extends Modal {
     }
 
     private async addPalette(categoryId: string): Promise<void> {
-        const theme: ThemeEntry = {
-            id: this.createId("palette"),
-            name: "Новый фон",
-            category: categoryId,
-            pageColor: "#f4f1e8",
-            linkColor: "#315f9b",
-            accentColor: "#b46a35",
-            penColor: "#292b30",
-            isPreset: false
-        };
-        this.plugin.settings.themes.push(theme);
-        await this.plugin.saveSettings();
-        new Notice("Шаблон добавлен. Цвета и название можно изменить в настройках плагина.");
-        this.render();
+        new BackgroundEditorModal(this.app, async (name, color) => {
+            const theme: ThemeEntry = {
+                id: this.createId(name),
+                name,
+                category: categoryId,
+                pageColor: color,
+                // Legacy fields remain in the stored type for old ThemeModal compatibility.
+                // The background catalog never applies or writes these values to notes.
+                linkColor: "#315f9b",
+                accentColor: "#b46a35",
+                penColor: "#292b30",
+                isPreset: false
+            };
+            this.plugin.settings.themes.push(theme);
+            await this.plugin.saveSettings();
+            new Notice("Фон добавлен.");
+            this.render();
+        }).open();
     }
 
     private async applyPalette(theme: ThemeEntry): Promise<void> {
@@ -295,31 +320,14 @@ export class PaletteBrowserModal extends Modal {
             return;
         }
 
-        const colors = toBridgeColors(theme);
-        this.plugin.settings.noteCssBridgeEnabled = true;
-        await this.plugin.saveSettings();
-
         await this.app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
-            frontmatter.vibgyor_note = {schema: 1, colors};
-
-            // Keep the existing VIBGYOR renderer working too (including its page patterns).
-            frontmatter["theme-id"] = theme.id;
-            frontmatter["theme-name"] = theme.name;
+            // The new catalog owns only the page background. Preserve all legacy
+            // properties and pattern settings already present on the note.
             frontmatter["page-color"] = theme.pageColor;
-            frontmatter["link-color"] = theme.linkColor;
-            frontmatter["accent-color"] = theme.accentColor;
-            frontmatter["pen-color"] = theme.penColor;
-            if (theme.pagePattern) frontmatter["page-pattern"] = theme.pagePattern;
-            else delete frontmatter["page-pattern"];
-            if (theme.patternColor) frontmatter["pattern-color"] = theme.patternColor;
-            else delete frontmatter["pattern-color"];
-            if (theme.gridColor) frontmatter["grid-color"] = theme.gridColor;
-            else delete frontmatter["grid-color"];
-            if (theme.patternScale !== undefined) frontmatter["pattern-scale"] = theme.patternScale;
-            else delete frontmatter["pattern-scale"];
+            frontmatter["vibgyor-background-only"] = true;
         });
 
-        this.plugin.refreshNoteCssBridge();
+        this.plugin.applyThemeToLeaf(file);
         new Notice(`Фон «${theme.name}» применён к заметке.`);
         this.close();
     }
