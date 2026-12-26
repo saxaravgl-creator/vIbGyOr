@@ -1,39 +1,136 @@
 /*
  * VIBGYOR — Individual Note CSS Bridge
- * Copy this file to <vault>/.obsidian/snippets/ and enable it in
+ *
+ * Install in <vault>/.obsidian/snippets/ and enable in
  * Settings → Appearance → CSS snippets.
  *
- * The plugin supplies validated --vibgyor-note-* variables per MarkdownView.
- * This snippet only consumes those variables; it does not modify global theme
- * variables or the note's Markdown/frontmatter.
+ * The plugin adds .vibgyor-note-bridge to the MarkdownView container and
+ * supplies the seven validated --vibgyor-note-* color tokens. All overrides
+ * are scoped to that note's Reading View; no global theme variables are changed.
  */
 
-body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-reading-view {
+/*
+ * Scope Obsidian's own design tokens to this note. This lets native rendered
+ * components (including plugins that use Obsidian variables) inherit the
+ * note palette without changing the vault-wide Light/Dark theme.
+ */
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-preview-view {
+	--background-primary: var(--vibgyor-note-bg);
+	--background-primary-alt: var(--vibgyor-note-bg);
+	--background-secondary: var(--vibgyor-note-bg);
+	--background-secondary-alt: var(--vibgyor-note-bg);
+	--background-modifier-border: var(--vibgyor-note-border);
+	--background-modifier-border-hover: var(--vibgyor-note-accent);
+	--background-modifier-hover: color-mix(in srgb, var(--vibgyor-note-accent) 12%, var(--vibgyor-note-bg));
+	--background-modifier-active-hover: color-mix(in srgb, var(--vibgyor-note-accent) 18%, var(--vibgyor-note-bg));
+	--text-normal: var(--vibgyor-note-text);
+	--text-muted: var(--vibgyor-note-muted);
+	--text-faint: var(--vibgyor-note-muted);
+	--text-accent: var(--vibgyor-note-accent);
+	--text-accent-hover: var(--vibgyor-note-link-hover);
+	--interactive-accent: var(--vibgyor-note-accent);
+	--interactive-accent-hover: var(--vibgyor-note-link-hover);
+	--link-color: var(--vibgyor-note-link);
+	--link-color-hover: var(--vibgyor-note-link-hover);
+	--link-external-color: var(--vibgyor-note-link);
+	--link-external-color-hover: var(--vibgyor-note-link-hover);
+	--link-unresolved-color: var(--vibgyor-note-link);
+	--link-unresolved-opacity: 0.75;
+	--blockquote-border-color: var(--vibgyor-note-border);
+	--blockquote-background-color: color-mix(in srgb, var(--vibgyor-note-accent) 7%, var(--vibgyor-note-bg));
+	--table-border-color: var(--vibgyor-note-border);
+	--code-background: color-mix(in srgb, var(--vibgyor-note-muted) 13%, var(--vibgyor-note-bg));
+	--code-normal: var(--vibgyor-note-text);
+	--tag-color: var(--vibgyor-note-link);
+	--tag-background: color-mix(in srgb, var(--vibgyor-note-link) 12%, var(--vibgyor-note-bg));
+	--tag-border-color: var(--vibgyor-note-border);
+	--h1-color: var(--vibgyor-note-accent);
+	--h2-color: var(--vibgyor-note-accent);
+	--h3-color: var(--vibgyor-note-accent);
+	--h4-color: var(--vibgyor-note-accent);
+	--h5-color: var(--vibgyor-note-accent);
+	--h6-color: var(--vibgyor-note-accent);
 	background-color: var(--vibgyor-note-bg);
 	color: var(--vibgyor-note-text);
 }
 
-body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-reading-view .markdown-rendered {
+/* Reading View's actual rendered Markdown surface. */
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-preview-view,
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-preview-view .markdown-preview-section,
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-preview-view .markdown-rendered {
+	background-color: var(--vibgyor-note-bg);
 	color: var(--vibgyor-note-text);
 }
 
-body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-reading-view .markdown-rendered :is(h1, h2, h3, h4, h5, h6) {
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered :is(h1, h2, h3, h4, h5, h6) {
 	color: var(--vibgyor-note-accent);
 }
 
-body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-reading-view .markdown-rendered a,
-body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-reading-view .markdown-rendered a:visited {
+/* Links, including internal, external, unresolved, and visited links. */
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered a,
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered a:visited {
 	color: var(--vibgyor-note-link);
 }
 
-body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-reading-view .markdown-rendered a:hover {
-	color: var(--vibgyor-note-link-hover, var(--vibgyor-note-link));
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered a:hover {
+	color: var(--vibgyor-note-link-hover);
 }
 
-body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-reading-view :is(blockquote, hr, table, th, td) {
+/* Dividers, quotes, tables, and table headings. */
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered :is(hr, blockquote, table, th, td) {
 	border-color: var(--vibgyor-note-border);
 }
 
-body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-reading-view :is(.metadata-container, .internal-embed, .callout-title-inner) {
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered blockquote {
+	background-color: var(--blockquote-background-color);
+	color: var(--vibgyor-note-text);
+}
+
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered :is(th, .table-header) {
+	background-color: color-mix(in srgb, var(--vibgyor-note-muted) 12%, var(--vibgyor-note-bg));
+	color: var(--vibgyor-note-text);
+}
+
+/* Code blocks and inline code. */
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered :is(pre, code) {
+	color: var(--vibgyor-note-text);
+}
+
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered pre,
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered :not(pre) > code {
+	background-color: var(--code-background);
+}
+
+/* Callouts use the note accent as their semantic accent, not theme colors. */
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered .callout {
+	--callout-color: var(--vibgyor-note-accent);
+	--callout-title-color: var(--vibgyor-note-text);
+	--callout-content-background: transparent;
+	border-color: var(--vibgyor-note-border);
+	background-color: color-mix(in srgb, var(--vibgyor-note-accent) 10%, var(--vibgyor-note-bg));
+	color: var(--vibgyor-note-text);
+}
+
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered .callout-title {
+	color: var(--vibgyor-note-text);
+}
+
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered .callout-content {
+	color: var(--vibgyor-note-text);
+}
+
+/* Metadata, embeds, tags, footnotes, and other secondary labels. */
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered :is(.metadata-container, .internal-embed, .callout-title-inner, .footnote, .footnotes, .mod-muted) {
 	color: var(--vibgyor-note-muted);
+}
+
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered a.tag {
+	color: var(--vibgyor-note-link);
+	background-color: var(--tag-background);
+	border-color: var(--vibgyor-note-border);
+}
+
+/* Interactive controls rendered inside the note. */
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered :is(input[type="checkbox"], .task-list-item-checkbox) {
+	accent-color: var(--vibgyor-note-accent);
 }
