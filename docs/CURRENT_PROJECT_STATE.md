@@ -8,7 +8,7 @@
 - Оригинальный VIBGYOR: [main](https://github.com/saxaravgl-creator/vIbGyOr/tree/main), commit `d9d968be30c2c74aa08683bb3a7a42b961748487`, версия 1.1.0. Эта ветка не изменялась.
 - Резервная копия оригинала: [backup/2026-12-27/main](https://github.com/saxaravgl-creator/vIbGyOr/tree/backup/2026-12-27/main), тот же commit.
 - Ветка реализации каталога: [feat/palette-browser](https://github.com/saxaravgl-creator/vIbGyOr/tree/feat/palette-browser). Проверенный кодовый baseline: `676360b4333ee848d806226e577a19f10b9be6a6`; последующие коммиты обновляли документацию.
-- Последний проверенный HEAD до этой документационной правки: `01c6bdc30baa4fbf9b379986a18eb226113f4e14`.
+- Аудит документации начат от HEAD `01c6bdc30baa4fbf9b379986a18eb226113f4e14`. После него сделаны отдельные docs-коммиты: `3c5d493` (этот файл и состояние), `4b10db3` (handoff), `caa707b` (каталог палитр), `185a06f` (README), `0a701cc` (ТЗ фонов). Все изменения — только в `feat/palette-browser`; `main` не затронута.
 - PR реализации: [#2 — Add categorized background catalog and independent note snippet](https://github.com/saxaravgl-creator/vIbGyOr/pull/2). На дату аудита PR открыт, Draft, не объединён; base — `main`, head — `feat/palette-browser`.
 - [feat/background-catalog-clean-rebuild](https://github.com/saxaravgl-creator/vIbGyOr/tree/feat/background-catalog-clean-rebuild) — чистая заготовка от main, не готовая реализация.
 - [feat/background-catalog-with-independent-snippet](https://github.com/saxaravgl-creator/vIbGyOr/tree/feat/background-catalog-with-independent-snippet) — отдельная ветка; не считать автоматически актуальной.
