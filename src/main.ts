@@ -4,6 +4,7 @@ import {ThemeModal} from "./ThemeModal";
 import {PaletteBrowserModal} from "./PaletteBrowserModal";
 import {ReleaseNotesModal} from "./ReleaseNotesModal";
 import {applyNoteCssBridge, clearNoteCssBridge} from "./noteCssBridge";
+import {isBackgroundCatalogEntry} from "./settings";
 
 export default class VibgyorPlugin extends Plugin {
 	settings: VibgyorSettings;
@@ -23,17 +24,6 @@ export default class VibgyorPlugin extends Plugin {
 		this.addCommand({
 			id: 'open-backgrounds',
 			name: 'Открыть фоны',
-			callback: () => new PaletteBrowserModal(this.app, this).open()
-		});
-
-		// Fast access to the categorized palette library.
-		this.addRibbonIcon('swatches', 'Palettes', () => {
-			new PaletteBrowserModal(this.app, this).open();
-		});
-
-		this.addCommand({
-			id: 'choose-note-palette',
-			name: 'Choose palette for current note',
 			callback: () => new PaletteBrowserModal(this.app, this).open()
 		});
 
@@ -285,8 +275,10 @@ export default class VibgyorPlugin extends Plugin {
 					const themeName = gs('theme-name');
 					if (themeId || themeName) {
 						const theme = this.settings.themes.find(t =>
-							(themeId && themeId !== "custom" && t.id === themeId) ||
-							(themeName && themeName !== "Custom Colors" && t.name === themeName)
+							!isBackgroundCatalogEntry(t) && (
+								(themeId && themeId !== "custom" && t.id === themeId) ||
+								(themeName && themeName !== "Custom Colors" && t.name === themeName)
+							)
 						);
 						if (theme) {
 							pg = pg || theme.pageColor;
