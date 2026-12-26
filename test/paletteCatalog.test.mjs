@@ -119,12 +119,19 @@ test("failed save rolls back adding a background", async () => {
     assert.deepEqual(state, before);
 });
 
-test("failed save rolls back deleting a background", async () => {
+test("failed save rolls back deleting a real background entry", async () => {
     const state = createState();
     const before = JSON.parse(JSON.stringify(state));
+    let saveAttempted = false;
     const saved = await catalog.persistCatalogMutation(state, () => {
-        catalog.removeThemeFromCatalog(state, "legacy-theme");
-    }, async () => { throw new Error("disk full"); });
+        assert.equal(catalog.removeThemeFromCatalog(state, "paper-abc123"), true);
+        assert.equal(state.themes.some(theme => theme.id === "paper-abc123"), false);
+    }, async () => {
+        saveAttempted = true;
+        assert.equal(state.themes.some(theme => theme.id === "paper-abc123"), false);
+        throw new Error("disk full");
+    });
+    assert.equal(saveAttempted, true);
     assert.equal(saved, false);
     assert.deepEqual(state, before);
 });
@@ -146,6 +153,61 @@ test("successful save keeps the catalog mutation", async () => {
     }, async () => {});
     assert.equal(saved, true);
     assert.equal(state.themeCategories.some(item => item.id === "new-category"), true);
+}); 
+
+test("creating a category and background survives settings normalization after save", async () => {
+    const state = createState();
+    const defaults = {
+        themes: [],
+        archivedThemes: [],
+        themeCategories: [],
+        removedThemeIds: [],
+        removedCategoryIds: []
+    };
+    const categorySaved = await catalog.persistCatalogMutation(state, () => {
+        state.themeCategories.push({id: "new-category", name: "New"});
+    }, async () => {});
+    assert.equal(categorySaved, true);
+    const backgroundSaved = await catalog.persistCatalogMutation(state, () => {
+        state.themes.push(catalog.createBackgroundCatalogEntry(
+            "new-paper-abc123", "New paper", "new-category", "#fafafa"
+        ));
+    }, async () => {});
+    assert.equal(backgroundSaved, true);
+
+    const reloaded = catalog.normalizePaletteCatalogSettings(JSON.parse(JSON.stringify(state)), defaults);
+    assert.equal(reloaded.themeCategories.some(item => item.id === "new-category"), true);
+    assert.equal(reloaded.themes.some(item => item.id === "new-paper-abc123"), true);
+});
+
+test("deleting a background category survives save and reload without losing legacy themes", async () => {
+    const state = createState();
+    const saved = await catalog.persistCatalogMutation(state, () => {
+        assert.equal(catalog.removeCategoryFromCatalog(state, "old-category"), 1);
+    }, async () => {});
+    assert.equal(saved, true);
+
+    const reloaded = catalog.normalizePaletteCatalogSettings(JSON.parse(JSON.stringify(state)), {
+        themes: [],
+        archivedThemes: [],
+        themeCategories: [],
+        removedThemeIds: [],
+        removedCategoryIds: []
+    });
+    assert.equal(reloaded.themes.some(theme => theme.id === "paper-abc123"), false);
+    assert.equal(reloaded.themes.some(theme => theme.id === "legacy-theme"), true);
+    assert.equal(reloaded.themeCategories.some(category => category.id === "old-category"), true);
+});
+
+test("failed catalog save reports the original error to the UI handler", async () => {
+    const state = createState();
+    let reported;
+    const saved = await catalog.persistCatalogMutation(state, () => {
+        state.themeCategories.push({id: "failed-category", name: "Failed"});
+    }, async () => { throw new Error("disk full"); }, error => { reported = error; });
+    assert.equal(saved, false);
+    assert.match(reported.message, /disk full/);
+    assert.equal(state.themeCategories.some(category => category.id === "failed-category"), false);
 });
 
 test("applying a background changes only the two background-owned properties", async () => {
