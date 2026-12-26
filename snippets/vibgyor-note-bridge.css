@@ -52,6 +52,7 @@ body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-prev
 	--h6-color: var(--vibgyor-note-accent);
 	background-color: var(--vibgyor-note-bg);
 	color: var(--vibgyor-note-text);
+	color-scheme: var(--vibgyor-note-color-scheme);
 }
 
 /* Reading View's actual rendered Markdown surface. */
