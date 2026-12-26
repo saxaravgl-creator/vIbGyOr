@@ -259,11 +259,7 @@ export default class VibgyorPlugin extends Plugin {
 						// Keep the old YAML data intact so legacy notes can still use it if desired.
 						clearNoteCssBridge(view);
 					} else {
-						if (frontmatter?.['vibgyor-background-only'] === true) {
-				clearNoteCssBridge(view);
-			} else {
-				applyNoteCssBridge(view, frontmatter, this.settings.noteCssBridgeEnabled);
-			}
+						applyNoteCssBridge(view, frontmatter, this.settings.noteCssBridgeEnabled);
 					}
 					// Clean up potential old pattern classes
 					view.containerEl.classList.remove('pattern-lined', 'pattern-dotted', 'pattern-grid', 'pattern-cornell', 'pattern-blueprint', 'pattern-woven', 'pattern-hexagonal', 'pattern-cosmos', 'pattern-stars', 'pattern-waves', 'pattern-maze', 'pattern-circuit', 'pattern-checkerboard');
@@ -470,7 +466,11 @@ export default class VibgyorPlugin extends Plugin {
 				return;
 			}
 			const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter;
-			applyNoteCssBridge(view, frontmatter, this.settings.noteCssBridgeEnabled);
+			if (frontmatter?.['vibgyor-background-only'] === true) {
+				clearNoteCssBridge(view);
+			} else {
+				applyNoteCssBridge(view, frontmatter, this.settings.noteCssBridgeEnabled);
+			}
 		});
 	}
 
