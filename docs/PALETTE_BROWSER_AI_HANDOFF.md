@@ -645,8 +645,9 @@ PR #2 остаётся открытым и не объединённым.
 - `feat/universal-note-design-snippet`: код и тесты синхронизированы с первой веткой; итоговый commit кода/тестов `d86acc26a317890d1706e9bfdb4a3d8e2e3f3158`.
 
 ### Итог CI и оставшиеся границы
-- GitHub Actions run [52004497562](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52004497562) завершился **success**.
+- GitHub Actions run [52004868954](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52004868954) завершился **success**.
 - Node.js 20 и 22: `npm ci`, TypeScript/build, 32 теста и ESLint — успешно.
 - Node.js 22: архив `vibgyor-plugin.zip` собран и загружен как artifact `vibgyor-plugin`.
 - Ручная проверка в Obsidian Desktop и Android, Reading View и Live Preview не выполнена.
-- PR не объединялись. Не объединять их до завершения ручной приёмки.
+- PR #2 перенаправлен на базовую ветку `main`, проверка mergeability — true; PR остаётся draft и не объединён.
+- PR #1 переименован в `SUPERSEDED — remove per-note CSS color bridge` и помечен `DO NOT MERGE`; он оставлен открытым draft только как историческая запись.
