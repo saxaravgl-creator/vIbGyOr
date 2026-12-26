@@ -80,6 +80,20 @@ export async function persistCatalogMutation<T extends CatalogThemeLike>(
     }
 }
 
+/** Write only the background contract while preserving every unrelated frontmatter property. */
+export async function writeBackgroundToNote(
+    write: (mutate: (frontmatter: Record<string, unknown>) => void) => Promise<void>,
+    pageColor: string
+): Promise<void> {
+    if (!/^#(?:[\\da-f]{3}|[\\da-f]{6})$/i.test(pageColor)) {
+        throw new Error("Invalid background color.");
+    }
+    await write(frontmatter => {
+        frontmatter["page-color"] = pageColor;
+        frontmatter["vibgyor-background-only"] = true;
+    });
+}
+
 /** Remove a category from the visible catalog while retaining legacy definitions for existing notes. */
 export function removeCategoryFromCatalog<T extends CatalogThemeLike>(
     state: PaletteCatalogState<T>,
