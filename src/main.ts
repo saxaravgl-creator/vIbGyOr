@@ -15,6 +15,17 @@ export default class VibgyorPlugin extends Plugin {
 		// Add our new settings tab
 		this.addSettingTab(new VibgyorSettingTab(this.app, this));
 
+		// Dedicated entry point for the background catalog (kept separate from legacy palette tools).
+		this.addRibbonIcon('image', 'Фоны', () => {
+			new PaletteBrowserModal(this.app, this).open();
+		});
+
+		this.addCommand({
+			id: 'open-backgrounds',
+			name: 'Открыть фоны',
+			callback: () => new PaletteBrowserModal(this.app, this).open()
+		});
+
 		// Fast access to the categorized palette library.
 		this.addRibbonIcon('swatches', 'Palettes', () => {
 			new PaletteBrowserModal(this.app, this).open();
