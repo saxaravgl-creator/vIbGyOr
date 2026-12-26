@@ -41,6 +41,18 @@ body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-prev
 	--table-border-color: var(--vibgyor-note-border);
 	--code-background: color-mix(in srgb, var(--vibgyor-note-muted) 13%, var(--vibgyor-note-bg));
 	--code-normal: var(--vibgyor-note-text);
+	--code-comment: var(--vibgyor-note-muted);
+	--code-function: var(--vibgyor-note-accent);
+	--code-important: var(--vibgyor-note-accent);
+	--code-keyword: var(--vibgyor-note-accent);
+	--code-operator: var(--vibgyor-note-text);
+	--code-property: var(--vibgyor-note-link);
+	--code-punctuation: var(--vibgyor-note-muted);
+	--code-string: var(--vibgyor-note-link);
+	--code-tag: var(--vibgyor-note-accent);
+	--code-value: var(--vibgyor-note-text);
+	--text-on-accent: var(--vibgyor-note-bg);
+	--text-highlight-bg: color-mix(in srgb, var(--vibgyor-note-accent) 28%, transparent);
 	--tag-color: var(--vibgyor-note-link);
 	--tag-background: color-mix(in srgb, var(--vibgyor-note-link) 12%, var(--vibgyor-note-bg));
 	--tag-border-color: var(--vibgyor-note-border);
@@ -121,7 +133,7 @@ body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rend
 }
 
 /* Metadata, embeds, tags, footnotes, and other secondary labels. */
-body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered :is(.metadata-container, .internal-embed, .callout-title-inner, .footnote, .footnotes, .mod-muted) {
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered :is(.metadata-container, .footnote-ref, .mod-muted) {
 	color: var(--vibgyor-note-muted);
 }
 
