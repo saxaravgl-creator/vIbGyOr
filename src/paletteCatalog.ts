@@ -7,6 +7,8 @@ export interface CatalogThemeLike {
     accentColor?: string;
     penColor?: string;
     isPreset?: boolean;
+    pageColor?: string;
+    pagePattern?: string;
 }
 
 export interface PaletteCatalogState<T extends CatalogThemeLike> {
@@ -102,6 +104,7 @@ export async function persistCatalogMutation<T extends CatalogThemeLike>(
 /** Create a background record without legacy palette colors or placeholder values. */
 export interface BackgroundCatalogEntry extends CatalogThemeLike {
     pageColor: string;
+    pagePattern?: string;
     isBackgroundOnly: true;
 }
 
@@ -109,9 +112,10 @@ export function createBackgroundCatalogEntry(
     id: string,
     name: string,
     category: string,
-    pageColor: string
+    pageColor: string,
+    pagePattern?: string
 ): BackgroundCatalogEntry {
-    return {id, name, category, pageColor, isBackgroundOnly: true};
+    return {id, name, category, pageColor, ...(pagePattern ? {pagePattern} : {}), isBackgroundOnly: true};
 }
 
 /** Normalize persisted catalog settings while preserving legacy custom themes and tombstones. */
@@ -189,14 +193,24 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
 /** Write only the background contract while preserving every unrelated frontmatter property. */
 export async function writeBackgroundToNote(
     write: (mutate: (frontmatter: Record<string, unknown>) => void) => Promise<void>,
-    pageColor: string
+    pageColor: string,
+    pagePattern?: string
 ): Promise<void> {
-    if (!/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(pageColor)) {
+    if (!/^#(?:[\\da-f]{3}|[\\da-f]{6})$/i.test(pageColor)) {
         throw new Error("Invalid background color.");
+    }
+    const supportedPatterns = new Set([
+        "lined", "dotted", "grid", "cornell", "blueprint", "woven",
+        "hexagonal", "checkerboard", "cosmos", "stars", "waves", "maze", "circuit"
+    ]);
+    if (pagePattern !== undefined && !supportedPatterns.has(pagePattern)) {
+        throw new Error("Invalid background pattern.");
     }
     await write(frontmatter => {
         frontmatter["page-color"] = pageColor;
         frontmatter["vibgyor-background-only"] = true;
+        if (pagePattern) frontmatter["page-pattern"] = pagePattern;
+        else delete frontmatter["page-pattern"];
     });
 }
 
