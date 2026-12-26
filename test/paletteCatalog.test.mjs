@@ -94,8 +94,9 @@ test("new IDs avoid active, archived and tombstoned IDs", () => {
     state.archivedThemes.push({id: "paper-abc124", name: "Archived", category: "old"});
     state.removedCategoryIds.push("paper-abc125");
     state.themeCategories.push({id: "paper-abc126", name: "Reserved"});
+    state.themes.push({id: "paper-abc127", name: "Active", category: "old", pageColor: "#fff"});
     const id = catalog.createUniqueCatalogId("Paper", state, parseInt("abc123", 36));
-    assert.equal(id, "paper-abc127");
+    assert.equal(id, "paper-abc128");
 });
 
 test("failed save rolls back a category creation", async () => {
