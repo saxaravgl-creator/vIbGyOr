@@ -70,12 +70,12 @@ export async function persistCatalogMutation<T extends CatalogThemeLike>(
         await save();
         return true;
     } catch (error) {
-        onError?.(error);
         state.themes = snapshot.themes;
         state.archivedThemes = snapshot.archivedThemes;
         state.themeCategories = snapshot.themeCategories;
         state.removedThemeIds = snapshot.removedThemeIds;
         state.removedCategoryIds = snapshot.removedCategoryIds;
+        onError?.(error);
         return false;
     }
 }
