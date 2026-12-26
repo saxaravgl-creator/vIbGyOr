@@ -161,7 +161,7 @@ grid-color: "#333333"           # Pattern grid color (optional)
 
 The **Фоны** catalog applies only the note background. New background entries write `page-color`, `vibgyor-background-only: true`, and an optional `page-pattern`; they do not assign text, link, accent, or component colors.
 
-The old optional seven-color `vibgyor_note` CSS Bridge has been removed from the plugin. It is not part of the current architecture. Existing legacy theme tools and their frontmatter remain available for backward compatibility, but they are separate from the background catalog. For content styling, use the independent `vibgyor-universal-notes.css` snippet and Obsidian's native Markdown/Callouts; it does not read YAML or receive colors from VIBGYOR.
+The old optional seven-color `vibgyor_note` CSS Bridge has been removed from the plugin. It is not part of the current architecture. Existing legacy theme tools and their frontmatter remain available for backward compatibility, but they are separate from the background catalog. For content styling, use the independent [universal CSS snippet](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/snippets/vibgyor-universal-notes.css) and Obsidian's native Markdown/Callouts; the snippet does not read YAML or receive colors from VIBGYOR.
 
 **Validation:** automated build, tests, and lint run in GitHub Actions. Visual verification in Obsidian Desktop/Android remains a separate manual acceptance step.
 
