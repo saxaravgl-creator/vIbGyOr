@@ -21,9 +21,10 @@ function getPreviewTextColor(background: string): string {
 class BackgroundEditorModal extends Modal {
     private name = "";
     private color = "#f4f1e8";
-    private onSave: (name: string, color: string) => Promise<boolean>;
+    private pattern = "";
+    private onSave: (name: string, color: string, pattern: string) => Promise<boolean>;
 
-    constructor(app: App, onSave: (name: string, color: string) => Promise<boolean>) {
+    constructor(app: App, onSave: (name: string, color: string, pattern: string) => Promise<boolean>) {
         super(app);
         this.onSave = onSave;
     }
@@ -41,6 +42,26 @@ class BackgroundEditorModal extends Modal {
                 .setValue(this.color)
                 .onChange(value => this.color = value));
         new Setting(this.contentEl)
+            .setName("Узор")
+            .setDesc("Один из 13 встроенных узоров VIBGYOR. Можно оставить только цвет.")
+            .addDropdown(dropdown => dropdown
+                .addOption("", "Без узора")
+                .addOption("lined", "Линейка")
+                .addOption("dotted", "Точки")
+                .addOption("grid", "Сетка")
+                .addOption("cornell", "Cornell")
+                .addOption("blueprint", "Чертёж")
+                .addOption("woven", "Плетение")
+                .addOption("hexagonal", "Шестиугольники")
+                .addOption("checkerboard", "Шахматный")
+                .addOption("cosmos", "Космос")
+                .addOption("stars", "Звёзды")
+                .addOption("waves", "Волны")
+                .addOption("maze", "Лабиринт")
+                .addOption("circuit", "Микросхемы")
+                .setValue(this.pattern)
+                .onChange(value => this.pattern = value));
+        new Setting(this.contentEl)
             .addButton(button => button
                 .setButtonText("Отмена")
                 .onClick(() => this.close()))
@@ -56,7 +77,7 @@ class BackgroundEditorModal extends Modal {
                         new Notice("Укажите корректный шестнадцатеричный цвет.");
                         return;
                     }
-                    if (await this.onSave(this.name, this.color)) this.close();
+                    if (await this.onSave(this.name, this.color, this.pattern)) this.close();
                 }));
     }
 
@@ -326,7 +347,7 @@ export class PaletteBrowserModal extends Modal {
     }
 
     private async addPalette(categoryId: string): Promise<void> {
-        new BackgroundEditorModal(this.app, async (name, color) => {
+        new BackgroundEditorModal(this.app, async (name, color, pattern) => {
             if (this.plugin.settings.themes.some(theme =>
                 isBackgroundCatalogEntry(theme) &&
                 theme.category === categoryId &&
@@ -344,7 +365,7 @@ export class PaletteBrowserModal extends Modal {
             // The runtime record contains only background-owned data. The cast keeps
             // the legacy settings array compatible without persisting placeholder colors.
             const theme = createBackgroundCatalogEntry(
-                this.createId(name), name, categoryId, color
+                this.createId(name), name, categoryId, color, pattern || undefined
             ) as ThemeEntry;
             if (!(await this.persistCatalogChanges(
                 () => { this.plugin.settings.themes.push(theme); },
@@ -365,7 +386,8 @@ export class PaletteBrowserModal extends Modal {
         try {
             await writeBackgroundToNote(
                 mutate => this.app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => mutate(frontmatter)),
-                theme.pageColor
+                theme.pageColor,
+                theme.pagePattern
             );
         } catch (error) {
             const reason = error instanceof Error ? ` ${error.message}` : "";
