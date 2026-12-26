@@ -34,6 +34,8 @@ export function isBackgroundCatalogEntry(theme: ThemeEntry): boolean {
 
 export interface VibgyorSettings {
     themes: ThemeEntry[];
+    /** Hidden theme definitions retained for notes that still reference them by theme-id/theme-name. */
+    archivedThemes: ThemeEntry[];
     themeCategories: ThemeCategory[];
     removedThemeIds: string[];
     removedCategoryIds: string[];
@@ -44,6 +46,7 @@ export interface VibgyorSettings {
 }
 
 export const DEFAULT_SETTINGS: VibgyorSettings = {
+    archivedThemes: [],
     themeCategories: [
         {id: "normal", name: "Основные"},
         {id: "advanced", name: "Расширенные"},
