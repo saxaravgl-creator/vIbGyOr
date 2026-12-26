@@ -27,11 +27,15 @@ function isSafeHexColor(value: unknown): value is string {
 function getColorScheme(background: string): 'light' | 'dark' {
 	const hex = background.trim().slice(1);
 	const fullHex = hex.length === 3 ? [...hex].map(char => char + char).join('') : hex;
-	const channels = [0, 2, 4].map(index => parseInt(fullHex.slice(index, index + 2), 16) / 255);
-	const [red, green, blue] = channels.map(channel =>
-		channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
-	);
-	const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+	const red = parseInt(fullHex.slice(0, 2), 16) / 255;
+	const green = parseInt(fullHex.slice(2, 4), 16) / 255;
+	const blue = parseInt(fullHex.slice(4, 6), 16) / 255;
+	const linearize = (channel: number) =>
+		channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+	const linearRed = linearize(red);
+	const linearGreen = linearize(green);
+	const linearBlue = linearize(blue);
+	const luminance = 0.2126 * linearRed + 0.7152 * linearGreen + 0.0722 * linearBlue;
 	return luminance > 0.5 ? 'light' : 'dark';
 }
 
