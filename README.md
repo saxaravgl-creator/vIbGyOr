@@ -156,6 +156,35 @@ grid-color: "#333333"           # Pattern grid color (optional)
 
 ---
 
+
+## Individual note colors (CSS Bridge)
+
+The optional CSS Bridge lets each note define a small, independent color palette in frontmatter. It does not replace existing VIBGYOR themes, patterns, saved palettes, or image recoloring.
+
+1. Copy `snippets/vibgyor-note-bridge.css` into your vault's `.obsidian/snippets/` folder.
+2. Enable the snippet in **Settings → Appearance → CSS snippets**.
+3. Enable **Individual note CSS bridge** in VIBGYOR settings.
+4. Add a `vibgyor_note` block to a note's frontmatter:
+
+```yaml
+---
+vibgyor_note:
+  schema: 1
+  colors:
+    background: "#172635"
+    text: "#E8EEF4"
+    muted: "#AAB8C5"
+    accent: "#8ED3E8"
+    link: "#E7B77B"
+    link_hover: "#FFD39A"
+    border: "#426176"
+---
+```
+
+All seven color tokens are required and must be hexadecimal colors in `#RGB` or `#RRGGBB` form. An incomplete or invalid palette is not applied: this prevents missing values from inheriting colors from Obsidian Light/Dark themes. The snippet scopes Obsidian's standard color tokens to the individual note and styles the Reading View background, text, headings, links, code blocks, inline code, callouts, tables, blockquotes, tags, checkboxes, borders, and secondary metadata. This is designed to keep rendered note content stable when the vault switches between Light and Dark themes. Components supplied by third-party plugins may still define their own colors, and full visual independence must be confirmed in the target Obsidian version and theme. Removing the YAML block or disabling the bridge clears only bridge-owned styles. Existing VIBGYOR frontmatter and features remain unchanged.
+
+**Validation:** GitHub Actions passed on Node.js 20 and 22 (`npm ci`, TypeScript/build, and ESLint). Obsidian Desktop/Android runtime behavior and visual coverage still require in-app verification.
+
 ## Installation
 
 ### 📦 From Obsidian Community Plugins
