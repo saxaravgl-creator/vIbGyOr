@@ -1,10 +1,15 @@
 import {App, PluginSettingTab, Setting} from "obsidian";
 import VibgyorPlugin from "./main";
 
+export interface ThemeCategory {
+    id: string;
+    name: string;
+}
+
 export interface ThemeEntry {
     id: string;
     name: string;
-    category: "normal" | "advanced" | "custom";
+    category: string;
     pageColor: string;
     linkColor: string;
     accentColor: string;
@@ -18,6 +23,9 @@ export interface ThemeEntry {
 
 export interface VibgyorSettings {
     themes: ThemeEntry[];
+    themeCategories: ThemeCategory[];
+    removedThemeIds: string[];
+    removedCategoryIds: string[];
     originalImages: string[];
     lastSeenVersion: string;
     showReleaseNotes: boolean;
@@ -25,6 +33,13 @@ export interface VibgyorSettings {
 }
 
 export const DEFAULT_SETTINGS: VibgyorSettings = {
+    themeCategories: [
+        {id: "normal", name: "Основные"},
+        {id: "advanced", name: "Расширенные"},
+        {id: "custom", name: "Мои палитры"}
+    ],
+    removedThemeIds: [],
+    removedCategoryIds: [],
     originalImages: [],
     lastSeenVersion: '',
     showReleaseNotes: true,
@@ -91,7 +106,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
         const customSection = containerEl.createDiv({cls: 'theme-category-section'});
 
 
-        const customThemes = this.plugin.settings.themes.filter(t => t.category === "custom");
+        const customThemes = this.plugin.settings.themes.filter(t => !t.isPreset);
         const customScrollArea = customSection.createDiv({cls: 'theme-scroll-area'});
 
         if (customThemes.length === 0) {
