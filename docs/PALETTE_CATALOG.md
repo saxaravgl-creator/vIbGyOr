@@ -63,3 +63,10 @@
 ## Связь с каталогом VIBGYOR
 
 Этот Markdown-файл — справочная документация, не runtime-хранилище. Рабочие фоновые записи хранятся в настройках плагина. Одна запись включает название, базовый HEX-цвет и необязательный идентификатор узора из существующего whitelist VIBGYOR. При применении каталог записывает `page-color`, `vibgyor-background-only: true` и `page-pattern` в frontmatter. Универсальный CSS-сниппет не участвует в выборе или отрисовке узора.
+
+
+---
+
+## Состояние реализации и ссылки
+
+Этот файл — справочный каталог, не runtime-хранилище плагина. Текущее состояние веток, PR, CI, CSS-snippet и резервных копий см. в [CURRENT_PROJECT_STATE.md](./CURRENT_PROJECT_STATE.md). Каталог «Фоны» реализуется в [feat/palette-browser](https://github.com/saxaravgl-creator/vIbGyOr/tree/feat/palette-browser); изменения пока не объединены в `main`.
