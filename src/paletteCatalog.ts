@@ -190,6 +190,22 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
     };
 }
 
+/** Pick a stable, readable pattern ink from the note background alone. */
+export function getPatternInkColor(background: string): string {
+    const match = /^#([\\da-f]{3}|[\\da-f]{6})$/i.exec(background);
+    if (!match) return "#000000";
+    const raw = match[1];
+    const hex = raw.length === 3 ? [...raw].map(char => char + char).join("") : raw;
+    const channels = [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255);
+    const linear = channels.map(channel =>
+        channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+    );
+    const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    const blackContrast = (luminance + 0.05) / 0.05;
+    const whiteContrast = 1.05 / (luminance + 0.05);
+    return blackContrast >= whiteContrast ? "#000000" : "#ffffff";
+}
+
 /** Write only the background contract while preserving every unrelated frontmatter property. */
 export async function writeBackgroundToNote(
     write: (mutate: (frontmatter: Record<string, unknown>) => void) => Promise<void>,
