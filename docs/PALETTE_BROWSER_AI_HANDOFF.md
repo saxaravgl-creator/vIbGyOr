@@ -474,3 +474,33 @@ PR #2 остаётся открытым и не объединённым.
 - PR #2 не объединялся.
 
 При дальнейшей работе читать эти три документа вместе с handoff и сверять актуальный HEAD ветки перед изменениями.
+
+---
+
+## 12. Универсальная библиотека оформления заметок — CSS snippet v0.1
+
+Добавлен отдельный сниппет на ветке `feat/universal-note-design-snippet`:
+
+- `snippets/vibgyor-universal-notes.css`
+- Инструкция: `docs/UNIVERSAL_NOTES_DESIGN_SNIPPET.md`
+- Руководство ИИ дополнено правилами применения библиотеки.
+
+### Что реализовано в CSS
+- scoped-оформление Reading View для заметок с классом `note-design`;
+- типографика H1–H6, основной/второстепенный текст, ссылки и выделения;
+- inline helpers: chip/badge, muted, underline, overline, marker, kbd;
+- списки, задачи, цитаты, таблицы, сноски, code blocks, embeds;
+- семантические Callouts: key-point, definition, explanation, source, exception, comparison, remember, answer;
+- компонентная геометрия Callouts: card, panel, phrase, step;
+- шесть независимых геометрических пресетов: minimal, editorial, technical, notebook, compact, spacious;
+- адаптация узкого экрана, перенос длинных строк, focus-visible и reduced-motion.
+
+### Важные ограничения и честный статус
+- Сниппет не перекрашивает интерфейс Obsidian и не меняет глобальные Light/Dark переменные.
+- Fallback цвета пока берутся из текущих переменных Obsidian. Полная независимая палитра заметки требует отдельного совместимого note-palette bridge.
+- Текущий VIBGYOR background-only режим задаёт только фон и не передаёт CSS-токены всей палитры.
+- CSS не реализует интерактивные вкладки, flip cards, spoiler/reveal, ruby и другие эффекты, помеченные в ТЗ как POC/PLUGIN.
+- Это первая реализация библиотеки, ориентированная на Reading View. Android/Desktop визуальная проверка не выполнена; не объявлять совместимость подтверждённой.
+- Не использовать произвольный `<style>` в заметках и не менять контракт каталога «Фоны».
+
+Следующий этап: отдельный PoC note-palette bridge по нормативной части `UNIVERSAL_NOTES_DESIGN_SPEC.md`, затем проверка изоляции заметок и визуальная приёмка Android/Desktop. Не смешивать этот этап с background-only логикой каталога.
