@@ -225,3 +225,16 @@ If you enjoy vIbGyOr and want to support its development, any support means a lo
 ## License
 
 MIT License -> [MIT](LICENSE) © [ZeroDark-0](https://github.com/ZeroDark-0)
+
+---
+
+## Фоны и оформление содержимого заметок
+
+В текущей ветке разработки доступен отдельный каталог **«Фоны»**: просмотр по категориям, добавление и удаление категорий/фонов, предпросмотр и применение фонового оформления. Он предназначен только для фона заметки и не должен назначать цвета текста, ссылок или компонентов.
+
+- [Текущий статус проекта, установка, проверки и откат](docs/CURRENT_PROJECT_STATE.md)
+- [Техническое задание каталога «Фоны»](docs/BACKGROUNDS_CATALOG_SPEC.md)
+- [AI handoff](docs/PALETTE_BROWSER_AI_HANDOFF.md)
+- [Отдельный CSS-snippet v0.4.0](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/snippets/vibgyor-universal-notes.css) и [руководство](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/docs/UNIVERSAL_NOTES_DESIGN_SNIPPET.md).
+
+**Важно:** каталог находится в ветке разработки и в PR #2; он ещё не объединён в `main`. CI успешен, но ручная приёмка в Obsidian Android/Desktop остаётся обязательной.
