@@ -387,3 +387,6 @@ src/settings.ts повторно экспортирует isBackgroundCatalogEnt
 
 ### Границы проверки
 Автоматические тесты проверяют pure catalog logic и CSS/интеграционные контракты исходников. Они не заменяют запуск Obsidian и визуальную проверку Android, Reading View и Live Preview. PR остаётся открытым и не объединяется автоматически.
+
+
+**Подтверждение CI после исправлений:** коммит `122370c10a30f9223d13b889f6e483c89af98c43`; GitHub Actions run [51947777046](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51947777046) завершился успешно. Node.js 20 и 22: build, 20 тестов и lint; Node.js 22: упаковка ZIP и загрузка artifact. Ручная проверка в Obsidian остаётся невыполненной.
