@@ -43,7 +43,7 @@ class BackgroundEditorModal extends Modal {
                 .onChange(value => this.color = value));
         new Setting(this.contentEl)
             .setName("Узор")
-            .setDesc("Один из 13 встроенных узоров VIBGYOR. Можно оставить только цвет.")
+            .setDesc("Один из 13 встроенных узоров плагина. Можно оставить только цвет.")
             .addDropdown(dropdown => dropdown
                 .addOption("", "Без узора")
                 .addOption("lined", "Линейка")
