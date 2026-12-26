@@ -149,9 +149,13 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
         }
     });
 
-    const archivedThemes = Array.isArray(loaded?.archivedThemes)
-        ? [...new Map(loaded.archivedThemes.filter(Boolean).map(theme => [theme.id, theme])).values()]
-        : [];
+    const archivedById = new Map<string, T>();
+    if (Array.isArray(loaded?.archivedThemes)) {
+        loaded.archivedThemes.forEach(theme => {
+            if (theme && theme.id) archivedById.set(theme.id, theme);
+        });
+    }
+    const archivedThemes = [...archivedById.values()];
     return {
         themes,
         archivedThemes,
