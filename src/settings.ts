@@ -1,5 +1,7 @@
 import {App, PluginSettingTab, Setting} from "obsidian";
 import VibgyorPlugin from "./main";
+import {isBackgroundCatalogEntry} from "./paletteCatalog";
+export {isBackgroundCatalogEntry} from "./paletteCatalog";
 
 export interface ThemeCategory {
     id: string;
@@ -21,15 +23,6 @@ export interface ThemeEntry {
     isPreset?: boolean;
     /** Entry created by the background-only catalog; excluded from legacy palette editors. */
     isBackgroundOnly?: boolean;
-}
-
-export function isBackgroundCatalogEntry(theme: ThemeEntry): boolean {
-    if (theme.isBackgroundOnly === true) return true;
-    // Compatibility for catalog entries created before the explicit marker existed.
-    return /-[a-z0-9]{6,}$/i.test(theme.id) &&
-        theme.linkColor?.toLowerCase() === "#315f9b" &&
-        theme.accentColor?.toLowerCase() === "#b46a35" &&
-        theme.penColor?.toLowerCase() === "#292b30";
 }
 
 export interface VibgyorSettings {
