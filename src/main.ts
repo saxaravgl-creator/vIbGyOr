@@ -137,7 +137,7 @@ export default class VibgyorPlugin extends Plugin {
 				view.containerEl.style.removeProperty('--img-recolor-filter');
 				view.containerEl.style.removeProperty('--dynamic-svg');
 				view.containerEl.style.removeProperty('--note-pattern-scale');
-				view.containerEl.classList.remove('custom-note-theme',
+				view.containerEl.classList.remove('custom-note-theme', 'vibgyor-background-only',
 					'pattern-lined', 'pattern-dotted', 'pattern-grid',
 					'pattern-cornell', 'pattern-blueprint', 'pattern-woven',
 					'pattern-hexagonal', 'pattern-cosmos', 'pattern-stars',
@@ -297,12 +297,22 @@ export default class VibgyorPlugin extends Plugin {
 					}
 
 					if (pg) {
+						const backgroundOnly = frontmatter['vibgyor-background-only'] === true;
 						view.containerEl.style.setProperty('--note-page-color', pg);
-						view.containerEl.style.setProperty('--note-pen-color', pen || 'inherit');
-						view.containerEl.style.setProperty('--note-pattern-color', patCol || pen || 'inherit');
-						view.containerEl.style.setProperty('--note-link-color', lnk || 'var(--text-a)');
-						view.containerEl.style.setProperty('--note-accent-color', acc || 'var(--text-accent)');
 						view.containerEl.style.setProperty('--note-pattern-scale', patScale.toString());
+						if (backgroundOnly) {
+							// Keep the background fixed while leaving all note text/components
+							// under the control of the note content and the active Obsidian theme.
+							view.containerEl.classList.add('vibgyor-background-only');
+							view.containerEl.style.setProperty('--note-pen-color', 'var(--text-muted)');
+							view.containerEl.style.setProperty('--note-pattern-color', patCol || 'var(--text-muted)');
+						} else {
+							view.containerEl.classList.remove('vibgyor-background-only');
+							view.containerEl.style.setProperty('--note-pen-color', pen || 'inherit');
+							view.containerEl.style.setProperty('--note-pattern-color', patCol || pen || 'inherit');
+							view.containerEl.style.setProperty('--note-link-color', lnk || 'var(--text-a)');
+							view.containerEl.style.setProperty('--note-accent-color', acc || 'var(--text-accent)');
+						}
 						if (gridCol) {
 							view.containerEl.style.setProperty('--note-grid-color', gridCol);
 						} else {
@@ -403,9 +413,13 @@ export default class VibgyorPlugin extends Plugin {
 						// Auto-recolor images: generate an SVG filter that
 						// floods the pen color and composites with SourceAlpha,
 						// so only opaque pixels (ink) get the pen color.
-						const penColorForFilter = (pen || '#000000').replace('#', '%23');
-						const svgFilter = `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><filter id='recolor'><feFlood flood-color='${penColorForFilter}' result='flood'/><feComposite in='flood' in2='SourceAlpha' operator='in'/></filter></svg>#recolor")`;
-						view.containerEl.style.setProperty('--img-recolor-filter', svgFilter);
+						if (!backgroundOnly) {
+							const penColorForFilter = (pen || '#000000').replace('#', '%23');
+							const svgFilter = `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><filter id='recolor'><feFlood flood-color='${penColorForFilter}' result='flood'/><feComposite in='flood' in2='SourceAlpha' operator='in'/></filter></svg>#recolor")`;
+							view.containerEl.style.setProperty('--img-recolor-filter', svgFilter);
+						} else {
+							view.containerEl.style.removeProperty('--img-recolor-filter');
+						}
 
 						const imgs = view.containerEl.querySelectorAll('img');
 						imgs.forEach(img => {
@@ -426,7 +440,7 @@ export default class VibgyorPlugin extends Plugin {
 						view.containerEl.style.removeProperty('--note-grid-color');
 						view.containerEl.style.removeProperty('--img-recolor-filter');
 						view.containerEl.style.removeProperty('--note-pattern-scale');
-						view.containerEl.classList.remove('custom-note-theme');
+						view.containerEl.classList.remove('custom-note-theme', 'vibgyor-background-only');
 					}
 				}
 			});
