@@ -192,7 +192,7 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
 
 /** Pick a stable, readable pattern ink from the note background alone. */
 export function getPatternInkColor(background: string): string {
-    const match = /^#([\\da-f]{3}|[\\da-f]{6})$/i.exec(background);
+    const match = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(background);
     if (!match) return "#000000";
     const raw = match[1] ?? "fff";
     const hex = raw.length === 3 ? [...raw].map(char => char + char).join("") : raw;
