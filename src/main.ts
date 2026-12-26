@@ -254,13 +254,14 @@ export default class VibgyorPlugin extends Plugin {
 					// Clean up potential old pattern classes
 					view.containerEl.classList.remove('pattern-lined', 'pattern-dotted', 'pattern-grid', 'pattern-cornell', 'pattern-blueprint', 'pattern-woven', 'pattern-hexagonal', 'pattern-cosmos', 'pattern-stars', 'pattern-waves', 'pattern-maze', 'pattern-circuit', 'pattern-checkerboard');
 
+					const backgroundOnly = frontmatter['vibgyor-background-only'] === true;
 					let pg = gs('page-color');
-					let pen = gs('pen-color');
-					let lnk = gs('link-color');
-					let acc = gs('accent-color');
+					let pen = backgroundOnly ? undefined : gs('pen-color');
+					let lnk = backgroundOnly ? undefined : gs('link-color');
+					let acc = backgroundOnly ? undefined : gs('accent-color');
 					let pat = gs('page-pattern');
-					let gridCol = gs('grid-color');
-					let patCol = gs('pattern-color');
+					let gridCol = backgroundOnly ? undefined : gs('grid-color');
+					let patCol = backgroundOnly ? undefined : gs('pattern-color');
 
 					let patScaleVal = frontmatter['pattern-scale'];
 					let patScale = 1.0;
@@ -273,7 +274,7 @@ export default class VibgyorPlugin extends Plugin {
 
 					const themeId = gs('theme-id');
 					const themeName = gs('theme-name');
-					if (themeId || themeName) {
+					if (!backgroundOnly && (themeId || themeName)) {
 						const theme = findThemeForNote(
 							this.settings.themes,
 							this.settings.archivedThemes || [],
@@ -302,8 +303,10 @@ export default class VibgyorPlugin extends Plugin {
 							// under the control of the note content and the active Obsidian theme.
 							view.containerEl.classList.add('vibgyor-background-only');
 							view.containerEl.style.setProperty('--note-pattern-color', patCol || 'var(--text-muted)');
+							view.containerEl.style.removeProperty('--note-pen-color');
 							view.containerEl.style.removeProperty('--note-link-color');
 							view.containerEl.style.removeProperty('--note-accent-color');
+							view.containerEl.style.removeProperty('--note-grid-color');
 							view.containerEl.style.removeProperty('--img-recolor-filter');
 						} else {
 							view.containerEl.classList.remove('vibgyor-background-only');
