@@ -8,7 +8,7 @@
 
 Этот раздел имеет приоритет над всеми последующими историческими предложениями, примерами и архивными редакциями документа. Исторические разделы сохраняются для контекста и не являются разрешением возвращать прежнюю архитектуру.
 
-### 1.1. Файл CSS-сниппета и подключение в Obsidian
+### Файл CSS-сниппета и подключение в Obsidian
 
 - **Исходный файл сниппета v0.4.0:** [vibgyor-universal-notes.css](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/snippets/vibgyor-universal-notes.css).
 - Это отдельный CSS-файл в ветке `feat/universal-note-design-snippet`. Ссылка открывает именно исходный файл на GitHub.
