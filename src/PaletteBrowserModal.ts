@@ -1,7 +1,7 @@
 import {App, Modal, Notice, Setting} from "obsidian";
 import VibgyorPlugin from "./main";
 import {ThemeEntry} from "./settings";
-import {createUniqueCatalogId, persistCatalogMutation, removeCategoryFromCatalog, removeThemeFromCatalog} from "./paletteCatalog";
+import {createUniqueCatalogId, persistCatalogMutation, removeCategoryFromCatalog, removeThemeFromCatalog, writeBackgroundToNote} from "./paletteCatalog";
 
 const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
 
@@ -354,12 +354,10 @@ export class PaletteBrowserModal extends Modal {
         }
 
         try {
-            await this.app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
-                // The new catalog owns only the page background. Preserve all legacy
-                // properties and pattern settings already present on the note.
-                frontmatter["page-color"] = theme.pageColor;
-                frontmatter["vibgyor-background-only"] = true;
-            });
+            await writeBackgroundToNote(
+                mutate => this.app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => mutate(frontmatter)),
+                theme.pageColor
+            );
         } catch (error) {
             const reason = error instanceof Error ? ` ${error.message}` : "";
             new Notice(`Не удалось применить фон.${reason} Проверьте доступ к заметке и повторите попытку.`);
