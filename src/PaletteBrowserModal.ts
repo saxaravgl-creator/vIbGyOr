@@ -12,7 +12,9 @@ function getPreviewTextColor(background: string): string {
         channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
     );
     const luminance = 0.2126 * (linear[0] ?? 0) + 0.7152 * (linear[1] ?? 0) + 0.0722 * (linear[2] ?? 0);
-    return luminance > 0.42 ? "#202124" : "#ffffff";
+    const blackContrast = (luminance + 0.05) / 0.05;
+    const whiteContrast = 1.05 / (luminance + 0.05);
+    return blackContrast >= whiteContrast ? "#000000" : "#ffffff";
 }
 
 class BackgroundEditorModal extends Modal {
@@ -311,7 +313,8 @@ export class PaletteBrowserModal extends Modal {
                 linkColor: "#315f9b",
                 accentColor: "#b46a35",
                 penColor: "#292b30",
-                isPreset: false
+                isPreset: false,
+                isBackgroundOnly: true
             };
             this.plugin.settings.themes.push(theme);
             await this.plugin.saveSettings();
@@ -322,8 +325,8 @@ export class PaletteBrowserModal extends Modal {
 
     private async applyPalette(theme: ThemeEntry): Promise<void> {
         const file = this.app.workspace.getActiveFile();
-        if (!file) {
-            new Notice("Сначала откройте заметку.");
+        if (!file || file.extension.toLowerCase() !== "md") {
+            new Notice("Откройте Markdown-заметку, чтобы применить фон.");
             return;
         }
 
