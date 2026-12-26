@@ -155,12 +155,12 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
         // Keep categories referenced by legacy themes even if the background
         // catalog has a tombstone for a category with the same ID.
         if (removedCategoryIds.includes(candidate.id) &&
-            !deduplicatedThemes.some(theme => !isBackgroundCatalogEntry(theme) && theme.category === candidate.id)) return;
+            !themes.some(theme => !isBackgroundCatalogEntry(theme) && theme.category === candidate.id)) return;
         categoryMap.set(candidate.id, {id: candidate.id, name: candidate.name});
     };
     defaults.themeCategories.forEach(addCategory);
     (Array.isArray(loaded?.themeCategories) ? loaded.themeCategories : []).forEach(addCategory);
-    deduplicatedThemes.forEach(theme => {
+    themes.forEach(theme => {
         if (!categoryMap.has(theme.category) &&
             (!removedCategoryIds.includes(theme.category) || !isBackgroundCatalogEntry(theme))) {
             categoryMap.set(theme.category, {id: theme.category, name: theme.category});
