@@ -100,9 +100,9 @@ export class PaletteBrowserModal extends Modal {
         contentEl.empty();
 
         if (!this.activeCategoryId) {
-            contentEl.createEl("h2", {text: "Палитры"});
+            contentEl.createEl("h2", {text: "Фоны"});
             contentEl.createEl("p", {
-                text: "Выберите категорию, чтобы увидеть шаблоны фона заметки.",
+                text: "Выберите категорию, чтобы просмотреть и применить фон заметки.",
                 cls: "vibgyor-palette-description"
             });
             this.renderCategories(contentEl);
