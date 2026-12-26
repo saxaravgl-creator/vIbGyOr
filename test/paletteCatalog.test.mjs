@@ -146,3 +146,35 @@ test("successful save keeps the catalog mutation", async () => {
     assert.equal(saved, true);
     assert.equal(state.themeCategories.some(item => item.id === "new-category"), true);
 });
+
+test("applying a background changes only the two background-owned properties", async () => {
+    const frontmatter = {
+        "theme-id": "old-theme",
+        "theme-name": "Old theme",
+        "pen-color": "#123456",
+        "page-pattern": "grid",
+        "pattern-scale": 1.5,
+        "vibgyor_note": {colors: {text: "#abcdef"}}
+    };
+    const before = structuredClone(frontmatter);
+    await catalog.writeBackgroundToNote(async mutate => mutate(frontmatter), "#abc");
+    assert.equal(frontmatter["page-color"], "#abc");
+    assert.equal(frontmatter["vibgyor-background-only"], true);
+    for (const [key, value] of Object.entries(before)) assert.deepEqual(frontmatter[key], value);
+});
+
+test("invalid background colors are rejected before frontmatter writes", async () => {
+    let called = false;
+    await assert.rejects(
+        catalog.writeBackgroundToNote(async mutate => { called = true; mutate({}); }, "red"),
+        /Invalid background color/
+    );
+    assert.equal(called, false);
+});
+
+test("frontmatter write failures propagate to the modal error handler", async () => {
+    await assert.rejects(
+        catalog.writeBackgroundToNote(async () => { throw new Error("write denied"); }, "#ffffff"),
+        /write denied/
+    );
+});
