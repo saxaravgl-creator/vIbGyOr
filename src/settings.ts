@@ -19,6 +19,17 @@ export interface ThemeEntry {
     gridColor?: string;
     patternScale?: number;
     isPreset?: boolean;
+    /** Entry created by the background-only catalog; excluded from legacy palette editors. */
+    isBackgroundOnly?: boolean;
+}
+
+export function isBackgroundCatalogEntry(theme: ThemeEntry): boolean {
+    if (theme.isBackgroundOnly === true) return true;
+    // Compatibility for catalog entries created before the explicit marker existed.
+    return /-[a-z0-9]{6,}$/i.test(theme.id) &&
+        theme.linkColor?.toLowerCase() === "#315f9b" &&
+        theme.accentColor?.toLowerCase() === "#b46a35" &&
+        theme.penColor?.toLowerCase() === "#292b30";
 }
 
 export interface VibgyorSettings {
@@ -106,7 +117,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
         const customSection = containerEl.createDiv({cls: 'theme-category-section'});
 
 
-        const customThemes = this.plugin.settings.themes.filter(t => !t.isPreset);
+        const customThemes = this.plugin.settings.themes.filter(t => !t.isPreset && !isBackgroundCatalogEntry(t));
         const customScrollArea = customSection.createDiv({cls: 'theme-scroll-area'});
 
         if (customThemes.length === 0) {
