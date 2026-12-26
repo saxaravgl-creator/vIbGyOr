@@ -364,6 +364,8 @@ export class ThemeModal extends Modal {
             const activeFile = this.app.workspace.getActiveFile();
             if (activeFile) {
                 await this.app.fileManager.processFrontMatter(activeFile, (frontmatter: Record<string, unknown>) => {
+                    // Switching back to the legacy full-theme editor must restore its original renderer.
+                    delete frontmatter['vibgyor-background-only'];
                     // Delete old properties first to help with cleanup/ordering
                     const keysToDelete = ['page-color', 'link-color', 'accent-color', 'pen-color', 'grid-color', 'theme-id', 'theme-name', 'page-pattern', 'pattern-color', 'pattern-scale', 'theme-images'];
                     keysToDelete.forEach(k => delete frontmatter[k]);
