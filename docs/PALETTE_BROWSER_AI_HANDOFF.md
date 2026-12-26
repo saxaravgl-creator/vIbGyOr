@@ -25,7 +25,7 @@
 
 **Отдельный CSS-артефакт (Reading View-first; совместимость требует ручной проверки):** [универсальный CSS-сниппет v0.4.0](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/snippets/vibgyor-universal-notes.css) находится в самостоятельной ветке `feat/universal-note-design-snippet`, а не в `feat/palette-browser`. Его [руководство](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/docs/UNIVERSAL_NOTES_DESIGN_SNIPPET.md) и [галерея компонентов](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/docs/UNIVERSAL_NOTES_DESIGN_GALLERY.md) также находятся в этой ветке. Это отдельный CSS-артефакт, а не четвёртый документ из трёхдокументного комплекта ниже.
 
-Приоритет: архитектурные решения версии 1.5 главной спецификации → правила авторинга AI Guide → конкретные записи Palette Catalog. Этот handoff фиксирует состояние реализации VIBGYOR и не может отменять архитектурные ограничения спецификации.
+Приоритет: действующая архитектура редакции 1.6 главной спецификации → правила авторинга AI Guide → справочные записи Palette Catalog. Исторические редакции и снимки не отменяют контракт 1.6. Этот handoff фиксирует состояние реализации VIBGYOR и не может отменять архитектурные ограничения спецификации.
 
 Термины не смешивать:
 - **Каталог «Фоны» VIBGYOR** — только фоновые записи плагина.
