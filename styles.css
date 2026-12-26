@@ -1,16 +1,10 @@
 /* vibgyor Base CSS */
 
-/* Background-only mode: the note background is fixed, but text and components
-   continue to use their own colors / the active Obsidian theme. */
-body .vibgyor-background-only {
-    --background-primary: var(--note-page-color);
-    --background-primary-alt: var(--note-page-color);
-    --background-secondary: var(--note-page-color);
-    --note-pen-color: var(--text-muted);
-    --note-pattern-color: var(--text-muted);
-    --note-accent-color: var(--text-muted);
-}
+/* Background-only mode owns only the note canvas surfaces.
+   It deliberately does not override Obsidian color tokens used by components. */
 body .vibgyor-background-only .markdown-reading-view,
+body .vibgyor-background-only .markdown-preview-view,
+body .vibgyor-background-only .cm-editor,
 body .vibgyor-background-only .cm-scroller {
     background-color: var(--note-page-color);
 }
@@ -71,13 +65,13 @@ body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) .cm-curs
 }
 
 /* Force all link types to use preset link color */
-body .custom-note-theme.custom-note-theme a,
-body .custom-note-theme.custom-note-theme .external-link,
-body .custom-note-theme.custom-note-theme .internal-link,
-body .custom-note-theme.custom-note-theme .cm-link,
-body .custom-note-theme.custom-note-theme .cm-url,
-body .custom-note-theme.custom-note-theme .cm-hmd-internal-link,
-body .custom-note-theme.custom-note-theme .markdown-rendered a {
+body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) a,
+body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) .external-link,
+body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) .internal-link,
+body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) .cm-link,
+body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) .cm-url,
+body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) .cm-hmd-internal-link,
+body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) .markdown-rendered a {
     color: var(--note-link-color);
 }
 
@@ -343,12 +337,12 @@ body .custom-note-theme.pattern-checkerboard .cm-scroller .cm-content {
 /* Recolor transparent-background images (e.g. handwritten note PNGs)
    to match the pen color using an inline SVG feFlood+feComposite filter.
    Only opaque pixels (ink/text) are recolored; transparent areas stay clear. */
-body .custom-note-theme.custom-note-theme img {
+body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) img {
     filter: var(--img-recolor-filter);
     transition: filter 0.3s ease;
 }
 
-body .custom-note-theme.custom-note-theme img[data-original-mode="true"] {
+body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) img[data-original-mode="true"] {
     filter: none;
 }
 
