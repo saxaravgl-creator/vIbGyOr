@@ -1,10 +1,9 @@
 import {Plugin, TFile, Notice, MarkdownView, setIcon} from 'obsidian';
-import {DEFAULT_SETTINGS, VibgyorSettings, VibgyorSettingTab} from "./settings";
+import {DEFAULT_SETTINGS, VibgyorSettings, VibgyorSettingTab, isBackgroundCatalogEntry} from "./settings";
 import {ThemeModal} from "./ThemeModal";
 import {PaletteBrowserModal} from "./PaletteBrowserModal";
 import {ReleaseNotesModal} from "./ReleaseNotesModal";
 import {applyNoteCssBridge, clearNoteCssBridge} from "./noteCssBridge";
-import {isBackgroundCatalogEntry} from "./settings";
 
 export default class VibgyorPlugin extends Plugin {
 	settings: VibgyorSettings;
