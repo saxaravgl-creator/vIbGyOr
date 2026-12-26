@@ -1,7 +1,7 @@
 /*
-VIBGYOR / Universal Notes Design — v0.1.0
+VIBGYOR / Universal Notes Design — v0.3.0
 Single Obsidian CSS snippet: semantic components + selectable geometry.
-Palette values are supplied per note by a future/compatible note-palette bridge.
+Colors use note-level tokens when supplied; neutral fallbacks keep the library usable without a palette provider.
 This file intentionally does NOT recolor the Obsidian workspace or force a Light/Dark palette.
 
 Enable with: Settings → Appearance → CSS snippets.
@@ -22,7 +22,7 @@ cssclasses:
   --note-text: var(--text-normal);
   --note-muted: var(--text-muted);
   --note-accent: var(--interactive-accent);
-  --note-accent-soft: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+  --note-accent-soft: rgba(128, 128, 128, 0.14);
   --note-surface: var(--background-secondary);
   --note-surface-alt: var(--background-secondary-alt, var(--background-secondary));
   --note-border: var(--background-modifier-border);
@@ -82,7 +82,7 @@ cssclasses:
 .markdown-preview-view.note-design del { opacity: 0.78; }
 .markdown-preview-view.note-design mark {
   color: var(--note-highlight-text, inherit);
-  background: var(--note-highlight-bg, color-mix(in srgb, var(--note-accent, #d6a84b) 28%, transparent));
+  background: var(--note-highlight-bg, rgba(128, 128, 128, 0.25));
   border-radius: 0.2em;
   padding-inline: 0.12em;
 }
@@ -94,9 +94,15 @@ cssclasses:
   text-decoration-thickness: 0.08em;
   text-underline-offset: 0.16em;
 }
+ .markdown-preview-view.note-design a:visited {
+  color: var(--note-link-visited, var(--note-link, var(--note-accent, var(--link-color))));
+}
 .markdown-preview-view.note-design a:hover {
   color: var(--note-link-hover, var(--note-link, var(--link-color)));
   text-decoration-thickness: 0.12em;
+}
+.markdown-preview-view.note-design a:active {
+  color: var(--note-link-active, var(--note-link-hover, var(--note-link, var(--link-color))));
 }
 .markdown-preview-view.note-design a:focus-visible {
   outline: 2px solid var(--note-accent, var(--interactive-accent));
@@ -137,7 +143,7 @@ cssclasses:
 }
 .markdown-preview-view.note-design .nd-badge--accent {
   border-color: var(--note-accent, var(--interactive-accent));
-  background: var(--note-accent-soft, color-mix(in srgb, var(--note-accent, var(--interactive-accent)) 14%, transparent));
+  background: var(--note-accent-soft, rgba(128, 128, 128, 0.14));
 }
 .markdown-preview-view.note-design .nd-muted {
   color: var(--note-muted, var(--text-muted));
@@ -155,7 +161,7 @@ cssclasses:
   text-decoration-thickness: 0.09em;
 }
 .markdown-preview-view.note-design .nd-marker {
-  background: var(--note-highlight-bg, color-mix(in srgb, var(--note-accent, #d6a84b) 24%, transparent));
+  background: var(--note-highlight-bg, rgba(128, 128, 128, 0.22));
   color: var(--note-highlight-text, inherit);
   padding: 0.05em 0.2em;
   border-radius: 0.2em;
@@ -388,7 +394,7 @@ cssclasses:
   --callout-radius: var(--nd-radius-lg);
   --callout-padding: var(--nd-space-5);
   border-inline-start-width: 1px;
-  box-shadow: 0 2px 12px color-mix(in srgb, var(--note-text, var(--text-normal)) 8%, transparent);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 .markdown-preview-view.note-design .callout[data-callout="panel"] {
   --callout-radius: var(--nd-radius-sm);
@@ -649,24 +655,24 @@ cssclasses:
   letter-spacing: 0.035em;
   text-transform: uppercase;
 }
-.markdown-preview-view.note-design .nd-badge--success { border-color: var(--note-role-success-border, #4d9676); }
-.markdown-preview-view.note-design .nd-badge--warning { border-color: var(--note-role-warning-border, #b58b42); }
-.markdown-preview-view.note-design .nd-badge--danger { border-color: var(--note-role-danger-border, #b65b68); }
-.markdown-preview-view.note-design .nd-badge--info { border-color: var(--note-role-info-border, #5285a3); }
+.markdown-preview-view.note-design .nd-badge--success { border-color: var(--note-role-success-border, var(--note-accent, currentColor)); }
+.markdown-preview-view.note-design .nd-badge--warning { border-color: var(--note-role-warning-border, var(--note-accent, currentColor)); }
+.markdown-preview-view.note-design .nd-badge--danger { border-color: var(--note-role-danger-border, var(--note-accent, currentColor)); }
+.markdown-preview-view.note-design .nd-badge--info { border-color: var(--note-role-info-border, var(--note-accent, currentColor)); }
 .markdown-preview-view.note-design .nd-highlight {
   padding: 0.04em 0.18em;
   border-radius: 0.18em;
-  background: var(--note-highlight-bg, color-mix(in srgb, var(--note-accent, #d6a84b) 25%, transparent));
+  background: var(--note-highlight-bg, rgba(128, 128, 128, 0.24));
   color: var(--note-highlight-text, inherit);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 .markdown-preview-view.note-design .nd-highlight--soft {
-  background: var(--note-accent-soft, color-mix(in srgb, var(--note-accent, #d6a84b) 14%, transparent));
+  background: var(--note-accent-soft, rgba(128, 128, 128, 0.14));
 }
 .markdown-preview-view.note-design .nd-highlight--underline {
   background: transparent;
-  box-shadow: inset 0 -0.42em 0 var(--note-highlight-bg, color-mix(in srgb, var(--note-accent, #d6a84b) 28%, transparent));
+  box-shadow: inset 0 -0.42em 0 var(--note-highlight-bg, rgba(128, 128, 128, 0.25));
 }
 .markdown-preview-view.note-design .nd-underline--double { text-decoration-style: double; }
 .markdown-preview-view.note-design .nd-underline--dashed { text-decoration-style: dashed; }
@@ -697,7 +703,7 @@ cssclasses:
   cursor: help;
   transition: filter 140ms ease;
 }
-.markdown-preview-view.note-design .nd-blur:is(:hover, :focus, :focus-visible) {
+.markdown-preview-view.note-design .nd-blur:is(:hover, :focus, :focus-visible, :focus-within) {
   filter: none;
 }
 .markdown-preview-view.note-design .nd-blur:focus-visible {
@@ -724,13 +730,13 @@ cssclasses:
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
-.markdown-preview-view.note-design .nd-role--info { color: var(--note-role-info-title, #5b91ad); }
-.markdown-preview-view.note-design .nd-role--success { color: var(--note-role-success-title, #4c9675); }
-.markdown-preview-view.note-design .nd-role--warning { color: var(--note-role-warning-title, #a77a2d); }
-.markdown-preview-view.note-design .nd-role--danger { color: var(--note-role-danger-title, #b35a67); }
-.markdown-preview-view.note-design .nd-role--important { color: var(--note-role-important-title, #8b70ad); }
-.markdown-preview-view.note-design .nd-role--question { color: var(--note-role-question-title, #8a75ad); }
-.markdown-preview-view.note-design .nd-role--answer { color: var(--note-role-answer-title, #4b8d7e); }
+.markdown-preview-view.note-design .nd-role--info { color: var(--note-role-info-title, var(--note-accent, currentColor)); }
+.markdown-preview-view.note-design .nd-role--success { color: var(--note-role-success-title, var(--note-accent, currentColor)); }
+.markdown-preview-view.note-design .nd-role--warning { color: var(--note-role-warning-title, var(--note-accent, currentColor)); }
+.markdown-preview-view.note-design .nd-role--danger { color: var(--note-role-danger-title, var(--note-accent, currentColor)); }
+.markdown-preview-view.note-design .nd-role--important { color: var(--note-role-important-title, var(--note-accent, currentColor)); }
+.markdown-preview-view.note-design .nd-role--question { color: var(--note-role-question-title, var(--note-accent, currentColor)); }
+.markdown-preview-view.note-design .nd-role--answer { color: var(--note-role-answer-title, var(--note-accent, currentColor)); }
 .markdown-preview-view.note-design .nd-role--source { color: var(--note-role-source-title, var(--note-muted, var(--text-muted))); }
 .markdown-preview-view.note-design details {
   margin-block: 0.9em;
@@ -758,7 +764,11 @@ cssclasses:
   cursor: help;
   transition: filter 140ms ease;
 }
-.markdown-preview-view.note-design .nd-spoiler:is(:hover, :focus, :focus-visible) { filter: none; }
+.markdown-preview-view.note-design .nd-spoiler:is(:hover, :focus, :focus-visible, :focus-within) { filter: none; }
+.markdown-preview-view.note-design .nd-spoiler:focus-visible {
+  outline: 2px solid var(--note-accent, currentColor);
+  outline-offset: 3px;
+}
 
 /* ==========================================================================
    11. Callout geometry library — semantic role stays independent of shape
