@@ -2,7 +2,7 @@ import {App, Modal, Notice, Setting} from "obsidian";
 import VibgyorPlugin from "./main";
 import {ThemeEntry} from "./settings";
 
-const HEX_COLOR = /^#(?:[\\da-f]{3}|[\\da-f]{6})$/i;
+const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
 
 function getPreviewTextColor(background: string): string {
     const hex = HEX_COLOR.test(background) ? background.slice(1) : "f4f1e8";
@@ -258,8 +258,9 @@ export class PaletteBrowserModal extends Modal {
     }
 
     private async deleteCategory(categoryId: string, categoryName: string): Promise<void> {
+        const backgroundCount = this.plugin.settings.themes.filter(theme => theme.category === categoryId).length;
         const confirmed = await this.confirmDeletion(
-            `Удалить категорию «${categoryName}» и все её шаблоны из каталога? Уже оформленные заметки не изменятся.`
+            `Удалить категорию «${categoryName}» и ${backgroundCount} фонов из каталога? Уже оформленные заметки не изменятся.`
         );
         if (!confirmed) return;
         const removedIds = new Set(
@@ -294,6 +295,12 @@ export class PaletteBrowserModal extends Modal {
 
     private async addPalette(categoryId: string): Promise<void> {
         new BackgroundEditorModal(this.app, async (name, color) => {
+            if (this.plugin.settings.themes.some(theme =>
+                theme.category === categoryId && theme.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase()
+            )) {
+                new Notice("Фон с таким названием уже есть в этой категории.");
+                return;
+            }
             const theme: ThemeEntry = {
                 id: this.createId(name),
                 name,
