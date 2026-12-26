@@ -205,15 +205,6 @@ body .custom-note-theme.pattern-checkerboard .cm-scroller {
     background-attachment: local;
 }
 
-/* Readable text overlay for checkerboard */
-body .custom-note-theme.pattern-checkerboard .markdown-reading-view .markdown-preview-sizer,
-body .custom-note-theme.pattern-checkerboard .cm-scroller .cm-content {
-    background: rgba(11, 0, 0, 0.75);
-    border-radius: 0;
-    padding-left: 24px;
-    padding-right: 24px;
-}
-
 /* ══════════════════════════════════════════
    Settings Page — Category Layout
    ══════════════════════════════════════════ */
@@ -564,3 +555,18 @@ body .metadata-property[data-property-key="pattern-scale"] {
         width: 94vw;
     }
 }
+
+
+/* Pattern previews use the same pattern identifiers as note rendering. */
+.vibgyor-palette-preview.pattern-lined { background-image: linear-gradient(transparent calc(100% - 1px), color-mix(in srgb, var(--note-pattern-color) 35%, transparent) 1px); background-size: 100% 14px; }
+.vibgyor-palette-preview.pattern-dotted { background-image: radial-gradient(color-mix(in srgb, var(--note-pattern-color) 45%, transparent) 1px, transparent 1px); background-size: 14px 14px; }
+.vibgyor-palette-preview.pattern-grid, .vibgyor-palette-preview.pattern-blueprint { background-image: linear-gradient(color-mix(in srgb, var(--note-pattern-color) 25%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--note-pattern-color) 25%, transparent) 1px, transparent 1px); background-size: 14px 14px; }
+.vibgyor-palette-preview.pattern-cornell { background-image: linear-gradient(transparent calc(100% - 1px), color-mix(in srgb, var(--note-pattern-color) 35%, transparent) 1px), linear-gradient(90deg, transparent 22px, color-mix(in srgb, var(--note-pattern-color) 55%, transparent) 23px, transparent 24px); background-size: 100% 14px, 100% 100%; }
+.vibgyor-palette-preview.pattern-woven { background-image: repeating-linear-gradient(45deg, transparent 0 8px, color-mix(in srgb, var(--note-pattern-color) 18%, transparent) 8px 9px), repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in srgb, var(--note-pattern-color) 18%, transparent) 8px 9px); background-size: 16px 16px; }
+.vibgyor-palette-preview.pattern-hexagonal { background-image: linear-gradient(30deg, color-mix(in srgb, var(--note-pattern-color) 20%, transparent) 1px, transparent 1px), linear-gradient(150deg, color-mix(in srgb, var(--note-pattern-color) 20%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--note-pattern-color) 20%, transparent) 1px, transparent 1px); background-size: 20px 34px; }
+.vibgyor-palette-preview.pattern-checkerboard { background-image: conic-gradient(from 90deg, color-mix(in srgb, var(--note-pattern-color) 16%, transparent) 90deg, transparent 90deg 180deg, color-mix(in srgb, var(--note-pattern-color) 16%, transparent) 180deg 270deg, transparent 270deg); background-size: 18px 18px; }
+.vibgyor-palette-preview.pattern-cosmos { background-image: radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--note-pattern-color) 40%, transparent) 1px, transparent 2px), radial-gradient(circle at 75% 35%, color-mix(in srgb, var(--note-pattern-color) 35%, transparent) 2px, transparent 3px), radial-gradient(circle at 50% 80%, color-mix(in srgb, var(--note-pattern-color) 45%, transparent) 1px, transparent 2px); background-size: 70px 60px; }
+.vibgyor-palette-preview.pattern-stars { background-image: radial-gradient(circle, color-mix(in srgb, var(--note-pattern-color) 38%, transparent) 1px, transparent 2px), radial-gradient(circle, color-mix(in srgb, var(--note-pattern-color) 32%, transparent) 2px, transparent 3px); background-size: 17px 19px, 31px 29px; }
+.vibgyor-palette-preview.pattern-waves { background-image: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 7px, color-mix(in srgb, var(--note-pattern-color) 20%, transparent) 8px 9px, transparent 10px 15px); background-size: 60px 30px; }
+.vibgyor-palette-preview.pattern-maze { background-image: repeating-linear-gradient(0deg, transparent 0 10px, color-mix(in srgb, var(--note-pattern-color) 18%, transparent) 10px 12px), repeating-linear-gradient(90deg, transparent 0 10px, color-mix(in srgb, var(--note-pattern-color) 18%, transparent) 10px 12px); background-size: 22px 22px; }
+.vibgyor-palette-preview.pattern-circuit { background-image: linear-gradient(90deg, transparent 46%, color-mix(in srgb, var(--note-pattern-color) 22%, transparent) 47% 49%, transparent 50%), linear-gradient(0deg, transparent 46%, color-mix(in srgb, var(--note-pattern-color) 22%, transparent) 47% 49%, transparent 50%), radial-gradient(circle, var(--note-pattern-color) 1px, transparent 2px); background-size: 30px 30px, 30px 30px, 30px 30px; }
