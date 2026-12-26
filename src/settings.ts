@@ -35,7 +35,6 @@ export interface VibgyorSettings {
     originalImages: string[];
     lastSeenVersion: string;
     showReleaseNotes: boolean;
-    noteCssBridgeEnabled: boolean;
 }
 
 export const DEFAULT_SETTINGS: VibgyorSettings = {
@@ -50,7 +49,6 @@ export const DEFAULT_SETTINGS: VibgyorSettings = {
     originalImages: [],
     lastSeenVersion: '',
     showReleaseNotes: true,
-    noteCssBridgeEnabled: false,
     themes: [
         { id: "default-dark", name: "Dark Mode Preset", category: "custom", pageColor: "#202020", linkColor: "#5588ff", accentColor: "#ff9900", penColor: "#ffffff", isPreset: true },
         { id: "default-light", name: "Light Mode Preset", category: "custom", pageColor: "#ffffff", linkColor: "#4f46e5", accentColor: "#ff9900", penColor: "#000000", isPreset: true },
@@ -92,17 +90,6 @@ export class VibgyorSettingTab extends PluginSettingTab {
                     await this.plugin.saveSettings();
                 }));
 
-
-        new Setting(containerEl)
-            .setName('Individual note CSS bridge')
-            .setDesc('Apply validated colors from the vibgyor_note YAML block using the shared CSS snippet.')
-            .addToggle(toggle => toggle
-                .setValue(this.plugin.settings.noteCssBridgeEnabled)
-                .onChange(async (value) => {
-                    this.plugin.settings.noteCssBridgeEnabled = value;
-                    await this.plugin.saveSettings();
-                    this.plugin.refreshNoteCssBridge();
-                }));
 
         // ── Custom palettes section ──
         new Setting(containerEl)
