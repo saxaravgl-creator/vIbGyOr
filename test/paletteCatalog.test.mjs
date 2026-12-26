@@ -43,7 +43,6 @@ function createState() {
 test("deleting a category removes its entries from the catalog and records tombstones", () => {
     const state = createState();
     const removedCount = catalog.removeCategoryFromCatalog(state, "old-category");
-
     assert.equal(removedCount, 2);
     assert.deepEqual(state.themes, []);
     assert.deepEqual(state.themeCategories, []);
@@ -54,28 +53,19 @@ test("deleting a category removes its entries from the catalog and records tombs
 test("deleting a category archives legacy themes but not background-only entries", () => {
     const state = createState();
     catalog.removeCategoryFromCatalog(state, "old-category");
-
     assert.deepEqual(state.archivedThemes.map(theme => theme.id), ["legacy-theme"]);
 });
 
 test("a note can still resolve a deleted legacy theme by its old ID", () => {
     const state = createState();
     catalog.removeCategoryFromCatalog(state, "old-category");
-
-    assert.equal(
-        catalog.findThemeForNote(state.themes, state.archivedThemes, "legacy-theme")?.name,
-        "Old theme"
-    );
+    assert.equal(catalog.findThemeForNote(state.themes, state.archivedThemes, "legacy-theme")?.name, "Old theme");
 });
 
 test("a note can still resolve a deleted legacy theme by its old name", () => {
     const state = createState();
     catalog.removeCategoryFromCatalog(state, "old-category");
-
-    assert.equal(
-        catalog.findThemeForNote(state.themes, state.archivedThemes, undefined, "Old theme")?.id,
-        "legacy-theme"
-    );
+    assert.equal(catalog.findThemeForNote(state.themes, state.archivedThemes, undefined, "Old theme")?.id, "legacy-theme");
 });
 
 test("deleting a single legacy theme also preserves its note reference", () => {
@@ -83,4 +73,76 @@ test("deleting a single legacy theme also preserves its note reference", () => {
     assert.equal(catalog.removeThemeFromCatalog(state, "legacy-theme"), true);
     assert.equal(state.archivedThemes[0]?.id, "legacy-theme");
     assert.equal(catalog.findThemeForNote(state.themes, state.archivedThemes, "legacy-theme")?.name, "Old theme");
+});
+
+test("older background entries are recognized only by the complete legacy signature", () => {
+    const oldBackground = {
+        id: "paper-abc123", name: "Paper", category: "paper",
+        pageColor: "#f4ecd8", linkColor: "#315f9b",
+        accentColor: "#b46a35", penColor: "#292b30"
+    };
+    assert.equal(catalog.isBackgroundCatalogEntry(oldBackground), true);
+    assert.equal(catalog.isBackgroundCatalogEntry({...oldBackground, penColor: "#222222"}), false);
+    assert.equal(catalog.isBackgroundCatalogEntry({...oldBackground, accentColor: "#b46a35 "}), false);
+    assert.equal(catalog.isBackgroundCatalogEntry({...oldBackground, id: "paper"}), false);
+    assert.equal(catalog.isBackgroundCatalogEntry({...oldBackground, isBackgroundOnly: true, penColor: "#222222"}), true);
+});
+
+test("new IDs avoid active, archived and tombstoned IDs", () => {
+    const state = createState();
+    state.removedThemeIds.push("paper-abc123");
+    state.archivedThemes.push({id: "paper-abc124", name: "Archived", category: "old"});
+    state.removedCategoryIds.push("paper-abc125");
+    state.themeCategories.push({id: "paper-abc126", name: "Reserved"});
+    const id = catalog.createUniqueCatalogId("Paper", state, parseInt("abc123", 36));
+    assert.equal(id, "paper-abc127");
+});
+
+test("failed save rolls back a category creation", async () => {
+    const state = createState();
+    const before = structuredClone(state);
+    const saved = await catalog.persistCatalogMutation(state, () => {
+        state.themeCategories.push({id: "new-category", name: "New"});
+    }, async () => { throw new Error("disk full"); });
+    assert.equal(saved, false);
+    assert.deepEqual(state, before);
+});
+
+test("failed save rolls back adding a background", async () => {
+    const state = createState();
+    const before = structuredClone(state);
+    const saved = await catalog.persistCatalogMutation(state, () => {
+        state.themes.push({id: "new-bg", name: "New", category: "old-category", pageColor: "#ffffff"});
+    }, async () => { throw new Error("disk full"); });
+    assert.equal(saved, false);
+    assert.deepEqual(state, before);
+});
+
+test("failed save rolls back deleting a background", async () => {
+    const state = createState();
+    const before = structuredClone(state);
+    const saved = await catalog.persistCatalogMutation(state, () => {
+        catalog.removeThemeFromCatalog(state, "legacy-theme");
+    }, async () => { throw new Error("disk full"); });
+    assert.equal(saved, false);
+    assert.deepEqual(state, before);
+});
+
+test("failed save rolls back deleting a category", async () => {
+    const state = createState();
+    const before = structuredClone(state);
+    const saved = await catalog.persistCatalogMutation(state, () => {
+        catalog.removeCategoryFromCatalog(state, "old-category");
+    }, async () => { throw new Error("disk full"); });
+    assert.equal(saved, false);
+    assert.deepEqual(state, before);
+});
+
+test("successful save keeps the catalog mutation", async () => {
+    const state = createState();
+    const saved = await catalog.persistCatalogMutation(state, () => {
+        state.themeCategories.push({id: "new-category", name: "New"});
+    }, async () => {});
+    assert.equal(saved, true);
+    assert.equal(state.themeCategories.some(item => item.id === "new-category"), true);
 });
