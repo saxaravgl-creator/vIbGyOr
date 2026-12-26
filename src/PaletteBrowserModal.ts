@@ -1,6 +1,7 @@
 import {App, Modal, Notice, Setting} from "obsidian";
 import VibgyorPlugin from "./main";
-import {ThemeEntry, isBackgroundCatalogEntry} from "./settings";
+import {ThemeEntry} from "./settings";
+import {removeCategoryFromCatalog, removeThemeFromCatalog} from "./paletteCatalog";
 
 const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
 
@@ -20,9 +21,9 @@ function getPreviewTextColor(background: string): string {
 class BackgroundEditorModal extends Modal {
     private name = "";
     private color = "#f4f1e8";
-    private onSave: (name: string, color: string) => Promise<void>;
+    private onSave: (name: string, color: string) => Promise<boolean>;
 
-    constructor(app: App, onSave: (name: string, color: string) => Promise<void>) {
+    constructor(app: App, onSave: (name: string, color: string) => Promise<boolean>) {
         super(app);
         this.onSave = onSave;
     }
@@ -55,8 +56,7 @@ class BackgroundEditorModal extends Modal {
                         new Notice("Укажите корректный шестнадцатеричный цвет.");
                         return;
                     }
-                    await this.onSave(this.name, this.color);
-                    this.close();
+                    if (await this.onSave(this.name, this.color)) this.close();
                 }));
     }
 
@@ -177,6 +177,36 @@ export class PaletteBrowserModal extends Modal {
                 .onClick(async () => this.addPalette(category.id)));
     }
 
+    private snapshotCatalogSettings() {
+        return {
+            themes: [...this.plugin.settings.themes],
+            archivedThemes: [...(this.plugin.settings.archivedThemes || [])],
+            themeCategories: [...this.plugin.settings.themeCategories],
+            removedThemeIds: [...this.plugin.settings.removedThemeIds],
+            removedCategoryIds: [...this.plugin.settings.removedCategoryIds]
+        };
+    }
+
+    private async persistCatalogChanges(
+        snapshot: ReturnType<PaletteBrowserModal["snapshotCatalogSettings"]>,
+        successMessage: string
+    ): Promise<boolean> {
+        try {
+            await this.plugin.saveSettings();
+            new Notice(successMessage);
+            return true;
+        } catch (error) {
+            this.plugin.settings.themes = snapshot.themes;
+            this.plugin.settings.archivedThemes = snapshot.archivedThemes;
+            this.plugin.settings.themeCategories = snapshot.themeCategories;
+            this.plugin.settings.removedThemeIds = snapshot.removedThemeIds;
+            this.plugin.settings.removedCategoryIds = snapshot.removedCategoryIds;
+            const reason = error instanceof Error ? ` ${error.message}` : "";
+            new Notice(`Не удалось сохранить изменения.${reason} Изменения отменены; попробуйте ещё раз.`);
+            return false;
+        }
+    }
+
     private renderCategories(container: HTMLElement): void {
         const list = container.createDiv({cls: "vibgyor-category-list"});
         this.plugin.settings.themeCategories.forEach(category => {
@@ -220,11 +250,14 @@ export class PaletteBrowserModal extends Modal {
                         new Notice("Категория с таким названием уже существует.");
                         return;
                     }
+                    const snapshot = this.snapshotCatalogSettings();
                     const id = this.createId(name);
                     this.plugin.settings.themeCategories.push({id, name});
-                    await this.plugin.saveSettings();
+                    if (!(await this.persistCatalogChanges(snapshot, "Категория создана."))) {
+                        this.render();
+                        return;
+                    }
                     this.newCategoryName = "";
-                    new Notice("Категория создана.");
                     this.render();
                 }));
     }
@@ -265,40 +298,24 @@ export class PaletteBrowserModal extends Modal {
             `Удалить категорию «${categoryName}» и ${backgroundCount} фонов из каталога? Уже оформленные заметки не изменятся.`
         );
         if (!confirmed) return;
-        const removedIds = new Set(
-            this.plugin.settings.themes
-                .filter(theme => theme.category === categoryId)
-                .map(theme => theme.id)
-        );
-        const removedThemes = this.plugin.settings.themes.filter(theme => removedIds.has(theme.id));
-        this.plugin.settings.archivedThemes = [...(this.plugin.settings.archivedThemes || []),
-            ...removedThemes.filter(theme => !isBackgroundCatalogEntry(theme) && !this.plugin.settings.archivedThemes.some(item => item.id === theme.id))
-        ];
-        this.plugin.settings.themes = this.plugin.settings.themes.filter(theme => !removedIds.has(theme.id));
-        this.plugin.settings.removedThemeIds = [...new Set([
-            ...this.plugin.settings.removedThemeIds,
-            ...removedIds
-        ])];
-        this.plugin.settings.themeCategories = this.plugin.settings.themeCategories.filter(item => item.id !== categoryId);
-        this.plugin.settings.removedCategoryIds = [...new Set([
-            ...this.plugin.settings.removedCategoryIds,
-            categoryId
-        ])];
-        await this.plugin.saveSettings();
-        new Notice("Категория удалена.");
+        const snapshot = this.snapshotCatalogSettings();
+        removeCategoryFromCatalog(this.plugin.settings, categoryId);
+        if (!(await this.persistCatalogChanges(snapshot, "Категория удалена."))) {
+            this.render();
+            return;
+        }
         this.render();
     }
 
     private async deletePalette(theme: ThemeEntry): Promise<void> {
         const confirmed = await this.confirmDeletion(`Удалить фон «${theme.name}» из каталога?`);
         if (!confirmed) return;
-        if (!isBackgroundCatalogEntry(theme) && !(this.plugin.settings.archivedThemes || []).some(item => item.id === theme.id)) {
-            this.plugin.settings.archivedThemes = [...(this.plugin.settings.archivedThemes || []), theme];
+        const snapshot = this.snapshotCatalogSettings();
+        if (!removeThemeFromCatalog(this.plugin.settings, theme.id)) return;
+        if (!(await this.persistCatalogChanges(snapshot, "Фон удалён из каталога."))) {
+            this.render();
+            return;
         }
-        this.plugin.settings.themes = this.plugin.settings.themes.filter(item => item.id !== theme.id);
-        this.plugin.settings.removedThemeIds = [...new Set([...this.plugin.settings.removedThemeIds, theme.id])];
-        await this.plugin.saveSettings();
-        new Notice("Шаблон удалён.");
         this.render();
     }
 
@@ -308,8 +325,9 @@ export class PaletteBrowserModal extends Modal {
                 theme.category === categoryId && theme.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase()
             )) {
                 new Notice("Фон с таким названием уже есть в этой категории.");
-                return;
+                return false;
             }
+            const snapshot = this.snapshotCatalogSettings();
             const theme: ThemeEntry = {
                 id: this.createId(name),
                 name,
@@ -324,9 +342,9 @@ export class PaletteBrowserModal extends Modal {
                 isBackgroundOnly: true
             };
             this.plugin.settings.themes.push(theme);
-            await this.plugin.saveSettings();
-            new Notice("Фон добавлен.");
+            if (!(await this.persistCatalogChanges(snapshot, "Фон добавлен."))) return false;
             this.render();
+            return true;
         }).open();
     }
 
@@ -337,12 +355,18 @@ export class PaletteBrowserModal extends Modal {
             return;
         }
 
-        await this.app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
-            // The new catalog owns only the page background. Preserve all legacy
-            // properties and pattern settings already present on the note.
-            frontmatter["page-color"] = theme.pageColor;
-            frontmatter["vibgyor-background-only"] = true;
-        });
+        try {
+            await this.app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
+                // The new catalog owns only the page background. Preserve all legacy
+                // properties and pattern settings already present on the note.
+                frontmatter["page-color"] = theme.pageColor;
+                frontmatter["vibgyor-background-only"] = true;
+            });
+        } catch (error) {
+            const reason = error instanceof Error ? ` ${error.message}` : "";
+            new Notice(`Не удалось применить фон.${reason} Проверьте доступ к заметке и повторите попытку.`);
+            return;
+        }
 
         this.plugin.applyThemeToLeaf(file);
         new Notice(`Фон «${theme.name}» применён к заметке.`);
