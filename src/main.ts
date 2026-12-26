@@ -4,7 +4,7 @@ import {ThemeModal} from "./ThemeModal";
 import {PaletteBrowserModal} from "./PaletteBrowserModal";
 import {ReleaseNotesModal} from "./ReleaseNotesModal";
 import {applyNoteCssBridge, clearNoteCssBridge} from "./noteCssBridge";
-import {findThemeForNote} from "./paletteCatalog";
+import {findThemeForNote, normalizePaletteCatalogSettings} from "./paletteCatalog";
 
 export default class VibgyorPlugin extends Plugin {
 	settings: VibgyorSettings;
@@ -295,7 +295,6 @@ export default class VibgyorPlugin extends Plugin {
 					}
 
 					if (pg) {
-						const backgroundOnly = frontmatter['vibgyor-background-only'] === true;
 						view.containerEl.style.setProperty('--note-page-color', pg);
 						view.containerEl.style.setProperty('--note-pattern-scale', patScale.toString());
 						if (backgroundOnly) {
@@ -468,36 +467,10 @@ export default class VibgyorPlugin extends Plugin {
 	async loadSettings() {
 		const loadedData = await this.loadData() as Partial<VibgyorSettings> | null;
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, loadedData) as VibgyorSettings;
-
-		// Keep built-in palettes in canonical order, while honoring removals made in the palette browser.
-		const removedThemeIds = new Set(this.settings.removedThemeIds || []);
-		const loadedThemes = Array.isArray(loadedData?.themes) ? loadedData.themes : [];
-		const customThemes = loadedThemes.filter(theme =>
-			!theme.isPreset &&
-			!removedThemeIds.has(theme.id)
+		Object.assign(
+			this.settings,
+			normalizePaletteCatalogSettings(loadedData, DEFAULT_SETTINGS)
 		);
-		this.settings.themes = [
-			...DEFAULT_SETTINGS.themes.filter(theme => !removedThemeIds.has(theme.id)),
-			...customThemes
-		];
-
-		// Categories are data-driven so new categories can be added without code changes.
-		const removedCategoryIds = new Set(this.settings.removedCategoryIds || []);
-		const loadedCategories = Array.isArray(loadedData?.themeCategories) ? loadedData.themeCategories : [];
-		const categoryMap = new Map<string, {id: string; name: string}>();
-		[...DEFAULT_SETTINGS.themeCategories, ...loadedCategories].forEach(category => {
-			if (category && category.id && category.name && !removedCategoryIds.has(category.id)) {
-				categoryMap.set(category.id, category);
-			}
-		});
-		this.settings.themes.forEach(theme => {
-			if (!categoryMap.has(theme.category) && !removedCategoryIds.has(theme.category)) {
-				categoryMap.set(theme.category, {id: theme.category, name: theme.category});
-			}
-		});
-		this.settings.themeCategories = [...categoryMap.values()];
-		this.settings.removedThemeIds = [...removedThemeIds];
-		this.settings.removedCategoryIds = [...removedCategoryIds];
 	}
 	async saveSettings() {
 		await this.saveData(this.settings);
