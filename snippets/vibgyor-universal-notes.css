@@ -34,6 +34,7 @@ cssclasses:
   --note-link: var(--note-design-link, var(--link-color, var(--note-accent, inherit)));
   --note-link-hover: var(--note-design-link-hover, var(--link-color-hover, var(--note-link, inherit)));
   --note-quote-text: var(--note-design-quote-text, var(--note-muted, inherit));
+  --note-quote-border: var(--note-design-quote-border, var(--note-accent, currentColor));
 
   --nd-space-1: 0.25rem;
   --nd-space-2: 0.5rem;
