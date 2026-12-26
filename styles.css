@@ -6,6 +6,9 @@ body .vibgyor-background-only {
     --background-primary: var(--note-page-color);
     --background-primary-alt: var(--note-page-color);
     --background-secondary: var(--note-page-color);
+    --note-pen-color: var(--text-muted);
+    --note-pattern-color: var(--text-muted);
+    --note-accent-color: var(--text-muted);
 }
 body .vibgyor-background-only .markdown-reading-view,
 body .vibgyor-background-only .cm-scroller {
