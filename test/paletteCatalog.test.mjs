@@ -220,10 +220,29 @@ test("applying a background changes only the two background-owned properties", a
         "vibgyor_note": {colors: {text: "#abcdef"}}
     };
     const before = JSON.parse(JSON.stringify(frontmatter));
-    await catalog.writeBackgroundToNote(async mutate => mutate(frontmatter), "#abc");
+    await catalog.writeBackgroundToNote(async mutate => mutate(frontmatter), "#abc", "dotted");
     assert.equal(frontmatter["page-color"], "#abc");
     assert.equal(frontmatter["vibgyor-background-only"], true);
-    for (const [key, value] of Object.entries(before)) assert.deepEqual(frontmatter[key], value);
+    assert.equal(frontmatter["page-pattern"], "dotted");
+    for (const [key, value] of Object.entries(before)) {
+        if (key !== "page-pattern") assert.deepEqual(frontmatter[key], value);
+    }
+});
+
+test("applying a plain background removes the previously selected pattern", async () => {
+    const frontmatter = {"page-pattern": "grid", "other-property": "keep"};
+    await catalog.writeBackgroundToNote(async mutate => mutate(frontmatter), "#ffffff");
+    assert.equal("page-pattern" in frontmatter, false);
+    assert.equal(frontmatter["other-property"], "keep");
+});
+
+test("unsupported background patterns are rejected before frontmatter writes", async () => {
+    let called = false;
+    await assert.rejects(
+        catalog.writeBackgroundToNote(async mutate => { called = true; mutate({}); }, "#ffffff", "made-up"),
+        /Invalid background pattern/
+    );
+    assert.equal(called, false);
 });
 
 test("invalid background colors are rejected before frontmatter writes", async () => {
@@ -247,7 +266,11 @@ test("new background records contain no legacy palette color placeholders", () =
     assert.deepEqual(Object.keys(entry).sort(), ["category", "id", "isBackgroundOnly", "name", "pageColor"].sort());
     assert.equal(entry.isBackgroundOnly, true);
     assert.equal(entry.pageColor, "#f4ecd8");
+    const patterned = catalog.createBackgroundCatalogEntry("paper-abc124", "Dotted", "paper", "#f4ecd8", "dotted");
+    assert.equal(patterned.pagePattern, "dotted");
     assert.match(modalSource, /createBackgroundCatalogEntry/);
+    assert.match(modalSource, /addOption\("dotted", "Точки"\)/);
+    assert.match(modalSource, /theme\.pagePattern/);
     assert.doesNotMatch(modalSource, /linkColor:\s*"#315f9b"/);
     assert.doesNotMatch(modalSource, /accentColor:\s*"#b46a35"/);
     assert.doesNotMatch(modalSource, /penColor:\s*"#292b30"/);
