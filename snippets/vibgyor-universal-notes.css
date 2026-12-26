@@ -1157,8 +1157,8 @@ Implementation boundaries:
 - No Obsidian theme color variables are used as fallback palette values.
 - The snippet does not read YAML/frontmatter. Inline styles can color individual HTML elements,
   but do not automatically provide a note-wide palette for ordinary Markdown blocks.
-- Full note-wide, theme-independent AI color application requires a separately designed and tested
-  generic note-rendering adapter, outside VIBGYOR's background-only Bridge.
+- AI applies supported colors directly to note content; the snippet does not parse frontmatter
+  or provide a note-wide palette. No additional adapter is part of this design.
 */
 
 
