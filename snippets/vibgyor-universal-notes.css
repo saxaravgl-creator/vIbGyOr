@@ -18,6 +18,19 @@ cssclasses:
    ========================================================================== */
 
 .markdown-preview-view.note-design {
+  /* Fallbacks follow Obsidian only until a per-note palette bridge supplies values. */
+  --note-text: var(--text-normal);
+  --note-muted: var(--text-muted);
+  --note-accent: var(--interactive-accent);
+  --note-accent-soft: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+  --note-surface: var(--background-secondary);
+  --note-surface-alt: var(--background-secondary-alt, var(--background-secondary));
+  --note-border: var(--background-modifier-border);
+  --note-border-soft: var(--background-modifier-border);
+  --note-code-bg: var(--code-background, var(--background-secondary));
+  --note-code-text: var(--text-normal);
+  --note-space-placeholder: 0;
+
   --nd-space-1: 0.25rem;
   --nd-space-2: 0.5rem;
   --nd-space-3: 0.75rem;
