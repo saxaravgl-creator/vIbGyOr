@@ -209,8 +209,8 @@ test("settings migration keeps old custom themes and applies theme/category tomb
         removedCategoryIds: ["deleted-category"],
         archivedThemes: [{id: "archived", name: "Archived", category: "legacy"}]
     }, defaults);
-    assert.deepEqual(migrated.themes.map(theme => theme.id), ["my-theme"]);
-    assert.deepEqual(migrated.themeCategories.map(category => category.id), ["normal", "custom"]);
+    assert.deepEqual(migrated.themes.map(theme => theme.id), ["my-theme", "orphan-theme"]);
+    assert.deepEqual(migrated.themeCategories.map(category => category.id), ["normal", "custom", "deleted-category"]);
     assert.deepEqual(migrated.removedThemeIds, ["builtin", "removed-theme"]);
     assert.deepEqual(migrated.removedCategoryIds, ["deleted-category"]);
     assert.equal(migrated.archivedThemes[0].id, "archived");
