@@ -3,8 +3,7 @@ import {DEFAULT_SETTINGS, VibgyorSettings, VibgyorSettingTab} from "./settings";
 import {ThemeModal} from "./ThemeModal";
 import {PaletteBrowserModal} from "./PaletteBrowserModal";
 import {ReleaseNotesModal} from "./ReleaseNotesModal";
-import {applyNoteCssBridge, clearNoteCssBridge} from "./noteCssBridge";
-import {findThemeForNote, normalizePaletteCatalogSettings} from "./paletteCatalog";
+import {findThemeForNote, getPatternInkColor, normalizeHexColor, normalizePaletteCatalogSettings} from "./paletteCatalog";
 
 export default class VibgyorPlugin extends Plugin {
 	settings: VibgyorSettings;
@@ -80,11 +79,7 @@ export default class VibgyorPlugin extends Plugin {
 
 		// When a new file is opened, apply its theme
 		this.registerEvent(this.app.workspace.on('file-open', (file) => {
-			if (file) {
-				this.applyThemeToLeaf(file);
-			} else {
-				this.refreshNoteCssBridge();
-			}
+			if (file) this.applyThemeToLeaf(file);
 		}));
 
 		// When the frontmatter changes (user edits YAML properties), instantly refresh
@@ -96,7 +91,7 @@ export default class VibgyorPlugin extends Plugin {
 		this.app.workspace.onLayoutReady(() => {
 			const file = this.app.workspace.getActiveFile();
 			if (file) this.applyThemeToLeaf(file);
-			this.refreshNoteCssBridge();
+			
 		});
 
 		this.setupImageToggle();
@@ -116,7 +111,7 @@ export default class VibgyorPlugin extends Plugin {
 		this.app.workspace.iterateAllLeaves(leaf => {
 			if (!(leaf.view instanceof MarkdownView)) return;
 			const view = leaf.view;
-			clearNoteCssBridge(view);
+			
 			if (view.containerEl) {
 				view.containerEl.style.removeProperty('--note-page-color');
 				view.containerEl.style.removeProperty('--note-pen-color');
@@ -244,33 +239,26 @@ export default class VibgyorPlugin extends Plugin {
 				const view = leaf.view;
 				// Target specifically the container showing THIS file
 				if (view.file && view.file.path === file.path && view.containerEl) {
-					if (frontmatter['vibgyor-background-only'] === true) {
-						// New catalog notes must not inherit the legacy seven-color bridge.
-						// Keep the old YAML data intact so legacy notes can still use it if desired.
-						clearNoteCssBridge(view);
-					} else {
-						applyNoteCssBridge(view, frontmatter, this.settings.noteCssBridgeEnabled);
-					}
+					/* Background-only notes do not consume per-note color YAML. */
 					// Clean up potential old pattern classes
 					view.containerEl.classList.remove('pattern-lined', 'pattern-dotted', 'pattern-grid', 'pattern-cornell', 'pattern-blueprint', 'pattern-woven', 'pattern-hexagonal', 'pattern-cosmos', 'pattern-stars', 'pattern-waves', 'pattern-maze', 'pattern-circuit', 'pattern-checkerboard');
 
 					const backgroundOnly = frontmatter['vibgyor-background-only'] === true;
-					let pg = gs('page-color');
-					let pen = backgroundOnly ? undefined : gs('pen-color');
-					let lnk = backgroundOnly ? undefined : gs('link-color');
-					let acc = backgroundOnly ? undefined : gs('accent-color');
-					let pat = gs('page-pattern');
-					let gridCol = backgroundOnly ? undefined : gs('grid-color');
-					let patCol = backgroundOnly ? undefined : gs('pattern-color');
+					let pg = normalizeHexColor(gs('page-color'));
+                    let pen = backgroundOnly ? undefined : normalizeHexColor(gs('pen-color'));
+                    let lnk = backgroundOnly ? undefined : normalizeHexColor(gs('link-color'));
+                    let acc = backgroundOnly ? undefined : normalizeHexColor(gs('accent-color'));
+                    let pat = gs('page-pattern');
+                    let gridCol = backgroundOnly ? undefined : normalizeHexColor(gs('grid-color'));
+                    let patCol = backgroundOnly ? undefined : normalizeHexColor(gs('pattern-color'));
 
-					let patScaleVal = frontmatter['pattern-scale'];
-					let patScale = 1.0;
-					if (typeof patScaleVal === 'number') {
-						patScale = patScaleVal;
-					} else if (typeof patScaleVal === 'string') {
-						const parsed = parseFloat(patScaleVal);
-						if (!isNaN(parsed)) patScale = parsed;
-					}
+					const patScaleVal = frontmatter['pattern-scale'];
+                    const parsedPatScale = typeof patScaleVal === 'number'
+                        ? patScaleVal
+                        : typeof patScaleVal === 'string' ? Number(patScaleVal.trim()) : NaN;
+                    let patScale = Number.isFinite(parsedPatScale)
+                        ? Math.min(5, Math.max(0.1, parsedPatScale))
+                        : 1.0;
 
 					const themeId = gs('theme-id');
 					const themeName = gs('theme-name');
@@ -282,16 +270,17 @@ export default class VibgyorPlugin extends Plugin {
 							themeName
 						);
 						if (theme) {
-							pg = pg || theme.pageColor;
-							pen = pen || theme.penColor;
-							lnk = lnk || theme.linkColor;
-							acc = acc || theme.accentColor;
-							pat = pat || theme.pagePattern;
-							patCol = patCol || theme.patternColor;
-							gridCol = gridCol || theme.gridColor;
-							if (frontmatter['pattern-scale'] === undefined && theme.patternScale !== undefined) {
-								patScale = theme.patternScale;
-							}
+							pg = pg || normalizeHexColor(theme.pageColor);
+                            pen = pen || normalizeHexColor(theme.penColor);
+                            lnk = lnk || normalizeHexColor(theme.linkColor);
+                            acc = acc || normalizeHexColor(theme.accentColor);
+                            pat = pat || theme.pagePattern;
+                            patCol = patCol || normalizeHexColor(theme.patternColor);
+                            gridCol = gridCol || normalizeHexColor(theme.gridColor);
+							if (frontmatter['pattern-scale'] === undefined && theme.patternScale !== undefined &&
+                                Number.isFinite(theme.patternScale)) {
+                                patScale = Math.min(5, Math.max(0.1, theme.patternScale));
+                            }
 						}
 					}
 
@@ -302,7 +291,7 @@ export default class VibgyorPlugin extends Plugin {
 							// Keep the background fixed while leaving all note text/components
 							// under the control of the note content and the active Obsidian theme.
 							view.containerEl.classList.add('vibgyor-background-only');
-							view.containerEl.style.setProperty('--note-pattern-color', patCol || 'var(--text-muted)');
+							view.containerEl.style.setProperty('--note-pattern-color', getPatternInkColor(pg));
 							view.containerEl.style.removeProperty('--note-pen-color');
 							view.containerEl.style.removeProperty('--note-link-color');
 							view.containerEl.style.removeProperty('--note-accent-color');
@@ -329,14 +318,14 @@ export default class VibgyorPlugin extends Plugin {
 
 							// Dynamic SVG Injection for Cosmos
 							if (pattern === 'cosmos') {
-								const penColor = patCol || pen || '#ffffff';
+								const penColor = backgroundOnly ? getPatternInkColor(pg) : (patCol || pen || '#ffffff');
 								const penHex = penColor.replace('#', '%23');
 								const svgStr = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'><circle cx='20' cy='20' r='2' fill='${penHex}' fill-opacity='0.2'/><circle cx='80' cy='40' r='3' fill='${penHex}' fill-opacity='0.15'/><circle cx='50' cy='80' r='1.5' fill='${penHex}' fill-opacity='0.3'/><path d='M70 15 L72 10 L74 15 L79 17 L74 19 L72 24 L70 19 L65 17 Z' fill='${penHex}' fill-opacity='0.25'/><circle cx='10' cy='60' r='1.5' fill='${penHex}' fill-opacity='0.25'/></svg>`;
 								view.containerEl.style.setProperty('--dynamic-svg', `url("${svgStr}")`);
 							}
 							// Dynamic SVG Injection for Stars
 							else if (pattern === 'stars') {
-								const penColor = patCol || pen || '#ffffff';
+								const penColor = backgroundOnly ? getPatternInkColor(pg) : (patCol || pen || '#ffffff');
 								const c = penColor.replace('#', '%23');
 								// 4-pointed star path helper
 								const sp = (cx: number, cy: number, s: number, op: number) => {
@@ -366,7 +355,7 @@ export default class VibgyorPlugin extends Plugin {
 							}
 							// Dynamic SVG Injection for Zen Waves
 							else if (pattern === 'waves') {
-								const penColor = patCol || pen || '#ffffff';
+								const penColor = backgroundOnly ? getPatternInkColor(pg) : (patCol || pen || '#ffffff');
 								const c = penColor.replace('#', '%23');
 								const svgStr = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50' width='100' height='50'>` +
 									`<circle cx='50' cy='50' r='40' fill='none' stroke='${c}' stroke-width='2' stroke-opacity='0.15'/>` +
@@ -386,7 +375,7 @@ export default class VibgyorPlugin extends Plugin {
 							}
 							// Dynamic SVG Injection for Cyber Maze
 							else if (pattern === 'maze') {
-								const penColor = patCol || pen || '#ffffff';
+								const penColor = backgroundOnly ? getPatternInkColor(pg) : (patCol || pen || '#ffffff');
 								const c = penColor.replace('#', '%23');
 								const svgStr = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' width='200' height='200'>` +
 									`<path d='M0 20 L40 20 L40 60 L10 60 L10 100 L60 100 L60 40 L100 40 L100 0 M120 0 L120 60 L80 60 L80 120 L20 120 L20 160 L80 160 L80 200 M140 200 L140 140 L100 140 L100 80 L160 80 L160 120 L200 120 M200 160 L160 160 L160 200 M0 180 L40 180 L40 140 L0 140 M180 0 L180 40 L140 40 L140 60 L200 60' fill='none' stroke='${c}' stroke-width='12' stroke-linecap='square' stroke-linejoin='miter' stroke-opacity='0.15'/>` +
@@ -396,7 +385,7 @@ export default class VibgyorPlugin extends Plugin {
 							}
 							// Dynamic SVG Injection for Cyber Circuit
 							else if (pattern === 'circuit') {
-								const penColor = patCol || pen || '#ffffff';
+								const penColor = backgroundOnly ? getPatternInkColor(pg) : (patCol || pen || '#ffffff');
 								const c = penColor.replace('#', '%23');
 								const svgStr = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'>` +
 									`<path d='M0 50 L30 50 L40 60 L40 100 M60 0 L60 40 L70 50 L100 50 M20 0 L20 20 L30 30 L70 30 L80 20 L80 0 M0 80 L20 80 L30 70 L70 70 L80 80 L80 100' fill='none' stroke='${c}' stroke-width='2' stroke-opacity='0.15'/>` +
@@ -449,27 +438,11 @@ export default class VibgyorPlugin extends Plugin {
 		}, 100);
 	}
 
-	refreshNoteCssBridge() {
-		this.app.workspace.iterateAllLeaves(leaf => {
-			if (!(leaf.view instanceof MarkdownView)) return;
-			const view = leaf.view;
-			const file = view.file;
-			if (!file) {
-				clearNoteCssBridge(view);
-				return;
-			}
-			const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter;
-			if (frontmatter?.['vibgyor-background-only'] === true) {
-				clearNoteCssBridge(view);
-			} else {
-				applyNoteCssBridge(view, frontmatter, this.settings.noteCssBridgeEnabled);
-			}
-		});
-	}
-
 	async loadSettings() {
-		const loadedData = await this.loadData() as Partial<VibgyorSettings> | null;
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, loadedData) as VibgyorSettings;
+		const loadedData = await this.loadData() as (Partial<VibgyorSettings> & {noteCssBridgeEnabled?: boolean}) | null;
+        // Drop the obsolete opt-in seven-color bridge setting during migration.
+        if (loadedData) delete loadedData.noteCssBridgeEnabled;
+        this.settings = Object.assign({}, DEFAULT_SETTINGS, loadedData) as VibgyorSettings;
 		Object.assign(
 			this.settings,
 			normalizePaletteCatalogSettings(loadedData, DEFAULT_SETTINGS)
