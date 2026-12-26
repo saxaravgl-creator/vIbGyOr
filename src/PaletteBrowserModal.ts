@@ -21,7 +21,7 @@ function mixHex(foreground: string, background: string, amount: number): string 
     const a = normalize(foreground);
     const b = normalize(background);
     return "#" + a.map((channel, index) =>
-        Math.round(channel * amount + b[index] * (1 - amount)).toString(16).padStart(2, "0")
+        Math.round(channel * amount + (b[index] ?? 0) * (1 - amount)).toString(16).padStart(2, "0")
     ).join("");
 }
 
