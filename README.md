@@ -138,7 +138,7 @@ Open **Settings** → **vibgyor** to manage your theme library:
 
 ## Frontmatter Reference
 
-The plugin reads and writes these frontmatter properties:
+The background catalog writes only `page-color`, `vibgyor-background-only`, and optional `page-pattern`. The legacy full-theme editor still recognizes the older properties below for existing notes and backward compatibility:
 
 ```yaml
 ---
@@ -157,33 +157,13 @@ grid-color: "#333333"           # Pattern grid color (optional)
 ---
 
 
-## Individual note colors (CSS Bridge)
+## Background-only catalog
 
-The optional CSS Bridge lets each note define a small, independent color palette in frontmatter. It does not replace existing VIBGYOR themes, patterns, saved palettes, or image recoloring.
+The **Фоны** catalog applies only the note background. New background entries write `page-color`, `vibgyor-background-only: true`, and an optional `page-pattern`; they do not assign text, link, accent, or component colors.
 
-1. Copy `snippets/vibgyor-note-bridge.css` into your vault's `.obsidian/snippets/` folder.
-2. Enable the snippet in **Settings → Appearance → CSS snippets**.
-3. Enable **Individual note CSS bridge** in VIBGYOR settings.
-4. Add a `vibgyor_note` block to a note's frontmatter:
+The old optional seven-color `vibgyor_note` CSS Bridge has been removed from the plugin. It is not part of the current architecture. Existing legacy theme tools and their frontmatter remain available for backward compatibility, but they are separate from the background catalog. For content styling, use the independent `vibgyor-universal-notes.css` snippet and Obsidian's native Markdown/Callouts; it does not read YAML or receive colors from VIBGYOR.
 
-```yaml
----
-vibgyor_note:
-  schema: 1
-  colors:
-    background: "#172635"
-    text: "#E8EEF4"
-    muted: "#AAB8C5"
-    accent: "#8ED3E8"
-    link: "#E7B77B"
-    link_hover: "#FFD39A"
-    border: "#426176"
----
-```
-
-All seven color tokens are required and must be hexadecimal colors in `#RGB` or `#RRGGBB` form. An incomplete or invalid palette is not applied: this prevents missing values from inheriting colors from Obsidian Light/Dark themes. The snippet scopes Obsidian's standard color tokens to the individual note and styles the Reading View background, text, headings, links, code blocks, inline code, callouts, tables, blockquotes, tags, checkboxes, borders, and secondary metadata. This is designed to keep rendered note content stable when the vault switches between Light and Dark themes. Components supplied by third-party plugins may still define their own colors, and full visual independence must be confirmed in the target Obsidian version and theme. Removing the YAML block or disabling the bridge clears only bridge-owned styles. Existing VIBGYOR frontmatter and features remain unchanged.
-
-**Validation:** GitHub Actions passed on Node.js 20 and 22 (`npm ci`, TypeScript/build, and ESLint). Obsidian Desktop/Android runtime behavior and visual coverage still require in-app verification.
+**Validation:** automated build, tests, and lint run in GitHub Actions. Visual verification in Obsidian Desktop/Android remains a separate manual acceptance step.
 
 ## Installation
 
