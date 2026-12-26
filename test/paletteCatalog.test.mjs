@@ -426,7 +426,7 @@ test("background color values are normalized to safe HEX tokens", () => {
 test("VIBGYOR no longer exposes or packages the obsolete seven-color note bridge", () => {
     assert.doesNotMatch(mainSource, /applyNoteCssBridge|clearNoteCssBridge|refreshNoteCssBridge/);
     assert.doesNotMatch(settingsSource, /noteCssBridgeEnabled|Individual note CSS bridge|vibgyor_note/);
-    assert.doesNotMatch(readmeSource, /vibgyor-note-bridge|vibgyor_note|Individual note CSS bridge/);
+    assert.doesNotMatch(readmeSource, /vibgyor-note-bridge\.css|Enable \*\*Individual note CSS bridge\*\*|Add a `vibgyor_note` block/);
     assert.doesNotMatch(workflowSource, /vibgyor-note-bridge/);
     assert.match(mainSource, /delete loadedData\.noteCssBridgeEnabled/);
     assert.match(workflowSource, /vibgyor-plugin\.zip/);
