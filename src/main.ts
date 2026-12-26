@@ -2,6 +2,7 @@ import {Plugin, TFile, Notice, MarkdownView, setIcon} from 'obsidian';
 import {DEFAULT_SETTINGS, VibgyorSettings, VibgyorSettingTab} from "./settings";
 import {ThemeModal} from "./ThemeModal";
 import {ReleaseNotesModal} from "./ReleaseNotesModal";
+import {applyNoteCssBridge, clearNoteCssBridge} from "./noteCssBridge";
 
 export default class VibgyorPlugin extends Plugin {
 	settings: VibgyorSettings;
@@ -71,15 +72,14 @@ export default class VibgyorPlugin extends Plugin {
 
 		// When the frontmatter changes (user edits YAML properties), instantly refresh
 		this.registerEvent(this.app.metadataCache.on('changed', (file) => {
-			if (file === this.app.workspace.getActiveFile()) {
-				this.applyThemeToLeaf(file);
-			}
+			if (file) this.applyThemeToLeaf(file);
 		}));
 
 		// On startup, style whatever is currently active
 		this.app.workspace.onLayoutReady(() => {
 			const file = this.app.workspace.getActiveFile();
 			if (file) this.applyThemeToLeaf(file);
+			this.refreshNoteCssBridge();
 		});
 
 		this.setupImageToggle();
@@ -99,6 +99,7 @@ export default class VibgyorPlugin extends Plugin {
 		this.app.workspace.iterateAllLeaves(leaf => {
 			if (!(leaf.view instanceof MarkdownView)) return;
 			const view = leaf.view;
+			clearNoteCssBridge(view);
 			if (view.containerEl) {
 				view.containerEl.style.removeProperty('--note-page-color');
 				view.containerEl.style.removeProperty('--note-pen-color');
@@ -226,6 +227,7 @@ export default class VibgyorPlugin extends Plugin {
 				const view = leaf.view;
 				// Target specifically the container showing THIS file
 				if (view.file && view.file.path === file.path && view.containerEl) {
+					applyNoteCssBridge(view, frontmatter, this.settings.noteCssBridgeEnabled);
 					// Clean up potential old pattern classes
 					view.containerEl.classList.remove('pattern-lined', 'pattern-dotted', 'pattern-grid', 'pattern-cornell', 'pattern-blueprint', 'pattern-woven', 'pattern-hexagonal', 'pattern-cosmos', 'pattern-stars', 'pattern-waves', 'pattern-maze', 'pattern-circuit', 'pattern-checkerboard');
 
@@ -402,6 +404,20 @@ export default class VibgyorPlugin extends Plugin {
 				}
 			});
 		}, 100);
+	}
+
+	refreshNoteCssBridge() {
+		this.app.workspace.iterateAllLeaves(leaf => {
+			if (!(leaf.view instanceof MarkdownView)) return;
+			const view = leaf.view;
+			const file = view.file;
+			if (!file) {
+				clearNoteCssBridge(view);
+				return;
+			}
+			const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter;
+			applyNoteCssBridge(view, frontmatter, this.settings.noteCssBridgeEnabled);
+		});
 	}
 
 	async loadSettings() {
