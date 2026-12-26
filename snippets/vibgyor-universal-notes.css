@@ -615,7 +615,7 @@ cssclasses:
   display: block;
   margin: 1.4em 0;
   padding: 0.25em 0 0.25em 1em;
-  border-inline-start: 4px solid var(--note-accent, #7894a8);
+  border-inline-start: 4px solid var(--note-accent, currentColor);
   color: var(--note-quote-text, var(--note-text, inherit));
   font-size: 1.28em;
   font-weight: 620;
