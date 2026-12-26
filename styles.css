@@ -1,5 +1,19 @@
 /* vibgyor Base CSS */
 
+/* Background-only mode: the note background is fixed, but text and components
+   continue to use their own colors / the active Obsidian theme. */
+body .vibgyor-background-only {
+    --background-primary: var(--note-page-color);
+    --background-primary-alt: var(--note-page-color);
+    --background-secondary: var(--note-page-color);
+}
+body .vibgyor-background-only .markdown-reading-view,
+body .vibgyor-background-only .cm-scroller {
+    background-color: var(--note-page-color);
+}
+
+
+
 /* Using doubled class selector (.custom-note-theme.custom-note-theme) for
    specificity instead of !important, per Obsidian plugin guidelines. */
 body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) {
