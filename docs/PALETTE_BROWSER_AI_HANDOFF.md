@@ -23,7 +23,7 @@
 2. [AI_NOTE_AUTHORING_GUIDE.md](./AI_NOTE_AUTHORING_GUIDE.md) — обязательная инструкция, как ИИ самостоятельно создаёт и оформляет содержимое заметки.
 3. [PALETTE_CATALOG.md](./PALETTE_CATALOG.md) — отдельный каркас цветовых схем содержимого заметок; готовые палитры пока не добавлены.
 
-**Отдельный реализованный артефакт системы:** [универсальный CSS-сниппет v0.3.0](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/snippets/vibgyor-universal-notes.css) находится в самостоятельной ветке `feat/universal-note-design-snippet`, а не в `feat/palette-browser`. Его [руководство](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/docs/UNIVERSAL_NOTES_DESIGN_SNIPPET.md) и [галерея компонентов](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/docs/UNIVERSAL_NOTES_DESIGN_GALLERY.md) также находятся в этой ветке. Это отдельный CSS-артефакт, а не четвёртый документ из трёхдокументного комплекта ниже.
+**Отдельный CSS-артефакт (Reading View-first; совместимость требует ручной проверки):** [универсальный CSS-сниппет v0.4.0](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/snippets/vibgyor-universal-notes.css) находится в самостоятельной ветке `feat/universal-note-design-snippet`, а не в `feat/palette-browser`. Его [руководство](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/docs/UNIVERSAL_NOTES_DESIGN_SNIPPET.md) и [галерея компонентов](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/docs/UNIVERSAL_NOTES_DESIGN_GALLERY.md) также находятся в этой ветке. Это отдельный CSS-артефакт, а не четвёртый документ из трёхдокументного комплекта ниже.
 
 Приоритет: архитектурные решения версии 1.3 главной спецификации → правила авторинга AI Guide → конкретные записи Palette Catalog. Этот handoff фиксирует состояние реализации VIBGYOR и не может отменять архитектурные ограничения спецификации.
 
@@ -55,9 +55,18 @@
 
 ---
 
+
+### Текущий статус независимости цветового оформления
+
+- CSS v0.4.0 не использует цветовые переменные Light/Dark Obsidian как fallback: базовые цвета наследуются (`inherit`), поверхности прозрачны, границы используют `currentColor`.
+- Это убирает прямую зависимость цветовых правил сниппета от переменных темы, но не гарантирует неизменность унаследованного цвета при переключении темы.
+- CSS не читает YAML/frontmatter. Inline CSS может задать цвета отдельным HTML-элементам, но не создаёт note-wide палитру для всех обычных Markdown-блоков.
+- Полная независимость всех цветов от Light/Dark **пока не реализована**. Нужен отдельный общий адаптер рендеринга заметок, изолированный по source path и не связанный с VIBGYOR Bridge. До PoC и тестов нельзя заявлять функцию готовой.
+- Сниппет, руководство и галерея остаются в отдельной ветке `feat/universal-note-design-snippet`; ветки не объединялись.
+
 ## 2. Что представляет собой проект
 
-VIBGYOR — плагин Obsidian для выбора и применения фона заметки. Каталог «Фоны» управляет только фоновыми записями. ИИ самостоятельно выбирает и задаёт остальную цветовую систему конспекта; универсальный CSS-сниппет предоставляет общие компоненты и геометрию.
+VIBGYOR — плагин Obsidian для выбора и применения фона заметки. Каталог «Фоны» управляет только фоновыми записями. ИИ самостоятельно выбирает и задаёт остальную цветовую систему конспекта; универсальный CSS-сниппет предоставляет общие компоненты и геометрию; полная note-wide независимость цветов пока не реализована.
 
 Пользовательский сценарий:
 
@@ -522,7 +531,7 @@ PR #2 остаётся открытым и не объединённым.
 
 ### Отдельный CSS-сниппет в ветке `feat/universal-note-design-snippet`
 
-- CSS: [snippets/vibgyor-universal-notes.css](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/snippets/vibgyor-universal-notes.css) — версия **0.3.0**.
+- CSS: [snippets/vibgyor-universal-notes.css](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/snippets/vibgyor-universal-notes.css) — версия **0.4.0**.
 - Руководство по установке и компонентам: [UNIVERSAL_NOTES_DESIGN_SNIPPET.md](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/docs/UNIVERSAL_NOTES_DESIGN_SNIPPET.md).
 - Галерея компонентов: [UNIVERSAL_NOTES_DESIGN_GALLERY.md](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/docs/UNIVERSAL_NOTES_DESIGN_GALLERY.md).
 
