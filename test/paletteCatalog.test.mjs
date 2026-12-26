@@ -6,6 +6,8 @@ import test from "node:test";
 import ts from "typescript";
 
 const source = await readFile(new URL("../src/paletteCatalog.ts", import.meta.url), "utf8");
+const styles = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+const modalSource = await readFile(new URL("../src/PaletteBrowserModal.ts", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
 }).outputText;
@@ -26,9 +28,6 @@ function createState() {
         name: "Paper",
         category: "old-category",
         pageColor: "#f4ecd8",
-        linkColor: "#315f9b",
-        accentColor: "#b46a35",
-        penColor: "#292b30",
         isBackgroundOnly: true
     };
     return {
@@ -178,4 +177,92 @@ test("frontmatter write failures propagate to the modal error handler", async ()
         catalog.writeBackgroundToNote(async () => { throw new Error("write denied"); }, "#ffffff"),
         /write denied/
     );
+});
+
+test("new background records contain no legacy palette color placeholders", () => {
+    const entry = catalog.createBackgroundCatalogEntry("paper-abc123", "Paper", "paper", "#f4ecd8");
+    assert.deepEqual(Object.keys(entry).sort(), ["category", "id", "isBackgroundOnly", "name", "pageColor"].sort());
+    assert.equal(entry.isBackgroundOnly, true);
+    assert.equal(entry.pageColor, "#f4ecd8");
+    assert.match(modalSource, /createBackgroundCatalogEntry/);
+    assert.doesNotMatch(modalSource, /linkColor:\s*"#315f9b"/);
+    assert.doesNotMatch(modalSource, /accentColor:\s*"#b46a35"/);
+    assert.doesNotMatch(modalSource, /penColor:\s*"#292b30"/);
+});
+
+test("settings migration keeps old custom themes and applies theme/category tombstones", () => {
+    const defaults = {
+        themes: [{id: "builtin", name: "Built in", category: "normal", isPreset: true}],
+        archivedThemes: [],
+        themeCategories: [{id: "normal", name: "Normal"}],
+        removedThemeIds: [],
+        removedCategoryIds: []
+    };
+    const custom = {id: "my-theme", name: "Mine", category: "custom", isPreset: false};
+    const removed = {id: "removed-theme", name: "Removed", category: "custom", isPreset: false};
+    const deletedCategoryTheme = {id: "orphan-theme", name: "Orphan", category: "deleted-category", isPreset: false};
+    const migrated = catalog.normalizePaletteCatalogSettings({
+        themes: [defaults.themes[0], custom, removed, deletedCategoryTheme],
+        themeCategories: [{id: "custom", name: "Custom"}, {id: "deleted-category", name: "Deleted"}],
+        removedThemeIds: ["builtin", "removed-theme"],
+        removedCategoryIds: ["deleted-category"],
+        archivedThemes: [{id: "archived", name: "Archived", category: "legacy"}]
+    }, defaults);
+    assert.deepEqual(migrated.themes.map(theme => theme.id), ["my-theme"]);
+    assert.deepEqual(migrated.themeCategories.map(category => category.id), ["normal", "custom"]);
+    assert.deepEqual(migrated.removedThemeIds, ["builtin", "removed-theme"]);
+    assert.deepEqual(migrated.removedCategoryIds, ["deleted-category"]);
+    assert.equal(migrated.archivedThemes[0].id, "archived");
+});
+
+test("settings migration from pre-catalog data restores defaults without inventing user entries", () => {
+    const defaults = {
+        themes: [{id: "builtin", name: "Built in", category: "normal", isPreset: true}],
+        archivedThemes: [],
+        themeCategories: [{id: "normal", name: "Normal"}],
+        removedThemeIds: [],
+        removedCategoryIds: []
+    };
+    const migrated = catalog.normalizePaletteCatalogSettings(null, defaults);
+    assert.deepEqual(migrated, defaults);
+});
+
+test("catalog mutations are serialized and a failed rollback cannot erase a later mutation", async () => {
+    const state = createState();
+    let releaseFirstSave;
+    let firstSaveStarted;
+    const started = new Promise(resolve => { firstSaveStarted = resolve; });
+    const firstSaveGate = new Promise(resolve => { releaseFirstSave = resolve; });
+    const first = catalog.persistCatalogMutation(state, () => {
+        state.themeCategories.push({id: "first", name: "First"});
+    }, async () => {
+        firstSaveStarted();
+        await firstSaveGate;
+        throw new Error("first save failed");
+    });
+    await started;
+    let secondMutationRan = false;
+    const second = catalog.persistCatalogMutation(state, () => {
+        secondMutationRan = true;
+        state.themeCategories.push({id: "second", name: "Second"});
+    }, async () => {});
+    assert.equal(secondMutationRan, false);
+    releaseFirstSave();
+    const [firstResult, secondResult] = await Promise.all([first, second]);
+    assert.equal(firstResult, false);
+    assert.equal(secondResult, true);
+    assert.equal(secondMutationRan, true);
+    assert.deepEqual(state.themeCategories.map(category => category.id), ["old-category", "second"]);
+});
+
+test("background-only CSS changes note canvas surfaces but not global component color tokens", () => {
+    const start = styles.indexOf("body .vibgyor-background-only .markdown-reading-view");
+    const end = styles.indexOf("\n}", start);
+    assert.ok(start >= 0 && end > start);
+    const rule = styles.slice(start, end);
+    assert.doesNotMatch(rule, /--background-(?:primary|primary-alt|secondary)\s*:/);
+    assert.match(rule, /\.markdown-preview-view/);
+    assert.match(rule, /\.cm-editor/);
+    assert.match(rule, /\.cm-scroller/);
+    assert.match(styles, /custom-note-theme\.custom-note-theme:not\(\.vibgyor-background-only\) \.external-link/);
 });
