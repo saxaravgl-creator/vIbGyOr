@@ -26,7 +26,7 @@ note_design:
 ---
 ```
 
-All fields are optional. Only `#RGB` and `#RRGGBB` are accepted. Invalid and unknown values are ignored independently. No background token is exposed: VIBGYOR remains the sole owner of note backgrounds.
+All fields are optional. Supported roles also include `accentSoft`, `surfaceAlt`, `borderSoft`, `codeBg` and `quoteText` for additional snippet components. Only `#RGB` and `#RRGGBB` are accepted. Invalid and unknown values are ignored independently. No background token is exposed: VIBGYOR remains the sole owner of note backgrounds.
 
 ## Behavior
 
