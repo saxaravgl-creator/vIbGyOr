@@ -438,3 +438,117 @@ body .metadata-property[data-property-key="pattern-scale"] {
     display: flex;
     justify-content: flex-end;
 }
+
+
+/* ── Categorized palette browser ── */
+.vibgyor-palette-browser-modal {
+    width: min(760px, 94vw);
+    max-width: 760px;
+}
+.vibgyor-palette-description {
+    color: var(--text-muted);
+    margin: 0 0 14px;
+}
+.vibgyor-category-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.vibgyor-category-list .setting-item {
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 9px;
+    padding: 10px 12px;
+}
+.vibgyor-palette-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
+    gap: 12px;
+    margin: 12px 0 18px;
+}
+.vibgyor-palette-card {
+    min-width: 0;
+}
+.vibgyor-palette-preview {
+    display: flex;
+    width: 100%;
+    height: 112px; /* about seven lines of note text */
+    padding: 8px 7px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+    overflow: hidden;
+    border: 1px solid;
+    border-radius: 8px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,.12);
+    transition: transform .12s ease, box-shadow .12s ease;
+}
+.vibgyor-palette-preview:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,.2);
+}
+.vibgyor-preview-heading {
+    font-size: 19px;
+    line-height: 1;
+}
+.vibgyor-preview-title {
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.vibgyor-preview-text,
+.vibgyor-preview-link,
+.vibgyor-preview-muted,
+.vibgyor-preview-rule {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 9px;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.vibgyor-preview-muted {
+    opacity: .8;
+}
+.vibgyor-palette-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 5px 1px 0;
+}
+.vibgyor-palette-name {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.vibgyor-palette-delete {
+    flex: 0 0 auto;
+    border: 0;
+    padding: 2px 4px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 10px;
+    cursor: pointer;
+}
+.vibgyor-palette-delete:hover {
+    color: var(--text-error);
+}
+@media (max-width: 480px) {
+    .vibgyor-palette-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .vibgyor-palette-preview {
+        height: 112px;
+    }
+    .vibgyor-palette-browser-modal {
+        width: 94vw;
+    }
+}
