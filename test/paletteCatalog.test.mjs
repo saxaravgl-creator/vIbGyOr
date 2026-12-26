@@ -39,20 +39,21 @@ function createState() {
     };
 }
 
-test("deleting a category removes its entries from the catalog and records tombstones", () => {
+test("deleting a background category preserves legacy themes and records only background tombstones", () => {
     const state = createState();
     const removedCount = catalog.removeCategoryFromCatalog(state, "old-category");
-    assert.equal(removedCount, 2);
-    assert.deepEqual(state.themes, []);
-    assert.deepEqual(state.themeCategories, []);
-    assert.deepEqual(state.removedThemeIds.sort(), ["legacy-theme", "paper-abc123"]);
+    assert.equal(removedCount, 1);
+    assert.deepEqual(state.themes.map(theme => theme.id), ["legacy-theme"]);
+    assert.deepEqual(state.themeCategories, [{id: "old-category", name: "Old"}]);
+    assert.deepEqual(state.removedThemeIds, ["paper-abc123"]);
     assert.deepEqual(state.removedCategoryIds, ["old-category"]);
 });
 
-test("deleting a category archives legacy themes but not background-only entries", () => {
+test("deleting a background category does not archive or remove legacy themes", () => {
     const state = createState();
     catalog.removeCategoryFromCatalog(state, "old-category");
-    assert.deepEqual(state.archivedThemes.map(theme => theme.id), ["legacy-theme"]);
+    assert.deepEqual(state.archivedThemes, []);
+    assert.equal(state.themes.some(theme => theme.id === "legacy-theme"), true);
 });
 
 test("a note can still resolve a deleted legacy theme by its old ID", () => {
@@ -67,11 +68,11 @@ test("a note can still resolve a deleted legacy theme by its old name", () => {
     assert.equal(catalog.findThemeForNote(state.themes, state.archivedThemes, undefined, "Old theme")?.id, "legacy-theme");
 });
 
-test("deleting a single legacy theme also preserves its note reference", () => {
+test("background catalog cannot delete a legacy theme by ID", () => {
     const state = createState();
-    assert.equal(catalog.removeThemeFromCatalog(state, "legacy-theme"), true);
-    assert.equal(state.archivedThemes[0]?.id, "legacy-theme");
-    assert.equal(catalog.findThemeForNote(state.themes, state.archivedThemes, "legacy-theme")?.name, "Old theme");
+    assert.equal(catalog.removeThemeFromCatalog(state, "legacy-theme"), false);
+    assert.equal(state.themes.some(theme => theme.id === "legacy-theme"), true);
+    assert.equal(state.archivedThemes.length, 0);
 });
 
 test("older background entries are recognized only by the complete legacy signature", () => {
@@ -265,4 +266,44 @@ test("background-only CSS changes note canvas surfaces but not global component 
     assert.match(rule, /\.cm-editor/);
     assert.match(rule, /\.cm-scroller/);
     assert.match(styles, /custom-note-theme\.custom-note-theme:not\(\.vibgyor-background-only\) \.external-link/);
+});
+
+
+test("settings migration ignores background tombstones for legacy themes and categories", () => {
+    const legacy = {id: "legacy-theme", name: "Legacy", category: "shared", isPreset: false};
+    const background = {id: "paper-abc123", name: "Paper", category: "shared", pageColor: "#fff", isBackgroundOnly: true};
+    const defaults = {
+        themes: [{id: "builtin", name: "Built in", category: "normal", isPreset: true}],
+        archivedThemes: [],
+        themeCategories: [{id: "normal", name: "Normal"}],
+        removedThemeIds: [],
+        removedCategoryIds: []
+    };
+    const migrated = catalog.normalizePaletteCatalogSettings({
+        themes: [legacy, background],
+        themeCategories: [{id: "shared", name: "Shared"}],
+        removedThemeIds: ["legacy-theme", "paper-abc123"],
+        removedCategoryIds: ["shared"]
+    }, defaults);
+    assert.equal(migrated.themes.some(theme => theme.id === "legacy-theme"), true);
+    assert.equal(migrated.themes.some(theme => theme.id === "paper-abc123"), false);
+    assert.equal(migrated.themeCategories.some(category => category.id === "shared"), true);
+});
+
+test("settings migration safely ignores malformed entries and deduplicates IDs", () => {
+    const defaults = {
+        themes: [{id: "builtin", name: "Built in", category: "normal", isPreset: true}],
+        archivedThemes: [],
+        themeCategories: [{id: "normal", name: "Normal"}],
+        removedThemeIds: [],
+        removedCategoryIds: []
+    };
+    const migrated = catalog.normalizePaletteCatalogSettings({
+        themes: [null, 42, {}, {id: "duplicate", name: "First", category: "custom"}, {id: "duplicate", name: "Second", category: "custom"}],
+        archivedThemes: [null, {}, {id: "archived", name: "Archived", category: "legacy"}],
+        themeCategories: [null, {}, {id: "custom", name: "Custom"}]
+    }, defaults);
+    assert.deepEqual(migrated.themes.map(theme => theme.id), ["builtin", "duplicate"]);
+    assert.equal(migrated.themes.find(theme => theme.id === "duplicate")?.name, "Second");
+    assert.deepEqual(migrated.archivedThemes.map(theme => theme.id), ["archived"]);
 });
