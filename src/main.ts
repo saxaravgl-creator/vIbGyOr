@@ -254,7 +254,17 @@ export default class VibgyorPlugin extends Plugin {
 				const view = leaf.view;
 				// Target specifically the container showing THIS file
 				if (view.file && view.file.path === file.path && view.containerEl) {
-					applyNoteCssBridge(view, frontmatter, this.settings.noteCssBridgeEnabled);
+					if (frontmatter['vibgyor-background-only'] === true) {
+						// New catalog notes must not inherit the legacy seven-color bridge.
+						// Keep the old YAML data intact so legacy notes can still use it if desired.
+						clearNoteCssBridge(view);
+					} else {
+						if (frontmatter?.['vibgyor-background-only'] === true) {
+				clearNoteCssBridge(view);
+			} else {
+				applyNoteCssBridge(view, frontmatter, this.settings.noteCssBridgeEnabled);
+			}
+					}
 					// Clean up potential old pattern classes
 					view.containerEl.classList.remove('pattern-lined', 'pattern-dotted', 'pattern-grid', 'pattern-cornell', 'pattern-blueprint', 'pattern-woven', 'pattern-hexagonal', 'pattern-cosmos', 'pattern-stars', 'pattern-waves', 'pattern-maze', 'pattern-circuit', 'pattern-checkerboard');
 
