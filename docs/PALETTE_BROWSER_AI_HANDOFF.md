@@ -1,256 +1,204 @@
-# VIBGYOR Palette Browser — AI Handoff
+# VIBGYOR — AI Handoff / Current Project State
 
-**Document purpose:** This file is the durable handoff for any AI assistant or developer continuing the VIBGYOR Obsidian plugin work. Read it before changing code. It explains the goal, architecture, current implementation, constraints, verification status, and safe next steps.
+**Назначение:** единая актуальная инструкция для любого ИИ или разработчика, который продолжит работу над VIBGYOR. Перед изменениями обязательно прочитать этот файл и сверить состояние репозитория.
 
-**Last documented state:** 2026-12-26  
-**Repository:** `saxaravgl-creator/vIbGyOr`  
-**Feature branch:** `feat/palette-browser`  
-**Base branch:** `feat/note-css-bridge`  
-**Feature HEAD at handoff:** `98bddafa50a0e49cec6458cd123e5576161b5370`  
-**Draft PR:** [#2 — Palette browser](https://github.com/saxaravgl-creator/vIbGyOr/pull/2)
+**Дата актуализации:** 2026-12-26  
+**Репозиторий:** `saxaravgl-creator/vIbGyOr`  
+**Рабочая ветка:** `feat/palette-browser`  
+**Базовая ветка:** `feat/note-css-bridge`  
+**Текущая версия по manifest.json и package.json:** **1.2.0**  
+**Последний известный коммит функциональной ветки до этой актуализации:** `98bddafa50a0e49cec6458cd123e5576161b5370`  
+**PR:** [#2 — Palette browser](https://github.com/saxaravgl-creator/vIbGyOr/pull/2) (Draft, не объединён).
 
 ---
 
-## 1. Product goal
+## 1. Главное правило оформления — критически важно
 
-VIBGYOR is an Obsidian plugin for styling notes with palettes and visual patterns. The current task adds a usable palette browser on top of the existing **Note CSS Bridge** implementation.
+**Палитра VIBGYOR задаёт ТОЛЬКО ФОН заметки.**
 
-The user should be able to:
+Она не должна задавать семь цветов и не должна навязывать готовую цветовую схему текста.
 
-1. Open a palette catalogue from a plugin ribbon button or an Obsidian command.
-2. See palette categories (folders).
-3. Open a category and browse its palettes.
-4. See a compact vertical visual preview of each palette.
-5. Tap a palette to apply it immediately to the currently active note.
-6. Return to the category list with a Back control.
-7. Add categories and custom palettes, and delete an individual palette or an entire category.
+Когда ИИ создаёт или обрабатывает конспект, он самостоятельно подбирает всё остальное оформление с учётом выбранного фона и читаемости:
 
-The catalogue is intended to be extensible. It must not require the user to manually copy HEX values, CSS, or YAML into note properties.
+- основной текст и заголовки;
+- ссылки и интерактивные элементы;
+- акценты и выделения;
+- коллауты, карточки, панели и бейджи;
+- границы, разделители и вспомогательные цвета;
+- цвета любых дополнительных компонентов конспекта.
 
-## 2. Critical product constraints — do not violate
+Это решение принимает ИИ в момент подготовки конспекта. VIBGYOR не должен перезаписывать или ограничивать эти решения палитрой.
 
-These are requirements, not optional design suggestions:
+**Не использовать как пользовательский контракт семь обязательных параметров** `background`, `text`, `muted`, `accent`, `link`, `link_hover`, `border`. Такая схема не соответствует согласованному замыслу продукта.
 
-- **Continue from the CSS Bridge branch.** Do not replace this work with the old `main` branch or VIBGYOR 1.1.0.
-- The intended base is the CSS Bridge implementation from Actions run **51889257455**, originally on `feat/note-css-bridge`, baseline commit `bf7f8c3d0ed446b01fa47cc5c235f831513cb5a7`.
-- Do not rewrite the plugin or replace its existing renderer, theme/preset model, pattern handling, or note styling architecture without first proving that a smaller compatible change cannot solve the issue.
-- A selected note palette must remain visually stable when the user switches Obsidian's global Light/Dark theme. The note's selected palette owns its colors; global theme switching must not unexpectedly recolor the note.
-- Preserve the existing CSS Bridge and its seven-color contract.
-- Preserve legacy frontmatter fields and existing VIBGYOR rendering/pattern behavior when applying a palette.
-- Do not claim Android visual verification unless it has actually been performed in Obsidian on Android.
-- Do not merge PR #2 without the repository owner's explicit decision.
+Глобальное переключение Light/Dark в Obsidian не должно менять выбранный фон заметки. Фон, выбранный для заметки, должен оставаться стабильным.
 
-## 3. Existing CSS Bridge architecture
+---
 
-The Bridge reads note-specific YAML frontmatter through Obsidian's metadata/cache and applies CSS custom properties to the relevant Markdown view/container.
+## 2. Что представляет собой проект
 
-The frontmatter contract is:
+VIBGYOR — плагин Obsidian для выбора фона заметки и работы с визуальными шаблонами/паттернами. Каталог палитр нужен для удобного выбора и управления фонами. ИИ отвечает за остальную цветовую систему конспекта.
 
-```yaml
-vibgyor_note:
-  schema: 1
-  colors:
-    background: "#..."
-    text: "#..."
-    muted: "#..."
-    accent: "#..."
-    link: "#..."
-    link_hover: "#..."
-    border: "#..."
-```
+Пользовательский сценарий:
 
-The seven color keys are:
+1. Открыть каталог кнопкой плагина или командой Obsidian.
+2. Выбрать категорию.
+3. Просмотреть карточки фонов.
+4. Нажать на карточку — фон применяется к активной заметке.
+5. Вернуться к списку категорий.
+6. Добавлять категории и собственные варианты фона, удалять отдельный фон или целую категорию.
 
-| Key | Meaning |
-|---|---|
-| `background` | Note background |
-| `text` | Main text |
-| `muted` | Secondary / subdued text |
-| `accent` | Accent and emphasis |
-| `link` | Normal links |
-| `link_hover` | Hovered links |
-| `border` | Borders and separators |
+Пользователь не должен вручную копировать HEX-коды, CSS или YAML.
 
-Relevant existing Bridge pieces on the base branch:
+---
 
-- `snippets/vibgyor-note-bridge.css` — CSS snippet that consumes the note variables.
-- `noteCssBridgeEnabled` — plugin setting controlling the Bridge.
-- `refreshNoteCssBridge()` — refresh/application mechanism.
-- YAML `vibgyor_note` — per-note color source.
-- Existing `ThemeModal` and `ThemeEntry` — pre-existing theme/preset structures. Reuse these rather than creating a parallel palette engine.
+## 3. Последняя версия и от какой основы продолжать
 
-**Important distinction:** the Bridge is the note-level color transport/application mechanism. The palette browser is a catalogue and selection UI that writes the chosen palette into the note. They are complementary layers, not competing systems.
+Текущая версия проекта в рабочей ветке — **1.2.0** (значения в `package.json` и `manifest.json`).
 
-## 4. What the current feature branch changes
+Работа над каталогом ведётся не от старой версии 1.1.0 и не от `main`, а поверх CSS Bridge:
 
-Feature branch: `feat/palette-browser`  
-Feature commit: `98bddafa50a0e49cec6458cd123e5576161b5370`
+- базовая ветка: `feat/note-css-bridge`;
+- известный базовый коммит: `bf7f8c3d0ed446b01fa47cc5c235f831513cb5a7`;
+- исходный CI run базы: [51889257455](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51889257455);
+- ветка каталога: `feat/palette-browser`;
+- последний известный коммит реализации каталога: `98bddafa50a0e49cec6458cd123e5576161b5370`.
 
-The implementation changes seven files:
+Перед новой работой обязательно проверить текущий HEAD ветки и содержимое PR: эти SHA — зафиксированная история, а не гарантия, что ветка не изменилась после документа.
 
-### `src/PaletteBrowserModal.ts` — new
-Adds the palette catalogue modal:
-- category list view;
-- palette list view within a selected category;
-- Back navigation;
-- compact vertical palette preview cards;
-- click-to-apply behavior for the active note;
-- category creation;
-- custom palette creation;
-- deletion of a palette or category with confirmation.
+---
 
-The preview is designed to show representative elements (background, heading, body text, link, separator, muted text), rather than only a flat color swatch. Cards are approximately 112px tall.
+## 4. Что уже добавлено в версии 1.2.0
+
+В ветке `feat/palette-browser` реализован первый вариант каталога:
+
+### `src/PaletteBrowserModal.ts` — новый файл
+- экран категорий;
+- переход внутрь категории;
+- кнопка «Назад»;
+- вертикальные карточки с мини-превью;
+- применение выбранного варианта к активной заметке;
+- создание категории;
+- создание пользовательского варианта;
+- удаление варианта или категории с подтверждением.
 
 ### `src/main.ts`
-- Adds a ribbon button using the `swatches` icon and the label “Palettes”.
-- Adds the Obsidian command `choose-note-palette` / “Choose palette for current note”.
-- Updates settings loading so user-created categories and deletion records are respected.
+- кнопка Ribbon с иконкой `swatches` и подписью Palettes;
+- команда `choose-note-palette` — Choose palette for current note;
+- загрузка пользовательских категорий и записей об удалённых элементах.
 
 ### `src/settings.ts`
-- Makes `ThemeEntry.category` a string, allowing user-defined categories.
-- Adds `ThemeCategory`.
-- Adds settings fields:
-  - `themeCategories`
-  - `removedThemeIds`
-  - `removedCategoryIds`
-- Makes custom palette settings include all non-preset themes, rather than relying on a fixed category list.
+- категория темы допускает пользовательские значения;
+- добавлен тип `ThemeCategory`;
+- добавлены настройки `themeCategories`, `removedThemeIds`, `removedCategoryIds`;
+- пользовательские темы отображаются в настройках независимо от фиксированного списка категорий.
 
 ### `styles.css`
-Adds catalogue/category/card styles, deletion controls, and mobile-oriented layout rules.
+- оформление категорий, карточек и кнопок удаления;
+- адаптация интерфейса для мобильного экрана.
 
-### Version metadata
-- `manifest.json`: version `1.2.0`
-- `package.json`: version `1.2.0`
-- `versions.json`: `1.2.0` mapped to Obsidian minimum version `1.4.4`
+### Версионные файлы
+- `manifest.json`: 1.2.0;
+- `package.json`: 1.2.0;
+- `versions.json`: версия 1.2.0 с минимальной версией Obsidian 1.4.4.
 
-## 5. Palette selection and note data flow
+---
 
-When the user taps a palette:
+## 5. Важное расхождение: текущий код ещё нужно привести к согласованной концепции
 
-1. The browser resolves the selected existing `ThemeEntry`.
-2. It writes the Bridge frontmatter object `vibgyor_note` with `schema: 1` and all seven color keys.
-3. It also writes the legacy properties used by the existing VIBGYOR renderer and pattern logic:
-   - `theme-id`
-   - `theme-name`
-   - `page-color`
-   - `link-color`
-   - `accent-color`
-   - `pen-color`
-   - `page-pattern`
-   - `pattern-color`
-   - `grid-color`
-   - `pattern-scale`
-4. The Bridge setting `noteCssBridgeEnabled` is enabled automatically.
-5. The Bridge refresh/application mechanism updates the active note styling.
+В первой реализации каталога сохранилась прежняя техническая схема CSS Bridge: при выборе темы код записывает объект `vibgyor_note.colors` с семью ключами и параллельно записывает legacy-поля темы.
 
-The Bridge colors are currently derived from the legacy `ThemeEntry` values:
-- `background` ← `pageColor`
-- `text` ← `penColor`
-- `accent` ← `accentColor`
-- `link` ← `linkColor`
-- `link_hover` ← `accentColor`
-- `muted` and `border` ← colors calculated by the `mixHex` helper using `pageColor`.
+**Это существующее поведение кода, а не согласованное требование к продукту. Оно не должно восприниматься как окончательная архитектура.**
 
-This mapping is deliberate: it lets the new note-level Bridge coexist with the existing palette/pattern system. Do not remove legacy writes unless the old renderer and all pattern-related behavior have been audited and proven independent of them.
+Следующий этап разработки — аудит и изменение реализации так, чтобы выбор варианта VIBGYOR управлял только фоном заметки. Необходимо:
 
-## 6. Categories, custom palettes, and deletion persistence
+1. Определить минимальный способ хранения и применения только фонового значения.
+2. Не генерировать и не записывать от имени VIBGYOR цвета текста, ссылок, акцентов, границ и прочих элементов.
+3. Не ломать существующие паттерны и совместимость со старыми заметками.
+4. Проверить, какие части прежнего Bridge и legacy renderer действительно нужны для фона, а какие обслуживают старую семицветную схему.
+5. Удалять старую схему аккуратно, после анализа всех мест использования и тестов; не делать слепую массовую замену.
+6. Обновить CSS Bridge, код, настройки, тесты и документацию в соответствии с правилом «VIBGYOR = только фон».
+7. Сохранить независимость выбранного фона от глобального Light/Dark Obsidian.
 
-- Default category labels include “Основные”, “Расширенные”, and “Мои палитры”.
-- Users can add categories and create a palette in a category.
-- Custom palettes are editable through the existing custom-theme settings UI.
-- A palette or category can be deleted from the browser, with a confirmation dialog.
-- Removed built-in palette/category IDs are stored in `removedThemeIds` and `removedCategoryIds`, preventing deleted built-ins from silently reappearing after settings reload.
-- Deleting a catalogue entry does not remove styling from notes that already use it: the selected colors and legacy properties are stored in that note's frontmatter.
+Не утверждать, что код уже полностью соответствует этому правилу, пока изменения не внесены и не проверены.
 
-Do not confuse deleting a palette from the catalogue with removing a palette already applied to a note. These are intentionally separate operations.
+---
 
-## 7. Build and CI status
+## 6. Категории, добавление и удаление
 
-Latest recorded GitHub Actions run:
+В текущем варианте предусмотрены категории «Основные», «Расширенные», «Мои палитры».
 
-- Run ID: `51932273790`
-- [Actions run](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51932273790)
-- Tested commit: `98bddafa50a0e49cec6458cd123e5576161b5370`
-- Node.js 20: build and lint passed.
-- Node.js 22: build and lint passed.
-- Node.js 22: package and artifact upload succeeded.
-- Artifact name: `vibgyor-note-bridge`
-- Artifact ID: `17905811760`
-- Artifact size: `23,255 bytes`
-- Recorded SHA-256: `324974e50df4e66b9ec5d9832dba443978dd842505b14ca17f410210dcf88a79`
-- Artifact expiry recorded as 2027-01-25.
+Требования:
+- категории должны быть расширяемыми;
+- пользователь может добавить категорию;
+- пользователь может добавить в неё вариант фона;
+- пользователь может удалить один вариант;
+- пользователь может удалить категорию целиком;
+- удаление из каталога не должно неожиданно стирать уже применённое оформление существующих заметок;
+- удалённые встроенные элементы не должны самопроизвольно появляться снова после перезапуска.
 
-The CI result proves that the tested source builds, passes lint, and produces the workflow artifact. It does **not** prove correct visual behavior in Obsidian on Android.
+Нужно различать удаление записи из каталога и снятие фона с заметки — это разные операции.
 
-## 8. Current review / merge state
+---
 
-Draft PR #2:
+## 7. Проверки и CI
 
-https://github.com/saxaravgl-creator/vIbGyOr/pull/2
+Последний зафиксированный CI run реализации каталога:
 
-- Head: `feat/palette-browser`
-- Base: `feat/note-css-bridge`
-- The PR is intentionally a draft.
-- It has not been merged.
-- Android visual verification is still pending.
+[GitHub Actions run 51932273790](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51932273790)
 
-Keep this PR and branch as the current implementation unless a newer, explicitly verified commit supersedes them.
+Проверялся коммит `98bddafa50a0e49cec6458cd123e5576161b5370`.
 
-## 9. Required manual verification on Android Obsidian
+Результаты:
+- Node.js 20: build и lint прошли;
+- Node.js 22: build и lint прошли;
+- Node.js 22: упаковка и загрузка artifact прошли.
 
-Install the artifact from the Actions run, then verify the following on a real vault:
+Artifact:
+- имя: `vibgyor-note-bridge`;
+- ID: `17905811760`;
+- SHA-256: `324974e50df4e66b9ec5d9832dba443978dd842505b14ca17f410210dcf88a79`.
 
-1. The plugin loads without startup errors.
-2. The “Palettes” ribbon button opens the catalogue.
-3. The command palette contains “Choose palette for current note” and opens the same catalogue.
-4. Categories appear; opening a category shows its palettes.
-5. Back returns to the category list.
-6. Each card visibly previews the correct palette (background, heading, body text, link, separator, muted text).
-7. Tapping a card applies it to the currently active note.
-8. The note frontmatter contains the complete seven-key `vibgyor_note.colors` object.
-9. Legacy properties remain present and pattern rendering still works.
-10. The selected palette remains unchanged when switching Obsidian Light/Dark themes.
-11. In Reading View and Live Preview, text, links, callouts, headings, and other relevant note elements remain readable.
-12. Category and palette creation works and survives plugin reload.
-13. Deleting a custom palette/category works and survives reload.
-14. Deleting a catalogue entry does not break notes that already use it.
-15. Test on a second note to ensure applying a palette changes the intended note and does not leak colors to other notes.
+**CI не является проверкой интерфейса в Obsidian Android.** Реальное тестирование на Android пока не подтверждено.
 
-Record failures with the exact view mode, theme, note frontmatter, and reproduction steps. Fix the smallest responsible layer; do not make broad CSS changes without identifying the selector or variable causing the defect.
+---
 
-## 10. Known unverified risks
+## 8. Что обязательно проверить на Android
 
-These are verification targets, not confirmed defects:
+1. Плагин устанавливается и запускается без ошибок.
+2. Кнопка Palettes и команда Obsidian открывают один каталог.
+3. Категории открываются, кнопка «Назад» работает.
+4. Карточки показывают правильный фон.
+5. Нажатие на карточку применяет фон к активной заметке.
+6. Фон не меняется при переключении Light/Dark Obsidian.
+7. Текст, заголовки, ссылки, коллауты и другие элементы остаются читаемыми благодаря оформлению, выбранному ИИ, а не семицветной схеме VIBGYOR.
+8. Добавление и удаление категорий/фонов сохраняется после перезапуска.
+9. Удаление записи каталога не ломает заметки, где фон уже применён.
+10. Проверить Reading View и Live Preview, а также несколько разных заметок.
 
-- The interaction between the Bridge snippet and legacy VIBGYOR note-rendering CSS may produce selector conflicts.
-- Reading View and Live Preview may apply styles through different DOM containers.
-- Callouts and other Obsidian components may use theme variables not fully covered by the seven Bridge variables.
-- The palette preview is a representative miniature; verify it matches the applied note closely enough.
-- The automatic setting enablement does not replace the need for the CSS snippet to be installed and enabled in Obsidian.
-- Mobile modal sizing and touch targets require real Android testing.
+Фиксировать реальные ошибки с шагами воспроизведения. Не объявлять тест успешным без фактической проверки.
 
-Do not report these as bugs until reproduced.
+---
 
-## 11. Safe continuation instructions for the next AI
+## 9. Правила для следующего ИИ / разработчика
 
-Before coding:
+- Сначала проверить актуальное состояние GitHub и прочитать этот документ.
+- Продолжать с последней версии `feat/palette-browser`, если только в репозитории не появилась более новая подтверждённая ветка.
+- **Не возвращать семь обязательных цветов в продуктовую концепцию.**
+- VIBGYOR управляет только фоном.
+- Остальные цвета и оформление конспекта выбирает ИИ при обработке материала.
+- Не переписывать весь плагин, если проблему можно исправить локально.
+- Сохранять категории, расширяемость, удаление фонов/категорий и существующие паттерны.
+- Не считать CI доказательством Android-совместимости.
+- Не объединять PR #2 без явного разрешения владельца репозитория.
 
-1. Read this document.
-2. Inspect the current repository and confirm the current HEAD of `feat/palette-browser`.
-3. Inspect the existing Bridge implementation and compare it with this handoff; do not assume the branch has not advanced.
-4. Review the current PR diff and CI workflow.
-5. Reproduce the reported issue before changing code.
+---
 
-When changing code:
+## 10. Ссылки
 
-- Work on `feat/palette-browser` or a clearly named child branch based on its latest commit.
-- Preserve the Bridge seven-color schema and legacy frontmatter compatibility.
-- Prefer small, testable changes.
-- Add/update automated tests for data mapping, settings persistence, category/palette deletion, and frontmatter writes where the project test setup permits.
-- Run the repository's documented checks and build/package workflow.
-- Never claim Android verification based only on CI.
-- Do not merge PR #2 unless the repository owner explicitly asks.
+- Репозиторий: https://github.com/saxaravgl-creator/vIbGyOr
+- Рабочая ветка: https://github.com/saxaravgl-creator/vIbGyOr/tree/feat/palette-browser
+- PR #2: https://github.com/saxaravgl-creator/vIbGyOr/pull/2
+- CI каталога: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51932273790
 
-## 12. One-paragraph project summary
-
-VIBGYOR's Note CSS Bridge provides stable per-note styling through a seven-color `vibgyor_note` YAML contract and a CSS snippet. The `feat/palette-browser` branch adds a category-based palette catalogue that reuses the plugin's existing theme entries, previews palettes, and applies a selection to the active note by writing both the Bridge color object and legacy VIBGYOR frontmatter fields. This preserves existing renderer/pattern compatibility while making palette selection manageable from Obsidian. CI passed on Node 20 and 22, but real Android Obsidian visual verification is still required; the work remains in draft PR #2 and must not be merged without explicit approval.
+**Краткое резюме:** текущая рабочая версия — 1.2.0, ветка `feat/palette-browser`. В ней добавлен каталог категорий и карточек фонов с применением к заметке, созданием и удалением элементов. CI сборки прошёл. Важнейшее продуктовое правило: VIBGYOR определяет только фон; все остальные цвета и элементы оформления подбирает ИИ. Первая реализация ещё содержит старую семицветную схему CSS Bridge — её необходимо безопасно убрать/переработать, прежде чем считать реализацию полностью соответствующей требованиям.
