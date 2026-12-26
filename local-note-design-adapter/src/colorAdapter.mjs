@@ -1,7 +1,7 @@
 /**
  * Safe note-scoped adapter. YAML values never become arbitrary CSS property names.
  */
-export const NATIVE_VARIABLES = Object.freeze({
+export const CSS_VARIABLES = Object.freeze({
   text: ["--text-normal", "--note-design-text"],
   muted: ["--text-muted", "--note-design-muted"],
   faint: ["--text-faint", "--note-design-faint"],
@@ -13,6 +13,11 @@ export const NATIVE_VARIABLES = Object.freeze({
   border: ["--background-modifier-border", "--note-design-border"],
   code: ["--code-normal", "--note-design-code"],
   quoteBorder: ["--blockquote-border", "--note-design-quote-border"],
+  accentSoft: ["--note-design-accent-soft"],
+  surfaceAlt: ["--note-design-surface-alt"],
+  borderSoft: ["--note-design-border-soft"],
+  codeBg: ["--note-design-code-bg"],
+  quoteText: ["--note-design-quote-text"],
   interactive: ["--interactive-accent", "--note-design-interactive"],
   interactiveHover: ["--interactive-accent-hover", "--note-design-interactive-hover"],
   onAccent: ["--text-on-accent", "--note-design-on-accent"]
@@ -33,7 +38,7 @@ export function readNoteDesign(frontmatter) {
   if (!colors || typeof colors !== "object" || Array.isArray(colors)) return {};
 
   const result = {};
-  for (const [token, variables] of Object.entries(NATIVE_VARIABLES)) {
+  for (const [token, variables] of Object.entries(CSS_VARIABLES)) {
     const value = colors[token];
     if (isSafeColor(value)) {
       for (const variable of variables) result[variable] = value.trim();
