@@ -7,7 +7,7 @@
 **Рабочая ветка:** `feat/palette-browser`  
 **Базовая ветка:** `feat/note-css-bridge`  
 **Текущая версия по manifest.json и package.json:** **1.2.0**  
-**Последний кодовый коммит после адресного аудита:** `fb9c3c770ced33d6b182a05319b36b6da1e2b3f0` (CI run 51944328385 выполняется).  
+**Последний кодовый коммит после адресного аудита:** `fb9c3c770ced33d6b182a05319b36b6da1e2b3f0` (CI успешно завершён; HEAD ветки после обновления документации: `98156f8bbd6caceff1ee9f3f9bee851f82eebe11`).  
 **PR:** [#2 — Palette browser](https://github.com/saxaravgl-creator/vIbGyOr/pull/2) (Draft, не объединён).
 
 ---
@@ -130,7 +130,7 @@ VIBGYOR — плагин Obsidian для выбора фона заметки и
 - применение разрешено только к Markdown-файлам;
 - генерация ID проверяет коллизии между категориями и фонами.
 
-Новый CI run `51944328385` для коммита `fb9c3c770ced33d6b182a05319b36b6da1e2b3f0` выполняется. Ручная проверка Android, Reading View и Live Preview всё ещё не подтверждена.
+Новый CI run `51944328385` для коммита `fb9c3c770ced33d6b182a05319b36b6da1e2b3f0` успешно завершён: Node.js 20 и 22 build/lint прошли; упаковка и загрузка artifact прошли на Node.js 22. Ручная проверка Android, Reading View и Live Preview всё ещё не подтверждена.
 ---
 
 ## 6. Категории, добавление и удаление
@@ -158,7 +158,14 @@ VIBGYOR — плагин Obsidian для выбора фона заметки и
 
 Проверенный коммит: `c724b61c859e9ec4e97072ca08fa09390f57ac7c`.
 
-Новый CI после адресных исправлений: [run 51944328385](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51944328385), commit `fb9c3c770ced33d6b182a05319b36b6da1e2b3f0` (выполняется на момент актуализации).
+Новый CI после адресных исправлений: [run 51944328385](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51944328385), commit `fb9c3c770ced33d6b182a05319b36b6da1e2b3f0` — успешно завершён.
+
+Artifact:
+- имя: `vibgyor-note-bridge`;
+- ID: `17910762523`;
+- SHA-256: `91f4ae092999b7c6002dc501522964cda7eaca890199a2ca9461fcf59a442f7e`.
+
+Node.js 20 и 22: build/lint успешны. Node.js 22: ZIP упакован и загружен.
 
 Результаты:
 - Node.js 20: build и lint прошли;
