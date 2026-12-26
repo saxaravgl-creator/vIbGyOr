@@ -1,0 +1,28 @@
+name: Local Note Design Adapter
+
+on:
+  push:
+    paths:
+      - "local-note-design-adapter/**"
+      - ".github/workflows/local-note-design-adapter.yml"
+  pull_request:
+    paths:
+      - "local-note-design-adapter/**"
+      - ".github/workflows/local-note-design-adapter.yml"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: local-note-design-adapter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: local-note-design-adapter/package.json
+      - run: npm install
+      - run: npm test
+      - run: npm run build
