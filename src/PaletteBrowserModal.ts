@@ -291,6 +291,12 @@ export class PaletteBrowserModal extends Modal {
             attr: {type: "button", "aria-label": `Применить фон ${theme.name}`}
         });
         const previewText = getPreviewTextColor(theme.pageColor);
+        if (theme.pagePattern) {
+            preview.classList.add(`pattern-${theme.pagePattern}`);
+            preview.setAttribute("aria-label", `Применить фон ${theme.name}, узор: ${theme.pagePattern}`);
+            preview.style.setProperty("--note-pattern-color", previewText);
+            preview.style.setProperty("--note-grid-color", previewText);
+        }
         preview.style.backgroundColor = theme.pageColor;
         preview.style.color = previewText;
         preview.style.borderColor = previewText;
