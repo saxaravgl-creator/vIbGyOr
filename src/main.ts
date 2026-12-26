@@ -273,7 +273,7 @@ export default class VibgyorPlugin extends Plugin {
 					const themeId = gs('theme-id');
 					const themeName = gs('theme-name');
 					if (themeId || themeName) {
-						const theme = this.settings.themes.find(t =>
+						const theme = [...this.settings.themes, ...(this.settings.archivedThemes || [])].find(t =>
 							!isBackgroundCatalogEntry(t) && (
 								(themeId && themeId !== "custom" && t.id === themeId) ||
 								(themeName && themeName !== "Custom Colors" && t.name === themeName)
