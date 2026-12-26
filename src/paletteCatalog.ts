@@ -18,11 +18,64 @@ export interface PaletteCatalogState<T extends CatalogThemeLike> {
 
 export function isBackgroundCatalogEntry(theme: CatalogThemeLike): boolean {
     if (theme.isBackgroundOnly === true) return true;
-    // Compatibility for catalog entries created before the explicit marker existed.
+    // Older catalog releases had no marker. Recognize only their complete,
+    // distinctive ID + placeholder-color signature; partial matches are legacy themes.
     return /-[a-z0-9]{6,}$/i.test(theme.id) &&
         theme.linkColor?.toLowerCase() === "#315f9b" &&
         theme.accentColor?.toLowerCase() === "#b46a35" &&
         theme.penColor?.toLowerCase() === "#292b30";
+}
+
+export function createUniqueCatalogId<T extends CatalogThemeLike>(
+    value: string,
+    state: Pick<PaletteCatalogState<T>, "themes" | "archivedThemes" | "themeCategories" | "removedThemeIds" | "removedCategoryIds">,
+    timestamp = Date.now()
+): string {
+    const slug = value.toLowerCase()
+        .replace(/[^a-z0-9а-яё]+/gi, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 32) || "category";
+    const reserved = new Set([
+        ...state.themes.map(item => item.id),
+        ...state.archivedThemes.map(item => item.id),
+        ...state.themeCategories.map(item => item.id),
+        ...state.removedThemeIds,
+        ...state.removedCategoryIds
+    ]);
+    let attempt = 0;
+    let id = "";
+    do {
+        id = slug + "-" + (timestamp + attempt).toString(36);
+        attempt += 1;
+    } while (reserved.has(id));
+    return id;
+}
+
+/** Persist a catalog mutation atomically from the UI's perspective. */
+export async function persistCatalogMutation<T extends CatalogThemeLike>(
+    state: PaletteCatalogState<T>,
+    mutate: () => void,
+    save: () => Promise<void>
+): Promise<boolean> {
+    const snapshot = {
+        themes: [...state.themes],
+        archivedThemes: [...state.archivedThemes],
+        themeCategories: [...state.themeCategories],
+        removedThemeIds: [...state.removedThemeIds],
+        removedCategoryIds: [...state.removedCategoryIds]
+    };
+    try {
+        mutate();
+        await save();
+        return true;
+    } catch {
+        state.themes = snapshot.themes;
+        state.archivedThemes = snapshot.archivedThemes;
+        state.themeCategories = snapshot.themeCategories;
+        state.removedThemeIds = snapshot.removedThemeIds;
+        state.removedCategoryIds = snapshot.removedCategoryIds;
+        return false;
+    }
 }
 
 /** Remove a category from the visible catalog while retaining legacy definitions for existing notes. */
