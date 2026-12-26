@@ -1,7 +1,7 @@
 import {App, Modal, Notice, Setting} from "obsidian";
 import VibgyorPlugin from "./main";
 import {ThemeEntry} from "./settings";
-import {removeCategoryFromCatalog, removeThemeFromCatalog} from "./paletteCatalog";
+import {createUniqueCatalogId, persistCatalogMutation, removeCategoryFromCatalog, removeThemeFromCatalog} from "./paletteCatalog";
 
 const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
 
@@ -177,34 +177,24 @@ export class PaletteBrowserModal extends Modal {
                 .onClick(async () => this.addPalette(category.id)));
     }
 
-    private snapshotCatalogSettings() {
-        return {
-            themes: [...this.plugin.settings.themes],
-            archivedThemes: [...(this.plugin.settings.archivedThemes || [])],
-            themeCategories: [...this.plugin.settings.themeCategories],
-            removedThemeIds: [...this.plugin.settings.removedThemeIds],
-            removedCategoryIds: [...this.plugin.settings.removedCategoryIds]
-        };
-    }
-
     private async persistCatalogChanges(
-        snapshot: ReturnType<PaletteBrowserModal["snapshotCatalogSettings"]>,
+        mutate: () => void,
         successMessage: string
     ): Promise<boolean> {
-        try {
-            await this.plugin.saveSettings();
+        let saveError: unknown;
+        const saved = await persistCatalogMutation(
+            this.plugin.settings,
+            mutate,
+            () => this.plugin.saveSettings(),
+            error => saveError = error
+        );
+        if (saved) {
             new Notice(successMessage);
             return true;
-        } catch (error) {
-            this.plugin.settings.themes = snapshot.themes;
-            this.plugin.settings.archivedThemes = snapshot.archivedThemes;
-            this.plugin.settings.themeCategories = snapshot.themeCategories;
-            this.plugin.settings.removedThemeIds = snapshot.removedThemeIds;
-            this.plugin.settings.removedCategoryIds = snapshot.removedCategoryIds;
-            const reason = error instanceof Error ? ` ${error.message}` : "";
-            new Notice(`Не удалось сохранить изменения.${reason} Изменения отменены; попробуйте ещё раз.`);
-            return false;
         }
+        const reason = saveError instanceof Error ? ` ${saveError.message}` : "";
+        new Notice(`Не удалось сохранить изменения.${reason} Изменения отменены; попробуйте ещё раз.`);
+        return false;
     }
 
     private renderCategories(container: HTMLElement): void {
@@ -250,10 +240,10 @@ export class PaletteBrowserModal extends Modal {
                         new Notice("Категория с таким названием уже существует.");
                         return;
                     }
-                    const snapshot = this.snapshotCatalogSettings();
-                    const id = this.createId(name);
-                    this.plugin.settings.themeCategories.push({id, name});
-                    if (!(await this.persistCatalogChanges(snapshot, "Категория создана."))) {
+                    if (!(await this.persistCatalogChanges(() => {
+                        const id = this.createId(name);
+                        this.plugin.settings.themeCategories.push({id, name});
+                    }, "Категория создана."))) {
                         this.render();
                         return;
                     }
@@ -298,9 +288,10 @@ export class PaletteBrowserModal extends Modal {
             `Удалить категорию «${categoryName}» и ${backgroundCount} фонов из каталога? Уже оформленные заметки не изменятся.`
         );
         if (!confirmed) return;
-        const snapshot = this.snapshotCatalogSettings();
-        removeCategoryFromCatalog(this.plugin.settings, categoryId);
-        if (!(await this.persistCatalogChanges(snapshot, "Категория удалена."))) {
+        if (!(await this.persistCatalogChanges(
+            () => { removeCategoryFromCatalog(this.plugin.settings, categoryId); },
+            "Категория удалена."
+        ))) {
             this.render();
             return;
         }
@@ -310,9 +301,11 @@ export class PaletteBrowserModal extends Modal {
     private async deletePalette(theme: ThemeEntry): Promise<void> {
         const confirmed = await this.confirmDeletion(`Удалить фон «${theme.name}» из каталога?`);
         if (!confirmed) return;
-        const snapshot = this.snapshotCatalogSettings();
-        if (!removeThemeFromCatalog(this.plugin.settings, theme.id)) return;
-        if (!(await this.persistCatalogChanges(snapshot, "Фон удалён из каталога."))) {
+        if (!this.plugin.settings.themes.some(item => item.id === theme.id)) return;
+        if (!(await this.persistCatalogChanges(
+            () => { removeThemeFromCatalog(this.plugin.settings, theme.id); },
+            "Фон удалён из каталога."
+        ))) {
             this.render();
             return;
         }
@@ -327,7 +320,10 @@ export class PaletteBrowserModal extends Modal {
                 new Notice("Фон с таким названием уже есть в этой категории.");
                 return false;
             }
-            const snapshot = this.snapshotCatalogSettings();
+            if (!this.plugin.settings.themeCategories.some(category => category.id === categoryId)) {
+                new Notice("Категория больше не существует. Обновите каталог и повторите попытку.");
+                return false;
+            }
             const theme: ThemeEntry = {
                 id: this.createId(name),
                 name,
@@ -341,8 +337,10 @@ export class PaletteBrowserModal extends Modal {
                 isPreset: false,
                 isBackgroundOnly: true
             };
-            this.plugin.settings.themes.push(theme);
-            if (!(await this.persistCatalogChanges(snapshot, "Фон добавлен."))) return false;
+            if (!(await this.persistCatalogChanges(
+                () => { this.plugin.settings.themes.push(theme); },
+                "Фон добавлен."
+            ))) return false;
             this.render();
             return true;
         }).open();
@@ -374,20 +372,7 @@ export class PaletteBrowserModal extends Modal {
     }
 
     private createId(value: string): string {
-        const slug = value.toLowerCase()
-            .replace(/[^a-z0-9а-яё]+/gi, "-")
-            .replace(/^-|-$/g, "")
-            .slice(0, 32) || "category";
-        let attempt = 0;
-        let id = "";
-        do {
-            id = slug + "-" + (Date.now() + attempt).toString(36);
-            attempt += 1;
-        } while (
-            this.plugin.settings.themes.some(theme => theme.id === id) ||
-            this.plugin.settings.themeCategories.some(category => category.id === id)
-        );
-        return id;
+        return createUniqueCatalogId(value, this.plugin.settings);
     }
 
     onClose(): void {
