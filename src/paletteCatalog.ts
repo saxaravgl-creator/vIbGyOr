@@ -196,7 +196,7 @@ export async function writeBackgroundToNote(
     pageColor: string,
     pagePattern?: string
 ): Promise<void> {
-    if (!/^#(?:[\\da-f]{3}|[\\da-f]{6})$/i.test(pageColor)) {
+    if (!/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(pageColor)) {
         throw new Error("Invalid background color.");
     }
     const supportedPatterns = new Set([
