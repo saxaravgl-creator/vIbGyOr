@@ -8,6 +8,10 @@ import ts from "typescript";
 const source = await readFile(new URL("../src/paletteCatalog.ts", import.meta.url), "utf8");
 const styles = await readFile(new URL("../styles.css", import.meta.url), "utf8");
 const modalSource = await readFile(new URL("../src/PaletteBrowserModal.ts", import.meta.url), "utf8");
+const mainSource = await readFile(new URL("../src/main.ts", import.meta.url), "utf8");
+const settingsSource = await readFile(new URL("../src/settings.ts", import.meta.url), "utf8");
+const readmeSource = await readFile(new URL("../README.md", import.meta.url), "utf8");
+const workflowSource = await readFile(new URL("../.github/workflows/lint.yml", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
 }).outputText;
@@ -210,7 +214,7 @@ test("failed catalog save reports the original error to the UI handler", async (
     assert.equal(state.themeCategories.some(category => category.id === "failed-category"), false);
 });
 
-test("applying a background changes only the two background-owned properties", async () => {
+test("applying a background changes only background-owned properties", async () => {
     const frontmatter = {
         "theme-id": "old-theme",
         "theme-name": "Old theme",
@@ -220,10 +224,29 @@ test("applying a background changes only the two background-owned properties", a
         "vibgyor_note": {colors: {text: "#abcdef"}}
     };
     const before = JSON.parse(JSON.stringify(frontmatter));
-    await catalog.writeBackgroundToNote(async mutate => mutate(frontmatter), "#abc");
+    await catalog.writeBackgroundToNote(async mutate => mutate(frontmatter), "#abc", "dotted");
     assert.equal(frontmatter["page-color"], "#abc");
     assert.equal(frontmatter["vibgyor-background-only"], true);
-    for (const [key, value] of Object.entries(before)) assert.deepEqual(frontmatter[key], value);
+    assert.equal(frontmatter["page-pattern"], "dotted");
+    for (const [key, value] of Object.entries(before)) {
+        if (key !== "page-pattern") assert.deepEqual(frontmatter[key], value);
+    }
+});
+
+test("applying a plain background removes the previously selected pattern", async () => {
+    const frontmatter = {"page-pattern": "grid", "other-property": "keep"};
+    await catalog.writeBackgroundToNote(async mutate => mutate(frontmatter), "#ffffff");
+    assert.equal("page-pattern" in frontmatter, false);
+    assert.equal(frontmatter["other-property"], "keep");
+});
+
+test("unsupported background patterns are rejected before frontmatter writes", async () => {
+    let called = false;
+    await assert.rejects(
+        catalog.writeBackgroundToNote(async mutate => { called = true; mutate({}); }, "#ffffff", "made-up"),
+        /Invalid background pattern/
+    );
+    assert.equal(called, false);
 });
 
 test("invalid background colors are rejected before frontmatter writes", async () => {
@@ -247,7 +270,11 @@ test("new background records contain no legacy palette color placeholders", () =
     assert.deepEqual(Object.keys(entry).sort(), ["category", "id", "isBackgroundOnly", "name", "pageColor"].sort());
     assert.equal(entry.isBackgroundOnly, true);
     assert.equal(entry.pageColor, "#f4ecd8");
+    const patterned = catalog.createBackgroundCatalogEntry("paper-abc124", "Dotted", "paper", "#f4ecd8", "dotted");
+    assert.equal(patterned.pagePattern, "dotted");
     assert.match(modalSource, /createBackgroundCatalogEntry/);
+    assert.match(modalSource, /addOption\("dotted", "Точки"\)/);
+    assert.match(modalSource, /theme\.pagePattern/);
     assert.doesNotMatch(modalSource, /linkColor:\s*"#315f9b"/);
     assert.doesNotMatch(modalSource, /accentColor:\s*"#b46a35"/);
     assert.doesNotMatch(modalSource, /penColor:\s*"#292b30"/);
@@ -318,6 +345,23 @@ test("catalog mutations are serialized and a failed rollback cannot erase a late
     assert.deepEqual(state.themeCategories.map(category => category.id), ["old-category", "second"]);
 });
 
+test("pattern ink color is chosen from the background and remains stable across Obsidian themes", () => {
+    assert.equal(catalog.getPatternInkColor("#ffffff"), "#000000");
+    assert.equal(catalog.getPatternInkColor("#fff"), "#000000");
+    assert.equal(catalog.getPatternInkColor("#000000"), "#ffffff");
+    assert.equal(catalog.getPatternInkColor("#123456"), "#ffffff");
+});
+
+test("checkerboard pattern does not paint an overlay over note content", () => {
+    assert.doesNotMatch(styles, /pattern-checkerboard[^}]*markdown-preview-sizer[^}]*background\\s*:/s);
+    assert.doesNotMatch(styles, /pattern-checkerboard[^}]*cm-content[^}]*background\\s*:/s);
+});
+
+test("background catalog previews expose all 13 supported pattern variants", () => {
+    assert.ok(modalSource.includes("pattern-${theme.pagePattern}"));
+    const patterns = ["lined", "dotted", "grid", "cornell", "blueprint", "woven", "hexagonal", "checkerboard", "cosmos", "stars", "waves", "maze", "circuit"];
+    for (const pattern of patterns) assert.ok(styles.includes("vibgyor-palette-preview.pattern-" + pattern), pattern);
+});
 test("background-only CSS changes note canvas surfaces but not global component color tokens", () => {
     const start = styles.indexOf("body .vibgyor-background-only .markdown-reading-view");
     const end = styles.indexOf("\n}", start);
@@ -368,4 +412,22 @@ test("settings migration safely ignores malformed entries and deduplicates IDs",
     assert.deepEqual(migrated.themes.map(theme => theme.id), ["builtin", "duplicate"]);
     assert.equal(migrated.themes.find(theme => theme.id === "duplicate")?.name, "Second");
     assert.deepEqual(migrated.archivedThemes.map(theme => theme.id), ["archived"]);
+});
+
+
+test("background color values are normalized to safe HEX tokens", () => {
+    assert.equal(catalog.normalizeHexColor("#abc"), "#abc");
+    assert.equal(catalog.normalizeHexColor(" #AABBCC "), "#AABBCC");
+    assert.equal(catalog.normalizeHexColor("red"), undefined);
+    assert.equal(catalog.normalizeHexColor("url(https://example.com/x)"), undefined);
+    assert.equal(catalog.normalizeHexColor(null), undefined);
+});
+
+test("VIBGYOR no longer exposes or packages the obsolete seven-color note bridge", () => {
+    assert.doesNotMatch(mainSource, /applyNoteCssBridge|clearNoteCssBridge|refreshNoteCssBridge/);
+    assert.doesNotMatch(settingsSource, /noteCssBridgeEnabled|Individual note CSS bridge|vibgyor_note/);
+    assert.doesNotMatch(readmeSource, /vibgyor-note-bridge|vibgyor_note|Individual note CSS bridge/);
+    assert.doesNotMatch(workflowSource, /vibgyor-note-bridge/);
+    assert.match(mainSource, /delete loadedData\.noteCssBridgeEnabled/);
+    assert.match(workflowSource, /vibgyor-plugin\.zip/);
 });
