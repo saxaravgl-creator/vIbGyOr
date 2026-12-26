@@ -538,3 +538,40 @@ PR #2 остаётся открытым и не объединённым.
 Сниппет — не просто ещё один документ: это отдельный CSS-файл, который пользователь устанавливает в Obsidian. Три основных документа описывают архитектуру, авторинг и палитры; сниппет реализует общую геометрию, типографику, адаптивность и компоненты. Руководство и галерея объясняют и демонстрируют именно этот CSS-файл.
 
 **Важно о состоянии веток:** на момент этой записи CSS-сниппет и его руководство/галерея размещены в `feat/universal-note-design-snippet`; три архитектурных документа и этот handoff — в `feat/palette-browser`. Не считать, что CSS уже включён в `feat/palette-browser` или PR #2, и не переносить/сливать ветки автоматически. Для установки скачивать CSS по прямой ссылке выше из ветки сниппета.
+
+## 22. Актуализация: независимый Local Note Design Adapter (2026-12-26)
+
+### Архитектурное решение
+
+- VIBGYOR остаётся строго background-only. Его runtime-код и YAML-контракт не расширялись цветами содержимого.
+- Создан отдельный проект Obsidian-плагина в `local-note-design-adapter/`. Он имеет собственный manifest, TypeScript entry point, сборку, unit tests и README. Он не импортирует VIBGYOR.
+- Frontmatter контракт: `note_design: { schema: 1, colors: { ... } }`. Разрешены только значения HEX #RGB / #RRGGBB и явный allowlist семантических ролей.
+- Адаптер не задаёт фон и не изменяет `--background-primary`, `--note-page-color` или другие переменные VIBGYOR.
+- Для стандартных элементов предусмотрено отображение токенов на allowlist CSS variables Obsidian. Для дополнительных компонентов предусмотрены `--note-design-*` токены.
+
+### Реализованные файлы
+
+- `local-note-design-adapter/manifest.json` — отдельный plugin ID и manifest.
+- `local-note-design-adapter/src/main.ts` — file-open, metadataCache.changed, начальная синхронизация, split-view проход и очистка при unload.
+- `local-note-design-adapter/src/colorAdapter.mjs` — безопасная валидация, mapping и восстановление прежних inline значений.
+- `local-note-design-adapter/tests/colorAdapter.test.mjs` — unit tests контракта и allowlist.
+- `local-note-design-adapter/package.json`, `tsconfig.json`, `esbuild.config.mjs` — отдельная сборка.
+- `local-note-design-adapter/README.md` — формат frontmatter, сборка, установка и ограничения.
+- `docs/LOCAL_NOTE_COLOR_ADAPTER_TASK.md` — заменено на версию 2.0 с конкретным контрактом, архитектурой и критериями проверки.
+- `UNIVERSAL_NOTES_DESIGN_SPEC.md` — добавлено нормативное дополнение 1.4.
+- `AI_NOTE_AUTHORING_GUIDE.md` — добавлена инструкция для нового контракта `note_design`.
+
+### Что ещё не подтверждено
+
+- Автоматические тесты и TypeScript build в этой среде фактически не запускались: нет локального checkout/Node runtime для новой подпапки. Unit tests добавлены, но не считать их пройденными.
+- Obsidian runtime недоступен. Не проверены реальные computed styles, Reading View, Live Preview, Android/Desktop, разные темы, embeds, hover previews и независимость от Light/Dark.
+- Некоторые темы переопределяют CSS variables на вложенных элементах; mapping не гарантирует универсальное применение к каждому компоненту. Нужна ручная проверка в целевой теме.
+- CSS-сниппет находится в отдельной ветке `feat/universal-note-design-snippet`; его совместимость с `--note-design-*` ещё не подключена в рамках этой ветки. Ветки не объединялись.
+- До прохождения проверок это initial implementation / PoC, а не подтверждённая production-ready поддержка всех сценариев.
+
+### Следующие действия
+
+1. Запустить `npm install`, `npm test` и `npm run build` внутри `local-note-design-adapter/` и исправить ошибки.
+2. Подключить `--note-design-*` в CSS-сниппете в его собственной ветке, сохранив полезную геометрию и не дублируя нативную функциональность.
+3. Установить адаптер в Obsidian и пройти ручную матрицу из ТЗ 2.0 на Android и Desktop.
+4. После реальных проверок обновить статусы, не объединяя ветки и PR без отдельного разрешения.
