@@ -67,7 +67,11 @@ export default class VibgyorPlugin extends Plugin {
 
 		// When a new file is opened, apply its theme
 		this.registerEvent(this.app.workspace.on('file-open', (file) => {
-			if (file) this.applyThemeToLeaf(file);
+			if (file) {
+				this.applyThemeToLeaf(file);
+			} else {
+				this.refreshNoteCssBridge();
+			}
 		}));
 
 		// When the frontmatter changes (user edits YAML properties), instantly refresh
