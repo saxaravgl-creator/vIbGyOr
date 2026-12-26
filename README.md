@@ -161,7 +161,7 @@ grid-color: "#333333"           # Pattern grid color (optional)
 
 The **Фоны** catalog applies only the note background. New background entries write `page-color`, `vibgyor-background-only: true`, and an optional `page-pattern`; they do not assign text, link, accent, or component colors.
 
-The old optional seven-color `vibgyor_note` CSS Bridge has been removed from the plugin. It is not part of the current architecture. Existing legacy theme tools and their frontmatter remain available for backward compatibility, but they are separate from the background catalog. For content styling, use the independent [universal CSS snippet](./snippets/vibgyor-universal-notes.css) and Obsidian's native Markdown/Callouts; the snippet does not read YAML or receive colors from VIBGYOR.
+The old optional seven-color `vibgyor_note` CSS Bridge is not part of the current architecture. Existing legacy theme tools and their frontmatter remain available for backward compatibility, but they are separate from the background catalog. For content styling, use the independent [universal CSS snippet](./snippets/vibgyor-universal-notes.css) and Obsidian's native Markdown/Callouts; the snippet does not read YAML or receive colors from VIBGYOR. The CSS file is present in this development branch and is included in PR #2. The companion guide and gallery are maintained in the separate [snippet branch](https://github.com/saxaravgl-creator/vIbGyOr/tree/feat/universal-note-design-snippet). The current install ZIP workflow does not package the snippet; install it separately as an Obsidian CSS snippet.
 
 **Validation:** automated build, tests, and lint run in GitHub Actions. Visual verification in Obsidian Desktop/Android remains a separate manual acceptance step.
 
@@ -237,4 +237,4 @@ MIT License -> [MIT](LICENSE) © [ZeroDark-0](https://github.com/ZeroDark-0)
 - [AI handoff](docs/PALETTE_BROWSER_AI_HANDOFF.md)
 - [Отдельный CSS-snippet v0.4.0](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/snippets/vibgyor-universal-notes.css) и [руководство](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/docs/UNIVERSAL_NOTES_DESIGN_SNIPPET.md).
 
-**Важно:** каталог находится в ветке разработки и в PR #2; он ещё не объединён в `main`. CI успешен, но ручная приёмка в Obsidian Android/Desktop остаётся обязательной.
+**Важно:** каталог находится в ветке разработки и в PR #2; он ещё не объединён в `main`. CSS-файл snippet присутствует в ветке и PR, но не включается в install ZIP; руководство и галерея находятся в отдельной ветке snippet. CI успешен, но ручная приёмка в Obsidian Android/Desktop остаётся обязательной. Два изменения legacy-поведения (обработчик metadata и ограничение `pattern-scale`) отдельно отмечены для регрессионной проверки в [актуальном состоянии проекта](docs/CURRENT_PROJECT_STATE.md).
