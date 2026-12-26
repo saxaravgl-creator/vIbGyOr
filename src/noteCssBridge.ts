@@ -44,13 +44,15 @@ export function applyNoteCssBridge(
 	const noteConfig = frontmatter.vibgyor_note;
 	if (!isRecord(noteConfig) || noteConfig.schema !== 1 || !isRecord(noteConfig.colors)) return;
 
-	let applied = 0;
-	for (const key of Object.keys(CSS_VARIABLES) as NoteColorKey[]) {
-		const value = noteConfig.colors[key];
-		if (!isSafeHexColor(value)) continue;
-		view.containerEl.style.setProperty(CSS_VARIABLES[key], value.trim());
-		applied++;
-	}
+	const colors = noteConfig.colors;
+	const keys = Object.keys(CSS_VARIABLES) as NoteColorKey[];
 
-	if (applied > 0) view.containerEl.classList.add('vibgyor-note-bridge');
+	// A partial palette cannot guarantee independence from the active Obsidian theme.
+	// Require every token so no component falls back to theme-dependent colors.
+	if (!keys.every(key => isSafeHexColor(colors[key]))) return;
+
+	for (const key of keys) {
+		view.containerEl.style.setProperty(CSS_VARIABLES[key], (colors[key] as string).trim());
+	}
+	view.containerEl.classList.add('vibgyor-note-bridge');
 }
