@@ -2,7 +2,7 @@
 
 /* Using doubled class selector (.custom-note-theme.custom-note-theme) for
    specificity instead of !important, per Obsidian plugin guidelines. */
-body .custom-note-theme.custom-note-theme {
+body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) {
     /* Backgrounds */
     --background-primary: var(--note-page-color);
     --background-primary-alt: var(--note-page-color);
@@ -43,10 +43,10 @@ body .custom-note-theme.custom-note-theme {
 }
 
 /* Hard override components that might ignore variables */
-body .custom-note-theme.custom-note-theme .markdown-reading-view,
-body .custom-note-theme.custom-note-theme .cm-scroller,
-body .custom-note-theme.custom-note-theme .cm-editor,
-body .custom-note-theme.custom-note-theme .cm-cursorLayer .cm-cursor {
+body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) .markdown-reading-view,
+body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) .cm-scroller,
+body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) .cm-editor,
+body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) .cm-cursorLayer .cm-cursor {
     background-color: var(--note-page-color);
     color: var(--note-pen-color);
     caret-color: var(--note-pen-color);
