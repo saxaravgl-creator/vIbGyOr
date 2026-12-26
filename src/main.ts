@@ -1,4 +1,4 @@
-import {Plugin, TFile, Notice, MarkdownView, setIcon, setCssProps} from 'obsidian';
+import {Plugin, TFile, Notice, MarkdownView, setIcon} from 'obsidian';
 import {DEFAULT_SETTINGS, VibgyorSettings, VibgyorSettingTab} from "./settings";
 import {ThemeModal} from "./ThemeModal";
 import {PaletteBrowserModal} from "./PaletteBrowserModal";
@@ -310,10 +310,7 @@ export default class VibgyorPlugin extends Plugin {
 							// Keep the background fixed while leaving all note text/components
 							// under the control of the note content and the active Obsidian theme.
 							view.containerEl.classList.add('vibgyor-background-only');
-							setCssProps(view.containerEl, {
-								'--note-pen-color': 'var(--text-muted)',
-								'--note-pattern-color': patCol || 'var(--text-muted)'
-							});
+							view.containerEl.style.setProperty('--note-pattern-color', patCol || 'var(--text-muted)');
 							view.containerEl.style.removeProperty('--note-link-color');
 							view.containerEl.style.removeProperty('--note-accent-color');
 							view.containerEl.style.removeProperty('--img-recolor-filter');
