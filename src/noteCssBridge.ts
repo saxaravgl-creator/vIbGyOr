@@ -13,6 +13,7 @@ const CSS_VARIABLES: Record<NoteColorKey, string> = {
 };
 
 const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
+const COLOR_SCHEME_VARIABLE = '--vibgyor-note-color-scheme';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -22,11 +23,24 @@ function isSafeHexColor(value: unknown): value is string {
 	return typeof value === 'string' && HEX_COLOR.test(value.trim());
 }
 
+/** Pick native control/scrollbar rendering from the note background, not the vault theme. */
+function getColorScheme(background: string): 'light' | 'dark' {
+	const hex = background.trim().slice(1);
+	const fullHex = hex.length === 3 ? [...hex].map(char => char + char).join('') : hex;
+	const channels = [0, 2, 4].map(index => parseInt(fullHex.slice(index, index + 2), 16) / 255);
+	const [red, green, blue] = channels.map(channel =>
+		channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+	);
+	const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+	return luminance > 0.5 ? 'light' : 'dark';
+}
+
 /** Clears only CSS properties and classes owned by the optional note bridge. */
 export function clearNoteCssBridge(view: MarkdownView): void {
 	const el = view.containerEl;
 	el.classList.remove('vibgyor-note-bridge');
 	Object.values(CSS_VARIABLES).forEach(variable => el.style.removeProperty(variable));
+	el.style.removeProperty(COLOR_SCHEME_VARIABLE);
 }
 
 /**
@@ -54,5 +68,6 @@ export function applyNoteCssBridge(
 	for (const key of keys) {
 		view.containerEl.style.setProperty(CSS_VARIABLES[key], (colors[key] as string).trim());
 	}
+	view.containerEl.style.setProperty(COLOR_SCHEME_VARIABLE, getColorScheme((colors.background as string).trim()));
 	view.containerEl.classList.add('vibgyor-note-bridge');
 }
