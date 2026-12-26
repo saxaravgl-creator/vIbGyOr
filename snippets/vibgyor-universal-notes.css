@@ -537,11 +537,613 @@ cssclasses:
   }
 }
 
+
+
+/* ==========================================================================
+   08. Expanded typography, reading width and editorial components
+   ========================================================================== */
+
+.markdown-preview-view.note-design {
+  --nd-reading-width: var(--note-content-max-width, 72ch);
+  --nd-body-leading: var(--note-body-line-height, 1.65);
+  --nd-paragraph-gap: var(--note-paragraph-spacing, 0.85em);
+  color: var(--note-text, var(--text-normal));
+}
+.markdown-preview-view.note-design .markdown-preview-sizer {
+  max-width: var(--nd-reading-width, 72ch);
+}
+.markdown-preview-view.note-design p {
+  line-height: var(--nd-body-leading);
+  margin-block: 0 var(--nd-paragraph-gap);
+}
+.markdown-preview-view.note-design :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--note-heading-1, var(--note-text, var(--text-normal)));
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.markdown-preview-view.note-design h1 { color: var(--note-heading-1, var(--note-text, var(--text-normal))); }
+.markdown-preview-view.note-design h2 { color: var(--note-heading-2, var(--note-text, var(--text-normal))); }
+.markdown-preview-view.note-design h3 { color: var(--note-heading-3, var(--note-text, var(--text-normal))); }
+.markdown-preview-view.note-design h4 { color: var(--note-heading-4, var(--note-text, var(--text-normal))); }
+.markdown-preview-view.note-design h5 { color: var(--note-heading-5, var(--note-muted, var(--text-muted))); }
+.markdown-preview-view.note-design h6 { color: var(--note-heading-6, var(--note-muted, var(--text-muted))); }
+.markdown-preview-view.note-design h1 { font-size: clamp(1.8rem, 5vw, 2.45rem); }
+.markdown-preview-view.note-design h2 { font-size: clamp(1.45rem, 4vw, 1.85rem); }
+.markdown-preview-view.note-design h3 { font-size: 1.3rem; }
+.markdown-preview-view.note-design h4 { font-size: 1.12rem; }
+.markdown-preview-view.note-design h5 { font-size: 1rem; }
+.markdown-preview-view.note-design h6 { font-size: 0.92rem; }
+.markdown-preview-view.note-design .nd-lead {
+  font-size: 1.12em;
+  line-height: 1.72;
+  max-width: 68ch;
+  color: var(--note-lead, var(--note-text, var(--text-normal)));
+}
+.markdown-preview-view.note-design .nd-small-label,
+.markdown-preview-view.note-design .nd-eyebrow,
+.markdown-preview-view.note-design .nd-panel-label {
+  display: inline-block;
+  color: var(--note-muted, var(--text-muted));
+  font-size: 0.74em;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.markdown-preview-view.note-design .nd-eyebrow { margin-bottom: 0.55em; }
+.markdown-preview-view.note-design .nd-attribution {
+  display: block;
+  margin-top: 0.45em;
+  color: var(--note-muted, var(--text-muted));
+  font-size: 0.86em;
+  font-style: normal;
+}
+.markdown-preview-view.note-design .nd-pull-quote {
+  display: block;
+  margin: 1.4em 0;
+  padding: 0.25em 0 0.25em 1em;
+  border-inline-start: 4px solid var(--note-accent, #7894a8);
+  color: var(--note-quote-text, var(--note-text, var(--text-normal)));
+  font-size: 1.28em;
+  font-weight: 620;
+  line-height: 1.5;
+}
+.markdown-preview-view.note-design .nd-term {
+  color: var(--note-term, var(--note-accent, inherit));
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--note-border, currentColor);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.markdown-preview-view.note-design .nd-muted,
+.markdown-preview-view.note-design .nd-caption { color: var(--note-muted, var(--text-muted)); }
+
+/* ==========================================================================
+   09. Inline notation, badges, chips and highlight variants
+   ========================================================================== */
+
+.markdown-preview-view.note-design .nd-chip--square,
+.markdown-preview-view.note-design .nd-badge--square {
+  border-radius: var(--nd-radius-sm);
+}
+.markdown-preview-view.note-design .nd-chip--outline,
+.markdown-preview-view.note-design .nd-badge--outline {
+  background: transparent;
+  border-color: var(--note-accent, currentColor);
+}
+.markdown-preview-view.note-design .nd-chip--soft,
+.markdown-preview-view.note-design .nd-badge--soft {
+  border-color: transparent;
+  background: var(--note-accent-soft, var(--note-surface-alt, transparent));
+}
+.markdown-preview-view.note-design .nd-chip--mono,
+.markdown-preview-view.note-design .nd-badge--mono {
+  font-family: var(--font-monospace);
+  letter-spacing: 0.015em;
+}
+.markdown-preview-view.note-design .nd-badge {
+  font-size: 0.7em;
+  font-weight: 750;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+.markdown-preview-view.note-design .nd-badge--success { border-color: var(--note-role-success-border, #4d9676); }
+.markdown-preview-view.note-design .nd-badge--warning { border-color: var(--note-role-warning-border, #b58b42); }
+.markdown-preview-view.note-design .nd-badge--danger { border-color: var(--note-role-danger-border, #b65b68); }
+.markdown-preview-view.note-design .nd-badge--info { border-color: var(--note-role-info-border, #5285a3); }
+.markdown-preview-view.note-design .nd-highlight {
+  padding: 0.04em 0.18em;
+  border-radius: 0.18em;
+  background: var(--note-highlight-bg, color-mix(in srgb, var(--note-accent, #d6a84b) 25%, transparent));
+  color: var(--note-highlight-text, inherit);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.markdown-preview-view.note-design .nd-highlight--soft {
+  background: var(--note-accent-soft, color-mix(in srgb, var(--note-accent, #d6a84b) 14%, transparent));
+}
+.markdown-preview-view.note-design .nd-highlight--underline {
+  background: transparent;
+  box-shadow: inset 0 -0.42em 0 var(--note-highlight-bg, color-mix(in srgb, var(--note-accent, #d6a84b) 28%, transparent));
+}
+.markdown-preview-view.note-design .nd-underline--double { text-decoration-style: double; }
+.markdown-preview-view.note-design .nd-underline--dashed { text-decoration-style: dashed; }
+.markdown-preview-view.note-design .nd-underline--dotted { text-decoration-style: dotted; }
+.markdown-preview-view.note-design .nd-underline--wavy { text-decoration-style: wavy; }
+.markdown-preview-view.note-design .nd-underline--thick { text-decoration-thickness: 0.14em; }
+.markdown-preview-view.note-design .nd-overline--accent {
+  text-decoration-color: var(--note-accent, currentColor);
+}
+.markdown-preview-view.note-design .nd-outline {
+  display: inline;
+  padding: 0.03em 0.22em;
+  border: 1px solid var(--note-accent, currentColor);
+  border-radius: var(--nd-radius-sm);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.markdown-preview-view.note-design .nd-handdrawn {
+  display: inline-block;
+  padding: 0.04em 0.28em;
+  border: 1.5px solid var(--note-accent, currentColor);
+  border-radius: 46% 54% 48% 52% / 52% 43% 57% 48%;
+  transform: rotate(-1deg);
+}
+.markdown-preview-view.note-design .nd-blur {
+  filter: blur(0.28em);
+  border-radius: 0.15em;
+  cursor: help;
+  transition: filter 140ms ease;
+}
+.markdown-preview-view.note-design .nd-blur:is(:hover, :focus, :focus-visible) {
+  filter: none;
+}
+.markdown-preview-view.note-design .nd-blur:focus-visible {
+  outline: 2px solid var(--note-accent, currentColor);
+  outline-offset: 3px;
+}
+.markdown-preview-view.note-design ruby {
+  ruby-position: over;
+  ruby-align: center;
+}
+.markdown-preview-view.note-design rt {
+  color: var(--note-muted, var(--text-muted));
+  font-size: 0.62em;
+  letter-spacing: 0.02em;
+}
+
+/* ==========================================================================
+   10. Semantic inline roles and native details/spoiler patterns
+   ========================================================================== */
+
+.markdown-preview-view.note-design .nd-role {
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.markdown-preview-view.note-design .nd-role--info { color: var(--note-role-info-title, #5b91ad); }
+.markdown-preview-view.note-design .nd-role--success { color: var(--note-role-success-title, #4c9675); }
+.markdown-preview-view.note-design .nd-role--warning { color: var(--note-role-warning-title, #a77a2d); }
+.markdown-preview-view.note-design .nd-role--danger { color: var(--note-role-danger-title, #b35a67); }
+.markdown-preview-view.note-design .nd-role--important { color: var(--note-role-important-title, #8b70ad); }
+.markdown-preview-view.note-design .nd-role--question { color: var(--note-role-question-title, #8a75ad); }
+.markdown-preview-view.note-design .nd-role--answer { color: var(--note-role-answer-title, #4b8d7e); }
+.markdown-preview-view.note-design .nd-role--source { color: var(--note-role-source-title, var(--note-muted, var(--text-muted))); }
+.markdown-preview-view.note-design details {
+  margin-block: 0.9em;
+  padding: 0.7em 0.9em;
+  border: 1px solid var(--note-border, var(--background-modifier-border));
+  border-radius: var(--nd-radius-md);
+  background: var(--note-surface, transparent);
+}
+.markdown-preview-view.note-design details > summary {
+  cursor: pointer;
+  color: var(--note-accent, var(--note-text, var(--text-normal)));
+  font-weight: 680;
+  min-height: 2.25em;
+  display: flex;
+  align-items: center;
+}
+.markdown-preview-view.note-design details[open] > summary {
+  margin-bottom: 0.65em;
+  padding-bottom: 0.55em;
+  border-bottom: 1px solid var(--note-border-soft, var(--note-border, var(--background-modifier-border)));
+}
+.markdown-preview-view.note-design details > :last-child { margin-bottom: 0; }
+.markdown-preview-view.note-design .nd-spoiler {
+  filter: blur(0.3em);
+  cursor: help;
+  transition: filter 140ms ease;
+}
+.markdown-preview-view.note-design .nd-spoiler:is(:hover, :focus, :focus-visible) { filter: none; }
+
+/* ==========================================================================
+   11. Callout geometry library — semantic role stays independent of shape
+   ========================================================================== */
+
+/* Native Obsidian aliases and common built-in types. */
+.markdown-preview-view.note-design .callout[data-callout="note"],
+.markdown-preview-view.note-design .callout[data-callout="default"],
+.markdown-preview-view.note-design .callout[data-callout="abstract"],
+.markdown-preview-view.note-design .callout[data-callout="summary"],
+.markdown-preview-view.note-design .callout[data-callout="tldr"] {
+  --note-role-bg: var(--note-role-info-bg, var(--note-surface));
+  --note-role-fg: var(--note-role-info-fg, var(--note-text, var(--text-normal)));
+  --note-role-title: var(--note-role-info-title, var(--note-accent));
+  --note-role-border: var(--note-role-info-border, var(--note-border));
+  --note-role-icon: var(--note-role-info-icon, var(--note-accent));
+}
+.markdown-preview-view.note-design .callout[data-callout="tip"],
+.markdown-preview-view.note-design .callout[data-callout="hint"] {
+  --note-role-bg: var(--note-role-success-bg, var(--note-surface));
+  --note-role-fg: var(--note-role-success-fg, var(--note-text, var(--text-normal)));
+  --note-role-title: var(--note-role-success-title, var(--note-accent));
+  --note-role-border: var(--note-role-success-border, var(--note-border));
+  --note-role-icon: var(--note-role-success-icon, var(--note-accent));
+}
+.markdown-preview-view.note-design .callout[data-callout="todo"] {
+  --note-role-bg: var(--note-role-important-bg, var(--note-surface));
+  --note-role-fg: var(--note-role-important-fg, var(--note-text, var(--text-normal)));
+  --note-role-title: var(--note-role-important-title, var(--note-accent));
+  --note-role-border: var(--note-role-important-border, var(--note-border));
+  --note-role-icon: var(--note-role-important-icon, var(--note-accent));
+}
+.markdown-preview-view.note-design .callout[data-callout="bug"],
+.markdown-preview-view.note-design .callout[data-callout="fail"],
+.markdown-preview-view.note-design .callout[data-callout="failure"],
+.markdown-preview-view.note-design .callout[data-callout="missing"] {
+  --note-role-bg: var(--note-role-danger-bg, var(--note-surface));
+  --note-role-fg: var(--note-role-danger-fg, var(--note-text, var(--text-normal)));
+  --note-role-title: var(--note-role-danger-title, var(--note-accent));
+  --note-role-border: var(--note-role-danger-border, var(--note-border));
+  --note-role-icon: var(--note-role-danger-icon, var(--note-accent));
+}
+.markdown-preview-view.note-design .callout[data-callout="help"],
+.markdown-preview-view.note-design .callout[data-callout="faq"] {
+  --note-role-bg: var(--note-role-question-bg, var(--note-surface));
+  --note-role-fg: var(--note-role-question-fg, var(--note-text, var(--text-normal)));
+  --note-role-title: var(--note-role-question-title, var(--note-accent));
+  --note-role-border: var(--note-role-question-border, var(--note-border));
+  --note-role-icon: var(--note-role-question-icon, var(--note-accent));
+}
+.markdown-preview-view.note-design .callout[data-callout="check"],
+.markdown-preview-view.note-design .callout[data-callout="done"] {
+  --note-role-bg: var(--note-role-success-bg, var(--note-surface));
+  --note-role-fg: var(--note-role-success-fg, var(--note-text, var(--text-normal)));
+  --note-role-title: var(--note-role-success-title, var(--note-accent));
+  --note-role-border: var(--note-role-success-border, var(--note-border));
+  --note-role-icon: var(--note-role-success-icon, var(--note-accent));
+}
+
+/* Geometric callout identifiers: use one only when the shape is intentional. */
+.markdown-preview-view.note-design .callout[data-callout="bare"] {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.markdown-preview-view.note-design .callout[data-callout="bare"] .callout-title { padding-inline: 0; }
+.markdown-preview-view.note-design .callout[data-callout="rail-top"] {
+  border: 0;
+  border-top: 3px solid var(--note-role-border, var(--note-accent));
+  border-radius: 0;
+}
+.markdown-preview-view.note-design .callout[data-callout="outline"] {
+  border: 1px solid var(--note-role-border, var(--note-border));
+  border-inline-start-width: 1px;
+  background: transparent;
+}
+.markdown-preview-view.note-design .callout[data-callout="strong-outline"] {
+  border: 2px solid var(--note-role-border, var(--note-accent));
+  border-inline-start-width: 2px;
+  background: transparent;
+}
+.markdown-preview-view.note-design .callout[data-callout="double"] {
+  border: 3px double var(--note-role-border, var(--note-accent));
+  border-inline-start-width: 3px;
+  background: transparent;
+}
+.markdown-preview-view.note-design .callout[data-callout="dashed"] {
+  border: 1px dashed var(--note-role-border, var(--note-border));
+  border-inline-start-width: 3px;
+  background: transparent;
+}
+.markdown-preview-view.note-design .callout[data-callout="dotted"] {
+  border: 2px dotted var(--note-role-border, var(--note-border));
+  border-inline-start-width: 3px;
+  background: transparent;
+}
+.markdown-preview-view.note-design .callout[data-callout="soft"] {
+  border-color: transparent;
+  border-inline-start: 3px solid var(--note-role-border, var(--note-accent));
+  box-shadow: none;
+}
+.markdown-preview-view.note-design .callout[data-callout="split"] .callout-title {
+  margin: calc(-1 * var(--callout-padding));
+  margin-bottom: var(--callout-padding);
+  padding: 0.75em var(--callout-padding);
+  background: var(--note-surface-raised, var(--note-surface-alt, transparent));
+}
+.markdown-preview-view.note-design .callout[data-callout="compact"] {
+  --callout-padding: 0.55rem;
+  margin-block: 0.55em;
+}
+.markdown-preview-view.note-design .callout[data-callout="spacious"] {
+  --callout-padding: 1.35rem;
+  margin-block: 1.4em;
+}
+.markdown-preview-view.note-design .callout[data-callout="capsule"] {
+  border-radius: 1.1em;
+}
+.markdown-preview-view.note-design .callout[data-callout="iconless"] .callout-icon {
+  display: none;
+}
+.markdown-preview-view.note-design .callout[data-callout="nested"] {
+  margin-inline-start: 0.7em;
+  border-inline-start-width: 2px;
+  background: var(--note-surface-alt, var(--note-surface));
+  box-shadow: none;
+}
+.markdown-preview-view.note-design .callout[data-callout="nested"] .callout {
+  margin-inline: 0;
+}
+
+/* ==========================================================================
+   12. Lists, tables, code, math, embeds and metadata variants
+   ========================================================================== */
+
+.markdown-preview-view.note-design.nd-list-compact li { margin-block: 0.08em; }
+.markdown-preview-view.note-design.nd-list-spacious li { margin-block: 0.48em; }
+.markdown-preview-view.note-design.nd-list-separated li + li {
+  padding-top: 0.35em;
+  border-top: 1px solid var(--note-border-soft, var(--note-border));
+}
+.markdown-preview-view.note-design .contains-task-list { padding-inline-start: 0.4em; }
+.markdown-preview-view.note-design .task-list-item {
+  padding-inline-start: 0.25em;
+}
+.markdown-preview-view.note-design .task-list-item.is-checked {
+  color: var(--note-muted, var(--text-muted));
+}
+.markdown-preview-view.note-design .task-list-item.is-checked > :is(p, span) {
+  text-decoration-color: var(--note-border, currentColor);
+}
+.markdown-preview-view.note-design.nd-table-minimal table {
+  border: 0;
+  border-radius: 0;
+  border-collapse: collapse;
+}
+.markdown-preview-view.note-design.nd-table-minimal :is(th, td) {
+  border-inline: 0;
+  border-bottom: 1px solid var(--note-border, var(--background-modifier-border));
+}
+.markdown-preview-view.note-design.nd-table-striped tbody tr:nth-child(even) td {
+  background: var(--note-surface-alt, var(--note-surface, transparent));
+}
+.markdown-preview-view.note-design.nd-table-compact table { font-size: 0.86em; }
+.markdown-preview-view.note-design.nd-table-compact :is(th, td) { padding: 0.35em 0.5em; }
+.markdown-preview-view.note-design.nd-table-academic table { border-radius: 0; border-collapse: collapse; }
+.markdown-preview-view.note-design.nd-table-academic :is(th, td) {
+  border-inline: 0;
+  border-bottom: 1px solid var(--note-border, var(--background-modifier-border));
+}
+.markdown-preview-view.note-design.nd-table-comparison th {
+  border-bottom: 2px solid var(--note-accent, var(--note-border));
+}
+.markdown-preview-view.note-design .math,
+.markdown-preview-view.note-design mjx-container {
+  max-width: 100%;
+  color: var(--note-math, var(--note-text, var(--text-normal)));
+}
+.markdown-preview-view.note-design mjx-container[display="true"] {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.45em 0;
+}
+.markdown-preview-view.note-design .footnotes :is(a, .footnote-backref) {
+  color: var(--note-link, var(--note-accent, var(--link-color)));
+}
+.markdown-preview-view.note-design .internal-embed,
+.markdown-preview-view.note-design .markdown-embed {
+  max-width: 100%;
+  border: 1px solid var(--note-border-soft, var(--note-border, var(--background-modifier-border)));
+  border-radius: var(--nd-radius-md);
+  background: var(--note-surface, transparent);
+}
+.markdown-preview-view.note-design .markdown-embed-content {
+  max-width: 100%;
+}
+.markdown-preview-view.note-design .markdown-embed-title {
+  color: var(--note-muted, var(--text-muted));
+  font-size: 0.86em;
+}
+.markdown-preview-view.note-design .tag {
+  border: 1px solid var(--note-border, var(--background-modifier-border));
+  border-radius: 999px;
+  padding: 0.08em 0.48em;
+  background: var(--note-surface-alt, var(--background-secondary));
+  color: var(--note-muted, var(--text-muted));
+  text-decoration: none;
+}
+.markdown-preview-view.note-design .image-embed img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+.markdown-preview-view.note-design .image-embed[alt*="wide"] img {
+  width: 100%;
+}
+.markdown-preview-view.note-design :is(.pdf-embed, .audio-embed, .video-embed) {
+  max-width: 100%;
+  border-radius: var(--nd-radius-md);
+}
+.markdown-preview-view.note-design .pdf-embed {
+  border: 1px solid var(--note-border, var(--background-modifier-border));
+}
+.markdown-preview-view.note-design .block-language-dataview,
+.markdown-preview-view.note-design .block-language-query {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* ==========================================================================
+   13. Divider and spacing variants
+   ========================================================================== */
+
+.markdown-preview-view.note-design .nd-divider--double {
+  border-top: 3px double var(--note-border, currentColor);
+}
+.markdown-preview-view.note-design .nd-divider--dashed {
+  border-top-style: dashed;
+}
+.markdown-preview-view.note-design .nd-divider--dotted {
+  border-top-style: dotted;
+}
+.markdown-preview-view.note-design .nd-divider--accent {
+  border-top: 2px solid var(--note-accent, currentColor);
+}
+.markdown-preview-view.note-design .nd-divider--short {
+  width: 4.5rem;
+  margin-inline: auto;
+}
+.markdown-preview-view.note-design .nd-divider[data-label] {
+  position: relative;
+  border: 0;
+  text-align: center;
+  height: 1.5em;
+}
+.markdown-preview-view.note-design .nd-divider[data-label]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  border-top: 1px solid var(--note-border, currentColor);
+}
+.markdown-preview-view.note-design .nd-divider[data-label]::after {
+  content: attr(data-label);
+  position: relative;
+  display: inline-block;
+  padding-inline: 0.8em;
+  background: var(--note-bg, var(--background-primary));
+  color: var(--note-muted, var(--text-muted));
+  font-size: 0.78em;
+}
+.markdown-preview-view.note-design .nd-indent {
+  margin-inline-start: clamp(0.8rem, 3vw, 2rem);
+  padding-inline-start: 0.85em;
+  border-inline-start: 1px solid var(--note-border, currentColor);
+}
+.markdown-preview-view.note-design .nd-vertical-rule {
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  margin-inline: 0.55em;
+  border-inline-start: 1px solid var(--note-border, currentColor);
+  vertical-align: -0.12em;
+}
+
+/* ==========================================================================
+   14. Geometry and density presets
+   ========================================================================== */
+
+.markdown-preview-view.note-design.nd-academic {
+  --nd-radius-sm: 0;
+  --nd-radius-md: 0.15rem;
+  --nd-radius-lg: 0.2rem;
+  --note-body-line-height: 1.62;
+}
+.markdown-preview-view.note-design.nd-soft {
+  --nd-radius-sm: 0.35rem;
+  --nd-radius-md: 0.75rem;
+  --nd-radius-lg: 1rem;
+}
+.markdown-preview-view.note-design.nd-high-contrast {
+  --nd-border-width: 2px;
+  --note-border: var(--note-border-strong, var(--note-text, currentColor));
+}
+.markdown-preview-view.note-design.nd-narrow .markdown-preview-sizer {
+  max-width: min(100%, 62ch);
+}
+.markdown-preview-view.note-design.nd-wide .markdown-preview-sizer {
+  max-width: min(100%, 92ch);
+}
+.markdown-preview-view.note-design.nd-full-width .markdown-preview-sizer {
+  max-width: 100%;
+}
+.markdown-preview-view.note-design.nd-editorial h1 {
+  letter-spacing: -0.035em;
+  font-weight: 780;
+}
+.markdown-preview-view.note-design.nd-editorial h2 {
+  padding-bottom: 0.28em;
+  border-bottom: 1px solid var(--note-border, var(--background-modifier-border));
+}
+.markdown-preview-view.note-design.nd-technical :is(h2, h3) {
+  font-family: var(--font-text);
+  letter-spacing: -0.01em;
+}
+.markdown-preview-view.note-design.nd-notebook mark,
+.markdown-preview-view.note-design.nd-notebook .nd-marker {
+  border-radius: 0.08em 0.18em 0.12em 0.2em;
+}
+.markdown-preview-view.note-design.nd-high-contrast :is(.callout, blockquote, table, pre) {
+  border-width: 2px;
+}
+.markdown-preview-view.note-design.nd-academic table { font-size: 0.92em; }
+
+/* ==========================================================================
+   15. Responsive safeguards for media, tables and touch
+   ========================================================================== */
+
+.markdown-preview-view.note-design :is(img, video, iframe, canvas, svg) {
+  max-width: 100%;
+}
+.markdown-preview-view.note-design :is(pre, .table-wrapper, .math, mjx-container) {
+  overscroll-behavior-inline: contain;
+}
+@media (max-width: 600px) {
+  .markdown-preview-view.note-design .markdown-preview-sizer {
+    padding-inline: max(1rem, var(--size-4-2, 8px));
+  }
+  .markdown-preview-view.note-design .nd-pull-quote {
+    font-size: 1.12em;
+    margin-inline: 0;
+  }
+  .markdown-preview-view.note-design .callout {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .markdown-preview-view.note-design .markdown-embed {
+    margin-inline: 0;
+  }
+  .markdown-preview-view.note-design :is(pre, mjx-container[display="true"]) {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+@media (hover: none) {
+  .markdown-preview-view.note-design .nd-blur,
+  .markdown-preview-view.note-design .nd-spoiler {
+    cursor: pointer;
+  }
+}
+
 /*
-Known scope:
-- This is a Reading View-first snippet. Live Preview/Source mode is not promised.
-- Spoilers, tabs, flip cards, ruby, blur-reveal and interactive widgets are not
-  implemented here; they require separate proof or a plugin.
-- Palette tokens require the note-palette bridge. Without it, fallback colors
-  intentionally follow Obsidian's current theme.
+Implementation boundaries:
+- Native Markdown/Obsidian features and CSS-only visual patterns are styled here.
+- Details/summary is the native HTML disclosure pattern; CSS does not add custom JS.
+- Tabs, flip-card state changes and click-to-reveal widgets require a plugin or
+  a separately tested interaction implementation; they are intentionally not
+  faked with CSS-only hover behavior.
+- Ruby and blur-reveal are optional HTML/CSS patterns and need device testing.
+- This is Reading View-first. Live Preview/Source mode and Android/Desktop
+  visual compatibility remain UNVERIFIED until tested in the target app versions.
+- Color tokens are consumed when supplied. VIBGYOR's background-only contract
+  remains separate; this snippet does not turn the background catalog into a
+  full palette manager or claim to read YAML frontmatter by itself.
 */
