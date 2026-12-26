@@ -306,6 +306,9 @@ export default class VibgyorPlugin extends Plugin {
 							view.containerEl.classList.add('vibgyor-background-only');
 							view.containerEl.style.setProperty('--note-pen-color', 'var(--text-muted)');
 							view.containerEl.style.setProperty('--note-pattern-color', patCol || 'var(--text-muted)');
+							view.containerEl.style.removeProperty('--note-link-color');
+							view.containerEl.style.removeProperty('--note-accent-color');
+							view.containerEl.style.removeProperty('--img-recolor-filter');
 						} else {
 							view.containerEl.classList.remove('vibgyor-background-only');
 							view.containerEl.style.setProperty('--note-pen-color', pen || 'inherit');
