@@ -9,8 +9,8 @@
  */
 
 body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-reading-view {
-	background-color: var(--vibgyor-note-bg, transparent);
-	color: var(--vibgyor-note-text, inherit);
+	background-color: var(--vibgyor-note-bg, var(--note-page-color, transparent));
+	color: var(--vibgyor-note-text, var(--note-pen-color, inherit));
 }
 
 body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-reading-view .markdown-rendered {
@@ -18,16 +18,16 @@ body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-read
 }
 
 body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-reading-view .markdown-rendered :is(h1, h2, h3, h4, h5, h6) {
-	color: var(--vibgyor-note-accent, inherit);
+	color: var(--vibgyor-note-accent, var(--note-accent-color, inherit));
 }
 
 body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-reading-view .markdown-rendered a,
 body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-reading-view .markdown-rendered a:visited {
-	color: var(--vibgyor-note-link, inherit);
+	color: var(--vibgyor-note-link, var(--note-link-color, inherit));
 }
 
 body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-reading-view .markdown-rendered a:hover {
-	color: var(--vibgyor-note-link-hover, var(--vibgyor-note-link, inherit));
+	color: var(--vibgyor-note-link-hover, var(--vibgyor-note-link, var(--note-link-color, inherit)));
 }
 
 body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-reading-view :is(blockquote, hr, table, th, td) {
@@ -35,5 +35,5 @@ body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-read
 }
 
 body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-reading-view :is(.metadata-container, .internal-embed, .callout-title-inner) {
-	color: var(--vibgyor-note-muted, inherit);
+	color: var(--vibgyor-note-muted, var(--note-pen-color, inherit));
 }
