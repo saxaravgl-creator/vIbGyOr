@@ -504,3 +504,28 @@ PR #2 остаётся открытым и не объединённым.
 - Не использовать произвольный `<style>` в заметках и не менять контракт каталога «Фоны».
 
 Следующий этап: отдельный PoC note-palette bridge по нормативной части `UNIVERSAL_NOTES_DESIGN_SPEC.md`, затем проверка изоляции заметок и визуальная приёмка Android/Desktop. Не смешивать этот этап с background-only логикой каталога.
+
+
+## 2026-12-26 — Universal Notes CSS completion pass (v0.2)
+
+Обновлён файл `snippets/vibgyor-universal-notes.css` в ветке `feat/universal-note-design-snippet`.
+
+Добавлены:
+- расширенная типографика и варианты ширины чтения;
+- lead paragraph, labels, attribution, pull quote, term;
+- badge/chip/highlight variants, двойное/пунктирное/волнистое подчёркивание, overline, outline, hand-drawn outline;
+- CSS blur reveal, нативные details/summary и ruby styling;
+- расширенная карта стандартных Obsidian Callouts;
+- геометрическая библиотека Callouts: bare, rail-top, outline, strong-outline, double, dashed, dotted, soft, split, compact, spacious, capsule, iconless, nested;
+- варианты списков, таблиц, MathJax, embeds, тегов, изображений и медиа;
+- варианты разделителей, вертикальные линии и отступы;
+- пресеты academic, soft, high-contrast, narrow, wide, full-width;
+- дополнительные mobile/touch safeguards.
+
+Границы:
+- вкладки и flip cards не имитируются CSS-only;
+- сниппет не читает YAML и не меняет background-only контракт каталога VIBGYOR;
+- Reading View-first; Android/Desktop visual status остаётся UNVERIFIED до ручной проверки на конкретных версиях Obsidian;
+- диаграммы, интеллект-карты, графики и исключённые графические схемы не добавлялись.
+
+Актуальное руководство: [UNIVERSAL_NOTES_DESIGN_SNIPPET.md](./UNIVERSAL_NOTES_DESIGN_SNIPPET.md).
