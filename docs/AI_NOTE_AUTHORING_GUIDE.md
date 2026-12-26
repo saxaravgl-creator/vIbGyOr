@@ -128,7 +128,7 @@ Callout должен иметь понятную функцию. Не испол
 ## 10. Универсальный CSS-сниппет (v0.2)
 
 Файл: [vibgyor-universal-notes.css](../snippets/vibgyor-universal-notes.css).
-Инструкция установки и доступные компоненты: [UNIVERSAL_NOTES_DESIGN_SNIPPET.md](./UNIVERSAL_NOTES_DESIGN_SNIPPET.md).
+Инструкция и каталог компонентов v0.2: [UNIVERSAL_NOTES_DESIGN_SNIPPET.md](./UNIVERSAL_NOTES_DESIGN_SNIPPET.md). Визуальная тестовая заметка: [UNIVERSAL_NOTES_DESIGN_GALLERY.md](./UNIVERSAL_NOTES_DESIGN_GALLERY.md).
 
 Для заметок, которые используют библиотеку оформления, добавлять в Properties:
 
