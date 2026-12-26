@@ -123,28 +123,44 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
         Array.isArray(values) ? [...new Set(values.filter((value): value is string => typeof value === "string" && value.length > 0))] : [];
     const removedThemeIds = uniqueStrings(loaded?.removedThemeIds);
     const removedCategoryIds = uniqueStrings(loaded?.removedCategoryIds);
-    const isRemoved = (theme: T) =>
-        removedThemeIds.includes(theme.id) || removedCategoryIds.includes(theme.category);
-    const loadedThemes = Array.isArray(loaded?.themes) ? loaded.themes : [];
-    const customThemes = loadedThemes.filter(theme => !theme.isPreset && !isRemoved(theme));
+    const isValidTheme = (value: unknown): value is T =>
+        !!value && typeof value === "object" &&
+        typeof (value as T).id === "string" && !!(value as T).id &&
+        typeof (value as T).name === "string" &&
+        typeof (value as T).category === "string";
+    const loadedThemes = Array.isArray(loaded?.themes) ? loaded.themes.filter(isValidTheme) : [];
+    // Tombstones belong to the background catalog only. Never let them hide or
+    // delete legacy full themes that happen to share an ID/category.
+    const customThemes = loadedThemes.filter(theme =>
+        !theme.isPreset && (!isBackgroundCatalogEntry(theme) ||
+            (!removedThemeIds.includes(theme.id) && !removedCategoryIds.includes(theme.category)))
+    );
     const themes = [
-        ...defaults.themes.filter(theme => !isRemoved(theme)),
+        ...defaults.themes.filter(theme =>
+            !isBackgroundCatalogEntry(theme) ||
+            (!removedThemeIds.includes(theme.id) && !removedCategoryIds.includes(theme.category))
+        ),
         ...customThemes
     ];
+    const deduplicatedThemes = [...new Map(themes.map(theme => [theme.id, theme])).values()];
 
     const categoryMap = new Map<string, {id: string; name: string}>();
     const addCategory = (category: unknown) => {
         if (!category || typeof category !== "object") return;
         const candidate = category as {id?: unknown; name?: unknown};
         if (typeof candidate.id !== "string" || !candidate.id ||
-            typeof candidate.name !== "string" || !candidate.name ||
-            removedCategoryIds.includes(candidate.id)) return;
+            typeof candidate.name !== "string" || !candidate.name) return;
+        // Keep categories referenced by legacy themes even if the background
+        // catalog has a tombstone for a category with the same ID.
+        if (removedCategoryIds.includes(candidate.id) &&
+            !deduplicatedThemes.some(theme => !isBackgroundCatalogEntry(theme) && theme.category === candidate.id)) return;
         categoryMap.set(candidate.id, {id: candidate.id, name: candidate.name});
     };
     defaults.themeCategories.forEach(addCategory);
     (Array.isArray(loaded?.themeCategories) ? loaded.themeCategories : []).forEach(addCategory);
-    themes.forEach(theme => {
-        if (!categoryMap.has(theme.category) && !removedCategoryIds.includes(theme.category)) {
+    deduplicatedThemes.forEach(theme => {
+        if (!categoryMap.has(theme.category) &&
+            (!removedCategoryIds.includes(theme.category) || !isBackgroundCatalogEntry(theme))) {
             categoryMap.set(theme.category, {id: theme.category, name: theme.category});
         }
     });
@@ -184,17 +200,23 @@ export function removeCategoryFromCatalog<T extends CatalogThemeLike>(
     state: PaletteCatalogState<T>,
     categoryId: string
 ): number {
-    const removedThemes = state.themes.filter(theme => theme.category === categoryId);
-    const archivedIds = new Set(state.archivedThemes.map(theme => theme.id));
-    state.archivedThemes = [
-        ...state.archivedThemes,
-        ...removedThemes.filter(theme => !isBackgroundCatalogEntry(theme) && !archivedIds.has(theme.id))
-    ];
-    state.themes = state.themes.filter(theme => theme.category !== categoryId);
-    state.removedThemeIds = [...new Set([...state.removedThemeIds, ...removedThemes.map(theme => theme.id)])];
-    state.themeCategories = state.themeCategories.filter(category => category.id !== categoryId);
+    const removedBackgrounds = state.themes.filter(theme =>
+        theme.category === categoryId && isBackgroundCatalogEntry(theme)
+    );
+    // A background category may share an ID with a legacy theme category.
+    // Remove only background records; keep every legacy theme editable.
+    state.themes = state.themes.filter(theme =>
+        theme.category !== categoryId || !isBackgroundCatalogEntry(theme)
+    );
+    state.removedThemeIds = [...new Set([
+        ...state.removedThemeIds,
+        ...removedBackgrounds.map(theme => theme.id)
+    ])];
+    if (!state.themes.some(theme => !isBackgroundCatalogEntry(theme) && theme.category === categoryId)) {
+        state.themeCategories = state.themeCategories.filter(category => category.id !== categoryId);
+    }
     state.removedCategoryIds = [...new Set([...state.removedCategoryIds, categoryId])];
-    return removedThemes.length;
+    return removedBackgrounds.length;
 }
 
 /** Remove one catalog entry, archiving its definition only when legacy notes may still reference it. */
@@ -204,9 +226,7 @@ export function removeThemeFromCatalog<T extends CatalogThemeLike>(
 ): boolean {
     const theme = state.themes.find(item => item.id === themeId);
     if (!theme) return false;
-    if (!isBackgroundCatalogEntry(theme) && !state.archivedThemes.some(item => item.id === theme.id)) {
-        state.archivedThemes = [...state.archivedThemes, theme];
-    }
+    if (!isBackgroundCatalogEntry(theme)) return false;
     state.themes = state.themes.filter(item => item.id !== themeId);
     state.removedThemeIds = [...new Set([...state.removedThemeIds, themeId])];
     return true;
