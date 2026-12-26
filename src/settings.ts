@@ -157,7 +157,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
         const normalSection = containerEl.createDiv({cls: 'theme-category-section'});
 
 
-        const normalThemes = this.plugin.settings.themes.filter(t => t.category === "normal");
+        const normalThemes = this.plugin.settings.themes.filter(t => t.category === "normal" && !isBackgroundCatalogEntry(t));
         const normalScrollArea = normalSection.createDiv({cls: 'theme-scroll-area'});
 
         if (normalThemes.length === 0) {
@@ -178,7 +178,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
         const advancedSection = containerEl.createDiv({cls: 'theme-category-section'});
 
 
-        const advancedThemes = this.plugin.settings.themes.filter(t => t.category === "advanced");
+        const advancedThemes = this.plugin.settings.themes.filter(t => t.category === "advanced" && !isBackgroundCatalogEntry(t));
 
         if (advancedThemes.length === 0) {
             const emptyDiv = advancedSection.createDiv({cls: 'theme-empty-state-box'});
