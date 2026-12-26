@@ -1,6 +1,6 @@
 import {App, Modal, Notice, Setting} from "obsidian";
 import VibgyorPlugin from "./main";
-import {ThemeEntry} from "./settings";
+import {ThemeEntry, isBackgroundCatalogEntry} from "./settings";
 import {createBackgroundCatalogEntry, createUniqueCatalogId, persistCatalogMutation, removeCategoryFromCatalog, removeThemeFromCatalog, writeBackgroundToNote} from "./paletteCatalog";
 
 const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
@@ -138,7 +138,9 @@ export class PaletteBrowserModal extends Modal {
             return;
         }
 
-        const category = this.plugin.settings.themeCategories.find(item => item.id === this.activeCategoryId);
+        const category = this.plugin.settings.themeCategories.find(item =>
+            item.id === this.activeCategoryId && !this.plugin.settings.removedCategoryIds.includes(item.id)
+        );
         if (!category) {
             this.activeCategoryId = null;
             this.render();
@@ -159,7 +161,9 @@ export class PaletteBrowserModal extends Modal {
             cls: "vibgyor-palette-description"
         });
 
-        const themes = this.plugin.settings.themes.filter(theme => theme.category === category.id);
+        const themes = this.plugin.settings.themes.filter(theme =>
+            theme.category === category.id && isBackgroundCatalogEntry(theme)
+        );
         const grid = contentEl.createDiv({cls: "vibgyor-palette-grid"});
 
         if (themes.length === 0) {
@@ -199,8 +203,12 @@ export class PaletteBrowserModal extends Modal {
 
     private renderCategories(container: HTMLElement): void {
         const list = container.createDiv({cls: "vibgyor-category-list"});
-        this.plugin.settings.themeCategories.forEach(category => {
-            const count = this.plugin.settings.themes.filter(theme => theme.category === category.id).length;
+        this.plugin.settings.themeCategories
+            .filter(category => !this.plugin.settings.removedCategoryIds.includes(category.id))
+            .forEach(category => {
+            const count = this.plugin.settings.themes.filter(theme =>
+                theme.category === category.id && isBackgroundCatalogEntry(theme)
+            ).length;
             const row = new Setting(list)
                 .setName(category.name)
                 .setDesc(`${count} фонов`)
@@ -236,7 +244,10 @@ export class PaletteBrowserModal extends Modal {
                         new Notice("Введите название категории.");
                         return;
                     }
-                    if (this.plugin.settings.themeCategories.some(item => item.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase())) {
+                    if (this.plugin.settings.themeCategories.some(item =>
+                        !this.plugin.settings.removedCategoryIds.includes(item.id) &&
+                        item.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase()
+                    )) {
                         new Notice("Категория с таким названием уже существует.");
                         return;
                     }
@@ -283,7 +294,9 @@ export class PaletteBrowserModal extends Modal {
     }
 
     private async deleteCategory(categoryId: string, categoryName: string): Promise<void> {
-        const backgroundCount = this.plugin.settings.themes.filter(theme => theme.category === categoryId).length;
+        const backgroundCount = this.plugin.settings.themes.filter(theme =>
+            theme.category === categoryId && isBackgroundCatalogEntry(theme)
+        ).length;
         const confirmed = await this.confirmDeletion(
             `Удалить категорию «${categoryName}» и ${backgroundCount} фонов из каталога? Уже оформленные заметки не изменятся.`
         );
@@ -315,12 +328,16 @@ export class PaletteBrowserModal extends Modal {
     private async addPalette(categoryId: string): Promise<void> {
         new BackgroundEditorModal(this.app, async (name, color) => {
             if (this.plugin.settings.themes.some(theme =>
-                theme.category === categoryId && theme.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase()
+                isBackgroundCatalogEntry(theme) &&
+                theme.category === categoryId &&
+                theme.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase()
             )) {
                 new Notice("Фон с таким названием уже есть в этой категории.");
                 return false;
             }
-            if (!this.plugin.settings.themeCategories.some(category => category.id === categoryId)) {
+            if (!this.plugin.settings.themeCategories.some(category =>
+                category.id === categoryId && !this.plugin.settings.removedCategoryIds.includes(category.id)
+            )) {
                 new Notice("Категория больше не существует. Обновите каталог и повторите попытку.");
                 return false;
             }
