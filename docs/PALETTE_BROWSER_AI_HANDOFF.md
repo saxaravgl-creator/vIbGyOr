@@ -7,7 +7,8 @@
 **Рабочая ветка:** `feat/palette-browser`  
 **Базовая ветка:** `feat/note-css-bridge`  
 **Текущая версия по manifest.json и package.json:** **1.2.0**  
-**Последний кодовый коммит:** `9052de0f37e50496ad74f90ad7e93f86eb02b676` (добавлены регрессионные тесты и обработка ошибок; CI run `51945659014` успешно завершён на Node.js 20 и 22).  
+**Последний кодовый коммит:** `2fb6c5f4c7cc0cc2d68d9354e726999bb998f626` (исправления тестов каталога и rollback; CI run `51949280134` — success).  
+**Текущий HEAD ветки (документационный коммит):** `c88f6208b43347113e46a893f7b232a679ff88ef`; CI run `51949383756` — success.  
 **PR:** [#2 — Palette browser](https://github.com/saxaravgl-creator/vIbGyOr/pull/2) (Draft, не объединён).
 
 ---
@@ -63,7 +64,7 @@ VIBGYOR — плагин Obsidian для выбора фона заметки и
 - исходный CI run базы: [51889257455](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51889257455);
 - ветка каталога: `feat/palette-browser`;
 - исходный коммит реализации каталога: `98bddafa50a0e49cec6458cd123e5576161b5370`;
-- последний проверенный кодовый HEAD до текущего адресного исправления: `c724b61c859e9ec4e97072ca08fa09390f57ac7c`. После него внесены адресные исправления; актуальный кодовый коммит указан в шапке.
+- последний кодовый коммит с изменениями реализации/тестов: `2fb6c5f4c7cc0cc2d68d9354e726999bb998f626`; более поздний HEAD `c88f6208b43347113e46a893f7b232a679ff88ef` содержит синхронизацию документации.
 
 Перед новой работой обязательно проверить текущий HEAD ветки и содержимое PR: эти SHA — зафиксированная история, а не гарантия, что ветка не изменилась после документа.
 
@@ -152,13 +153,13 @@ VIBGYOR — плагин Obsidian для выбора фона заметки и
 
 ## 7. Проверки и CI
 
-Последний завершённый CI до адресных исправлений:
+Исторический CI до адресных исправлений (не является текущей проверкой):
 
 [GitHub Actions run 51943594936](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51943594936)
 
 Проверенный коммит: `c724b61c859e9ec4e97072ca08fa09390f57ac7c`.
 
-Новый CI после адресных исправлений: [run 51944328385](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51944328385), commit `fb9c3c770ced33d6b182a05319b36b6da1e2b3f0` — успешно завершён.
+Исторический CI после ранних адресных исправлений: [run 51944328385](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51944328385), commit `fb9c3c770ced33d6b182a05319b36b6da1e2b3f0` — успешно завершён.
 
 Artifact:
 - имя: `vibgyor-note-bridge`;
@@ -217,9 +218,10 @@ Artifact:
 - Репозиторий: https://github.com/saxaravgl-creator/vIbGyOr
 - Рабочая ветка: https://github.com/saxaravgl-creator/vIbGyOr/tree/feat/palette-browser
 - PR #2: https://github.com/saxaravgl-creator/vIbGyOr/pull/2
-- CI каталога: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51932273790
+- Последний CI кода: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51949280134
+- Последний CI документации / текущего HEAD: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51949383756
 
-**Краткое резюме:** текущая рабочая версия — 1.2.0, ветка `feat/palette-browser`. В ней добавлен каталог категорий и карточек фонов с применением к заметке, созданием и удалением элементов. CI сборки прошёл. Важнейшее продуктовое правило: VIBGYOR определяет только фон; все остальные цвета и элементы оформления подбирает ИИ. Новый сценарий каталога уже использует background-only режим; старый семицветный CSS Bridge сохранён только для совместимости со старыми заметками. Текущие CI и Android-проверки после последних изменений ещё ожидают подтверждения.
+**Краткое резюме:** текущая рабочая версия — 1.2.0, ветка `feat/palette-browser`. Последний кодовый коммит — `2fb6c5f4c7cc0cc2d68d9354e726999bb998f626`; текущий HEAD с обновлённой документацией — `c88f6208b43347113e46a893f7b232a679ff88ef`. CI обоих коммитов успешно завершён (код: `51949280134`; документация/HEAD: `51949383756`). Важнейшее продуктовое правило: VIBGYOR определяет только фон; все остальные цвета и элементы оформления подбирает ИИ. Новый сценарий каталога использует background-only режим; старый семицветный CSS Bridge сохранён для совместимости со старыми заметками. Ручная проверка в Obsidian Android, Reading View и Live Preview всё ещё не выполнена.
 
 ---
 
@@ -423,8 +425,21 @@ src/settings.ts повторно экспортирует isBackgroundCatalogEnt
 - Добавлена проверка, что ошибка сохранения передаётся обработчику UI, а состояние каталога откатывается.
 
 ### Результат проверки
-- Всего ожидается 25 тестов в test/paletteCatalog.test.mjs.
+- Все 25 тестов в test/paletteCatalog.test.mjs прошли в CI.
 - Тесты проверяют чистую логику каталога и сценарии сохранения/повторной загрузки. Они не заменяют запуск Obsidian и визуальную проверку Android, Reading View и Live Preview.
 - Кодовый коммит `2fb6c5f4c7cc0cc2d68d9354e726999bb998f626`: GitHub Actions run [51949280134](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51949280134) завершился успешно. Node.js 20 и 22: build, 25 тестов и lint; Node.js 22: упаковка ZIP и загрузка artifact. Документационный коммит `089e1782ed695edfcc33ffb53d76f31f9dd3bf75` также прошёл push CI: run [51949299765](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51949299765).
 
 PR #2 остаётся открытым и не объединённым.
+
+
+## 18. Синхронизация актуального состояния — 2026-12-26
+
+Проверено непосредственно в GitHub перед этой актуализацией:
+- Ветка `feat/palette-browser` указывает на HEAD `c88f6208b43347113e46a893f7b232a679ff88ef`.
+- Последний коммит с изменениями кода и тестов: `2fb6c5f4c7cc0cc2d68d9354e726999bb998f626`.
+- CI кода: [run 51949280134](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51949280134) — completed / success.
+- CI текущего документационного HEAD: [run 51949383756](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51949383756) — completed / success.
+- PR [#2](https://github.com/saxaravgl-creator/vIbGyOr/pull/2) остаётся open / draft; merge не выполнялся.
+- 25 автоматических тестов подтверждены CI. Ручная проверка Obsidian Android, Reading View и Live Preview не подтверждена и остаётся следующим обязательным шагом.
+
+При продолжении работы сначала сверить HEAD ветки и статус PR через GitHub: значения выше описывают состояние на момент актуализации.
