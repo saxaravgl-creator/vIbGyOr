@@ -1,6 +1,6 @@
 import {App, Modal, Notice, Setting} from "obsidian";
 import VibgyorPlugin from "./main";
-import {ThemeEntry} from "./settings";
+import {ThemeEntry, isBackgroundCatalogEntry} from "./settings";
 
 const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
 
@@ -272,7 +272,7 @@ export class PaletteBrowserModal extends Modal {
         );
         const removedThemes = this.plugin.settings.themes.filter(theme => removedIds.has(theme.id));
         this.plugin.settings.archivedThemes = [...(this.plugin.settings.archivedThemes || []),
-            ...removedThemes.filter(theme => !theme.isBackgroundOnly && !this.plugin.settings.archivedThemes.some(item => item.id === theme.id))
+            ...removedThemes.filter(theme => !isBackgroundCatalogEntry(theme) && !this.plugin.settings.archivedThemes.some(item => item.id === theme.id))
         ];
         this.plugin.settings.themes = this.plugin.settings.themes.filter(theme => !removedIds.has(theme.id));
         this.plugin.settings.removedThemeIds = [...new Set([
@@ -292,7 +292,7 @@ export class PaletteBrowserModal extends Modal {
     private async deletePalette(theme: ThemeEntry): Promise<void> {
         const confirmed = await this.confirmDeletion(`Удалить фон «${theme.name}» из каталога?`);
         if (!confirmed) return;
-        if (!theme.isBackgroundOnly && !(this.plugin.settings.archivedThemes || []).some(item => item.id === theme.id)) {
+        if (!isBackgroundCatalogEntry(theme) && !(this.plugin.settings.archivedThemes || []).some(item => item.id === theme.id)) {
             this.plugin.settings.archivedThemes = [...(this.plugin.settings.archivedThemes || []), theme];
         }
         this.plugin.settings.themes = this.plugin.settings.themes.filter(item => item.id !== theme.id);
