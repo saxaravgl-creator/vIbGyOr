@@ -425,6 +425,6 @@ src/settings.ts повторно экспортирует isBackgroundCatalogEnt
 ### Результат проверки
 - Всего ожидается 25 тестов в test/paletteCatalog.test.mjs.
 - Тесты проверяют чистую логику каталога и сценарии сохранения/повторной загрузки. Они не заменяют запуск Obsidian и визуальную проверку Android, Reading View и Live Preview.
-- Результат CI для коммита с этими изменениями будет добавлен после завершения GitHub Actions.
+- Кодовый коммит `2fb6c5f4c7cc0cc2d68d9354e726999bb998f626`: GitHub Actions run [51949280134](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51949280134) завершился успешно. Node.js 20 и 22: build, 25 тестов и lint; Node.js 22: упаковка ZIP и загрузка artifact. Документационный коммит `089e1782ed695edfcc33ffb53d76f31f9dd3bf75` также прошёл push CI: run [51949299765](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/51949299765).
 
 PR #2 остаётся открытым и не объединённым.
