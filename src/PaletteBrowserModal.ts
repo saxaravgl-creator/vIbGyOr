@@ -347,7 +347,16 @@ export class PaletteBrowserModal extends Modal {
             .replace(/[^a-z0-9а-яё]+/gi, "-")
             .replace(/^-|-$/g, "")
             .slice(0, 32) || "category";
-        return `${slug}-${Date.now().toString(36)}`;
+        let attempt = 0;
+        let id = "";
+        do {
+            id = slug + "-" + (Date.now() + attempt).toString(36);
+            attempt += 1;
+        } while (
+            this.plugin.settings.themes.some(theme => theme.id === id) ||
+            this.plugin.settings.themeCategories.some(category => category.id === id)
+        );
+        return id;
     }
 
     onClose(): void {
