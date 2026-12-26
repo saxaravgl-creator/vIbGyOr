@@ -191,7 +191,7 @@ CSS не читает YAML/frontmatter и не может автоматичес
 
 Сниппет v0.4.1 потребляет семантические CSS-токены `--note-design-*`, которые устанавливает отдельный плагин Local Note Design Adapter. Сам сниппет не читает YAML/frontmatter и не управляет note-wide цветами.
 
-Текущая связь токенов: text, muted, accent, link, linkHover, surface, border, code и quoteBorder. Если адаптер не установлен или токен отсутствует, используются безопасные наследуемые fallback.
+Текущая связь токенов: text, muted, faint, accent, accentHover, accentSoft, link, linkHover, surface, surfaceAlt, border, borderSoft, code, codeBg, quoteBorder, quoteText, interactive, interactiveHover и onAccent. Если адаптер не установлен или токен отсутствует, используются безопасные наследуемые fallback.
 
 Правила для новых компонентов: использовать эти же `--note-design-*` / локальные производные переменные; не создавать отдельную палитру и не перезаписывать выбор ИИ. Существующие правила геометрии, размеров, отступов и композиции сохраняются.
 
