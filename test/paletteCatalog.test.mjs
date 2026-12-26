@@ -210,7 +210,7 @@ test("failed catalog save reports the original error to the UI handler", async (
     assert.equal(state.themeCategories.some(category => category.id === "failed-category"), false);
 });
 
-test("applying a background changes only the two background-owned properties", async () => {
+test("applying a background changes only background-owned properties", async () => {
     const frontmatter = {
         "theme-id": "old-theme",
         "theme-name": "Old theme",
