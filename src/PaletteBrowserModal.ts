@@ -1,7 +1,7 @@
 import {App, Modal, Notice, Setting} from "obsidian";
 import VibgyorPlugin from "./main";
 import {ThemeEntry} from "./settings";
-import {createUniqueCatalogId, persistCatalogMutation, removeCategoryFromCatalog, removeThemeFromCatalog, writeBackgroundToNote} from "./paletteCatalog";
+import {createBackgroundCatalogEntry, createUniqueCatalogId, persistCatalogMutation, removeCategoryFromCatalog, removeThemeFromCatalog, writeBackgroundToNote} from "./paletteCatalog";
 
 const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
 
@@ -324,19 +324,11 @@ export class PaletteBrowserModal extends Modal {
                 new Notice("Категория больше не существует. Обновите каталог и повторите попытку.");
                 return false;
             }
-            const theme: ThemeEntry = {
-                id: this.createId(name),
-                name,
-                category: categoryId,
-                pageColor: color,
-                // Legacy fields remain in the stored type for old ThemeModal compatibility.
-                // The background catalog never applies or writes these values to notes.
-                linkColor: "#315f9b",
-                accentColor: "#b46a35",
-                penColor: "#292b30",
-                isPreset: false,
-                isBackgroundOnly: true
-            };
+            // The runtime record contains only background-owned data. The cast keeps
+            // the legacy settings array compatible without persisting placeholder colors.
+            const theme = createBackgroundCatalogEntry(
+                this.createId(name), name, categoryId, color
+            ) as ThemeEntry;
             if (!(await this.persistCatalogChanges(
                 () => { this.plugin.settings.themes.push(theme); },
                 "Фон добавлен."
