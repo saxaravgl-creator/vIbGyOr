@@ -1147,3 +1147,53 @@ Implementation boundaries:
   remains separate; this snippet does not turn the background catalog into a
   full palette manager or claim to read YAML frontmatter by itself.
 */
+
+
+/* ==========================================================================
+   16. Nested quotations, quotation marks and remaining native aliases
+   ========================================================================== */
+
+.markdown-preview-view.note-design blockquote blockquote {
+  margin-block: 0.65em;
+  padding: 0.45em 0.85em;
+  border-inline-start-width: 2px;
+  background: transparent;
+  color: var(--note-muted, var(--text-muted));
+}
+.markdown-preview-view.note-design blockquote > :last-child,
+.markdown-preview-view.note-design blockquote blockquote > :last-child {
+  margin-bottom: 0;
+}
+.markdown-preview-view.note-design q {
+  quotes: "“" "”" "‘" "’";
+  color: var(--note-quote-text, inherit);
+  text-decoration-color: var(--note-accent, currentColor);
+}
+.markdown-preview-view.note-design .callout[data-callout="important"] {
+  --note-role-bg: var(--note-role-important-bg, var(--note-accent-soft, var(--note-surface)));
+  --note-role-fg: var(--note-role-important-fg, var(--note-text, var(--text-normal)));
+  --note-role-title: var(--note-role-important-title, var(--note-accent));
+  --note-role-border: var(--note-role-important-border, var(--note-border));
+  --note-role-icon: var(--note-role-important-icon, var(--note-accent));
+}
+.markdown-preview-view.note-design .callout[data-callout="attention"] {
+  --note-role-bg: var(--note-role-warning-bg, var(--note-surface));
+  --note-role-fg: var(--note-role-warning-fg, var(--note-text, var(--text-normal)));
+  --note-role-title: var(--note-role-warning-title, var(--note-accent));
+  --note-role-border: var(--note-role-warning-border, var(--note-border));
+  --note-role-icon: var(--note-role-warning-icon, var(--note-accent));
+}
+.markdown-preview-view.note-design .callout[data-callout="quote"] {
+  --note-role-bg: var(--note-role-source-bg, var(--note-surface));
+  --note-role-fg: var(--note-role-source-fg, var(--note-text, var(--text-normal)));
+  --note-role-title: var(--note-role-source-title, var(--note-muted, var(--text-muted)));
+  --note-role-border: var(--note-role-source-border, var(--note-border));
+  --note-role-icon: var(--note-role-source-icon, var(--note-muted, var(--text-muted)));
+}
+
+/* Apply these optional note-level classes to choose the native HR geometry. */
+.markdown-preview-view.note-design.nd-hr-double hr { border-top: 3px double var(--note-border, currentColor); }
+.markdown-preview-view.note-design.nd-hr-dashed hr { border-top-style: dashed; }
+.markdown-preview-view.note-design.nd-hr-dotted hr { border-top-style: dotted; }
+.markdown-preview-view.note-design.nd-hr-accent hr { border-top: 2px solid var(--note-accent, currentColor); }
+.markdown-preview-view.note-design.nd-hr-short hr { width: 4.5rem; margin-inline: auto; }
