@@ -50,7 +50,7 @@ class BackgroundEditorModal extends Modal {
                         return;
                     }
                     if (!HEX_COLOR.test(this.color)) {
-                        new Notice("Укажите корректный HEX-цвет.");
+                        new Notice("Укажите корректный шестнадцатеричный цвет.");
                         return;
                     }
                     await this.onSave(this.name, this.color);
