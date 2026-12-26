@@ -285,7 +285,7 @@ cssclasses:
 .markdown-preview-view.note-design .callout-title {
   color: var(--note-role-title, var(--note-accent, var(--note-text, inherit)));
   font-size: var(--callout-title-size, 1.1em);
-  font-weight: var(--callout-title-weight, 720);
+  font-weight: 400;
   gap: 0.55em;
 }
 .markdown-preview-view.note-design .callout-content {
