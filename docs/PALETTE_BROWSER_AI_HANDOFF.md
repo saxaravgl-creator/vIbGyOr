@@ -492,18 +492,18 @@ PR #2 остаётся открытым и не объединённым.
 - списки, задачи, цитаты, таблицы, сноски, code blocks, embeds;
 - семантические Callouts: key-point, definition, explanation, source, exception, comparison, remember, answer;
 - компонентная геометрия Callouts: card, panel, phrase, step;
-- шесть независимых геометрических пресетов: minimal, editorial, technical, notebook, compact, spacious;
+- геометрические пресеты: minimal, editorial, academic, soft, technical, notebook, high-contrast, compact, spacious, narrow, wide, full-width;
 - адаптация узкого экрана, перенос длинных строк, focus-visible и reduced-motion.
 
 ### Важные ограничения и честный статус
 - Сниппет не перекрашивает интерфейс Obsidian и не меняет глобальные Light/Dark переменные.
 - Fallback цвета пока берутся из текущих переменных Obsidian. Полная независимая палитра заметки требует отдельного совместимого note-palette bridge.
 - Текущий VIBGYOR background-only режим задаёт только фон и не передаёт CSS-токены всей палитры.
-- CSS не реализует интерактивные вкладки, flip cards, spoiler/reveal, ruby и другие эффекты, помеченные в ТЗ как POC/PLUGIN.
-- Это первая реализация библиотеки, ориентированная на Reading View. Android/Desktop визуальная проверка не выполнена; не объявлять совместимость подтверждённой.
+- CSS не реализует настоящие интерактивные вкладки и flip cards (PLUGIN REQUIRED). Нативные details/summary, CSS blur reveal и ruby styling добавлены как экспериментальные паттерны, не как подтверждённые Android/Desktop функции.
+- Текущая библиотека v0.2 расширена по каталогу компонентов ТЗ и ориентирована на Reading View. Android/Desktop визуальная проверка не выполнена; не объявлять совместимость подтверждённой.
 - Не использовать произвольный `<style>` в заметках и не менять контракт каталога «Фоны».
 
-Следующий этап: отдельный PoC note-palette bridge по нормативной части `UNIVERSAL_NOTES_DESIGN_SPEC.md`, затем проверка изоляции заметок и визуальная приёмка Android/Desktop. Не смешивать этот этап с background-only логикой каталога.
+Отдельный, не смешиваемый с этой задачей этап: PoC note-palette bridge по нормативной части `UNIVERSAL_NOTES_DESIGN_SPEC.md`, затем проверка изоляции заметок и визуальная приёмка Android/Desktop. Не смешивать этот этап с background-only логикой каталога.
 
 
 ## 2026-12-26 — Universal Notes CSS completion pass (v0.2)
