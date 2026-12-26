@@ -100,7 +100,7 @@ test("new IDs avoid active, archived and tombstoned IDs", () => {
 
 test("failed save rolls back a category creation", async () => {
     const state = createState();
-    const before = structuredClone(state);
+    const before = JSON.parse(JSON.stringify(state));
     const saved = await catalog.persistCatalogMutation(state, () => {
         state.themeCategories.push({id: "new-category", name: "New"});
     }, async () => { throw new Error("disk full"); });
@@ -110,7 +110,7 @@ test("failed save rolls back a category creation", async () => {
 
 test("failed save rolls back adding a background", async () => {
     const state = createState();
-    const before = structuredClone(state);
+    const before = JSON.parse(JSON.stringify(state));
     const saved = await catalog.persistCatalogMutation(state, () => {
         state.themes.push({id: "new-bg", name: "New", category: "old-category", pageColor: "#ffffff"});
     }, async () => { throw new Error("disk full"); });
@@ -120,7 +120,7 @@ test("failed save rolls back adding a background", async () => {
 
 test("failed save rolls back deleting a background", async () => {
     const state = createState();
-    const before = structuredClone(state);
+    const before = JSON.parse(JSON.stringify(state));
     const saved = await catalog.persistCatalogMutation(state, () => {
         catalog.removeThemeFromCatalog(state, "legacy-theme");
     }, async () => { throw new Error("disk full"); });
@@ -130,7 +130,7 @@ test("failed save rolls back deleting a background", async () => {
 
 test("failed save rolls back deleting a category", async () => {
     const state = createState();
-    const before = structuredClone(state);
+    const before = JSON.parse(JSON.stringify(state));
     const saved = await catalog.persistCatalogMutation(state, () => {
         catalog.removeCategoryFromCatalog(state, "old-category");
     }, async () => { throw new Error("disk full"); });
@@ -156,7 +156,7 @@ test("applying a background changes only the two background-owned properties", a
         "pattern-scale": 1.5,
         "vibgyor_note": {colors: {text: "#abcdef"}}
     };
-    const before = structuredClone(frontmatter);
+    const before = JSON.parse(JSON.stringify(frontmatter));
     await catalog.writeBackgroundToNote(async mutate => mutate(frontmatter), "#abc");
     assert.equal(frontmatter["page-color"], "#abc");
     assert.equal(frontmatter["vibgyor-background-only"], true);
