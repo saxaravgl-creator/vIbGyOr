@@ -8,6 +8,10 @@ import ts from "typescript";
 const source = await readFile(new URL("../src/paletteCatalog.ts", import.meta.url), "utf8");
 const styles = await readFile(new URL("../styles.css", import.meta.url), "utf8");
 const modalSource = await readFile(new URL("../src/PaletteBrowserModal.ts", import.meta.url), "utf8");
+const mainSource = await readFile(new URL("../src/main.ts", import.meta.url), "utf8");
+const settingsSource = await readFile(new URL("../src/settings.ts", import.meta.url), "utf8");
+const readmeSource = await readFile(new URL("../README.md", import.meta.url), "utf8");
+const workflowSource = await readFile(new URL("../.github/workflows/lint.yml", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
 }).outputText;
@@ -408,4 +412,22 @@ test("settings migration safely ignores malformed entries and deduplicates IDs",
     assert.deepEqual(migrated.themes.map(theme => theme.id), ["builtin", "duplicate"]);
     assert.equal(migrated.themes.find(theme => theme.id === "duplicate")?.name, "Second");
     assert.deepEqual(migrated.archivedThemes.map(theme => theme.id), ["archived"]);
+});
+
+
+test("background color values are normalized to safe HEX tokens", () => {
+    assert.equal(catalog.normalizeHexColor("#abc"), "#abc");
+    assert.equal(catalog.normalizeHexColor(" #AABBCC "), "#AABBCC");
+    assert.equal(catalog.normalizeHexColor("red"), undefined);
+    assert.equal(catalog.normalizeHexColor("url(https://example.com/x)"), undefined);
+    assert.equal(catalog.normalizeHexColor(null), undefined);
+});
+
+test("VIBGYOR no longer exposes or packages the obsolete seven-color note bridge", () => {
+    assert.doesNotMatch(mainSource, /applyNoteCssBridge|clearNoteCssBridge|refreshNoteCssBridge/);
+    assert.doesNotMatch(settingsSource, /noteCssBridgeEnabled|Individual note CSS bridge|vibgyor_note/);
+    assert.doesNotMatch(readmeSource, /vibgyor-note-bridge|vibgyor_note|Individual note CSS bridge/);
+    assert.doesNotMatch(workflowSource, /vibgyor-note-bridge/);
+    assert.match(mainSource, /delete loadedData\.noteCssBridgeEnabled/);
+    assert.match(workflowSource, /vibgyor-plugin\.zip/);
 });
