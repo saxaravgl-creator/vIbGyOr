@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isSafeColor, readNoteDesign, NATIVE_VARIABLES } from "../src/colorAdapter.mjs";
+import { isSafeColor, readNoteDesign, CSS_VARIABLES } from "../src/colorAdapter.mjs";
 
 test("accepts only 3- or 6-digit hex colors", () => {
   assert.equal(isSafeColor("#abc"), true);
@@ -17,12 +17,13 @@ test("requires schema 1 and ignores unknown tokens", () => {
 
 test("maps semantic colors only through the explicit allowlist", () => {
   const result = readNoteDesign({ note_design: { schema: 1, colors: {
-    text: "#112233", link: "#abc", unsafe: "url(x)"
+    text: "#112233", link: "#abc", accentSoft: "#334455", unsafe: "url(x)"
   } } });
   assert.equal(result["--text-normal"], "#112233");
   assert.equal(result["--note-design-text"], "#112233");
   assert.equal(result["--link-color"], "#abc");
-  assert.equal(Object.keys(result).length, NATIVE_VARIABLES.text.length + NATIVE_VARIABLES.link.length);
+  assert.equal(result["--note-design-accent-soft"], "#334455");
+  assert.equal(Object.keys(result).length, CSS_VARIABLES.text.length + CSS_VARIABLES.link.length + CSS_VARIABLES.accentSoft.length);
 });
 
 test("never maps a note background", () => {
