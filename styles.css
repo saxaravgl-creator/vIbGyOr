@@ -205,6 +205,16 @@ body .custom-note-theme.pattern-checkerboard .cm-scroller {
     background-attachment: local;
 }
 
+/* Readable text overlay for checkerboard */
+body .custom-note-theme:not(.vibgyor-background-only).pattern-checkerboard .markdown-reading-view .markdown-preview-sizer,
+body .custom-note-theme:not(.vibgyor-background-only).pattern-checkerboard .cm-scroller .cm-content {
+    background: rgba(11, 0, 0, 0.75);
+    border-radius: 0;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+
 /* ══════════════════════════════════════════
    Settings Page — Category Layout
    ══════════════════════════════════════════ */
