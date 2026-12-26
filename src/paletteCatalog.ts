@@ -194,13 +194,14 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
 export function getPatternInkColor(background: string): string {
     const match = /^#([\\da-f]{3}|[\\da-f]{6})$/i.exec(background);
     if (!match) return "#000000";
-    const raw = match[1];
+    const raw = match[1] ?? "fff";
     const hex = raw.length === 3 ? [...raw].map(char => char + char).join("") : raw;
     const channels = [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255);
     const linear = channels.map(channel =>
         channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
     );
-    const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    const [red = 0, green = 0, blue = 0] = linear;
+    const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
     const blackContrast = (luminance + 0.05) / 0.05;
     const whiteContrast = 1.05 / (luminance + 0.05);
     return blackContrast >= whiteContrast ? "#000000" : "#ffffff";
