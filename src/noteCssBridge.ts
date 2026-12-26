@@ -14,6 +14,7 @@ const CSS_VARIABLES: Record<NoteColorKey, string> = {
 
 const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
 const COLOR_SCHEME_VARIABLE = '--vibgyor-note-color-scheme';
+const ACCENT_RGB_VARIABLE = '--vibgyor-note-accent-rgb';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -45,6 +46,7 @@ export function clearNoteCssBridge(view: MarkdownView): void {
 	el.classList.remove('vibgyor-note-bridge');
 	Object.values(CSS_VARIABLES).forEach(variable => el.style.removeProperty(variable));
 	el.style.removeProperty(COLOR_SCHEME_VARIABLE);
+	el.style.removeProperty(ACCENT_RGB_VARIABLE);
 }
 
 /**
@@ -72,6 +74,10 @@ export function applyNoteCssBridge(
 	for (const key of keys) {
 		view.containerEl.style.setProperty(CSS_VARIABLES[key], (colors[key] as string).trim());
 	}
+	const accent = (colors.accent as string).trim().slice(1);
+	const fullAccent = accent.length === 3 ? [...accent].map(char => char + char).join('') : accent;
+	const accentRgb = [0, 2, 4].map(index => parseInt(fullAccent.slice(index, index + 2), 16)).join(', ');
+	view.containerEl.style.setProperty(ACCENT_RGB_VARIABLE, accentRgb);
 	view.containerEl.style.setProperty(COLOR_SCHEME_VARIABLE, getColorScheme((colors.background as string).trim()));
 	view.containerEl.classList.add('vibgyor-note-bridge');
 }
