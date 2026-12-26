@@ -37,6 +37,49 @@ function toBridgeColors(theme: ThemeEntry): PaletteColors {
     };
 }
 
+class PaletteConfirmModal extends Modal {
+    private message: string;
+    private resolver: ((confirmed: boolean) => void) | null = null;
+
+    constructor(app: App, message: string) {
+        super(app);
+        this.message = message;
+    }
+
+    ask(): Promise<boolean> {
+        return new Promise(resolve => {
+            this.resolver = resolve;
+            this.open();
+        });
+    }
+
+    onOpen(): void {
+        this.contentEl.createEl("p", {text: this.message});
+        new Setting(this.contentEl)
+            .addButton(button => button
+                .setButtonText("Отмена")
+                .onClick(() => this.finish(false)))
+            .addButton(button => button
+                .setButtonText("Удалить")
+                .setWarning()
+                .onClick(() => this.finish(true)));
+    }
+
+    private finish(confirmed: boolean): void {
+        const resolve = this.resolver;
+        this.resolver = null;
+        this.close();
+        resolve?.(confirmed);
+    }
+
+    onClose(): void {
+        this.contentEl.empty();
+        const resolve = this.resolver;
+        this.resolver = null;
+        resolve?.(false);
+    }
+}
+
 export class PaletteBrowserModal extends Modal {
     private plugin: VibgyorPlugin;
     private activeCategoryId: string | null = null;
@@ -123,26 +166,8 @@ export class PaletteBrowserModal extends Modal {
             row.addButton(button => button
                 .setButtonText("Удалить")
                 .setWarning()
-                .onClick(async () => {
-                    const confirmed = window.confirm(
-                        `Удалить категорию «${category.name}» и все её шаблоны из каталога? Уже оформленные заметки не изменятся.`
-                    );
-                    if (!confirmed) return;
-                    const removed = this.plugin.settings.themes.filter(theme => theme.category === category.id);
-                    const removedIds = new Set(removed.map(theme => theme.id));
-                    this.plugin.settings.themes = this.plugin.settings.themes.filter(theme => !removedIds.has(theme.id));
-                    this.plugin.settings.removedThemeIds = [...new Set([
-                        ...this.plugin.settings.removedThemeIds,
-                        ...removedIds
-                    ])];
-                    this.plugin.settings.themeCategories = this.plugin.settings.themeCategories.filter(item => item.id !== category.id);
-                    this.plugin.settings.removedCategoryIds = [...new Set([
-                        ...this.plugin.settings.removedCategoryIds,
-                        category.id
-                    ])];
-                    await this.plugin.saveSettings();
-                    new Notice("Категория удалена.");
-                    this.render();
+                .onClick(() => {
+                    void this.deleteCategory(category.id, category.name);
                 }));
         });
     }
@@ -195,22 +220,55 @@ export class PaletteBrowserModal extends Modal {
         preview.createEl("span", {text: "────────", cls: "vibgyor-preview-rule"});
         preview.createEl("span", {text: "Важная мысль", cls: "vibgyor-preview-muted"})
             .style.color = mixHex(theme.penColor, theme.pageColor, 0.62);
-        heading.style.fontWeight = "700";
         preview.addEventListener("click", () => void this.applyPalette(theme));
 
         const footer = card.createDiv({cls: "vibgyor-palette-card-footer"});
         footer.createEl("span", {text: theme.name, cls: "vibgyor-palette-name"});
         const remove = footer.createEl("button", {text: "Удалить", cls: "vibgyor-palette-delete"});
         remove.type = "button";
-        remove.addEventListener("click", async event => {
+        remove.addEventListener("click", event => {
             event.stopPropagation();
-            if (!window.confirm(`Удалить шаблон «${theme.name}» из каталога?`)) return;
-            this.plugin.settings.themes = this.plugin.settings.themes.filter(item => item.id !== theme.id);
-            this.plugin.settings.removedThemeIds = [...new Set([...this.plugin.settings.removedThemeIds, theme.id])];
-            await this.plugin.saveSettings();
-            new Notice("Шаблон удалён.");
-            this.render();
+            void this.deletePalette(theme);
         });
+    }
+
+    private async confirmDeletion(message: string): Promise<boolean> {
+        return new PaletteConfirmModal(this.app, message).ask();
+    }
+
+    private async deleteCategory(categoryId: string, categoryName: string): Promise<void> {
+        const confirmed = await this.confirmDeletion(
+            `Удалить категорию «${categoryName}» и все её шаблоны из каталога? Уже оформленные заметки не изменятся.`
+        );
+        if (!confirmed) return;
+        const removedIds = new Set(
+            this.plugin.settings.themes
+                .filter(theme => theme.category === categoryId)
+                .map(theme => theme.id)
+        );
+        this.plugin.settings.themes = this.plugin.settings.themes.filter(theme => !removedIds.has(theme.id));
+        this.plugin.settings.removedThemeIds = [...new Set([
+            ...this.plugin.settings.removedThemeIds,
+            ...removedIds
+        ])];
+        this.plugin.settings.themeCategories = this.plugin.settings.themeCategories.filter(item => item.id !== categoryId);
+        this.plugin.settings.removedCategoryIds = [...new Set([
+            ...this.plugin.settings.removedCategoryIds,
+            categoryId
+        ])];
+        await this.plugin.saveSettings();
+        new Notice("Категория удалена.");
+        this.render();
+    }
+
+    private async deletePalette(theme: ThemeEntry): Promise<void> {
+        const confirmed = await this.confirmDeletion(`Удалить шаблон «${theme.name}» из каталога?`);
+        if (!confirmed) return;
+        this.plugin.settings.themes = this.plugin.settings.themes.filter(item => item.id !== theme.id);
+        this.plugin.settings.removedThemeIds = [...new Set([...this.plugin.settings.removedThemeIds, theme.id])];
+        await this.plugin.saveSettings();
+        new Notice("Шаблон удалён.");
+        this.render();
     }
 
     private async addPalette(categoryId: string): Promise<void> {
@@ -226,7 +284,7 @@ export class PaletteBrowserModal extends Modal {
         };
         this.plugin.settings.themes.push(theme);
         await this.plugin.saveSettings();
-        new Notice("Шаблон добавлен. Цвета и название можно изменить в настройках VIBGYOR.");
+        new Notice("Шаблон добавлен. Цвета и название можно изменить в настройках плагина.");
         this.render();
     }
 
