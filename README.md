@@ -183,6 +183,8 @@ vibgyor_note:
 
 All seven color tokens are required and must be hexadecimal colors in `#RGB` or `#RRGGBB` form. An incomplete or invalid palette is not applied: this prevents missing values from inheriting colors from Obsidian Light/Dark themes. Once applied, the note uses only its explicit palette values. Removing the YAML block or disabling the bridge clears only bridge-owned styles. Existing VIBGYOR frontmatter and features remain unchanged.
 
+**Validation:** GitHub Actions passed on Node.js 20 and 22 (`npm ci`, TypeScript/build, and ESLint). Obsidian Desktop/Android runtime behavior and visual coverage still require in-app verification.
+
 ## Installation
 
 ### 📦 From Obsidian Community Plugins
