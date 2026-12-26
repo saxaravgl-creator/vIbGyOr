@@ -554,9 +554,10 @@ Note-palette bridge/PoC не входит в проект: не создават
 - Проверено: восемь ключевых файлов реализации, тестов, README и workflow имеют одинаковое содержимое в обеих ветках. Документы и `snippets/vibgyor-universal-notes.css` сохранены в ветке сниппета.
 
 ### Итог CI и оставшиеся границы
-- GitHub Actions run [52004497562](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52004497562) завершился **success**.
+- GitHub Actions run [52004868954](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52004868954) завершился **success**.
 - Node.js 20 и 22: `npm ci`, TypeScript/build, 32 теста и ESLint — успешно.
 - Node.js 22: архив `vibgyor-plugin.zip` собран и загружен как artifact `vibgyor-plugin` (23 028 байт).
 - Исходный CI run `52004178945` обнаружил ошибку в новом тестовом утверждении, а не в плагине: тест запрещал даже корректное упоминание удалённого механизма в README. Проверка уточнена; повторный run `52004497562` прошёл полностью.
 - Ручная проверка в Obsidian Desktop и Android, Reading View и Live Preview не выполнена.
-- PR не объединялись. Не объединять их до завершения ручной приёмки.
+- PR #2 перенаправлен на базовую ветку `main`, проверка mergeability — true; PR остаётся draft и не объединён.
+- PR #1 переименован в `SUPERSEDED — remove per-note CSS color bridge` и помечен `DO NOT MERGE`; он оставлен открытым draft только как историческая запись.
