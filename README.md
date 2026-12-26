@@ -156,6 +156,33 @@ grid-color: "#333333"           # Pattern grid color (optional)
 
 ---
 
+
+## Individual note colors (CSS Bridge)
+
+The optional CSS Bridge lets each note define a small, independent color palette in frontmatter. It does not replace existing VIBGYOR themes, patterns, saved palettes, or image recoloring.
+
+1. Copy `snippets/vibgyor-note-bridge.css` into your vault's `.obsidian/snippets/` folder.
+2. Enable the snippet in **Settings → Appearance → CSS snippets**.
+3. Enable **Individual note CSS bridge** in VIBGYOR settings.
+4. Add a `vibgyor_note` block to a note's frontmatter:
+
+```yaml
+---
+vibgyor_note:
+  schema: 1
+  colors:
+    background: "#172635"
+    text: "#E8EEF4"
+    muted: "#AAB8C5"
+    accent: "#8ED3E8"
+    link: "#E7B77B"
+    link_hover: "#FFD39A"
+    border: "#426176"
+---
+```
+
+Only hexadecimal colors in `#RGB` or `#RRGGBB` form are accepted. Invalid or missing tokens are ignored independently. Removing the YAML block or disabling the bridge clears only bridge-owned styles. Existing VIBGYOR frontmatter and features remain unchanged.
+
 ## Installation
 
 ### 📦 From Obsidian Community Plugins
