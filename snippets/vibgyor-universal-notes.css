@@ -1,7 +1,7 @@
 /*
-VIBGYOR / Universal Notes Design — v0.4.1
+VIBGYOR / Universal Notes Design — v0.4.0
 Single Obsidian CSS snippet: semantic components + selectable geometry.
-Consumes optional --note-design-* tokens from the separate Local Note Design Adapter. It does not read YAML/frontmatter.
+Color-neutral by default. Local inline styles may color individual HTML elements; no YAML/frontmatter palette is read.
 This file intentionally does NOT recolor the Obsidian workspace or force a Light/Dark palette.
 
 Enable with: Settings → Appearance → CSS snippets.
@@ -19,22 +19,16 @@ cssclasses:
 
 .markdown-preview-view.note-design {
   /* Color-neutral defaults: do not take authored palette colors from the global Obsidian theme. */
-  /* Local Note Design Adapter tokens are the single source for authored colors.
-     Without the adapter, these safely fall back to inherited Obsidian styling. */
-  --note-text: var(--note-design-text, inherit);
-  --note-muted: var(--note-design-muted, inherit);
-  --note-accent: var(--note-design-accent, currentColor);
-  --note-accent-soft: var(--note-design-accent-soft, rgba(128, 128, 128, 0.14));
-  --note-surface: var(--note-design-surface, transparent);
-  --note-surface-alt: var(--note-design-surface-alt, var(--note-surface, transparent));
-  --note-border: var(--note-design-border, currentColor);
-  --note-border-soft: var(--note-design-border-soft, var(--note-border, currentColor));
-  --note-code-bg: var(--note-design-code-bg, transparent);
-  --note-code-text: var(--note-design-code, var(--note-text, inherit));
-  --note-link: var(--note-design-link, var(--link-color, var(--note-accent, inherit)));
-  --note-link-hover: var(--note-design-link-hover, var(--link-color-hover, var(--note-link, inherit)));
-  --note-quote-text: var(--note-design-quote-text, var(--note-muted, inherit));
-  --note-quote-border: var(--note-design-quote-border, var(--note-accent, currentColor));
+  --note-text: inherit;
+  --note-muted: inherit;
+  --note-accent: currentColor;
+  --note-accent-soft: rgba(128, 128, 128, 0.14);
+  --note-surface: transparent;
+  --note-surface-alt: transparent;
+  --note-border: currentColor;
+  --note-border-soft: currentColor;
+  --note-code-bg: transparent;
+  --note-code-text: inherit;
 
   --nd-space-1: 0.25rem;
   --nd-space-2: 0.5rem;
@@ -615,7 +609,7 @@ cssclasses:
   display: block;
   margin: 1.4em 0;
   padding: 0.25em 0 0.25em 1em;
-  border-inline-start: 4px solid var(--note-accent, currentColor);
+  border-inline-start: 4px solid var(--note-accent, #7894a8);
   color: var(--note-quote-text, var(--note-text, inherit));
   font-size: 1.28em;
   font-weight: 620;
