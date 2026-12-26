@@ -67,6 +67,21 @@ body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-prev
 	color-scheme: var(--vibgyor-note-color-scheme);
 }
 
+/* Re-declare the palette at the rendered content level as well. Some Light themes
+   assign text tokens directly to rendered descendants instead of inheriting them. */
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-preview-view .markdown-rendered {
+  --text-normal: var(--vibgyor-note-text);
+  --text-muted: var(--vibgyor-note-muted);
+  --text-faint: var(--vibgyor-note-muted);
+  color: var(--vibgyor-note-text);
+}
+
+/* Explicit foreground for common prose blocks prevents theme-specific Light
+   rules from making note text inherit the vault's foreground. */
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-preview-view .markdown-rendered :is(p, li, td, th, strong, em, del, .task-list-item) {
+  color: var(--vibgyor-note-text);
+}
+
 /* Reading View's actual rendered Markdown surface. */
 body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-preview-view,
 body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-preview-view .markdown-preview-section,
@@ -114,9 +129,9 @@ body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rend
 	background-color: var(--code-background);
 }
 
-/* Callouts use the note accent as their semantic accent, not theme colors. */
+/* Callouts use Obsidian's required comma-separated RGB accent token. */
 body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered .callout {
-	--callout-color: var(--vibgyor-note-accent);
+	--callout-color: var(--vibgyor-note-accent-rgb);
 	--callout-title-color: var(--vibgyor-note-text);
 	--callout-content-background: transparent;
 	border-color: var(--vibgyor-note-border);
@@ -124,11 +139,11 @@ body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rend
 	color: var(--vibgyor-note-text);
 }
 
-body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered .callout-title {
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered .callout .callout-title {
 	color: var(--vibgyor-note-text);
 }
 
-body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered .callout-content {
+body .vibgyor-note-bridge.vibgyor-note-bridge.vibgyor-note-bridge .markdown-rendered .callout .callout-content {
 	color: var(--vibgyor-note-text);
 }
 
