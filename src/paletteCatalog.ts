@@ -6,6 +6,7 @@ export interface CatalogThemeLike {
     linkColor?: string;
     accentColor?: string;
     penColor?: string;
+    isPreset?: boolean;
 }
 
 export interface PaletteCatalogState<T extends CatalogThemeLike> {
@@ -51,13 +52,22 @@ export function createUniqueCatalogId<T extends CatalogThemeLike>(
     return id;
 }
 
-/** Persist a catalog mutation atomically from the UI's perspective. */
+/** Serialize mutations per settings object and roll back failed writes without clobbering later edits. */
+const catalogMutationQueues = new WeakMap<object, Promise<void>>();
+
 export async function persistCatalogMutation<T extends CatalogThemeLike>(
     state: PaletteCatalogState<T>,
     mutate: () => void,
     save: () => Promise<void>,
     onError?: (error: unknown) => void
 ): Promise<boolean> {
+    const previous = catalogMutationQueues.get(state) ?? Promise.resolve();
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const queued = previous.then(() => gate);
+    catalogMutationQueues.set(state, queued);
+    await previous;
+
     const snapshot = {
         themes: [...state.themes],
         archivedThemes: [...state.archivedThemes],
@@ -75,9 +85,80 @@ export async function persistCatalogMutation<T extends CatalogThemeLike>(
         state.themeCategories = snapshot.themeCategories;
         state.removedThemeIds = snapshot.removedThemeIds;
         state.removedCategoryIds = snapshot.removedCategoryIds;
-        onError?.(error);
+        try {
+            onError?.(error);
+        } catch {
+            // Error reporting must not turn a handled persistence failure into an unhandled rejection.
+        }
         return false;
+    } finally {
+        release();
+        if (catalogMutationQueues.get(state) === queued) {
+            catalogMutationQueues.delete(state);
+        }
     }
+}
+
+/** Create a background record without legacy palette colors or placeholder values. */
+export interface BackgroundCatalogEntry extends CatalogThemeLike {
+    pageColor: string;
+    isBackgroundOnly: true;
+}
+
+export function createBackgroundCatalogEntry(
+    id: string,
+    name: string,
+    category: string,
+    pageColor: string
+): BackgroundCatalogEntry {
+    return {id, name, category, pageColor, isBackgroundOnly: true};
+}
+
+/** Normalize persisted catalog settings while preserving legacy custom themes and tombstones. */
+export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
+    loaded: Partial<PaletteCatalogState<T>> | null | undefined,
+    defaults: PaletteCatalogState<T>
+): PaletteCatalogState<T> {
+    const uniqueStrings = (values: unknown): string[] =>
+        Array.isArray(values) ? [...new Set(values.filter((value): value is string => typeof value === "string" && value.length > 0))] : [];
+    const removedThemeIds = uniqueStrings(loaded?.removedThemeIds);
+    const removedCategoryIds = uniqueStrings(loaded?.removedCategoryIds);
+    const isRemoved = (theme: T) =>
+        removedThemeIds.includes(theme.id) || removedCategoryIds.includes(theme.category);
+    const loadedThemes = Array.isArray(loaded?.themes) ? loaded.themes : [];
+    const customThemes = loadedThemes.filter(theme => !theme.isPreset && !isRemoved(theme));
+    const themes = [
+        ...defaults.themes.filter(theme => !isRemoved(theme)),
+        ...customThemes
+    ];
+
+    const categoryMap = new Map<string, {id: string; name: string}>();
+    const addCategory = (category: unknown) => {
+        if (!category || typeof category !== "object") return;
+        const candidate = category as {id?: unknown; name?: unknown};
+        if (typeof candidate.id !== "string" || !candidate.id ||
+            typeof candidate.name !== "string" || !candidate.name ||
+            removedCategoryIds.includes(candidate.id)) return;
+        categoryMap.set(candidate.id, {id: candidate.id, name: candidate.name});
+    };
+    defaults.themeCategories.forEach(addCategory);
+    (Array.isArray(loaded?.themeCategories) ? loaded.themeCategories : []).forEach(addCategory);
+    themes.forEach(theme => {
+        if (!categoryMap.has(theme.category) && !removedCategoryIds.includes(theme.category)) {
+            categoryMap.set(theme.category, {id: theme.category, name: theme.category});
+        }
+    });
+
+    const archivedThemes = Array.isArray(loaded?.archivedThemes)
+        ? [...new Map(loaded.archivedThemes.filter(Boolean).map(theme => [theme.id, theme])).values()]
+        : [];
+    return {
+        themes,
+        archivedThemes,
+        themeCategories: [...categoryMap.values()],
+        removedThemeIds,
+        removedCategoryIds
+    };
 }
 
 /** Write only the background contract while preserving every unrelated frontmatter property. */
