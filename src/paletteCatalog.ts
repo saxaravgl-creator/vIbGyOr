@@ -190,11 +190,18 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
     };
 }
 
+/** Accept only CSS-safe short or full hexadecimal color tokens. */
+export function normalizeHexColor(value: unknown): string | undefined {
+    if (typeof value !== "string") return undefined;
+    const color = value.trim();
+    return /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(color) ? color : undefined;
+}
+
 /** Pick a stable, readable pattern ink from the note background alone. */
 export function getPatternInkColor(background: string): string {
-    const match = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(background);
-    if (!match) return "#000000";
-    const raw = match[1] ?? "fff";
+    const normalized = normalizeHexColor(background);
+    if (!normalized) return "#000000";
+    const raw = normalized.slice(1);
     const hex = raw.length === 3 ? [...raw].map(char => char + char).join("") : raw;
     const channels = [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255);
     const linear = channels.map(channel =>
@@ -213,7 +220,8 @@ export async function writeBackgroundToNote(
     pageColor: string,
     pagePattern?: string
 ): Promise<void> {
-    if (!/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(pageColor)) {
+    const normalizedPageColor = normalizeHexColor(pageColor);
+    if (!normalizedPageColor) {
         throw new Error("Invalid background color.");
     }
     const supportedPatterns = new Set([
@@ -224,7 +232,7 @@ export async function writeBackgroundToNote(
         throw new Error("Invalid background pattern.");
     }
     await write(frontmatter => {
-        frontmatter["page-color"] = pageColor;
+        frontmatter["page-color"] = normalizedPageColor;
         frontmatter["vibgyor-background-only"] = true;
         if (pagePattern) frontmatter["page-pattern"] = pagePattern;
         else delete frontmatter["page-pattern"];
