@@ -4,6 +4,7 @@ import {ThemeModal} from "./ThemeModal";
 import {PaletteBrowserModal} from "./PaletteBrowserModal";
 import {ReleaseNotesModal} from "./ReleaseNotesModal";
 import {applyNoteCssBridge, clearNoteCssBridge} from "./noteCssBridge";
+import {findThemeForNote} from "./paletteCatalog";
 
 export default class VibgyorPlugin extends Plugin {
 	settings: VibgyorSettings;
@@ -273,11 +274,11 @@ export default class VibgyorPlugin extends Plugin {
 					const themeId = gs('theme-id');
 					const themeName = gs('theme-name');
 					if (themeId || themeName) {
-						const theme = [...this.settings.themes, ...(this.settings.archivedThemes || [])].find(t =>
-							!isBackgroundCatalogEntry(t) && (
-								(themeId && themeId !== "custom" && t.id === themeId) ||
-								(themeName && themeName !== "Custom Colors" && t.name === themeName)
-							)
+						const theme = findThemeForNote(
+							this.settings.themes,
+							this.settings.archivedThemes || [],
+							themeId,
+							themeName
 						);
 						if (theme) {
 							pg = pg || theme.pageColor;
