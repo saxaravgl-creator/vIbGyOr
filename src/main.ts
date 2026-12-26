@@ -1,6 +1,7 @@
 import {Plugin, TFile, Notice, MarkdownView, setIcon} from 'obsidian';
 import {DEFAULT_SETTINGS, VibgyorSettings, VibgyorSettingTab} from "./settings";
 import {ThemeModal} from "./ThemeModal";
+import {PaletteBrowserModal} from "./PaletteBrowserModal";
 import {ReleaseNotesModal} from "./ReleaseNotesModal";
 import {applyNoteCssBridge, clearNoteCssBridge} from "./noteCssBridge";
 
@@ -13,6 +14,17 @@ export default class VibgyorPlugin extends Plugin {
 
 		// Add our new settings tab
 		this.addSettingTab(new VibgyorSettingTab(this.app, this));
+
+		// Fast access to the categorized palette library.
+		this.addRibbonIcon('swatches', 'Palettes', () => {
+			new PaletteBrowserModal(this.app, this).open();
+		});
+
+		this.addCommand({
+			id: 'choose-note-palette',
+			name: 'Choose palette for current note',
+			callback: () => new PaletteBrowserModal(this.app, this).open()
+		});
 
 		// Add the Ribbon icon that triggers the Creation modal
 		this.addRibbonIcon('paintbrush', 'Create note with theme', () => {
@@ -428,13 +440,36 @@ export default class VibgyorPlugin extends Plugin {
 		const loadedData = await this.loadData() as Partial<VibgyorSettings> | null;
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, loadedData) as VibgyorSettings;
 
-		// Extract custom themes from loaded settings (ignore old presets from data.json)
-		const customThemes = (this.settings.themes || []).filter(t => !t.isPreset);
+		// Keep built-in palettes in canonical order, while honoring removals made in the palette browser.
+		const removedThemeIds = new Set(this.settings.removedThemeIds || []);
+		const loadedThemes = Array.isArray(loadedData?.themes) ? loadedData.themes : [];
+		const customThemes = loadedThemes.filter(theme =>
+			!theme.isPreset &&
+			!removedThemeIds.has(theme.id)
+		);
+		this.settings.themes = [
+			...DEFAULT_SETTINGS.themes.filter(theme => !removedThemeIds.has(theme.id)),
+			...customThemes
+		];
 
-		// Guarantee that presets match the exact order and content of DEFAULT_SETTINGS, followed by custom themes
-		this.settings.themes = [...DEFAULT_SETTINGS.themes, ...customThemes];
+		// Categories are data-driven so new categories can be added without code changes.
+		const removedCategoryIds = new Set(this.settings.removedCategoryIds || []);
+		const loadedCategories = Array.isArray(loadedData?.themeCategories) ? loadedData.themeCategories : [];
+		const categoryMap = new Map<string, {id: string; name: string}>();
+		[...DEFAULT_SETTINGS.themeCategories, ...loadedCategories].forEach(category => {
+			if (category && category.id && category.name && !removedCategoryIds.has(category.id)) {
+				categoryMap.set(category.id, category);
+			}
+		});
+		this.settings.themes.forEach(theme => {
+			if (!categoryMap.has(theme.category) && !removedCategoryIds.has(theme.category)) {
+				categoryMap.set(theme.category, {id: theme.category, name: theme.category});
+			}
+		});
+		this.settings.themeCategories = [...categoryMap.values()];
+		this.settings.removedThemeIds = [...removedThemeIds];
+		this.settings.removedCategoryIds = [...removedCategoryIds];
 	}
-
 	async saveSettings() {
 		await this.saveData(this.settings);
 	}
