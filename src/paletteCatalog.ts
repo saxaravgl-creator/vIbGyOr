@@ -55,7 +55,8 @@ export function createUniqueCatalogId<T extends CatalogThemeLike>(
 export async function persistCatalogMutation<T extends CatalogThemeLike>(
     state: PaletteCatalogState<T>,
     mutate: () => void,
-    save: () => Promise<void>
+    save: () => Promise<void>,
+    onError?: (error: unknown) => void
 ): Promise<boolean> {
     const snapshot = {
         themes: [...state.themes],
@@ -68,7 +69,8 @@ export async function persistCatalogMutation<T extends CatalogThemeLike>(
         mutate();
         await save();
         return true;
-    } catch {
+    } catch (error) {
+        onError?.(error);
         state.themes = snapshot.themes;
         state.archivedThemes = snapshot.archivedThemes;
         state.themeCategories = snapshot.themeCategories;
