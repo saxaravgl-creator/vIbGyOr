@@ -341,6 +341,23 @@ test("catalog mutations are serialized and a failed rollback cannot erase a late
     assert.deepEqual(state.themeCategories.map(category => category.id), ["old-category", "second"]);
 });
 
+test("pattern ink color is chosen from the background and remains stable across Obsidian themes", () => {
+    assert.equal(catalog.getPatternInkColor("#ffffff"), "#000000");
+    assert.equal(catalog.getPatternInkColor("#fff"), "#000000");
+    assert.equal(catalog.getPatternInkColor("#000000"), "#ffffff");
+    assert.equal(catalog.getPatternInkColor("#123456"), "#ffffff");
+});
+
+test("checkerboard pattern does not paint an overlay over note content", () => {
+    assert.doesNotMatch(styles, /pattern-checkerboard[^}]*markdown-preview-sizer[^}]*background\\s*:/s);
+    assert.doesNotMatch(styles, /pattern-checkerboard[^}]*cm-content[^}]*background\\s*:/s);
+});
+
+test("background catalog previews expose all 13 supported pattern variants", () => {
+    assert.ok(modalSource.includes("pattern-${theme.pagePattern}"));
+    const patterns = ["lined", "dotted", "grid", "cornell", "blueprint", "woven", "hexagonal", "checkerboard", "cosmos", "stars", "waves", "maze", "circuit"];
+    for (const pattern of patterns) assert.ok(styles.includes("vibgyor-palette-preview.pattern-" + pattern), pattern);
+});
 test("background-only CSS changes note canvas surfaces but not global component color tokens", () => {
     const start = styles.indexOf("body .vibgyor-background-only .markdown-reading-view");
     const end = styles.indexOf("\n}", start);
