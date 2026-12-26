@@ -181,7 +181,7 @@ vibgyor_note:
 ---
 ```
 
-Only hexadecimal colors in `#RGB` or `#RRGGBB` form are accepted. Invalid or missing tokens are ignored independently. Removing the YAML block or disabling the bridge clears only bridge-owned styles. Existing VIBGYOR frontmatter and features remain unchanged.
+All seven color tokens are required and must be hexadecimal colors in `#RGB` or `#RRGGBB` form. An incomplete or invalid palette is not applied: this prevents missing values from inheriting colors from Obsidian Light/Dark themes. Once applied, the note uses only its explicit palette values. Removing the YAML block or disabling the bridge clears only bridge-owned styles. Existing VIBGYOR frontmatter and features remain unchanged.
 
 ## Installation
 
