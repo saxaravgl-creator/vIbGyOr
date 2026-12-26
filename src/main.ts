@@ -3,8 +3,7 @@ import {DEFAULT_SETTINGS, VibgyorSettings, VibgyorSettingTab} from "./settings";
 import {ThemeModal} from "./ThemeModal";
 import {PaletteBrowserModal} from "./PaletteBrowserModal";
 import {ReleaseNotesModal} from "./ReleaseNotesModal";
-import {applyNoteCssBridge, clearNoteCssBridge} from "./noteCssBridge";
-import {findThemeForNote, getPatternInkColor, normalizePaletteCatalogSettings} from "./paletteCatalog";
+import {findThemeForNote, getPatternInkColor, normalizeHexColor, normalizePaletteCatalogSettings} from "./paletteCatalog";
 
 export default class VibgyorPlugin extends Plugin {
 	settings: VibgyorSettings;
@@ -80,11 +79,7 @@ export default class VibgyorPlugin extends Plugin {
 
 		// When a new file is opened, apply its theme
 		this.registerEvent(this.app.workspace.on('file-open', (file) => {
-			if (file) {
-				this.applyThemeToLeaf(file);
-			} else {
-				this.refreshNoteCssBridge();
-			}
+			if (file) this.applyThemeToLeaf(file);
 		}));
 
 		// When the frontmatter changes (user edits YAML properties), instantly refresh
@@ -96,7 +91,7 @@ export default class VibgyorPlugin extends Plugin {
 		this.app.workspace.onLayoutReady(() => {
 			const file = this.app.workspace.getActiveFile();
 			if (file) this.applyThemeToLeaf(file);
-			this.refreshNoteCssBridge();
+			
 		});
 
 		this.setupImageToggle();
@@ -116,7 +111,7 @@ export default class VibgyorPlugin extends Plugin {
 		this.app.workspace.iterateAllLeaves(leaf => {
 			if (!(leaf.view instanceof MarkdownView)) return;
 			const view = leaf.view;
-			clearNoteCssBridge(view);
+			
 			if (view.containerEl) {
 				view.containerEl.style.removeProperty('--note-page-color');
 				view.containerEl.style.removeProperty('--note-pen-color');
@@ -244,33 +239,26 @@ export default class VibgyorPlugin extends Plugin {
 				const view = leaf.view;
 				// Target specifically the container showing THIS file
 				if (view.file && view.file.path === file.path && view.containerEl) {
-					if (frontmatter['vibgyor-background-only'] === true) {
-						// New catalog notes must not inherit the legacy seven-color bridge.
-						// Keep the old YAML data intact so legacy notes can still use it if desired.
-						clearNoteCssBridge(view);
-					} else {
-						applyNoteCssBridge(view, frontmatter, this.settings.noteCssBridgeEnabled);
-					}
+					/* Background-only notes do not consume per-note color YAML. */
 					// Clean up potential old pattern classes
 					view.containerEl.classList.remove('pattern-lined', 'pattern-dotted', 'pattern-grid', 'pattern-cornell', 'pattern-blueprint', 'pattern-woven', 'pattern-hexagonal', 'pattern-cosmos', 'pattern-stars', 'pattern-waves', 'pattern-maze', 'pattern-circuit', 'pattern-checkerboard');
 
 					const backgroundOnly = frontmatter['vibgyor-background-only'] === true;
-					let pg = gs('page-color');
-					let pen = backgroundOnly ? undefined : gs('pen-color');
-					let lnk = backgroundOnly ? undefined : gs('link-color');
-					let acc = backgroundOnly ? undefined : gs('accent-color');
-					let pat = gs('page-pattern');
-					let gridCol = backgroundOnly ? undefined : gs('grid-color');
-					let patCol = backgroundOnly ? undefined : gs('pattern-color');
+					let pg = normalizeHexColor(gs('page-color'));
+                    let pen = backgroundOnly ? undefined : normalizeHexColor(gs('pen-color'));
+                    let lnk = backgroundOnly ? undefined : normalizeHexColor(gs('link-color'));
+                    let acc = backgroundOnly ? undefined : normalizeHexColor(gs('accent-color'));
+                    let pat = gs('page-pattern');
+                    let gridCol = backgroundOnly ? undefined : normalizeHexColor(gs('grid-color'));
+                    let patCol = backgroundOnly ? undefined : normalizeHexColor(gs('pattern-color'));
 
-					let patScaleVal = frontmatter['pattern-scale'];
-					let patScale = 1.0;
-					if (typeof patScaleVal === 'number') {
-						patScale = patScaleVal;
-					} else if (typeof patScaleVal === 'string') {
-						const parsed = parseFloat(patScaleVal);
-						if (!isNaN(parsed)) patScale = parsed;
-					}
+					const patScaleVal = frontmatter['pattern-scale'];
+                    const parsedPatScale = typeof patScaleVal === 'number'
+                        ? patScaleVal
+                        : typeof patScaleVal === 'string' ? Number(patScaleVal.trim()) : NaN;
+                    let patScale = Number.isFinite(parsedPatScale)
+                        ? Math.min(5, Math.max(0.1, parsedPatScale))
+                        : 1.0;
 
 					const themeId = gs('theme-id');
 					const themeName = gs('theme-name');
@@ -282,16 +270,17 @@ export default class VibgyorPlugin extends Plugin {
 							themeName
 						);
 						if (theme) {
-							pg = pg || theme.pageColor;
-							pen = pen || theme.penColor;
-							lnk = lnk || theme.linkColor;
-							acc = acc || theme.accentColor;
-							pat = pat || theme.pagePattern;
-							patCol = patCol || theme.patternColor;
-							gridCol = gridCol || theme.gridColor;
-							if (frontmatter['pattern-scale'] === undefined && theme.patternScale !== undefined) {
-								patScale = theme.patternScale;
-							}
+							pg = pg || normalizeHexColor(theme.pageColor);
+                            pen = pen || normalizeHexColor(theme.penColor);
+                            lnk = lnk || normalizeHexColor(theme.linkColor);
+                            acc = acc || normalizeHexColor(theme.accentColor);
+                            pat = pat || theme.pagePattern;
+                            patCol = patCol || normalizeHexColor(theme.patternColor);
+                            gridCol = gridCol || normalizeHexColor(theme.gridColor);
+							if (frontmatter['pattern-scale'] === undefined && theme.patternScale !== undefined &&
+                                Number.isFinite(theme.patternScale)) {
+                                patScale = Math.min(5, Math.max(0.1, theme.patternScale));
+                            }
 						}
 					}
 
@@ -449,27 +438,11 @@ export default class VibgyorPlugin extends Plugin {
 		}, 100);
 	}
 
-	refreshNoteCssBridge() {
-		this.app.workspace.iterateAllLeaves(leaf => {
-			if (!(leaf.view instanceof MarkdownView)) return;
-			const view = leaf.view;
-			const file = view.file;
-			if (!file) {
-				clearNoteCssBridge(view);
-				return;
-			}
-			const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter;
-			if (frontmatter?.['vibgyor-background-only'] === true) {
-				clearNoteCssBridge(view);
-			} else {
-				applyNoteCssBridge(view, frontmatter, this.settings.noteCssBridgeEnabled);
-			}
-		});
-	}
-
 	async loadSettings() {
-		const loadedData = await this.loadData() as Partial<VibgyorSettings> | null;
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, loadedData) as VibgyorSettings;
+		const loadedData = await this.loadData() as (Partial<VibgyorSettings> & {noteCssBridgeEnabled?: boolean}) | null;
+        // Drop the obsolete opt-in seven-color bridge setting during migration.
+        if (loadedData) delete loadedData.noteCssBridgeEnabled;
+        this.settings = Object.assign({}, DEFAULT_SETTINGS, loadedData) as VibgyorSettings;
 		Object.assign(
 			this.settings,
 			normalizePaletteCatalogSettings(loadedData, DEFAULT_SETTINGS)
