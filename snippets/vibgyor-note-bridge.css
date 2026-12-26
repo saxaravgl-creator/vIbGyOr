@@ -1,0 +1,39 @@
+/*
+ * VIBGYOR — Individual Note CSS Bridge
+ * Copy this file to <vault>/.obsidian/snippets/ and enable it in
+ * Settings → Appearance → CSS snippets.
+ *
+ * The plugin supplies validated --vibgyor-note-* variables per MarkdownView.
+ * This snippet only consumes those variables; it does not modify global theme
+ * variables or the note's Markdown/frontmatter.
+ */
+
+.workspace-leaf-content.vibgyor-note-bridge .markdown-reading-view {
+	background-color: var(--vibgyor-note-bg, transparent);
+	color: var(--vibgyor-note-text, inherit);
+}
+
+.workspace-leaf-content.vibgyor-note-bridge .markdown-reading-view .markdown-rendered {
+	color: var(--vibgyor-note-text, inherit);
+}
+
+.workspace-leaf-content.vibgyor-note-bridge .markdown-reading-view .markdown-rendered :is(h1, h2, h3, h4, h5, h6) {
+	color: var(--vibgyor-note-accent, inherit);
+}
+
+.workspace-leaf-content.vibgyor-note-bridge .markdown-reading-view .markdown-rendered a,
+.workspace-leaf-content.vibgyor-note-bridge .markdown-reading-view .markdown-rendered a:visited {
+	color: var(--vibgyor-note-link, inherit);
+}
+
+.workspace-leaf-content.vibgyor-note-bridge .markdown-reading-view .markdown-rendered a:hover {
+	color: var(--vibgyor-note-link-hover, var(--vibgyor-note-link, inherit));
+}
+
+.workspace-leaf-content.vibgyor-note-bridge .markdown-reading-view :is(blockquote, hr, table, th, td) {
+	border-color: var(--vibgyor-note-border, currentColor);
+}
+
+.workspace-leaf-content.vibgyor-note-bridge .markdown-reading-view :is(.metadata-container, .internal-embed, .callout-title-inner) {
+	color: var(--vibgyor-note-muted, inherit);
+}
