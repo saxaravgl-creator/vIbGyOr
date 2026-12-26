@@ -167,7 +167,7 @@ export class PaletteBrowserModal extends Modal {
         themes.forEach(theme => this.renderPaletteCard(grid, theme));
 
         new Setting(contentEl)
-            .setName("Добавить шаблон")
+            .setName("Добавить фон")
             .setDesc("Создаст новый редактируемый фон в этой категории.")
             .addButton(button => button
                 .setButtonText("+ Добавить фон")
@@ -181,7 +181,7 @@ export class PaletteBrowserModal extends Modal {
             const count = this.plugin.settings.themes.filter(theme => theme.category === category.id).length;
             const row = new Setting(list)
                 .setName(category.name)
-                .setDesc(`${count} шаблон(ов)`)
+                .setDesc(`${count} фонов`)
                 .addButton(button => button
                     .setButtonText("Открыть")
                     .onClick(() => {
@@ -231,7 +231,7 @@ export class PaletteBrowserModal extends Modal {
         const card = parent.createDiv({cls: "vibgyor-palette-card"});
         const preview = card.createEl("button", {
             cls: "vibgyor-palette-preview",
-            attr: {type: "button", "aria-label": `Применить палитру ${theme.name}`}
+            attr: {type: "button", "aria-label": `Применить фон ${theme.name}`}
         });
         const previewText = getPreviewTextColor(theme.pageColor);
         preview.style.backgroundColor = theme.pageColor;
@@ -283,7 +283,7 @@ export class PaletteBrowserModal extends Modal {
     }
 
     private async deletePalette(theme: ThemeEntry): Promise<void> {
-        const confirmed = await this.confirmDeletion(`Удалить шаблон «${theme.name}» из каталога?`);
+        const confirmed = await this.confirmDeletion(`Удалить фон «${theme.name}» из каталога?`);
         if (!confirmed) return;
         this.plugin.settings.themes = this.plugin.settings.themes.filter(item => item.id !== theme.id);
         this.plugin.settings.removedThemeIds = [...new Set([...this.plugin.settings.removedThemeIds, theme.id])];
