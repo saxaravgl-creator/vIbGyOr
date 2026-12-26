@@ -27,25 +27,17 @@ jobs:
             - run: npm run build --if-present
             - run: npm test
             - run: npm run lint
-            - name: Parse CSS snippets with PostCSS
-              run: |
-                  npx --yes postcss-cli@11.0.1 snippets/vibgyor-universal-notes.css --no-map --output /tmp/vibgyor-universal-notes.css
-                  npx --yes postcss-cli@11.0.1 snippets/vibgyor-note-bridge.css --no-map --output /tmp/vibgyor-note-bridge.css
-            - name: Package Obsidian plugin and CSS snippets
+            - name: Package Obsidian plugin
               if: matrix.node-version == '22.x'
               run: |
-                  mkdir -p package/vibgyor package/snippets
-                  cp main.js manifest.json styles.css package/vibgyor/
-                  cp snippets/vibgyor-note-bridge.css package/snippets/
-                  cp snippets/vibgyor-universal-notes.css package/snippets/
-                  cp README.md package/
-                  (cd package && zip -r ../vibgyor-note-bridge.zip .)
+                  mkdir -p package/vibgyor
+                  cp main.js manifest.json styles.css README.md package/vibgyor/
+                  (cd package && zip -r ../vibgyor-plugin.zip vibgyor)
             - name: Upload install bundle
               if: matrix.node-version == '22.x'
               uses: actions/upload-artifact@v4
               with:
-                  name: vibgyor-note-bridge
-                  path: vibgyor-note-bridge.zip
+                  name: vibgyor-plugin
+                  path: vibgyor-plugin.zip
                   if-no-files-found: error
                   retention-days: 30
-
