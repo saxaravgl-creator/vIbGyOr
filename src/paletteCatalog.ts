@@ -7,6 +7,8 @@ export interface CatalogThemeLike {
     accentColor?: string;
     penColor?: string;
     isPreset?: boolean;
+    pageColor?: string;
+    pagePattern?: string;
 }
 
 export interface PaletteCatalogState<T extends CatalogThemeLike> {
@@ -102,6 +104,7 @@ export async function persistCatalogMutation<T extends CatalogThemeLike>(
 /** Create a background record without legacy palette colors or placeholder values. */
 export interface BackgroundCatalogEntry extends CatalogThemeLike {
     pageColor: string;
+    pagePattern?: string;
     isBackgroundOnly: true;
 }
 
@@ -109,9 +112,10 @@ export function createBackgroundCatalogEntry(
     id: string,
     name: string,
     category: string,
-    pageColor: string
+    pageColor: string,
+    pagePattern?: string
 ): BackgroundCatalogEntry {
-    return {id, name, category, pageColor, isBackgroundOnly: true};
+    return {id, name, category, pageColor, ...(pagePattern ? {pagePattern} : {}), isBackgroundOnly: true};
 }
 
 /** Normalize persisted catalog settings while preserving legacy custom themes and tombstones. */
@@ -186,17 +190,52 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
     };
 }
 
+/** Accept only CSS-safe short or full hexadecimal color tokens. */
+export function normalizeHexColor(value: unknown): string | undefined {
+    if (typeof value !== "string") return undefined;
+    const color = value.trim();
+    return /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(color) ? color : undefined;
+}
+
+/** Pick a stable, readable pattern ink from the note background alone. */
+export function getPatternInkColor(background: string): string {
+    const normalized = normalizeHexColor(background);
+    if (!normalized) return "#000000";
+    const raw = normalized.slice(1);
+    const hex = raw.length === 3 ? [...raw].map(char => char + char).join("") : raw;
+    const channels = [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255);
+    const linear = channels.map(channel =>
+        channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+    );
+    const [red = 0, green = 0, blue = 0] = linear;
+    const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    const blackContrast = (luminance + 0.05) / 0.05;
+    const whiteContrast = 1.05 / (luminance + 0.05);
+    return blackContrast >= whiteContrast ? "#000000" : "#ffffff";
+}
+
 /** Write only the background contract while preserving every unrelated frontmatter property. */
 export async function writeBackgroundToNote(
     write: (mutate: (frontmatter: Record<string, unknown>) => void) => Promise<void>,
-    pageColor: string
+    pageColor: string,
+    pagePattern?: string
 ): Promise<void> {
-    if (!/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(pageColor)) {
+    const normalizedPageColor = normalizeHexColor(pageColor);
+    if (!normalizedPageColor) {
         throw new Error("Invalid background color.");
     }
+    const supportedPatterns = new Set([
+        "lined", "dotted", "grid", "cornell", "blueprint", "woven",
+        "hexagonal", "checkerboard", "cosmos", "stars", "waves", "maze", "circuit"
+    ]);
+    if (pagePattern !== undefined && !supportedPatterns.has(pagePattern)) {
+        throw new Error("Invalid background pattern.");
+    }
     await write(frontmatter => {
-        frontmatter["page-color"] = pageColor;
+        frontmatter["page-color"] = normalizedPageColor;
         frontmatter["vibgyor-background-only"] = true;
+        if (pagePattern) frontmatter["page-pattern"] = pagePattern;
+        else delete frontmatter["page-pattern"];
     });
 }
 
