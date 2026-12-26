@@ -32,3 +32,33 @@ test("never maps a note background", () => {
   assert.equal(result["--background-primary"], undefined);
   assert.equal(result["--note-page-color"], undefined);
 });
+
+function mockElement(initial = {}) {
+  const values = new Map(Object.entries(initial));
+  return { style: {
+    getPropertyValue: (key) => values.get(key)?.value ?? "",
+    getPropertyPriority: (key) => values.get(key)?.priority ?? "",
+    setProperty: (key, value, priority = "") => values.set(key, { value, priority }),
+    removeProperty: (key) => values.delete(key)
+  }, values };
+}
+
+test("restores original inline values when tokens are removed or adapter unloads", async () => {
+  const { applyNoteDesign, clearNoteDesign } = await import("../src/colorAdapter.mjs");
+  const element = mockElement({
+    "--text-normal": { value: "purple", priority: "important" },
+    "--note-design-text": { value: "orange", priority: "" }
+  });
+  const first = { note_design: { schema: 1, colors: { text: "#112233", link: "#abc" } } };
+  applyNoteDesign([element], first);
+  assert.equal(element.style.getPropertyValue("--text-normal"), "#112233");
+
+  applyNoteDesign([element], { note_design: { schema: 1, colors: { link: "#def" } } });
+  assert.equal(element.style.getPropertyValue("--text-normal"), "purple");
+  assert.equal(element.style.getPropertyPriority("--text-normal"), "important");
+  assert.equal(element.style.getPropertyValue("--note-design-text"), "orange");
+
+  clearNoteDesign([element]);
+  assert.equal(element.style.getPropertyValue("--link-color"), "");
+  assert.equal(element.style.getPropertyValue("--note-design-link"), "");
+});
