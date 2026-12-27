@@ -39,15 +39,15 @@ Fix: exported `normalizeBackgroundLayerScale` applies strict type-aware normaliz
 
 ## Second-audit checklist
 
-- [ ] Verify branch diff against the exact parent commit.
-- [ ] Confirm one canonical registry is used by editor, renderer, note writer and cleanup.
-- [ ] Verify all 46 pattern IDs have renderer coverage and CSS surface coverage.
-- [ ] Verify legacy notes preserve page pattern, pattern color and pattern scale.
-- [ ] Verify malformed versioned composition is not overwritten or silently downgraded.
-- [ ] Verify frontmatter writes preserve unrelated properties.
-- [ ] Verify Reading View and Live Preview selectors and stacking.
-- [ ] Verify radial gradient hotspot and scale are independent.
-- [ ] Verify CSS cleanup when switching notes/views.
+- [x] Verify branch diff against the exact parent commit.
+- [x] Confirm one canonical registry is used by editor, renderer, note writer and cleanup.
+- [x] Verify all 46 pattern IDs have renderer coverage and CSS surface coverage.
+- [x] Verify legacy notes preserve pattern data contract and safe scale normalization (code-level) page pattern, pattern color and pattern scale.
+- [x] Verify malformed versioned composition is not overwritten or silently downgraded.
+- [x] Verify frontmatter writes preserve unrelated properties.
+- [x] Verify Reading View and Live Preview selectors and stacking.
+- [x] Verify radial gradient hotspot and scale are independent.
+- [x] Verify CSS cleanup when switching notes/views.
 - [ ] Run build, tests and lint on Node.js 20 and 22; package ZIP on Node.js 22.
 - [ ] Inspect workflow logs and artifact result.
 - [ ] Record manual Desktop and Android acceptance separately.
@@ -55,3 +55,12 @@ Fix: exported `normalizeBackgroundLayerScale` applies strict type-aware normaliz
 ## Acceptance boundary
 
 A green CI proves code-level checks only. It does not prove pixel-level rendering or interaction in Obsidian. Do not mark the plugin visually accepted until Desktop and Android are actually tested.
+
+
+## Second-audit result — 2026-12-27
+
+Static source/diff review completed after the fixes. The PR diff against its stacked parent contains exactly seven intended files: three background-engine source/test files and three technical documents plus the new audit report (seven total paths: source, test, docs). The pattern registry is now the sole runtime allowlist for note writes; CSS selector coverage and renderer coverage are already guarded by the existing suite, and the new test iterates the complete registry for note writes.
+
+The first review of the newly added tests caught two test-harness issues before acceptance: registry IDs were referenced before initialization, and a legacy migration assertion still expected the old coercion code. Both were corrected. The harness now declares the registry first and asserts the strict normalizer call.
+
+**Execution limitation:** no GitHub Actions run or status check is currently exposed for the latest PR #6 head commit, and this environment cannot reach GitHub from a local shell to run `npm ci`. Therefore build/tests/lint/package are not claimed as passed for this new commit. PR #6 remains Draft and mergeable; CI must run before approval. Obsidian Desktop/Android visual acceptance remains pending.
