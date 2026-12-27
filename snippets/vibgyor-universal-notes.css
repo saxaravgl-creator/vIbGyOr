@@ -1215,5 +1215,8 @@ Implementation boundaries:
 .markdown-preview-view.note-design.nd-hr-short hr { width: 4.5rem; margin-inline: auto; }
 
 
-/* Background patterns are implemented by VIBGYOR's page-pattern renderer.
-   Do not duplicate them in this content-design snippet. */
+/* Background-pattern library belongs in this unified snippet.
+   Add and maintain pattern recipes here; do not create a second snippet.
+   VIBGYOR selects a background and passes parameters through the agreed CSS contract.
+   The palette catalog is a design specification, not a runtime API.
+   Confirm the actual plugin contract before adding selectors or custom properties. */
