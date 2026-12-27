@@ -45,7 +45,7 @@ It is **not** a complete note-specific color engine and it cannot independently 
 - All 27 documented built-in Callout types/aliases are represented by selectors.
 - No Obsidian theme color variables (`--background-*`, `--text-*`, `--interactive-*`, `--color-*`) are referenced as palette fallbacks.
 - Focus-visible rules and `prefers-reduced-motion` support remain present.
-- The CI run triggered by the first code commit completed successfully on Node 20 and Node 22: build, tests and lint passed; Node 22 packaging/artifact upload passed. GitHub did not attach a new workflow run to the final branch head after later CSS-only commits. The final head therefore has static delimiter verification, but no claim of a final-head CI pass.
+- Final-branch CI run #787 (commit `036af75`) completed successfully on Node 20 and Node 22: build, tests and lint passed; Node 22 packaging and artifact upload passed. Packaging is intentionally skipped in the Node 20 job. The audit report received a later documentation-only status correction; the CSS file was unchanged after the successful run.
 
 ## Public references compared
 
