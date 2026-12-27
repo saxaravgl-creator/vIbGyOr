@@ -231,7 +231,10 @@ export default class VibgyorPlugin extends Plugin {
 			const cache = this.app.metadataCache.getFileCache(file);
 			const frontmatter = (cache?.frontmatter ?? {}) as Record<string, unknown>;
 			const gs = (key: string) => this.getFrontmatterString(frontmatter, key);
+            const hasBackgroundComposition = Object.prototype.hasOwnProperty.call(frontmatter, 'vibgyor-background') &&
+                frontmatter['vibgyor-background'] !== undefined;
             const backgroundComposition = normalizeBackgroundComposition(frontmatter['vibgyor-background']);
+            const invalidBackgroundComposition = hasBackgroundComposition && !backgroundComposition;
 
 			this.app.workspace.iterateAllLeaves(leaf => {
 				if (!(leaf.view instanceof MarkdownView)) return;
