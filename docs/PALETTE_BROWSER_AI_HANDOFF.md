@@ -225,3 +225,12 @@ Code commit `e2922d23ac21c0648cdde61fedbc6c5a3e7e6527` passed GitHub Actions run
 - A second static audit caught and corrected the new test harness initialization order and stale assertion.
 - Latest PR head: `32c66b6f7ed9fd97c948d23b23f1e96e4a6341c9`. CI status is not yet available for this head; do not claim a green build until Actions reports it.
 - Desktop/Android visual acceptance is still required. Do not merge automatically.
+
+
+## Final hardening CI result — 2026-12-27
+
+- GitHub Actions [run #702](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52143082162) passed on the hardening branch.
+- Node.js 20 and 22: build, 56/56 tests and lint passed.
+- Node.js 22: plugin ZIP packaging and artifact upload passed.
+- Artifact SHA-256: `07341e8a377df8a6876932b8ea26f1467690561a5a0da4ba6ed3ab42d339e031`.
+- Desktop/Android visual acceptance remains a required manual check; do not mark it complete based on CI.
