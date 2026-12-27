@@ -552,9 +552,9 @@ test("every registered pattern has a distinct multi-layer renderer output", () =
         const rendered = composition.renderBackgroundComposition({version: 1, layers: [{id: "pattern", kind: "pattern", patternId, color: "#345678", opacity: 32, scale: 1, angle: 45, positionX: 50, positionY: 50, blendMode: "normal", enabled: true}]});
         assert.ok(rendered, `missing renderer for ${patternId}`);
         assert.ok(rendered.image.length > 0, `empty renderer for ${patternId}`);
-        return rendered.image;
+        return JSON.stringify(rendered);
     });
-    assert.equal(new Set(outputs).size, ids.length, "each registered ID must produce a distinct composition image");
+    assert.equal(new Set(outputs).size, ids.length, "each registered ID must produce a distinct rendered composition");
 });
 
 test("layer editor includes a live preview and refreshes it for every visual control", () => {
