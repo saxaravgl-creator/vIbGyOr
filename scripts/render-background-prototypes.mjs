@@ -12,7 +12,7 @@ const { renderBackgroundComposition } = jiti(path.join(root, "src/backgroundComp
 const cards = fixtures.map((item) => {
   const rendered = renderBackgroundComposition(item.backgroundComposition);
   if (!rendered) throw new Error(`Renderer rejected ${item.id}`);
-  const style = [
+  const hex = item.pageColor.slice(1);\n  const rgb = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));\n  const luminance = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;\n  const ink = luminance > 0.52 ? "#25232a" : "#f7f3fa";\n  const panel = luminance > 0.52 ? "rgba(255,255,255,.32)" : "rgba(10,8,18,.30)";\n  const style = [
     `background-color:${item.pageColor}`,
     `background-image:${rendered.image}`,
     `background-size:${rendered.size}`,
@@ -20,8 +20,8 @@ const cards = fixtures.map((item) => {
     `background-repeat:${rendered.repeat}`,
     `background-blend-mode:${rendered.blendMode}`
   ].join(";");
-  return `<article class="card"><div class="sample" style="${style}"><div class="doc"><div class="eyebrow">VIBGYOR · BACKGROUND PROTOTYPE</div><h2>Заголовок заметки</h2><p>Спокойный текст для оценки фона. Проверяем, не мешают ли узор, световые поля и переходы чтению.</p><blockquote>Цитата — пример отдельного смыслового блока.</blockquote><div class="callout"><b>ВАЖНО</b><br>Пример Callout и контрастных границ.</div><p class="muted">Вторичный текст · метаданные · подпись</p></div></div><footer><strong>${item.id}</strong><span>${item.name.replace(/^BG-P\d+\s*[—-]\s*/, "")}</span></footer></article>`;
-}).join("\\n");
+  return `<article class="card"><div class="sample" style="${style}"><div class="doc" style="color:${ink};background:${panel}"><div class="eyebrow">VIBGYOR · BACKGROUND PROTOTYPE</div><h2>Заголовок заметки</h2><p>Спокойный текст для оценки фона. Проверяем, не мешают ли узор, световые поля и переходы чтению.</p><blockquote>Цитата — пример отдельного смыслового блока.</blockquote><div class="callout"><b>ВАЖНО</b><br>Пример Callout и контрастных границ.</div><p class="muted">Вторичный текст · метаданные · подпись</p></div></div><footer><strong>${item.id}</strong><span>${item.name.replace(/^BG-P\d+\s*[—-]\s*/, "")}</span></footer></article>`;
+}).join("");
 
 const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VIBGYOR background prototype render</title><style>
 *{box-sizing:border-box}body{margin:0;padding:28px;background:#e8e8eb;color:#20232a;font:14px/1.45 Inter,Arial,sans-serif}
