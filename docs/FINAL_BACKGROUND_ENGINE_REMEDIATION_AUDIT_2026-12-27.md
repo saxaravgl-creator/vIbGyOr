@@ -30,13 +30,14 @@ This pass follows the independent review of the stacked background-engine work. 
 
 ## Regression coverage added
 
-Four tests cover:
+Five tests cover:
 - clearing stale versioned composition metadata when writing a legacy theme;
 - use of the canonical pattern registry by the legacy editor;
 - preserving legacy scale 0.1 while rejecting null/boolean coercion;
-- linear-gradient X/Y UI exposure and renderer output.
+- linear-gradient X/Y UI exposure and renderer output;
+- behavior-level cleanup that removes only plugin-owned frontmatter keys and preserves user properties.
 
-Expected suite size: 60 tests (56 existing + 4 new). The exact result must be taken from the final GitHub Actions run for the final PR head.
+Expected suite size: 61 tests (56 existing + 5 new). The exact result must be taken from the final GitHub Actions run for the final PR head.
 
 ## Verification status
 
