@@ -932,6 +932,10 @@ body .vibgyor-background-only.vibgyor-has-composition .cm-scroller,
     width: 100%;
     min-width: 0;
 }
+.vibgyor-background-layer-field input[type="checkbox"] {
+    width: auto;
+    align-self: flex-start;
+}
 .vibgyor-background-layer-actions {
     display: flex;
     flex-wrap: wrap;
