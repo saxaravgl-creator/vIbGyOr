@@ -40,7 +40,7 @@ Expected suite size: 60 tests (56 existing + 4 new). The exact result must be ta
 
 ## Verification status
 
-- Build, tests, lint, and ZIP packaging: pending final GitHub Actions result for this branch head.
+- GitHub Actions run [#719](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52144789627), head `c1d0f13c6f2f1b455e02c7277319bd91d615bc1d`: SUCCESS. Node.js 20 and 22 build/tests/lint passed; the Node.js 22 test log reports 60 tests, 60 passed, 0 failed. Node.js 22 ZIP packaging and artifact upload passed. Artifact SHA-256 digest: `70766f51ae0f112d36781c491d458aa320c88df0689e01cec1536eba48e4774e`.
 - Static code review: changes are limited to the intended compatibility/editor/test paths plus a clarifying comment in the legacy renderer.
 - Obsidian Desktop/Android visual acceptance: not performed by CI and remains pending. It must include Reading View, Live Preview, long-note scrolling, callouts, tables, images, Light/Dark switching, and legacy-note appearance.
 
