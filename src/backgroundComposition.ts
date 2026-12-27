@@ -127,6 +127,10 @@ function rgba(hex: string, opacity: number): string {
     return `rgba(${channels[0]}, ${channels[1]}, ${channels[2]}, ${clamp(opacity, 0, 100) / 100})`;
 }
 
+function assertNever(value: never): never {
+    throw new Error(`Missing background pattern renderer: ${String(value)}`);
+}
+
 function patternImages(layer: BackgroundLayer): Array<{image: string; size: string; repeat: string}> {
     const ink = rgba(layer.color, layer.opacity);
     const scale = layer.scale;
@@ -142,8 +146,10 @@ function patternImages(layer: BackgroundLayer): Array<{image: string; size: stri
         "mesh-glow", "aurora", "soft-blobs", "radial-light", "cosmos",
         "stars", "starfield-dense", "constellation"
     ]).has(layer.patternId ?? "");
+    const patternId = layer.patternId;
+    if (!patternId) return [];
     const items = (() => {
-    switch (layer.patternId) {
+    switch (patternId) {
         case "lined": return [{image: line(0, 28, 1), size: "100% 100%", repeat: "repeat"}];
         case "dotted": return [{image: dots(1.2, 22), size: `${22 * scale}px ${22 * scale}px`, repeat: "repeat"}];
         case "notebook-dots": return [{image: dots(1, 18), size: `${18 * scale}px ${18 * scale}px`, repeat: "repeat"}];
@@ -196,7 +202,7 @@ function patternImages(layer: BackgroundLayer): Array<{image: string; size: stri
         case "circuit": return [{image: dots(1.4, 36), size: `${36 * scale}px ${36 * scale}px`, repeat: "repeat"}, {image: line(90, 36, 1), size: "100% 100%", repeat: "repeat"}, {image: line(0, 36, 1), size: "100% 100%", repeat: "repeat"}];
         case "maze": return [{image: `conic-gradient(from 90deg at 2px 2px, transparent 0 25%, ${ink} 0 26%, transparent 0 50%, ${ink} 0 51%, transparent 0 75%, ${ink} 0 76%, transparent 0)`, size: `${28 * scale}px ${28 * scale}px`, repeat: "repeat"}, {image: line(90, 14, 2), size: "100% 100%", repeat: "repeat"}];
         case "checkerboard": return [{image: `repeating-conic-gradient(${ink} 0 25%, transparent 0 50%)`, size: `${28 * scale}px ${28 * scale}px`, repeat: "repeat"}];
-        default: return [];
+        default: return assertNever(patternId);
     }
     })();
     if (!scaleFixedTile || scale === 1) return items;
