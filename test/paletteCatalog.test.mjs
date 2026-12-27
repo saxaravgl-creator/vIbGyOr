@@ -896,3 +896,14 @@ test("expanded palette composition and difference descriptions match exact layer
     }
     assert.equal(new Set(descriptions).size, descriptions.length);
 });
+
+test("non-linear layer angles stay neutral because the current renderer does not apply them", () => {
+    for (const block of expandedPaletteRecipes) {
+        const recipeId = block.match(/^###\s+(\S+)/)[1];
+        for (const layer of parsePaletteRecipeLayers(block)) {
+            if (layer.kind !== "linear-gradient") {
+                assert.equal(layer.angle, 0, recipeId + ": unused angle must be neutral");
+            }
+        }
+    }
+});
