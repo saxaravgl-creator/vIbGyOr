@@ -30,12 +30,9 @@ cssclasses:
   --note-code-bg: transparent;
   --note-code-text: inherit;
 
-  --nd-space-1: 0.25rem;
-  --nd-space-2: 0.5rem;
   --nd-space-3: 0.75rem;
   --nd-space-4: 1rem;
   --nd-space-5: 1.5rem;
-  --nd-space-6: 2rem;
   --nd-radius-sm: 0.35rem;
   --nd-radius-md: 0.65rem;
   --nd-radius-lg: 1rem;
@@ -464,7 +461,6 @@ cssclasses:
   --note-paragraph-spacing: 0.55em;
   --nd-space-4: 0.75rem;
   --nd-space-5: 1rem;
-  --nd-space-6: 1.4rem;
 }
 .markdown-preview-view.note-design.nd-compact :is(h1, h2, h3, h4, h5, h6) {
   margin-block: 1.15em 0.4em;
@@ -474,7 +470,6 @@ cssclasses:
   --note-paragraph-spacing: 1.1em;
   --nd-space-4: 1.15rem;
   --nd-space-5: 1.7rem;
-  --nd-space-6: 2.3rem;
 }
 .markdown-preview-view.note-design.nd-spacious .callout {
   margin-block: 1.35em;
