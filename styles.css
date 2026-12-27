@@ -883,7 +883,10 @@ body .custom-note-theme.pattern-starfield-dense .cm-scroller,
 
 /* Versioned multi-layer background compositions. The same renderer variables
    are applied to note canvases and catalog previews; content colors stay untouched. */
-body .vibgyor-background-only.vibgyor-has-composition .markdown-reading-view,
+/* Reading View paints the actual scrollable preview surface. Applying the
+   image only to .markdown-reading-view leaves it hidden behind the opaque
+   .markdown-preview-view background. Live Preview uses CodeMirror's scroller. */
+body .vibgyor-background-only.vibgyor-has-composition .markdown-preview-view,
 body .vibgyor-background-only.vibgyor-has-composition .cm-scroller,
 .vibgyor-palette-preview.vibgyor-has-composition {
     background-image: var(--vibgyor-composition-image);
