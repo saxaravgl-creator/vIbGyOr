@@ -66,10 +66,17 @@ export function createBackgroundLayer(
 }
 
 export function normalizeBackgroundComposition(value: unknown): BackgroundComposition | undefined {
-    if (!isRecord(value) || value.version !== 1 || !Array.isArray(value.layers)) return undefined;
+    const compositionKeys = new Set(["version", "layers"]);
+    const layerKeys = new Set([
+        "id", "kind", "patternId", "color", "opacity", "scale", "angle",
+        "positionX", "positionY", "blendMode", "enabled"
+    ]);
+    if (!isRecord(value) || Object.keys(value).some(key => !compositionKeys.has(key)) ||
+        value.version !== 1 || !Array.isArray(value.layers)) return undefined;
     const layers: BackgroundLayer[] = [];
     for (const candidate of value.layers) {
-        if (!isRecord(candidate)) return undefined;
+        if (!isRecord(candidate) || Object.keys(candidate).some(key => !layerKeys.has(key))) return undefined;
+        if (candidate.enabled !== undefined && typeof candidate.enabled !== "boolean") return undefined;
         const kind = candidate.kind;
         if (kind !== "pattern" && kind !== "linear-gradient" && kind !== "radial-gradient") return undefined;
         const color = typeof candidate.color === "string" && /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(candidate.color)
