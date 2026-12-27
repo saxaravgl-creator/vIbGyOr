@@ -2,7 +2,8 @@ import {App, Modal, Notice, Setting} from "obsidian";
 import VibgyorPlugin from "./main";
 import {ThemeEntry, isBackgroundCatalogEntry} from "./settings";
 import {createBackgroundCatalogEntry, createUniqueCatalogId, persistCatalogMutation, removeCategoryFromCatalog, removeThemeFromCatalog, writeBackgroundToNote} from "./paletteCatalog";
-import {BACKGROUND_PATTERNS} from "./backgroundPatterns";
+import {BACKGROUND_PATTERNS, BACKGROUND_PATTERN_FAMILY_LABELS, BackgroundPatternId, isBackgroundPatternId} from "./backgroundPatterns";
+import {BackgroundComposition, BackgroundLayer, createBackgroundLayer, normalizeBackgroundComposition, applyBackgroundCompositionStyles} from "./backgroundComposition";
 
 const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
 
@@ -22,45 +23,62 @@ function getPreviewTextColor(background: string): string {
 class BackgroundEditorModal extends Modal {
     private name = "";
     private color = "#f4f1e8";
-    private pattern = "";
-    private onSave: (name: string, color: string, pattern: string) => Promise<boolean>;
+    private layers: BackgroundLayer[] = [];
+    private onSave: (name: string, color: string, composition?: BackgroundComposition) => Promise<boolean>;
+    private initial?: ThemeEntry;
 
-    constructor(app: App, onSave: (name: string, color: string, pattern: string) => Promise<boolean>) {
+    constructor(
+        app: App,
+        onSave: (name: string, color: string, composition?: BackgroundComposition) => Promise<boolean>,
+        initial?: ThemeEntry
+    ) {
         super(app);
         this.onSave = onSave;
+        this.initial = initial;
+        this.name = initial?.name ?? "";
+        this.color = initial?.pageColor ?? "#f4f1e8";
+        const saved = normalizeBackgroundComposition(initial?.backgroundComposition);
+        this.layers = saved ? saved.layers.map(layer => ({...layer})) : [];
+        if (!saved && initial?.pagePattern && isBackgroundPatternId(initial.pagePattern)) {
+            this.layers = [createBackgroundLayer("pattern", initial.pagePattern, getPreviewTextColor(this.color))];
+        }
     }
 
     onOpen(): void {
-        this.contentEl.createEl("h2", {text: "Добавить фон"});
+        this.contentEl.createEl("h2", {text: this.initial ? "Редактировать фон" : "Добавить фон"});
         new Setting(this.contentEl)
             .setName("Название")
             .addText(text => text
+                .setValue(this.name)
                 .setPlaceholder("Например: Тёплая бумага")
                 .onChange(value => this.name = value.trim()));
         new Setting(this.contentEl)
-            .setName("Цвет фона")
+            .setName("Цвет основы")
+            .setDesc("Базовый цвет заметки. Слои накладываются поверх него.")
             .addColorPicker(picker => picker
                 .setValue(this.color)
                 .onChange(value => this.color = value));
+
+        this.renderLayers();
         new Setting(this.contentEl)
-            .setName("Узор")
-            .setDesc("Выберите один из встроенных узоров. Библиотека расширяется через единый реестр; можно оставить только цвет.")
-            .addDropdown(dropdown => {
-                dropdown.addOption("", "Без узора");
-                BACKGROUND_PATTERNS.forEach(pattern => {
-                    dropdown.addOption(pattern.id, pattern.name);
-                });
-                dropdown.setValue(this.pattern).onChange(value => this.pattern = value);
-            });
+            .setName("Добавить слой")
+            .setDesc("Композиция может содержать любое количество независимых слоёв.")
+            .addButton(button => button
+                .setButtonText("+ Добавить слой")
+                .setCta()
+                .onClick(() => {
+                    this.layers.push(createBackgroundLayer("pattern", "dotted", getPreviewTextColor(this.color)));
+                    this.renderLayers();
+                }));
         new Setting(this.contentEl)
             .addButton(button => button
                 .setButtonText("Отмена")
                 .onClick(() => this.close()))
             .addButton(button => button
-                .setButtonText("Добавить")
+                .setButtonText(this.initial ? "Сохранить" : "Добавить")
                 .setCta()
                 .onClick(async () => {
-                    if (!this.name) {
+                    if (!this.name.trim()) {
                         new Notice("Введите название фона.");
                         return;
                     }
@@ -68,8 +86,121 @@ class BackgroundEditorModal extends Modal {
                         new Notice("Укажите корректный шестнадцатеричный цвет.");
                         return;
                     }
-                    if (await this.onSave(this.name, this.color, this.pattern)) this.close();
+                    const raw = this.layers.length ? {version: 1 as const, layers: this.layers} : undefined;
+                    const composition = raw ? normalizeBackgroundComposition(raw) : undefined;
+                    if (raw && !composition) {
+                        new Notice("Не удалось проверить параметры композиции. Проверьте слои и повторите попытку.");
+                        return;
+                    }
+                    if (await this.onSave(this.name.trim(), this.color, composition)) this.close();
                 }));
+    }
+
+    private renderLayers(): void {
+        const old = this.contentEl.querySelector(".vibgyor-background-layer-editor");
+        old?.remove();
+        const editor = this.contentEl.createDiv({cls: "vibgyor-background-layer-editor"});
+        editor.createEl("h3", {text: `Слои композиции (${this.layers.length})`});
+        editor.createEl("p", {
+            text: "Слои накладываются по порядку: верхние элементы списка рисуются поверх нижних.",
+            cls: "vibgyor-palette-description"
+        });
+        const list = editor.createDiv({cls: "vibgyor-background-layer-list"});
+        if (this.layers.length === 0) {
+            list.createEl("p", {text: "Пока только базовый цвет. Добавьте слой, чтобы создать узор или световой эффект.", cls: "theme-empty-state"});
+        }
+
+        this.layers.forEach((layer, index) => {
+            const row = list.createDiv({cls: "vibgyor-background-layer"});
+            const header = row.createDiv({cls: "vibgyor-background-layer-header"});
+            header.createEl("strong", {text: `Слой ${index + 1}`});
+            const actions = header.createDiv({cls: "vibgyor-background-layer-actions"});
+            const action = (label: string, title: string, callback: () => void, disabled = false) => {
+                const button = actions.createEl("button", {text: label, attr: {type: "button", title}});
+                button.disabled = disabled;
+                button.addEventListener("click", callback);
+            };
+            action("↑", "Переместить выше", () => this.moveLayer(index, -1), index === 0);
+            action("↓", "Переместить ниже", () => this.moveLayer(index, 1), index === this.layers.length - 1);
+            action("Копия", "Дублировать слой", () => {
+                const duplicate = {...layer, id: createBackgroundLayer().id};
+                this.layers.splice(index + 1, 0, duplicate);
+                this.renderLayers();
+            });
+            action("Удалить", "Удалить слой", () => {
+                this.layers.splice(index, 1);
+                this.renderLayers();
+            });
+
+            const field = (label: string): HTMLElement => {
+                const wrapper = row.createDiv({cls: "vibgyor-background-layer-field"});
+                wrapper.createEl("label", {text: label});
+                return wrapper;
+            };
+            const select = (wrapper: HTMLElement, value: string, options: Array<[string, string]>, onChange: (value: string) => void) => {
+                const input = wrapper.createEl("select");
+                options.forEach(([optionValue, label]) => input.createEl("option", {value: optionValue, text: label}));
+                input.value = value;
+                input.addEventListener("change", () => onChange(input.value));
+                return input;
+            };
+            const range = (wrapper: HTMLElement, value: number, min: number, max: number, step: number, onChange: (value: number) => void, suffix = "") => {
+                const input = wrapper.createEl("input", {attr: {type: "range", min: String(min), max: String(max), step: String(step), value: String(value)}});
+                const output = wrapper.createEl("span", {text: `${value}${suffix}`});
+                input.addEventListener("input", () => {
+                    const next = Number(input.value);
+                    output.setText(`${next}${suffix}`);
+                    onChange(next);
+                });
+                return input;
+            };
+
+            select(field("Тип слоя"), layer.kind, [
+                ["pattern", "Узор"],
+                ["linear-gradient", "Линейный градиент"],
+                ["radial-gradient", "Световое пятно"]
+            ], value => {
+                layer.kind = value as BackgroundLayer["kind"];
+                if (layer.kind === "pattern" && !layer.patternId) layer.patternId = "dotted";
+                this.renderLayers();
+            });
+
+            if (layer.kind === "pattern") {
+                select(field("Узор"), layer.patternId ?? "dotted",
+                    BACKGROUND_PATTERNS.map(pattern => [
+                        pattern.id,
+                        `${BACKGROUND_PATTERN_FAMILY_LABELS[pattern.family]} · ${pattern.name}`
+                    ] as [string, string]),
+                    value => {
+                        if (isBackgroundPatternId(value)) layer.patternId = value;
+                    });
+            }
+
+            const colorInput = field("Цвет слоя").createEl("input", {attr: {type: "color", value: layer.color}});
+            colorInput.value = layer.color;
+            colorInput.addEventListener("input", () => layer.color = colorInput.value);
+            range(field("Непрозрачность"), layer.opacity, 0, 100, 1, value => layer.opacity = value, "%");
+            range(field("Масштаб"), layer.scale, 0.2, 5, 0.1, value => layer.scale = value, "×");
+            if (layer.kind === "linear-gradient") {
+                range(field("Угол"), layer.angle, 0, 360, 1, value => layer.angle = value, "°");
+            }
+            range(field("Позиция по горизонтали"), layer.positionX, 0, 100, 1, value => layer.positionX = value, "%");
+            range(field("Позиция по вертикали"), layer.positionY, 0, 100, 1, value => layer.positionY = value, "%");
+            select(field("Смешивание"), layer.blendMode, [
+                ["normal", "Обычное"],
+                ["multiply", "Умножение"],
+                ["screen", "Осветление"],
+                ["overlay", "Перекрытие"],
+                ["soft-light", "Мягкий свет"]
+            ], value => layer.blendMode = value as BackgroundLayer["blendMode"]);
+        });
+    }
+
+    private moveLayer(index: number, direction: -1 | 1): void {
+        const target = index + direction;
+        if (target < 0 || target >= this.layers.length) return;
+        [this.layers[index], this.layers[target]] = [this.layers[target]!, this.layers[index]!];
+        this.renderLayers();
     }
 
     onClose(): void {
