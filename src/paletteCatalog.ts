@@ -9,6 +9,7 @@ export interface CatalogThemeLike {
     isPreset?: boolean;
     pageColor?: string;
     pagePattern?: string;
+    backgroundComposition?: unknown;
 }
 
 export interface PaletteCatalogState<T extends CatalogThemeLike> {
