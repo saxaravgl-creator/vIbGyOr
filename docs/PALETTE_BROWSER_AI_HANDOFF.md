@@ -1,3 +1,62 @@
+# Актуальное состояние интеграции — 2026-12-27
+
+> **Приоритет:** этот блок — действующая сводка и переопределяет устаревшие статусы/описания в исторических разделах ниже.
+> **Проверяемая ветка:** [fix/background-engine-final-hardening](https://github.com/saxaravgl-creator/vIbGyOr/tree/fix/background-engine-final-hardening) · **Draft PR:** [#7](https://github.com/saxaravgl-creator/vIbGyOr/pull/7).
+
+## Текущая архитектура
+
+1. `src/backgroundPatterns.ts` — единственный реестр runtime-узоров: 46 стабильных ID (13 legacy + 33 новых).
+2. Legacy `page-pattern` продолжает работать для старых заметок. Его фоновые правила принадлежат плагину и поставляются в `styles.css`.
+3. Новые многослойные композиции хранятся во frontmatter как `vibgyor-background: { version: 1, layers: [...] }`. `src/backgroundComposition.ts` валидирует данные, строит CSS-значения и записывает `--vibgyor-composition-*` на контейнер заметки. Плагинный `styles.css` отображает эти значения на Reading View/Live Preview и preview-поверхностях.
+4. `vibgyor-background-only: true` сохраняет контракт: VIBGYOR отвечает только за фон и не перекрашивает текст, ссылки, заголовки или Callouts.
+5. `snippets/vibgyor-universal-notes.css` отвечает только за оформление содержимого через `note-design` и существующие `nd-*`. Он не читает frontmatter и не является обязательным для фона.
+6. `PALETTE_CATALOG.md` содержит 280 дизайн-рецептов (4 направления × 70), но это не 280 runtime-узоров, не импортируемые автоматически записи каталога и не формат хранения плагина.
+
+## Согласованные документы авторинга — редакция 1.8
+
+Система оформления заметок и система фоновых композиций документируются раздельно:
+
+- [UNIVERSAL_NOTES_DESIGN_SPEC.md](./UNIVERSAL_NOTES_DESIGN_SPEC.md) — главная спецификация содержимого и оформления заметок, редакция 1.8 от 2026-12-27. Нормативная часть охватывает структуру, термины и определения, иностранные слова, переводы, IPA/произношение, грамматику, даты, числа, единицы, формулы, расчёты, источники, достоверность и учебные элементы.
+- [AI_NOTE_AUTHORING_GUIDE.md](./AI_NOTE_AUTHORING_GUIDE.md) — практический алгоритм для ИИ, версия 1.8 от 2026-12-27. Он превращает требования спецификации в последовательность подготовки и проверки заметки.
+- [PALETTE_CATALOG.md](./PALETTE_CATALOG.md) — только библиотека фоновых дизайн-рецептов. Он не задаёт палитру текста и не заменяет правила авторинга.
+
+Правила применения:
+- Все учебные поля условны по применимости: не добавлять перевод, транскрипцию, IPA, грамматику, даты, формулы или упражнения, если их нет в материале либо они не помогают цели заметки.
+- Не выдумывать точные транскрипции, факты, даты, источники, единицы и расчёты. Неизвестное помечать или опускать.
+- ИИ выбирает цвета и акценты содержимого самостоятельно с учётом контраста и фактического фона. Нет обязательной фиксированной семицветной палитры.
+- VIBGYOR по-прежнему управляет только фоном. Универсальный snippet стилизует только содержимое; он не участвует в отрисовке фона.
+- Не создавать дополнительные плагины, адаптеры, меню или параллельные сущности для авторинга/палитр.
+
+## Результат аудита документации 1.8 — 2026-12-27
+
+Проверена последняя редакция трёх документов относительно состояния до обновления авторинга.
+
+Исправления, внесённые по результатам аудита:
+- Убрана повторная нумерация новых нормативных подразделов спецификации, которая пересекалась с нумерацией архивных разделов.
+- Раздел о терминах, языковых элементах, датах и точности данных вынесен в самостоятельный раздел 5 руководства ИИ; алгоритм теперь ссылается на него корректно. Разделы визуальной иерархии и последующие разделы перенумерованы последовательно.
+- Исправлена запись истории версии 1.6 в руководстве: прежнее утверждение об объединении контентных стилей и фоновых узоров помечено как ошибочное и отменённое редакцией 1.8.
+- В спецификации актуализирован заголовок раздела 25A до редакции 1.8 и добавлена запись об обновлении требований к авторингу.
+
+Повторная проверка:
+- Версии спецификации и руководства — 1.8; handoff ссылается на те же документы и правильную архитектуру.
+- Плагин владеет отрисовкой фонов; универсальный snippet отвечает только за стили содержимого; каталог рецептов не является runtime-реестром.
+- Языковые и учебные поля остаются условными по применимости; выдумывать IPA, даты, единицы, источники и расчёты запрещено.
+- GitHub Actions run [#757](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52150524963) завершился успешно на исходном документальном HEAD `6448057`. После аудиторских исправлений требуется отдельный запуск CI на новом HEAD.
+- Ручная проверка рендеринга в Obsidian Desktop/Android не заменяется CI и остаётся незавершённой.
+
+## Результат проверки связи плагина и snippet
+
+Обнаружено дублирование: snippet содержал фоновые CSS-правила для 13 legacy-узоров, тогда как плагин уже поставляет собственный renderer/CSS. Два источника могли конкурировать за `background-image` и использовать разные наборы поверхностей. Дублирующий блок удалён из snippet. Теперь источник фоновой отрисовки один — плагин; snippet изолирован в области оформления содержимого.
+
+## Обязательная проверка после этого изменения
+
+- Установить/включить плагин, выключить snippet: фон legacy-узора и versioned-композиции должен отображаться.
+- Включить snippet: фон должен остаться визуально тем же; должны добавиться только стили содержимого `note-design`.
+- Проверить Reading View и Live Preview, desktop и Android; проверить переключение Light/Dark, длинную заметку, Callouts, таблицы и изображения.
+- CI должен быть запущен для обновлённой ветки. CI не заменяет ручную визуальную приёмку.
+
+---
+
 # VIBGYOR — AI handoff: расширяемый каталог и многослойный движок фонов
 
 > **Базовая ветка:** [feat/palette-browser](https://github.com/saxaravgl-creator/vIbGyOr/tree/feat/palette-browser)  
@@ -234,3 +293,45 @@ Code commit `e2922d23ac21c0648cdde61fedbc6c5a3e7e6527` passed GitHub Actions run
 - Node.js 22: plugin ZIP packaging and artifact upload passed.
 - Artifact SHA-256: `07341e8a377df8a6876932b8ea26f1467690561a5a0da4ba6ed3ab42d339e031`.
 - Desktop/Android visual acceptance remains a required manual check; do not mark it complete based on CI.
+
+
+## Final compatibility remediation — 2026-12-27
+
+PR #7: https://github.com/saxaravgl-creator/vIbGyOr/pull/7
+
+- Legacy ThemeModal now clears stale versioned composition metadata when writing a legacy theme.
+- Legacy ThemeModal uses the canonical 46-pattern registry rather than a duplicated 12-pattern map.
+- Linear gradient X/Y controls are available and wired to renderer-supported position values.
+- Legacy single-pattern scale 0.1 is preserved; invalid YAML null/boolean values still normalize safely.
+- Five regression tests were added; final code head passed 61/61 tests.
+- The original five-pattern SVG adapter remains intentionally for legacy visual fidelity; new versioned compositions use the shared composition renderer.
+
+Read `docs/FINAL_BACKGROUND_ENGINE_REMEDIATION_AUDIT_2026-12-27.md` before further work. Desktop/Android visual acceptance is still required; do not merge based on CI alone.
+
+## Final compatibility remediation CI — 2026-12-27
+
+- Run [#719](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52144789627) passed for head `c1d0f13c6f2f1b455e02c7277319bd91d615bc1d`.
+- Node.js 20 and 22 build/tests/lint passed; Node.js 22 package and artifact upload passed.
+- Node.js 22 test log: 60 tests, 60 passed, 0 failed.
+- Artifact digest: `70766f51ae0f112d36781c491d458aa320c88df0689e01cec1536eba48e4774e`.
+- Obsidian Desktop/Android manual visual acceptance is still required.
+
+
+## Frontmatter cleanup behavior and final CI — 2026-12-27
+
+- Extracted `clearBackgroundCompositionFrontmatter()` and tested that it removes only plugin-owned composition keys while preserving unrelated frontmatter.
+- Final code head `fb048d811c89d124db5278612c9434c1e12b97cc` passed run [#731](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52145020085): Node.js 20/22 build, 61/61 tests, lint; Node.js 22 ZIP packaging/upload.
+- Artifact digest: `73b8d19d49ba4515e5186061a93c1ab661a77472c4bcd101020c1b43fa3b81e8`.
+- Desktop/Android visual acceptance is still required.
+
+
+## Повторный аудит документации 1.8 — 2026-12-27
+
+Проверены три документа авторинга на HEAD `d5db5e4`, а также соответствующие участки runtime-кода и регрессионных тестов.
+
+- Обнаружено противоречие в `AI_NOTE_AUTHORING_GUIDE.md`: текст создавал впечатление, что `page-pattern` допускает только исходные 13 ID. Фактический код использует единый реестр из 46 ID: `isBackgroundPatternId()`, редактор legacy-тем и тесты записи заметки подтверждают поддержку всех зарегистрированных ID.
+- Исправлено: 13 ID теперь описаны как исторический исходный набор; `page-pattern` — совместимый формат хранения, а его текущая валидация/редактор используют все 46 ID из единого реестра. Новые многослойные композиции по-прежнему хранятся отдельно в `vibgyor-background`.
+- Подтверждены версии 1.8 спецификации и руководства, корректные разделы 5/6 руководства, действующая граница ответственности плагина и snippet, а также разграничение 46 runtime-ID и 280 дизайн-рецептов каталога.
+- Проверка CI на предыдущем HEAD `d5db5e4`: Node.js 20/22 build, tests и lint — PASS; упаковка ZIP и загрузка артефакта на Node.js 22 — PASS. Новый CI после этой правки должен подтвердиться отдельно.
+- Ручная проверка в Obsidian Desktop/Android не выполнялась и остаётся обязательной.
+

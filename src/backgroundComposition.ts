@@ -49,9 +49,15 @@ function normalizeNumber(value: unknown, fallback: number, min: number, max: num
     return Number.isFinite(number) ? clamp(number, min, max) : fallback;
 }
 
+/** Remove versioned background metadata when a note returns to the legacy theme renderer. */
+export function clearBackgroundCompositionFrontmatter(frontmatter: Record<string, unknown>): void {
+    delete frontmatter["vibgyor-background"];
+    delete frontmatter["vibgyor-background-only"];
+}
+
 /** Normalize legacy single-pattern scale without coercing YAML null/booleans. */
 export function normalizeBackgroundLayerScale(value: unknown): number {
-    return normalizeNumber(value, 1, 0.2, 5);
+    return normalizeNumber(value, 1, 0.1, 5);
 }
 
 export function createBackgroundLayer(

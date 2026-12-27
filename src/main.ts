@@ -323,7 +323,8 @@ export default class VibgyorPlugin extends Plugin {
 						view.containerEl.classList.add('custom-note-theme');
                         applyBackgroundCompositionStyles(view.containerEl, backgroundComposition);
 
-						// Legacy single-pattern notes remain supported. A valid versioned composition takes precedence.
+						// Legacy single-pattern notes remain supported through their original SVG adapter so existing notes keep their appearance.
+						// New versioned compositions use backgroundComposition.ts; do not silently migrate legacy visuals.
 						// A present but invalid versioned composition must not silently fall back to legacy data.
 						const pattern = backgroundComposition || invalidBackgroundComposition
 							? undefined

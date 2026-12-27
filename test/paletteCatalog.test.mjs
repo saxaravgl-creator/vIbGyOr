@@ -11,6 +11,7 @@ const modalSource = await readFile(new URL("../src/PaletteBrowserModal.ts", impo
 const patternsSource = await readFile(new URL("../src/backgroundPatterns.ts", import.meta.url), "utf8");
 const compositionSource = await readFile(new URL("../src/backgroundComposition.ts", import.meta.url), "utf8");
 const mainSource = await readFile(new URL("../src/main.ts", import.meta.url), "utf8");
+const themeModalSource = await readFile(new URL("../src/ThemeModal.ts", import.meta.url), "utf8");
 const settingsSource = await readFile(new URL("../src/settings.ts", import.meta.url), "utf8");
 const readmeSource = await readFile(new URL("../README.md", import.meta.url), "utf8");
 const workflowSource = await readFile(new URL("../.github/workflows/lint.yml", import.meta.url), "utf8");
@@ -744,4 +745,59 @@ test("malformed numeric values use defaults instead of coercing null and boolean
     assert.equal(normalized.layers[0].angle, 45);
     assert.equal(normalized.layers[0].positionX, 50);
     assert.equal(normalized.layers[0].positionY, 50);
+});
+
+
+test("legacy theme editor clears a stale multi-layer composition when applying a legacy theme", () => {
+    assert.match(themeModalSource, /clearBackgroundCompositionFrontmatter\(frontmatter\)/);
+    assert.match(themeModalSource, /import \{clearBackgroundCompositionFrontmatter\} from "\.\/backgroundComposition"/);
+});
+
+test("legacy theme editor reads pattern options from the canonical 46-pattern registry", () => {
+    assert.match(themeModalSource, /import \{BACKGROUND_PATTERNS\} from "\.\/backgroundPatterns"/);
+    assert.match(themeModalSource, /for \(const pattern of BACKGROUND_PATTERNS\)/);
+    assert.doesNotMatch(themeModalSource, /const allPatterns: Record<string, \{name: string, cat: string\}>/);
+  });
+
+test("legacy scale normalization preserves the historical 0.1 lower bound", () => {
+    assert.equal(composition.normalizeBackgroundLayerScale(0.1), 0.1);
+    assert.equal(composition.normalizeBackgroundLayerScale("0.1"), 0.1);
+    assert.equal(composition.normalizeBackgroundLayerScale(null), 1);
+    assert.equal(composition.normalizeBackgroundLayerScale(true), 1);
+  });
+
+test("linear gradient layers expose editable X/Y position controls", () => {
+    assert.match(modalSource, /layer\.kind === "linear-gradient" \|\| layer\.kind === "radial-gradient"/);
+    const rendered = composition.renderBackgroundComposition({
+        version: 1,
+        layers: [{
+            id: "linear-position",
+            kind: "linear-gradient",
+            color: "#abcdef",
+            opacity: 40,
+            scale: 1,
+            angle: 45,
+            positionX: 20,
+            positionY: 70,
+            blendMode: "normal",
+            enabled: true
+        }]
+    });
+    assert.ok(rendered);
+    assert.equal(rendered.position, "20% 70%");
+  });
+
+
+test("legacy composition cleanup removes only plugin-owned background metadata", () => {
+    const frontmatter = {
+        "vibgyor-background": {version: 1, layers: []},
+        "vibgyor-background-only": true,
+        "page-color": "#123456",
+        "custom-user-field": "preserve"
+    };
+    composition.clearBackgroundCompositionFrontmatter(frontmatter);
+    assert.deepEqual(frontmatter, {
+        "page-color": "#123456",
+        "custom-user-field": "preserve"
+    });
 });
