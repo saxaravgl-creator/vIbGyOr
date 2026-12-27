@@ -41,7 +41,11 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
     !!value && typeof value === "object" && !Array.isArray(value);
 
 function normalizeNumber(value: unknown, fallback: number, min: number, max: number): number {
-    const number = typeof value === "number" ? value : Number(value);
+    // YAML booleans/null must not silently become 0 or 1 through Number(...).
+    // Numeric strings remain accepted for compatibility with hand-edited frontmatter.
+    const number = typeof value === "number"
+        ? value
+        : typeof value === "string" && value.trim() !== "" ? Number(value) : NaN;
     return Number.isFinite(number) ? clamp(number, min, max) : fallback;
 }
 
@@ -238,7 +242,11 @@ export function renderBackgroundComposition(value: unknown): RenderedBackgroundC
         for (const item of rendered) {
             images.push(item.image);
             sizes.push(item.size);
-            positions.push(`${layer.positionX}% ${layer.positionY}%`);
+            // Radial layers encode their hotspot inside the gradient image.
+            // Keep the image itself centered to avoid applying X/Y twice.
+            const hasInternalPosition = layer.kind === "radial-gradient" ||
+                (layer.kind === "pattern" && layer.patternId === "radial-light");
+            positions.push(hasInternalPosition ? "50% 50%" : `${layer.positionX}% ${layer.positionY}%`);
             repeats.push(item.repeat);
             blends.push(layer.blendMode);
         }
