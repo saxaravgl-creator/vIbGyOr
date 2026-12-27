@@ -1,3 +1,5 @@
+import {isBackgroundPatternId} from "./backgroundPatterns";
+
 export interface CatalogThemeLike {
     id: string;
     name: string;
@@ -235,11 +237,8 @@ export async function writeBackgroundToNote(
     if (!normalizedPageColor) {
         throw new Error("Invalid background color.");
     }
-    const supportedPatterns = new Set([
-        "lined", "dotted", "grid", "cornell", "blueprint", "woven",
-        "hexagonal", "checkerboard", "cosmos", "stars", "waves", "maze", "circuit"
-    ]);
-    if (pagePattern !== undefined && !supportedPatterns.has(pagePattern)) {
+    // The registry is the single source of truth for legacy and newly added patterns.
+    if (pagePattern !== undefined && !isBackgroundPatternId(pagePattern)) {
         throw new Error("Invalid background pattern.");
     }
     await write(frontmatter => {
