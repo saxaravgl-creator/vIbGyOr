@@ -93,7 +93,7 @@ vibgyor-background:
 
 ## 5. Проверки CI и ручная приёмка
 
-**CI:** проверять по последнему commit ветки и не переносить результат со старого commit. На момент подготовки этого отчёта последний workflow после исправления тестов ещё выполняется/ожидает результата.
+**CI — успешно на последнем commit `9d29c8383038ce4561fa99f5277bfda13eaa0afd`:** production build, все tests и lint прошли на Node.js 20 и 22; packaging install bundle прошёл на Node.js 22. Node.js 20 packaging в workflow намеренно пропускается.
 
 **Не выполнено:**
 - визуальная проверка Obsidian Desktop;
