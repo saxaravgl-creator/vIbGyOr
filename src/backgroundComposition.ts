@@ -147,7 +147,7 @@ function patternImages(layer: BackgroundLayer): Array<{image: string; size: stri
         {image: `linear-gradient(90deg, ${ink} 1px, transparent 1px)`, size: `${spacing * scale}px ${spacing * scale}px`, repeat: "repeat"}
     ];
     const scaleFixedTile = new Set([
-        "mesh-glow", "aurora", "soft-blobs", "radial-light", "cosmos",
+        "mesh-glow", "aurora", "soft-blobs", "cosmos",
         "stars", "starfield-dense", "constellation"
     ]).has(layer.patternId ?? "");
     const patternId = layer.patternId;
