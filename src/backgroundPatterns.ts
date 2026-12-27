@@ -14,7 +14,7 @@ export interface BackgroundPatternDefinition {
     description: string;
 }
 
-export const BACKGROUND_PATTERNS: readonly BackgroundPatternDefinition[] = [
+export const BACKGROUND_PATTERNS = [
     {id:"lined",name:"Линейка",family:"paper",description:"Горизонтальные линии"},
     {id:"dotted",name:"Точки",family:"paper",description:"Равномерные точки"},
     {id:"grid",name:"Сетка",family:"paper",description:"Квадратная сетка"},
