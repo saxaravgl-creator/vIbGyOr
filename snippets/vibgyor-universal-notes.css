@@ -1215,8 +1215,92 @@ Implementation boundaries:
 .markdown-preview-view.note-design.nd-hr-short hr { width: 4.5rem; margin-inline: auto; }
 
 
-/* Background-pattern library belongs in this unified snippet.
-   Add and maintain pattern recipes here; do not create a second snippet.
-   VIBGYOR selects a background and passes parameters through the agreed CSS contract.
-   The palette catalog is a design specification, not a runtime API.
-   Confirm the actual plugin contract before adding selectors or custom properties. */
+/* ==========================================================================
+   16. VIBGYOR background-only pattern layer
+   --------------------------------------------------------------------------
+   Existing runtime contract only:
+   .custom-note-theme.vibgyor-background-only.pattern-{id}
+   --note-pattern-color, --note-pattern-scale, --note-grid-color.
+   Canvas-only selectors; no text, link, heading or component color overrides.
+   Plugin styles.css is intentionally not modified.
+   ========================================================================== */
+
+body .custom-note-theme.vibgyor-background-only.pattern-lined .markdown-reading-view,
+body .custom-note-theme.vibgyor-background-only.pattern-lined .cm-scroller {
+  background-image: repeating-linear-gradient(0deg, transparent 0 calc(27px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color, #777) 16%, transparent) calc(27px * var(--note-pattern-scale, 1)) calc(28px * var(--note-pattern-scale, 1)));
+  background-attachment: local;
+}
+body .custom-note-theme.vibgyor-background-only.pattern-dotted .markdown-reading-view,
+body .custom-note-theme.vibgyor-background-only.pattern-dotted .cm-scroller {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--note-pattern-color, #777) 18%, transparent) 0 1px, transparent 1.5px);
+  background-size: calc(26px * var(--note-pattern-scale, 1)) calc(26px * var(--note-pattern-scale, 1));
+  background-attachment: local;
+}
+body .custom-note-theme.vibgyor-background-only.pattern-grid .markdown-reading-view,
+body .custom-note-theme.vibgyor-background-only.pattern-grid .cm-scroller {
+  background-image: linear-gradient(color-mix(in srgb, var(--note-pattern-color, #777) 13%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--note-pattern-color, #777) 13%, transparent) 1px, transparent 1px);
+  background-size: calc(28px * var(--note-pattern-scale, 1)) calc(28px * var(--note-pattern-scale, 1));
+  background-attachment: local;
+}
+body .custom-note-theme.vibgyor-background-only.pattern-cornell .markdown-reading-view,
+body .custom-note-theme.vibgyor-background-only.pattern-cornell .cm-scroller {
+  background-image: repeating-linear-gradient(0deg, transparent 0 calc(27px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color, #777) 15%, transparent) calc(27px * var(--note-pattern-scale, 1)) calc(28px * var(--note-pattern-scale, 1))), linear-gradient(90deg, transparent 0 calc(76px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color, #777) 24%, transparent) calc(77px * var(--note-pattern-scale, 1)), transparent calc(78px * var(--note-pattern-scale, 1)));
+  background-attachment: local;
+}
+body .custom-note-theme.vibgyor-background-only.pattern-blueprint .markdown-reading-view,
+body .custom-note-theme.vibgyor-background-only.pattern-blueprint .cm-scroller {
+  background-image: linear-gradient(color-mix(in srgb, var(--note-pattern-color, #777) 18%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--note-pattern-color, #777) 18%, transparent) 1px, transparent 1px), linear-gradient(color-mix(in srgb, var(--note-pattern-color, #777) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--note-pattern-color, #777) 7%, transparent) 1px, transparent 1px);
+  background-size: calc(72px * var(--note-pattern-scale, 1)) calc(72px * var(--note-pattern-scale, 1)), calc(72px * var(--note-pattern-scale, 1)) calc(72px * var(--note-pattern-scale, 1)), calc(12px * var(--note-pattern-scale, 1)) calc(12px * var(--note-pattern-scale, 1)), calc(12px * var(--note-pattern-scale, 1)) calc(12px * var(--note-pattern-scale, 1));
+  background-attachment: local;
+}
+body .custom-note-theme.vibgyor-background-only.pattern-woven .markdown-reading-view,
+body .custom-note-theme.vibgyor-background-only.pattern-woven .cm-scroller {
+  background-image: repeating-linear-gradient(45deg, transparent 0 calc(11px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color, #777) 10%, transparent) calc(11px * var(--note-pattern-scale, 1)) calc(12px * var(--note-pattern-scale, 1))), repeating-linear-gradient(-45deg, transparent 0 calc(11px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color, #777) 10%, transparent) calc(11px * var(--note-pattern-scale, 1)) calc(12px * var(--note-pattern-scale, 1)));
+  background-size: calc(24px * var(--note-pattern-scale, 1)) calc(24px * var(--note-pattern-scale, 1));
+  background-attachment: local;
+}
+body .custom-note-theme.vibgyor-background-only.pattern-hexagonal .markdown-reading-view,
+body .custom-note-theme.vibgyor-background-only.pattern-hexagonal .cm-scroller {
+  background-image: linear-gradient(30deg, color-mix(in srgb, var(--note-pattern-color, #777) 13%, transparent) 1px, transparent 1px), linear-gradient(150deg, color-mix(in srgb, var(--note-pattern-color, #777) 13%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--note-pattern-color, #777) 13%, transparent) 1px, transparent 1px);
+  background-size: calc(36px * var(--note-pattern-scale, 1)) calc(62.35px * var(--note-pattern-scale, 1));
+  background-attachment: local;
+}
+body .custom-note-theme.vibgyor-background-only.pattern-cosmos .markdown-reading-view,
+body .custom-note-theme.vibgyor-background-only.pattern-cosmos .cm-scroller {
+  background-image: radial-gradient(circle at 18% 24%, color-mix(in srgb, var(--note-pattern-color, #777) 25%, transparent) 0 1px, transparent 2px), radial-gradient(circle at 72% 61%, color-mix(in srgb, var(--note-pattern-color, #777) 19%, transparent) 0 1.5px, transparent 2.5px), radial-gradient(circle at 43% 82%, color-mix(in srgb, var(--note-pattern-color, #777) 22%, transparent) 0 1px, transparent 2px);
+  background-size: calc(137px * var(--note-pattern-scale, 1)) calc(121px * var(--note-pattern-scale, 1)), calc(191px * var(--note-pattern-scale, 1)) calc(173px * var(--note-pattern-scale, 1)), calc(223px * var(--note-pattern-scale, 1)) calc(197px * var(--note-pattern-scale, 1));
+  background-attachment: local;
+}
+body .custom-note-theme.vibgyor-background-only.pattern-stars .markdown-reading-view,
+body .custom-note-theme.vibgyor-background-only.pattern-stars .cm-scroller {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--note-pattern-color, #777) 24%, transparent) 0 1px, transparent 1.8px), radial-gradient(circle, color-mix(in srgb, var(--note-pattern-color, #777) 18%, transparent) 0 1.5px, transparent 2.5px), radial-gradient(circle, color-mix(in srgb, var(--note-pattern-color, #777) 28%, transparent) 0 0.7px, transparent 1.5px);
+  background-size: calc(83px * var(--note-pattern-scale, 1)) calc(91px * var(--note-pattern-scale, 1)), calc(149px * var(--note-pattern-scale, 1)) calc(137px * var(--note-pattern-scale, 1)), calc(47px * var(--note-pattern-scale, 1)) calc(53px * var(--note-pattern-scale, 1));
+  background-attachment: local;
+}
+body .custom-note-theme.vibgyor-background-only.pattern-waves .markdown-reading-view,
+body .custom-note-theme.vibgyor-background-only.pattern-waves .cm-scroller {
+  background-image: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 calc(8px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color, #777) 11%, transparent) calc(9px * var(--note-pattern-scale, 1)) calc(10px * var(--note-pattern-scale, 1)), transparent calc(11px * var(--note-pattern-scale, 1)) calc(18px * var(--note-pattern-scale, 1)));
+  background-size: calc(132px * var(--note-pattern-scale, 1)) calc(66px * var(--note-pattern-scale, 1));
+  background-attachment: local;
+}
+body .custom-note-theme.vibgyor-background-only.pattern-maze .markdown-reading-view,
+body .custom-note-theme.vibgyor-background-only.pattern-maze .cm-scroller {
+  background-image: repeating-linear-gradient(0deg, transparent 0 calc(17px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color, #777) 12%, transparent) calc(17px * var(--note-pattern-scale, 1)) calc(19px * var(--note-pattern-scale, 1))), repeating-linear-gradient(90deg, transparent 0 calc(17px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color, #777) 12%, transparent) calc(17px * var(--note-pattern-scale, 1)) calc(19px * var(--note-pattern-scale, 1)));
+  background-size: calc(38px * var(--note-pattern-scale, 1)) calc(38px * var(--note-pattern-scale, 1));
+  background-attachment: local;
+}
+body .custom-note-theme.vibgyor-background-only.pattern-circuit .markdown-reading-view,
+body .custom-note-theme.vibgyor-background-only.pattern-circuit .cm-scroller {
+  background-image: linear-gradient(90deg, transparent 48%, color-mix(in srgb, var(--note-pattern-color, #777) 17%, transparent) 49% 50%, transparent 51%), linear-gradient(0deg, transparent 48%, color-mix(in srgb, var(--note-pattern-color, #777) 17%, transparent) 49% 50%, transparent 51%), radial-gradient(circle, color-mix(in srgb, var(--note-pattern-color, #777) 22%, transparent) 0 1.5px, transparent 2px);
+  background-size: calc(36px * var(--note-pattern-scale, 1)) calc(36px * var(--note-pattern-scale, 1)), calc(36px * var(--note-pattern-scale, 1)) calc(36px * var(--note-pattern-scale, 1)), calc(36px * var(--note-pattern-scale, 1)) calc(36px * var(--note-pattern-scale, 1));
+  background-attachment: local;
+}
+body .custom-note-theme.vibgyor-background-only.pattern-checkerboard .markdown-reading-view,
+body .custom-note-theme.vibgyor-background-only.pattern-checkerboard .cm-scroller {
+  background-image: conic-gradient(from 90deg, color-mix(in srgb, var(--note-grid-color, var(--note-pattern-color, #777)) 9%, transparent) 90deg, transparent 90deg 180deg, color-mix(in srgb, var(--note-grid-color, var(--note-pattern-color, #777)) 9%, transparent) 180deg 270deg, transparent 270deg);
+  background-size: calc(34px * var(--note-pattern-scale, 1)) calc(34px * var(--note-pattern-scale, 1));
+  background-attachment: local;
+}
+
+/* The other catalog families are design-only: no new selector is invented
+   until the existing plugin exposes a corresponding runtime identifier. */
