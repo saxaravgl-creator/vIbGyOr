@@ -14,7 +14,11 @@ const mainSource = await readFile(new URL("../src/main.ts", import.meta.url), "u
 const settingsSource = await readFile(new URL("../src/settings.ts", import.meta.url), "utf8");
 const readmeSource = await readFile(new URL("../README.md", import.meta.url), "utf8");
 const workflowSource = await readFile(new URL("../.github/workflows/lint.yml", import.meta.url), "utf8");
-const compiled = ts.transpileModule(source, {
+const catalogModuleSource = source.replace(
+    'import {isBackgroundPatternId} from "./backgroundPatterns";',
+    `const BACKGROUND_PATTERN_IDS = ${JSON.stringify(registeredPatternIds)};\\nconst isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);`
+);
+const compiled = ts.transpileModule(catalogModuleSource, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
 }).outputText;
 const catalog = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
@@ -249,6 +253,14 @@ test("applying a plain background removes the previously selected pattern", asyn
     await catalog.writeBackgroundToNote(async mutate => mutate(frontmatter), "#ffffff");
     assert.equal("page-pattern" in frontmatter, false);
     assert.equal(frontmatter["other-property"], "keep");
+});
+
+test("all registered legacy and new patterns are accepted by the note writer", async () => {
+    for (const pattern of registeredPatternIds) {
+        const frontmatter = {};
+        await catalog.writeBackgroundToNote(async mutate => mutate(frontmatter), "#ffffff", pattern);
+        assert.equal(frontmatter["page-pattern"], pattern, `registered pattern rejected: ${pattern}`);
+    }
 });
 
 test("unsupported background patterns are rejected before frontmatter writes", async () => {
@@ -655,6 +667,14 @@ test("every registered legacy and new pattern paints the visible Reading View su
             `Reading View surface missing for pattern: ${pattern}`
         );
     }
+});
+
+test("legacy pattern scale normalization does not coerce null or booleans", () => {
+    assert.equal(composition.normalizeBackgroundLayerScale(null), 1);
+    assert.equal(composition.normalizeBackgroundLayerScale(false), 1);
+    assert.equal(composition.normalizeBackgroundLayerScale(true), 1);
+    assert.equal(composition.normalizeBackgroundLayerScale("2.5"), 2.5);
+    assert.equal(composition.normalizeBackgroundLayerScale(99), 5);
 });
 
 test("radial gradient position is applied once to the hotspot, not again to the image", () => {
