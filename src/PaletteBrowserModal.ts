@@ -216,7 +216,7 @@ class BackgroundEditorModal extends Modal {
             if (layer.kind === "linear-gradient") {
                 range(field("Угол"), layer.angle, 0, 360, 1, value => layer.angle = value, "°");
             }
-            if (layer.kind === "radial-gradient" ||
+            if (layer.kind === "linear-gradient" || layer.kind === "radial-gradient" ||
                 (layer.kind === "pattern" && layer.patternId === "radial-light")) {
                 range(field("Позиция по горизонтали"), layer.positionX, 0, 100, 1, value => layer.positionX = value, "%");
                 range(field("Позиция по вертикали"), layer.positionY, 0, 100, 1, value => layer.positionY = value, "%");
