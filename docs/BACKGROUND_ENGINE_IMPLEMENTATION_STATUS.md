@@ -178,3 +178,12 @@ Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings 
 Проверки CI должны быть запущены заново для этой ветки. Визуальная приёмка внутри Obsidian Desktop/Android по-прежнему обязательна и не заменяется автоматическими тестами.
 
 - Дополнительно разделены координаты и масштаб радиальных слоёв: X/Y задают hotspot, а scale — радиус свечения. Масштаб больше не сдвигает hotspot вместе с фоновым изображением.
+
+
+## Final deep-audit verification — 2026-12-27
+
+- Code commit: `e2922d23ac21c0648cdde61fedbc6c5a3e7e6527`.
+- GitHub Actions run `52141770806`: Node.js 20 and 22 — build, all 54 tests and lint passed.
+- Node.js 22 packaging and install ZIP artifact upload passed. Node.js 20 packaging is intentionally skipped by the existing workflow.
+- Follow-up documentation commits do not change the verified source code.
+- Desktop/Android visual acceptance remains pending.
