@@ -79,6 +79,7 @@ body .custom-note-theme.custom-note-theme:not(.vibgyor-background-only) .markdow
 /* We apply these to the inner scroll containers so they scroll nicely */
 
 body .custom-note-theme.pattern-lined .markdown-reading-view,
+body .custom-note-theme.pattern-lined .markdown-preview-view,
 body .custom-note-theme.pattern-lined .cm-scroller {
     --pattern-size: calc(30px * var(--note-pattern-scale, 1));
     background-image: linear-gradient(transparent calc(100% - 1px), color-mix(in srgb, var(--note-pattern-color, var(--note-pen-color)) 35%, transparent) 1px);
@@ -87,6 +88,7 @@ body .custom-note-theme.pattern-lined .cm-scroller {
 }
 
 body .custom-note-theme.pattern-dotted .markdown-reading-view,
+body .custom-note-theme.pattern-dotted .markdown-preview-view,
 body .custom-note-theme.pattern-dotted .cm-scroller {
     background-image: radial-gradient(color-mix(in srgb, var(--note-pattern-color, var(--note-pen-color)) 45%, transparent) calc(1.5px * var(--note-pattern-scale, 1)), transparent calc(1.5px * var(--note-pattern-scale, 1)));
     background-size: calc(30px * var(--note-pattern-scale, 1)) calc(30px * var(--note-pattern-scale, 1));
@@ -94,6 +96,7 @@ body .custom-note-theme.pattern-dotted .cm-scroller {
 }
 
 body .custom-note-theme.pattern-grid .markdown-reading-view,
+body .custom-note-theme.pattern-grid .markdown-preview-view,
 body .custom-note-theme.pattern-grid .cm-scroller {
     background-image: 
         linear-gradient(color-mix(in srgb, var(--note-pattern-color, var(--note-pen-color)) 25%, transparent) 1px, transparent 1px),
@@ -104,6 +107,7 @@ body .custom-note-theme.pattern-grid .cm-scroller {
 
 /* 1. Cornell (Lines + Margin) */
 body .custom-note-theme.pattern-cornell .markdown-reading-view,
+body .custom-note-theme.pattern-cornell .markdown-preview-view,
 body .custom-note-theme.pattern-cornell .cm-scroller {
     --pattern-size: calc(30px * var(--note-pattern-scale, 1));
     --margin-pos: calc(80px * var(--note-pattern-scale, 1));
@@ -116,6 +120,7 @@ body .custom-note-theme.pattern-cornell .cm-scroller {
 
 /* 2. Blueprint (Thick grids + thin grids) */
 body .custom-note-theme.pattern-blueprint .markdown-reading-view,
+body .custom-note-theme.pattern-blueprint .markdown-preview-view,
 body .custom-note-theme.pattern-blueprint .cm-scroller {
     --pattern-size: calc(50px * var(--note-pattern-scale, 1));
     --subpattern-size: calc(10px * var(--note-pattern-scale, 1));
@@ -130,6 +135,7 @@ body .custom-note-theme.pattern-blueprint .cm-scroller {
 
 /* 3. Woven / Crosshatch */
 body .custom-note-theme.pattern-woven .markdown-reading-view,
+body .custom-note-theme.pattern-woven .markdown-preview-view,
 body .custom-note-theme.pattern-woven .cm-scroller {
     --pattern-size: calc(15.56px * var(--note-pattern-scale, 1));
     --stop1: calc(10px * var(--note-pattern-scale, 1));
@@ -145,6 +151,7 @@ body .custom-note-theme.pattern-woven .cm-scroller {
 
 /* 5. Sci-Fi Hexagonal */
 body .custom-note-theme.pattern-hexagonal .markdown-reading-view,
+body .custom-note-theme.pattern-hexagonal .markdown-preview-view,
 body .custom-note-theme.pattern-hexagonal .cm-scroller {
     --pattern-width: calc(40px * var(--note-pattern-scale, 1));
     --pattern-height: calc(69.28px * var(--note-pattern-scale, 1));
@@ -158,6 +165,7 @@ body .custom-note-theme.pattern-hexagonal .cm-scroller {
 
 /* --- Cosmos & Stars Patterns (dynamic SVG) --- */
 body .custom-note-theme.pattern-cosmos .markdown-reading-view,
+body .custom-note-theme.pattern-cosmos .markdown-preview-view,
 body .custom-note-theme.pattern-cosmos .cm-scroller {
     background-image: var(--dynamic-svg);
     background-repeat: repeat;
@@ -166,6 +174,7 @@ body .custom-note-theme.pattern-cosmos .cm-scroller {
 }
 
 body .custom-note-theme.pattern-stars .markdown-reading-view,
+body .custom-note-theme.pattern-stars .markdown-preview-view,
 body .custom-note-theme.pattern-stars .cm-scroller {
     background-image: var(--dynamic-svg);
     background-repeat: repeat;
@@ -174,6 +183,7 @@ body .custom-note-theme.pattern-stars .cm-scroller {
 }
 
 body .custom-note-theme.pattern-waves .markdown-reading-view,
+body .custom-note-theme.pattern-waves .markdown-preview-view,
 body .custom-note-theme.pattern-waves .cm-scroller {
     background-image: var(--dynamic-svg);
     background-repeat: repeat;
@@ -182,6 +192,7 @@ body .custom-note-theme.pattern-waves .cm-scroller {
 }
 
 body .custom-note-theme.pattern-maze .markdown-reading-view,
+body .custom-note-theme.pattern-maze .markdown-preview-view,
 body .custom-note-theme.pattern-maze .cm-scroller {
     background-image: var(--dynamic-svg);
     background-repeat: repeat;
@@ -190,6 +201,7 @@ body .custom-note-theme.pattern-maze .cm-scroller {
 }
 
 body .custom-note-theme.pattern-circuit .markdown-reading-view,
+body .custom-note-theme.pattern-circuit .markdown-preview-view,
 body .custom-note-theme.pattern-circuit .cm-scroller {
     background-image: var(--dynamic-svg);
     background-repeat: repeat;
@@ -199,6 +211,7 @@ body .custom-note-theme.pattern-circuit .cm-scroller {
 
 /* 6. Checkerboard — uses --note-grid-color for the squares */
 body .custom-note-theme.pattern-checkerboard .markdown-reading-view,
+body .custom-note-theme.pattern-checkerboard .markdown-preview-view,
 body .custom-note-theme.pattern-checkerboard .cm-scroller {
     background-image: conic-gradient(from 90deg at 50% 50%, var(--note-grid-color, var(--note-pattern-color, var(--note-pen-color))) 90deg, transparent 90deg 180deg, var(--note-grid-color, var(--note-pattern-color, var(--note-pen-color))) 180deg 270deg, transparent 270deg);
     background-size: calc(30px * var(--note-pattern-scale, 1)) calc(30px * var(--note-pattern-scale, 1));
@@ -575,6 +588,7 @@ body .metadata-property[data-property-key="pattern-scale"] {
 
 /* Extensible pattern registry — new CSS-only patterns. */
 body .custom-note-theme.pattern-paper-grain .markdown-reading-view,
+body .custom-note-theme.pattern-paper-grain .markdown-preview-view,
 body .custom-note-theme.pattern-paper-grain .cm-scroller,
 .vibgyor-palette-preview.pattern-paper-grain {
     background-image: repeating-radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--note-pattern-color) 12%, transparent) 0 calc(0.6px * var(--note-pattern-scale, 1)), transparent calc(0.8px * var(--note-pattern-scale, 1)) calc(4px * var(--note-pattern-scale, 1)));
@@ -584,6 +598,7 @@ body .custom-note-theme.pattern-paper-grain .cm-scroller,
 }
 
 body .custom-note-theme.pattern-notebook-dots .markdown-reading-view,
+body .custom-note-theme.pattern-notebook-dots .markdown-preview-view,
 body .custom-note-theme.pattern-notebook-dots .cm-scroller,
 .vibgyor-palette-preview.pattern-notebook-dots {
     background-image: radial-gradient(circle, color-mix(in srgb, var(--note-pattern-color) 30%, transparent) calc(1px * var(--note-pattern-scale, 1)), transparent calc(1.4px * var(--note-pattern-scale, 1)));
@@ -593,6 +608,7 @@ body .custom-note-theme.pattern-notebook-dots .cm-scroller,
 }
 
 body .custom-note-theme.pattern-graph-paper-fine .markdown-reading-view,
+body .custom-note-theme.pattern-graph-paper-fine .markdown-preview-view,
 body .custom-note-theme.pattern-graph-paper-fine .cm-scroller,
 .vibgyor-palette-preview.pattern-graph-paper-fine {
     background-image: linear-gradient(color-mix(in srgb, var(--note-pattern-color) 16%, transparent) calc(1px * var(--note-pattern-scale, 1)), transparent calc(1px * var(--note-pattern-scale, 1))),linear-gradient(90deg, color-mix(in srgb, var(--note-pattern-color) 16%, transparent) calc(1px * var(--note-pattern-scale, 1)), transparent calc(1px * var(--note-pattern-scale, 1)));
@@ -602,6 +618,7 @@ body .custom-note-theme.pattern-graph-paper-fine .cm-scroller,
 }
 
 body .custom-note-theme.pattern-margin-lines .markdown-reading-view,
+body .custom-note-theme.pattern-margin-lines .markdown-preview-view,
 body .custom-note-theme.pattern-margin-lines .cm-scroller,
 .vibgyor-palette-preview.pattern-margin-lines {
     background-image: linear-gradient(90deg, transparent 0 calc(28px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 28%, transparent) calc(29px * var(--note-pattern-scale, 1)) calc(30px * var(--note-pattern-scale, 1)), transparent calc(31px * var(--note-pattern-scale, 1))),repeating-linear-gradient(0deg, transparent 0 calc(18px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 20%, transparent) calc(19px * var(--note-pattern-scale, 1)) calc(20px * var(--note-pattern-scale, 1)));
@@ -611,6 +628,7 @@ body .custom-note-theme.pattern-margin-lines .cm-scroller,
 }
 
 body .custom-note-theme.pattern-diagonal-stripes .markdown-reading-view,
+body .custom-note-theme.pattern-diagonal-stripes .markdown-preview-view,
 body .custom-note-theme.pattern-diagonal-stripes .cm-scroller,
 .vibgyor-palette-preview.pattern-diagonal-stripes {
     background-image: repeating-linear-gradient(135deg, transparent 0 calc(10px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 22%, transparent) calc(10px * var(--note-pattern-scale, 1)) calc(11px * var(--note-pattern-scale, 1)));
@@ -620,6 +638,7 @@ body .custom-note-theme.pattern-diagonal-stripes .cm-scroller,
 }
 
 body .custom-note-theme.pattern-pinstripe .markdown-reading-view,
+body .custom-note-theme.pattern-pinstripe .markdown-preview-view,
 body .custom-note-theme.pattern-pinstripe .cm-scroller,
 .vibgyor-palette-preview.pattern-pinstripe {
     background-image: repeating-linear-gradient(90deg, transparent 0 calc(5px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 18%, transparent) calc(5px * var(--note-pattern-scale, 1)) calc(6px * var(--note-pattern-scale, 1)));
@@ -629,6 +648,7 @@ body .custom-note-theme.pattern-pinstripe .cm-scroller,
 }
 
 body .custom-note-theme.pattern-crosshatch .markdown-reading-view,
+body .custom-note-theme.pattern-crosshatch .markdown-preview-view,
 body .custom-note-theme.pattern-crosshatch .cm-scroller,
 .vibgyor-palette-preview.pattern-crosshatch {
     background-image: repeating-linear-gradient(45deg, transparent 0 calc(8px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 16%, transparent) calc(8px * var(--note-pattern-scale, 1)) calc(9px * var(--note-pattern-scale, 1))),repeating-linear-gradient(-45deg, transparent 0 calc(8px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 16%, transparent) calc(8px * var(--note-pattern-scale, 1)) calc(9px * var(--note-pattern-scale, 1)));
@@ -638,6 +658,7 @@ body .custom-note-theme.pattern-crosshatch .cm-scroller,
 }
 
 body .custom-note-theme.pattern-scanlines .markdown-reading-view,
+body .custom-note-theme.pattern-scanlines .markdown-preview-view,
 body .custom-note-theme.pattern-scanlines .cm-scroller,
 .vibgyor-palette-preview.pattern-scanlines {
     background-image: repeating-linear-gradient(0deg, transparent 0 calc(3px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 13%, transparent) calc(3px * var(--note-pattern-scale, 1)) calc(4px * var(--note-pattern-scale, 1)));
@@ -647,6 +668,7 @@ body .custom-note-theme.pattern-scanlines .cm-scroller,
 }
 
 body .custom-note-theme.pattern-polka-dots .markdown-reading-view,
+body .custom-note-theme.pattern-polka-dots .markdown-preview-view,
 body .custom-note-theme.pattern-polka-dots .cm-scroller,
 .vibgyor-palette-preview.pattern-polka-dots {
     background-image: radial-gradient(circle, color-mix(in srgb, var(--note-pattern-color) 24%, transparent) calc(3px * var(--note-pattern-scale, 1)), transparent calc(3.5px * var(--note-pattern-scale, 1)));
@@ -656,6 +678,7 @@ body .custom-note-theme.pattern-polka-dots .cm-scroller,
 }
 
 body .custom-note-theme.pattern-halftone .markdown-reading-view,
+body .custom-note-theme.pattern-halftone .markdown-preview-view,
 body .custom-note-theme.pattern-halftone .cm-scroller,
 .vibgyor-palette-preview.pattern-halftone {
     background-image: radial-gradient(circle, color-mix(in srgb, var(--note-pattern-color) 26%, transparent) calc(1.5px * var(--note-pattern-scale, 1)), transparent calc(2px * var(--note-pattern-scale, 1)));
@@ -665,6 +688,7 @@ body .custom-note-theme.pattern-halftone .cm-scroller,
 }
 
 body .custom-note-theme.pattern-diamonds .markdown-reading-view,
+body .custom-note-theme.pattern-diamonds .markdown-preview-view,
 body .custom-note-theme.pattern-diamonds .cm-scroller,
 .vibgyor-palette-preview.pattern-diamonds {
     background-image: repeating-linear-gradient(45deg, transparent 0 calc(13px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 20%, transparent) calc(13px * var(--note-pattern-scale, 1)) calc(14px * var(--note-pattern-scale, 1))),repeating-linear-gradient(-45deg, transparent 0 calc(13px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 20%, transparent) calc(13px * var(--note-pattern-scale, 1)) calc(14px * var(--note-pattern-scale, 1)));
@@ -674,6 +698,7 @@ body .custom-note-theme.pattern-diamonds .cm-scroller,
 }
 
 body .custom-note-theme.pattern-triangles .markdown-reading-view,
+body .custom-note-theme.pattern-triangles .markdown-preview-view,
 body .custom-note-theme.pattern-triangles .cm-scroller,
 .vibgyor-palette-preview.pattern-triangles {
     background-image: repeating-conic-gradient(from 30deg at 50% 0%, transparent 0 60deg, color-mix(in srgb, var(--note-pattern-color) 18%, transparent) 60deg 61deg, transparent 61deg 120deg);
@@ -683,6 +708,7 @@ body .custom-note-theme.pattern-triangles .cm-scroller,
 }
 
 body .custom-note-theme.pattern-chevrons .markdown-reading-view,
+body .custom-note-theme.pattern-chevrons .markdown-preview-view,
 body .custom-note-theme.pattern-chevrons .cm-scroller,
 .vibgyor-palette-preview.pattern-chevrons {
     background-image: repeating-linear-gradient(135deg, transparent 0 calc(10px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 20%, transparent) calc(10px * var(--note-pattern-scale, 1)) calc(12px * var(--note-pattern-scale, 1)), transparent calc(12px * var(--note-pattern-scale, 1)) calc(20px * var(--note-pattern-scale, 1)));
@@ -692,6 +718,7 @@ body .custom-note-theme.pattern-chevrons .cm-scroller,
 }
 
 body .custom-note-theme.pattern-concentric-circles .markdown-reading-view,
+body .custom-note-theme.pattern-concentric-circles .markdown-preview-view,
 body .custom-note-theme.pattern-concentric-circles .cm-scroller,
 .vibgyor-palette-preview.pattern-concentric-circles {
     background-image: repeating-radial-gradient(circle, transparent 0 calc(9px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 20%, transparent) calc(10px * var(--note-pattern-scale, 1)) calc(11px * var(--note-pattern-scale, 1)), transparent calc(12px * var(--note-pattern-scale, 1)) calc(20px * var(--note-pattern-scale, 1)));
@@ -701,6 +728,7 @@ body .custom-note-theme.pattern-concentric-circles .cm-scroller,
 }
 
 body .custom-note-theme.pattern-isometric .markdown-reading-view,
+body .custom-note-theme.pattern-isometric .markdown-preview-view,
 body .custom-note-theme.pattern-isometric .cm-scroller,
 .vibgyor-palette-preview.pattern-isometric {
     background-image: linear-gradient(30deg, color-mix(in srgb, var(--note-pattern-color) 18%, transparent) calc(1px * var(--note-pattern-scale, 1)), transparent calc(1px * var(--note-pattern-scale, 1))),linear-gradient(150deg, color-mix(in srgb, var(--note-pattern-color) 18%, transparent) calc(1px * var(--note-pattern-scale, 1)), transparent calc(1px * var(--note-pattern-scale, 1))),linear-gradient(90deg, color-mix(in srgb, var(--note-pattern-color) 18%, transparent) calc(1px * var(--note-pattern-scale, 1)), transparent calc(1px * var(--note-pattern-scale, 1)));
@@ -710,6 +738,7 @@ body .custom-note-theme.pattern-isometric .cm-scroller,
 }
 
 body .custom-note-theme.pattern-honeycomb .markdown-reading-view,
+body .custom-note-theme.pattern-honeycomb .markdown-preview-view,
 body .custom-note-theme.pattern-honeycomb .cm-scroller,
 .vibgyor-palette-preview.pattern-honeycomb {
     background-image: repeating-linear-gradient(30deg, transparent 0 calc(16px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 18%, transparent) calc(16px * var(--note-pattern-scale, 1)) calc(17px * var(--note-pattern-scale, 1))),repeating-linear-gradient(150deg, transparent 0 calc(16px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 18%, transparent) calc(16px * var(--note-pattern-scale, 1)) calc(17px * var(--note-pattern-scale, 1)));
@@ -719,6 +748,7 @@ body .custom-note-theme.pattern-honeycomb .cm-scroller,
 }
 
 body .custom-note-theme.pattern-herringbone .markdown-reading-view,
+body .custom-note-theme.pattern-herringbone .markdown-preview-view,
 body .custom-note-theme.pattern-herringbone .cm-scroller,
 .vibgyor-palette-preview.pattern-herringbone {
     background-image: repeating-linear-gradient(45deg, transparent 0 calc(10px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 20%, transparent) calc(10px * var(--note-pattern-scale, 1)) calc(12px * var(--note-pattern-scale, 1)), transparent calc(12px * var(--note-pattern-scale, 1)) calc(20px * var(--note-pattern-scale, 1))),repeating-linear-gradient(-45deg, transparent 0 calc(10px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 12%, transparent) calc(10px * var(--note-pattern-scale, 1)) calc(12px * var(--note-pattern-scale, 1)), transparent calc(12px * var(--note-pattern-scale, 1)) calc(20px * var(--note-pattern-scale, 1)));
@@ -728,6 +758,7 @@ body .custom-note-theme.pattern-herringbone .cm-scroller,
 }
 
 body .custom-note-theme.pattern-basket-weave .markdown-reading-view,
+body .custom-note-theme.pattern-basket-weave .markdown-preview-view,
 body .custom-note-theme.pattern-basket-weave .cm-scroller,
 .vibgyor-palette-preview.pattern-basket-weave {
     background-image: repeating-linear-gradient(0deg, transparent 0 calc(10px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 18%, transparent) calc(10px * var(--note-pattern-scale, 1)) calc(12px * var(--note-pattern-scale, 1))),repeating-linear-gradient(90deg, transparent 0 calc(10px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 18%, transparent) calc(10px * var(--note-pattern-scale, 1)) calc(12px * var(--note-pattern-scale, 1)));
@@ -737,6 +768,7 @@ body .custom-note-theme.pattern-basket-weave .cm-scroller,
 }
 
 body .custom-note-theme.pattern-brick .markdown-reading-view,
+body .custom-note-theme.pattern-brick .markdown-preview-view,
 body .custom-note-theme.pattern-brick .cm-scroller,
 .vibgyor-palette-preview.pattern-brick {
     background-image: repeating-linear-gradient(0deg, transparent 0 calc(17px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 20%, transparent) calc(17px * var(--note-pattern-scale, 1)) calc(18px * var(--note-pattern-scale, 1))),repeating-linear-gradient(90deg, transparent 0 calc(34px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 18%, transparent) calc(34px * var(--note-pattern-scale, 1)) calc(35px * var(--note-pattern-scale, 1)));
@@ -746,6 +778,7 @@ body .custom-note-theme.pattern-brick .cm-scroller,
 }
 
 body .custom-note-theme.pattern-plaid .markdown-reading-view,
+body .custom-note-theme.pattern-plaid .markdown-preview-view,
 body .custom-note-theme.pattern-plaid .cm-scroller,
 .vibgyor-palette-preview.pattern-plaid {
     background-image: repeating-linear-gradient(0deg, transparent 0 calc(22px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 12%, transparent) calc(22px * var(--note-pattern-scale, 1)) calc(27px * var(--note-pattern-scale, 1))),repeating-linear-gradient(90deg, transparent 0 calc(22px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 12%, transparent) calc(22px * var(--note-pattern-scale, 1)) calc(27px * var(--note-pattern-scale, 1)));
@@ -755,6 +788,7 @@ body .custom-note-theme.pattern-plaid .cm-scroller,
 }
 
 body .custom-note-theme.pattern-scales .markdown-reading-view,
+body .custom-note-theme.pattern-scales .markdown-preview-view,
 body .custom-note-theme.pattern-scales .cm-scroller,
 .vibgyor-palette-preview.pattern-scales {
     background-image: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 calc(9px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 20%, transparent) calc(10px * var(--note-pattern-scale, 1)) calc(11px * var(--note-pattern-scale, 1)), transparent calc(12px * var(--note-pattern-scale, 1)) calc(18px * var(--note-pattern-scale, 1)));
@@ -764,6 +798,7 @@ body .custom-note-theme.pattern-scales .cm-scroller,
 }
 
 body .custom-note-theme.pattern-topographic .markdown-reading-view,
+body .custom-note-theme.pattern-topographic .markdown-preview-view,
 body .custom-note-theme.pattern-topographic .cm-scroller,
 .vibgyor-palette-preview.pattern-topographic {
     background-image: repeating-radial-gradient(ellipse at 30% 40%, transparent 0 calc(12px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 18%, transparent) calc(13px * var(--note-pattern-scale, 1)) calc(14px * var(--note-pattern-scale, 1)), transparent calc(15px * var(--note-pattern-scale, 1)) calc(25px * var(--note-pattern-scale, 1)));
@@ -773,6 +808,7 @@ body .custom-note-theme.pattern-topographic .cm-scroller,
 }
 
 body .custom-note-theme.pattern-wave-lines .markdown-reading-view,
+body .custom-note-theme.pattern-wave-lines .markdown-preview-view,
 body .custom-note-theme.pattern-wave-lines .cm-scroller,
 .vibgyor-palette-preview.pattern-wave-lines {
     background-image: repeating-radial-gradient(ellipse at 0% 50%, transparent 0 calc(14px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 18%, transparent) calc(15px * var(--note-pattern-scale, 1)) calc(16px * var(--note-pattern-scale, 1)), transparent calc(17px * var(--note-pattern-scale, 1)) calc(26px * var(--note-pattern-scale, 1)));
@@ -782,6 +818,7 @@ body .custom-note-theme.pattern-wave-lines .cm-scroller,
 }
 
 body .custom-note-theme.pattern-ripple .markdown-reading-view,
+body .custom-note-theme.pattern-ripple .markdown-preview-view,
 body .custom-note-theme.pattern-ripple .cm-scroller,
 .vibgyor-palette-preview.pattern-ripple {
     background-image: repeating-radial-gradient(circle at 50% 50%, transparent 0 calc(8px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 20%, transparent) calc(9px * var(--note-pattern-scale, 1)) calc(10px * var(--note-pattern-scale, 1)), transparent calc(11px * var(--note-pattern-scale, 1)) calc(18px * var(--note-pattern-scale, 1)));
@@ -791,6 +828,7 @@ body .custom-note-theme.pattern-ripple .cm-scroller,
 }
 
 body .custom-note-theme.pattern-concentric-arcs .markdown-reading-view,
+body .custom-note-theme.pattern-concentric-arcs .markdown-preview-view,
 body .custom-note-theme.pattern-concentric-arcs .cm-scroller,
 .vibgyor-palette-preview.pattern-concentric-arcs {
     background-image: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 calc(11px * var(--note-pattern-scale, 1)), color-mix(in srgb, var(--note-pattern-color) 20%, transparent) calc(12px * var(--note-pattern-scale, 1)) calc(13px * var(--note-pattern-scale, 1)), transparent calc(14px * var(--note-pattern-scale, 1)) calc(22px * var(--note-pattern-scale, 1)));
@@ -800,6 +838,7 @@ body .custom-note-theme.pattern-concentric-arcs .cm-scroller,
 }
 
 body .custom-note-theme.pattern-mesh-glow .markdown-reading-view,
+body .custom-note-theme.pattern-mesh-glow .markdown-preview-view,
 body .custom-note-theme.pattern-mesh-glow .cm-scroller,
 .vibgyor-palette-preview.pattern-mesh-glow {
     background-image: radial-gradient(ellipse at 20% 25%, color-mix(in srgb, var(--note-pattern-color) 18%, transparent), transparent 55%),radial-gradient(ellipse at 80% 75%, color-mix(in srgb, var(--note-pattern-color) 14%, transparent), transparent 55%);
@@ -809,6 +848,7 @@ body .custom-note-theme.pattern-mesh-glow .cm-scroller,
 }
 
 body .custom-note-theme.pattern-aurora .markdown-reading-view,
+body .custom-note-theme.pattern-aurora .markdown-preview-view,
 body .custom-note-theme.pattern-aurora .cm-scroller,
 .vibgyor-palette-preview.pattern-aurora {
     background-image: linear-gradient(120deg, transparent 15%, color-mix(in srgb, var(--note-pattern-color) 13%, transparent) 35%, transparent 55%),linear-gradient(65deg, transparent 35%, color-mix(in srgb, var(--note-pattern-color) 10%, transparent) 55%, transparent 75%);
@@ -818,6 +858,7 @@ body .custom-note-theme.pattern-aurora .cm-scroller,
 }
 
 body .custom-note-theme.pattern-soft-blobs .markdown-reading-view,
+body .custom-note-theme.pattern-soft-blobs .markdown-preview-view,
 body .custom-note-theme.pattern-soft-blobs .cm-scroller,
 .vibgyor-palette-preview.pattern-soft-blobs {
     background-image: radial-gradient(ellipse at 25% 35%, color-mix(in srgb, var(--note-pattern-color) 15%, transparent) 0 12%, transparent 45%),radial-gradient(ellipse at 75% 65%, color-mix(in srgb, var(--note-pattern-color) 12%, transparent) 0 14%, transparent 48%);
@@ -827,6 +868,7 @@ body .custom-note-theme.pattern-soft-blobs .cm-scroller,
 }
 
 body .custom-note-theme.pattern-radial-light .markdown-reading-view,
+body .custom-note-theme.pattern-radial-light .markdown-preview-view,
 body .custom-note-theme.pattern-radial-light .cm-scroller,
 .vibgyor-palette-preview.pattern-radial-light {
     background-image: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--note-pattern-color) 18%, transparent), transparent 65%);
@@ -836,6 +878,7 @@ body .custom-note-theme.pattern-radial-light .cm-scroller,
 }
 
 body .custom-note-theme.pattern-subtle-noise .markdown-reading-view,
+body .custom-note-theme.pattern-subtle-noise .markdown-preview-view,
 body .custom-note-theme.pattern-subtle-noise .cm-scroller,
 .vibgyor-palette-preview.pattern-subtle-noise {
     background-image: repeating-radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--note-pattern-color) 10%, transparent) 0 calc(0.5px * var(--note-pattern-scale, 1)), transparent calc(1px * var(--note-pattern-scale, 1)) calc(3px * var(--note-pattern-scale, 1)));
@@ -845,6 +888,7 @@ body .custom-note-theme.pattern-subtle-noise .cm-scroller,
 }
 
 body .custom-note-theme.pattern-network-nodes .markdown-reading-view,
+body .custom-note-theme.pattern-network-nodes .markdown-preview-view,
 body .custom-note-theme.pattern-network-nodes .cm-scroller,
 .vibgyor-palette-preview.pattern-network-nodes {
     background-image: radial-gradient(circle, color-mix(in srgb, var(--note-pattern-color) 28%, transparent) calc(1.5px * var(--note-pattern-scale, 1)), transparent calc(2px * var(--note-pattern-scale, 1))),linear-gradient(30deg, transparent 48%, color-mix(in srgb, var(--note-pattern-color) 15%, transparent) 49% 50%, transparent 51%);
@@ -854,6 +898,7 @@ body .custom-note-theme.pattern-network-nodes .cm-scroller,
 }
 
 body .custom-note-theme.pattern-constellation .markdown-reading-view,
+body .custom-note-theme.pattern-constellation .markdown-preview-view,
 body .custom-note-theme.pattern-constellation .cm-scroller,
 .vibgyor-palette-preview.pattern-constellation {
     background-image: radial-gradient(circle at 20% 25%, var(--note-pattern-color) calc(1px * var(--note-pattern-scale, 1)), transparent calc(2px * var(--note-pattern-scale, 1))),radial-gradient(circle at 70% 65%, var(--note-pattern-color) calc(1px * var(--note-pattern-scale, 1)), transparent calc(2px * var(--note-pattern-scale, 1))),linear-gradient(25deg, transparent 49%, color-mix(in srgb, var(--note-pattern-color) 16%, transparent) 50%, transparent 51%);
@@ -863,6 +908,7 @@ body .custom-note-theme.pattern-constellation .cm-scroller,
 }
 
 body .custom-note-theme.pattern-starfield-dense .markdown-reading-view,
+body .custom-note-theme.pattern-starfield-dense .markdown-preview-view,
 body .custom-note-theme.pattern-starfield-dense .cm-scroller,
 .vibgyor-palette-preview.pattern-starfield-dense {
     background-image: radial-gradient(circle, color-mix(in srgb, var(--note-pattern-color) 28%, transparent) calc(1px * var(--note-pattern-scale, 1)), transparent calc(1.7px * var(--note-pattern-scale, 1))),radial-gradient(circle, color-mix(in srgb, var(--note-pattern-color) 18%, transparent) calc(1.5px * var(--note-pattern-scale, 1)), transparent calc(2px * var(--note-pattern-scale, 1)));

@@ -41,7 +41,11 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
     !!value && typeof value === "object" && !Array.isArray(value);
 
 function normalizeNumber(value: unknown, fallback: number, min: number, max: number): number {
-    const number = typeof value === "number" ? value : Number(value);
+    // YAML booleans/null must not silently become 0 or 1 through Number(...).
+    // Numeric strings remain accepted for compatibility with hand-edited frontmatter.
+    const number = typeof value === "number"
+        ? value
+        : typeof value === "string" && value.trim() !== "" ? Number(value) : NaN;
     return Number.isFinite(number) ? clamp(number, min, max) : fallback;
 }
 
@@ -143,7 +147,7 @@ function patternImages(layer: BackgroundLayer): Array<{image: string; size: stri
         {image: `linear-gradient(90deg, ${ink} 1px, transparent 1px)`, size: `${spacing * scale}px ${spacing * scale}px`, repeat: "repeat"}
     ];
     const scaleFixedTile = new Set([
-        "mesh-glow", "aurora", "soft-blobs", "radial-light", "cosmos",
+        "mesh-glow", "aurora", "soft-blobs", "cosmos",
         "stars", "starfield-dense", "constellation"
     ]).has(layer.patternId ?? "");
     const patternId = layer.patternId;
@@ -191,7 +195,7 @@ function patternImages(layer: BackgroundLayer): Array<{image: string; size: stri
         case "mesh-glow": return [{image: `radial-gradient(ellipse at 18% 20%, ${ink}, transparent 42%)`, size: "100% 100%", repeat: "no-repeat"}, {image: `radial-gradient(ellipse at 82% 76%, ${rgba(layer.color, layer.opacity * 0.55)}, transparent 46%)`, size: "100% 100%", repeat: "no-repeat"}];
         case "aurora": return [{image: `linear-gradient(112deg, transparent 10%, ${ink} 34%, transparent 55%), linear-gradient(72deg, transparent 35%, ${rgba(layer.color, layer.opacity * 0.55)} 52%, transparent 75%)`, size: "100% 100%", repeat: "no-repeat"}];
         case "soft-blobs": return [{image: `radial-gradient(ellipse at 22% 30%, ${ink} 0%, transparent 38%), radial-gradient(ellipse at 78% 72%, ${rgba(layer.color, layer.opacity * 0.65)} 0%, transparent 42%)`, size: "100% 100%", repeat: "no-repeat"}];
-        case "radial-light": return [{image: `radial-gradient(circle at ${layer.positionX}% ${layer.positionY}%, ${ink} 0%, transparent 62%)`, size: "100% 100%", repeat: "no-repeat"}];
+        case "radial-light": return [{image: `radial-gradient(circle at ${layer.positionX}% ${layer.positionY}%, ${ink} 0%, transparent ${62 * scale}%)`, size: "100% 100%", repeat: "no-repeat"}];
         case "cosmos": return [{image: `radial-gradient(circle at 18% 28%, ${ink} 0 1px, transparent 1.8px), radial-gradient(circle at 72% 64%, ${ink} 0 1.5px, transparent 2px)`, size: "71px 63px", repeat: "repeat"}, {image: `radial-gradient(ellipse at 68% 28%, ${rgba(layer.color, layer.opacity * 0.35)}, transparent 48%)`, size: "100% 100%", repeat: "no-repeat"}];
         case "stars": return [{image: `radial-gradient(circle at 25% 30%, ${ink} 0 1.5px, transparent 2px), radial-gradient(circle at 70% 65%, ${ink} 0 1px, transparent 1.7px)`, size: "47px 53px", repeat: "repeat"}];
         case "starfield-dense": return [{image: `radial-gradient(circle, ${ink} 0 1px, transparent 1.8px)`, size: "17px 19px", repeat: "repeat"}, {image: `radial-gradient(circle at 25% 60%, ${ink} 0 0.7px, transparent 1.2px)`, size: "11px 13px", repeat: "repeat"}];
@@ -229,16 +233,20 @@ export function renderBackgroundComposition(value: unknown): RenderedBackgroundC
             : [{
                 image: layer.kind === "linear-gradient"
                     ? `linear-gradient(${layer.angle}deg, transparent 0%, ${rgba(layer.color, layer.opacity)} 50%, transparent 100%)`
-                    : `radial-gradient(ellipse at ${layer.positionX}% ${layer.positionY}%, ${rgba(layer.color, layer.opacity)}, transparent 70%)`,
+                    : `radial-gradient(ellipse at ${layer.positionX}% ${layer.positionY}%, ${rgba(layer.color, layer.opacity)}, transparent ${70 * layer.scale}%)`,
                 size: layer.kind === "linear-gradient"
                     ? `${Math.round(100 * layer.scale)}% ${Math.round(100 * layer.scale)}%`
-                    : `${Math.round(100 * layer.scale)}% ${Math.round(100 * layer.scale)}%`,
+                    : "100% 100%",
                 repeat: "no-repeat"
             }];
         for (const item of rendered) {
             images.push(item.image);
             sizes.push(item.size);
-            positions.push(`${layer.positionX}% ${layer.positionY}%`);
+            // Radial layers encode their hotspot inside the gradient image.
+            // Keep the image itself centered to avoid applying X/Y twice.
+            const hasInternalPosition = layer.kind === "radial-gradient" ||
+                (layer.kind === "pattern" && layer.patternId === "radial-light");
+            positions.push(hasInternalPosition ? "50% 50%" : `${layer.positionX}% ${layer.positionY}%`);
             repeats.push(item.repeat);
             blends.push(layer.blendMode);
         }

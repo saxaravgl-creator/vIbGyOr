@@ -176,3 +176,22 @@ Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings 
 - Position controls are shown only for layer kinds that actually consume those values. Fixed-tile atmospheric patterns now scale their tile dimensions.
 - Added regression tests for gradient controls, fixed-tile scaling, legacy scale migration, unknown legacy IDs and invalid versioned frontmatter fallback.
 - Physical Obsidian Desktop/Android visual acceptance remains pending.
+
+
+## Deep audit follow-up — 2026-12-27
+
+Полный повторный аудит фонового движка выявил дополнительные ошибки в CSS-поверхностях Reading View, позиционировании радиальных слоёв и нормализации числовых значений. Исправления находятся в отдельной ветке `fix/background-engine-deep-audit`, созданной от проверенной ветки follow-up; PR #4 не изменяется и остаётся Draft.
+
+- Все legacy и новые одиночные узоры явно применяются к `.markdown-preview-view`, а не только к внешнему `.markdown-reading-view`.
+- Радиальные слои не получают двойное смещение.
+- `null` и boolean больше не преобразуются в числовые настройки.
+- Добавлены регрессионные тесты для перечисленных случаев.
+
+Автоматический CI и ручная проверка Obsidian Desktop/Android для новой ветки ещё не завершены.
+
+- Для `radial-gradient` и `radial-light` масштаб меняет радиус свечения, а X/Y — только положение hotspot; размер CSS-изображения остаётся 100%, чтобы параметры не влияли друг на друга.
+
+
+## Final deep-audit CI result — 2026-12-27
+
+Code commit `e2922d23ac21c0648cdde61fedbc6c5a3e7e6527` passed GitHub Actions run `52141770806`: build, 54/54 tests and lint on Node.js 20 and 22; packaging and ZIP artifact upload on Node.js 22. Manual Obsidian Desktop/Android acceptance is still required.
