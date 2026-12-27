@@ -533,3 +533,33 @@ test("layered composition renderer and editor are integrated only through the ex
     assert.match(modalSource, /private async editPalette/);
     assert.match(styles, /vibgyor-has-composition/);
 });
+
+
+test("switching a layer renderer removes incompatible pattern data and restores a safe default", () => {
+    const layer = {id: "switchable", kind: "pattern", patternId: "aurora", color: "#abcdef", opacity: 40, scale: 1, angle: 45, positionX: 50, positionY: 50, blendMode: "normal", enabled: true};
+    composition.setBackgroundLayerKind(layer, "linear-gradient");
+    assert.equal(layer.kind, "linear-gradient");
+    assert.equal("patternId" in layer, false);
+    assert.ok(composition.normalizeBackgroundComposition({version: 1, layers: [layer]}));
+    composition.setBackgroundLayerKind(layer, "pattern");
+    assert.equal(layer.patternId, "dotted");
+    assert.ok(composition.normalizeBackgroundComposition({version: 1, layers: [layer]}));
+});
+
+test("every registered pattern has a distinct multi-layer renderer output", () => {
+    const ids = [...patternsSource.matchAll(/\{id:"([^"]+)"/g)].map(match => match[1]);
+    const outputs = ids.map(patternId => {
+        const rendered = composition.renderBackgroundComposition({version: 1, layers: [{id: "pattern", kind: "pattern", patternId, color: "#345678", opacity: 32, scale: 1, angle: 45, positionX: 50, positionY: 50, blendMode: "normal", enabled: true}]});
+        assert.ok(rendered, `missing renderer for ${patternId}`);
+        assert.ok(rendered.image.length > 0, `empty renderer for ${patternId}`);
+        return rendered.image;
+    });
+    assert.equal(new Set(outputs).size, ids.length, "each registered ID must produce a distinct composition image");
+});
+
+test("layer editor includes a live preview and refreshes it for every visual control", () => {
+    assert.match(modalSource, /vibgyor-background-composition-preview/);
+    assert.match(modalSource, /private updatePreview\(\)/);
+    assert.match(modalSource, /this\.updatePreview\(\)/);
+    assert.match(modalSource, /setBackgroundLayerKind\(layer/);
+});

@@ -953,3 +953,32 @@ body .vibgyor-background-only.vibgyor-has-composition .cm-scroller,
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+
+/* Live preview for the multi-layer background editor. */
+.vibgyor-background-composition-preview {
+    position: relative;
+    min-height: 132px;
+    margin: 12px 0 18px;
+    overflow: hidden;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 10px;
+    background-color: var(--background-primary);
+    background-attachment: local;
+    isolation: isolate;
+}
+.vibgyor-background-composition-preview.vibgyor-has-composition {
+    background-image: var(--vibgyor-composition-image);
+    background-size: var(--vibgyor-composition-size);
+    background-position: var(--vibgyor-composition-position);
+    background-repeat: var(--vibgyor-composition-repeat);
+    background-blend-mode: var(--vibgyor-composition-blend);
+}
+.vibgyor-background-preview-label {
+    position: absolute;
+    inset: 12px auto auto 14px;
+    z-index: 1;
+    color: var(--text-normal);
+    font-weight: 600;
+    text-shadow: 0 1px 3px var(--background-primary);
+}

@@ -4,7 +4,7 @@ import {ThemeEntry, isBackgroundCatalogEntry} from "./settings";
 import {createBackgroundCatalogEntry, createUniqueCatalogId, persistCatalogMutation, removeCategoryFromCatalog, removeThemeFromCatalog, writeBackgroundToNote} from "./paletteCatalog";
 import {BACKGROUND_PATTERNS, BACKGROUND_PATTERN_FAMILY_LABELS, isBackgroundPatternId} from "./backgroundPatterns";
 import type {BackgroundPatternId} from "./backgroundPatterns";
-import {createBackgroundLayer, normalizeBackgroundComposition, applyBackgroundCompositionStyles} from "./backgroundComposition";
+import {createBackgroundLayer, normalizeBackgroundComposition, applyBackgroundCompositionStyles, setBackgroundLayerKind} from "./backgroundComposition";
 import type {BackgroundComposition, BackgroundLayer} from "./backgroundComposition";
 
 const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
@@ -61,7 +61,7 @@ class BackgroundEditorModal extends Modal {
             .setDesc("Базовый цвет заметки. Слои накладываются поверх него.")
             .addColorPicker(picker => picker
                 .setValue(this.color)
-                .onChange(value => this.color = value));
+                .onChange(value => { this.color = value; this.updatePreview(); }));
 
         this.renderLayers();
         if (this.invalidInitialComposition) {
@@ -116,6 +116,10 @@ class BackgroundEditorModal extends Modal {
             text: "Слои накладываются по порядку: верхние элементы списка рисуются поверх нижних.",
             cls: "vibgyor-palette-description"
         });
+        const preview = editor.createDiv({cls: "vibgyor-background-composition-preview"});
+        preview.setAttribute("role", "img");
+        preview.setAttribute("aria-label", "Живой предпросмотр композиции фона");
+        preview.createEl("span", {text: "Предпросмотр заметки", cls: "vibgyor-background-preview-label"});
         const list = editor.createDiv({cls: "vibgyor-background-layer-list"});
         if (this.layers.length > 12) {
             editor.createEl("p", {text: "Много слоёв могут замедлить прокрутку на мобильных устройствах. Формат не ограничивает их количество.", cls: "mod-warning"});
@@ -165,6 +169,7 @@ class BackgroundEditorModal extends Modal {
                     const next = Number(input.value);
                     output.setText(`${next}${suffix}`);
                     onChange(next);
+                    this.updatePreview();
                 });
                 return input;
             };
@@ -174,8 +179,7 @@ class BackgroundEditorModal extends Modal {
                 ["linear-gradient", "Линейный градиент"],
                 ["radial-gradient", "Световое пятно"]
             ], value => {
-                layer.kind = value as BackgroundLayer["kind"];
-                if (layer.kind === "pattern" && !layer.patternId) layer.patternId = "dotted";
+                setBackgroundLayerKind(layer, value as BackgroundLayer["kind"]);
                 this.renderLayers();
             });
 
@@ -186,16 +190,16 @@ class BackgroundEditorModal extends Modal {
                         `${BACKGROUND_PATTERN_FAMILY_LABELS[pattern.family]} · ${pattern.name}`
                     ] as [string, string]),
                     value => {
-                        if (isBackgroundPatternId(value)) layer.patternId = value;
+                        if (isBackgroundPatternId(value)) { layer.patternId = value; this.updatePreview(); }
                     });
             }
 
             const enabledInput = field("Видимость слоя").createEl("input", {attr: {type: "checkbox"}});
             enabledInput.checked = layer.enabled;
-            enabledInput.addEventListener("change", () => layer.enabled = enabledInput.checked);
+            enabledInput.addEventListener("change", () => { layer.enabled = enabledInput.checked; this.updatePreview(); });
             const colorInput = field("Цвет слоя").createEl("input", {attr: {type: "color", value: layer.color}});
             colorInput.value = layer.color;
-            colorInput.addEventListener("input", () => layer.color = colorInput.value);
+            colorInput.addEventListener("input", () => { layer.color = colorInput.value; this.updatePreview(); });
             range(field("Непрозрачность"), layer.opacity, 0, 100, 1, value => layer.opacity = value, "%");
             range(field("Масштаб"), layer.scale, 0.2, 5, 0.1, value => layer.scale = value, "×");
             if (layer.kind === "linear-gradient") {
@@ -209,8 +213,16 @@ class BackgroundEditorModal extends Modal {
                 ["screen", "Осветление"],
                 ["overlay", "Перекрытие"],
                 ["soft-light", "Мягкий свет"]
-            ], value => layer.blendMode = value as BackgroundLayer["blendMode"]);
+            ], value => { layer.blendMode = value as BackgroundLayer["blendMode"]; this.updatePreview(); });
         });
+        this.updatePreview();
+    }
+
+    private updatePreview(): void {
+        const preview = this.contentEl.querySelector<HTMLElement>(".vibgyor-background-composition-preview");
+        if (!preview) return;
+        preview.style.backgroundColor = this.color;
+        applyBackgroundCompositionStyles(preview, this.layers.length ? {version: 1, layers: this.layers} : undefined);
     }
 
     private moveLayer(index: number, direction: -1 | 1): void {

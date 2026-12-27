@@ -65,6 +65,17 @@ export function createBackgroundLayer(
     };
 }
 
+/** Change layer type without retaining fields that belong to its previous renderer. */
+export function setBackgroundLayerKind(layer: BackgroundLayer, kind: BackgroundLayerKind): BackgroundLayer {
+    layer.kind = kind;
+    if (kind === "pattern") {
+        if (!layer.patternId || !isBackgroundPatternId(layer.patternId)) layer.patternId = "dotted";
+    } else {
+        delete layer.patternId;
+    }
+    return layer;
+}
+
 export function normalizeBackgroundComposition(value: unknown): BackgroundComposition | undefined {
     const compositionKeys = new Set(["version", "layers"]);
     const layerKeys = new Set([
@@ -145,25 +156,38 @@ function patternImages(layer: BackgroundLayer): Array<{image: string; size: stri
         case "scanlines": return [{image: line(0, 5, 1), size: "100% 100%", repeat: "repeat"}];
         case "polka-dots": return [{image: dots(3, 32), size: `${32 * scale}px ${32 * scale}px`, repeat: "repeat"}];
         case "halftone": return [{image: dots(1.5, 11), size: `${11 * scale}px ${11 * scale}px`, repeat: "repeat"}];
-        case "diamonds": case "chevrons": return [ {image: line(45, 20, 1), size: "100% 100%", repeat: "repeat"}, {image: line(-45, 20, 1), size: "100% 100%", repeat: "repeat"} ];
+        case "diamonds": return [{image: line(45, 20, 1), size: "100% 100%", repeat: "repeat"}, {image: line(-45, 20, 1), size: "100% 100%", repeat: "repeat"}];
+        case "chevrons": return [{image: `repeating-linear-gradient(135deg, transparent 0 9px, ${ink} 9px 10px, transparent 10px 20px), repeating-linear-gradient(45deg, transparent 0 9px, ${ink} 9px 10px, transparent 10px 20px)`, size: `${34 * scale}px ${24 * scale}px`, repeat: "repeat"}];
         case "triangles": return [{image: `repeating-conic-gradient(from 30deg at 50% 0%, transparent 0 60deg, ${ink} 60deg 61deg, transparent 61deg 120deg)`, size: `${36 * scale}px ${36 * scale}px`, repeat: "repeat"}];
-        case "concentric-circles": case "ripple": return [{image: `repeating-radial-gradient(circle, transparent 0 ${9 * scale}px, ${ink} ${10 * scale}px ${11 * scale}px, transparent ${12 * scale}px ${20 * scale}px)`, size: `${42 * scale}px ${42 * scale}px`, repeat: "repeat"}];
-        case "honeycomb": case "hexagonal": return [ {image: line(30, 30, 1), size: "100% 100%", repeat: "repeat"}, {image: line(150, 30, 1), size: "100% 100%", repeat: "repeat"} ];
-        case "herringbone": case "woven": case "basket-weave": return [ {image: line(0, 12, 2), size: "100% 100%", repeat: "repeat"}, {image: line(90, 12, 2), size: "100% 100%", repeat: "repeat"} ];
+        case "concentric-circles": return [{image: `repeating-radial-gradient(circle, transparent 0 ${8 * scale}px, ${ink} ${8.8 * scale}px ${9.8 * scale}px, transparent ${10.6 * scale}px ${18 * scale}px)`, size: `${42 * scale}px ${42 * scale}px`, repeat: "repeat"}];
+        case "ripple": return [{image: `repeating-radial-gradient(circle at 50% 50%, transparent 0 ${6 * scale}px, ${ink} ${7 * scale}px ${7.8 * scale}px, transparent ${8.5 * scale}px ${16 * scale}px)`, size: `${48 * scale}px ${48 * scale}px`, repeat: "repeat"}];
+        case "hexagonal": return [{image: `linear-gradient(30deg, transparent 47%, ${ink} 48% 51%, transparent 52%)`, size: `${42 * scale}px ${24 * scale}px`, repeat: "repeat"}, {image: `linear-gradient(150deg, transparent 47%, ${ink} 48% 51%, transparent 52%)`, size: `${42 * scale}px ${24 * scale}px`, repeat: "repeat"}, {image: `linear-gradient(90deg, transparent 47%, ${ink} 48% 51%, transparent 52%)`, size: `${42 * scale}px ${24 * scale}px`, repeat: "repeat"}];
+        case "honeycomb": return [{image: line(30, 30, 1), size: "100% 100%", repeat: "repeat"}, {image: line(150, 30, 1), size: "100% 100%", repeat: "repeat"}, {image: line(90, 30, 1), size: "100% 100%", repeat: "repeat"}];
+        case "herringbone": return [{image: `linear-gradient(135deg, transparent 42%, ${ink} 43% 48%, transparent 49%)`, size: `${24 * scale}px ${16 * scale}px`, repeat: "repeat"}, {image: `linear-gradient(45deg, transparent 42%, ${ink} 43% 48%, transparent 49%)`, size: `${24 * scale}px ${16 * scale}px`, repeat: "repeat"}];
+        case "woven": return [{image: line(0, 12, 2), size: "100% 100%", repeat: "repeat"}, {image: line(90, 12, 2), size: "100% 100%", repeat: "repeat"}];
+        case "basket-weave": return [{image: `linear-gradient(0deg, ${ink} 0 45%, transparent 45% 100%)`, size: `${20 * scale}px ${20 * scale}px`, repeat: "repeat"}, {image: `linear-gradient(90deg, ${rgba(layer.color, layer.opacity * 0.55)} 0 45%, transparent 45% 100%)`, size: `${20 * scale}px ${20 * scale}px`, repeat: "repeat"}];
         case "brick": return [ {image: line(0, 18, 1), size: "100% 100%", repeat: "repeat"}, {image: `repeating-linear-gradient(90deg, transparent 0 34px, ${ink} 34px 35px, transparent 35px 70px)`, size: `${70 * scale}px ${36 * scale}px`, repeat: "repeat"} ];
         case "plaid": return [ {image: line(0, 24, 5), size: "100% 100%", repeat: "repeat"}, {image: line(90, 24, 5), size: "100% 100%", repeat: "repeat"} ];
-        case "scales": case "topographic": case "waves": case "wave-lines": case "concentric-arcs":
-            return [{image: `repeating-radial-gradient(ellipse at ${layer.positionX}% ${layer.positionY}%, transparent 0 ${12 * scale}px, ${ink} ${13 * scale}px ${14 * scale}px, transparent ${15 * scale}px ${24 * scale}px)`, size: `${70 * scale}px ${60 * scale}px`, repeat: "repeat"}];
-        case "mesh-glow": case "aurora": case "soft-blobs": case "radial-light": case "cosmos": case "stars": case "starfield-dense":
-            return [{image: `radial-gradient(ellipse at ${layer.positionX}% ${layer.positionY}%, ${ink}, transparent 68%)`, size: "100% 100%", repeat: "no-repeat"}];
-        case "subtle-noise": case "paper-grain": return [{image: dots(0.5, 4), size: `${4 * scale}px ${4 * scale}px`, repeat: "repeat"}];
-        case "network-nodes": case "constellation": case "circuit": case "maze":
-            return [{image: dots(1.4, 36), size: `${36 * scale}px ${36 * scale}px`, repeat: "repeat"}, {image: line(45, 36, 1), size: "100% 100%", repeat: "repeat"}];
-        case "checkerboard": return [
-            {image: `linear-gradient(45deg, ${ink} 25%, transparent 25%, transparent 75%, ${ink} 75%)`, size: `${24 * scale}px ${24 * scale}px`, repeat: "repeat"},
-            {image: `linear-gradient(45deg, ${ink} 25%, transparent 25%, transparent 75%, ${ink} 75%)`, size: `${24 * scale}px ${24 * scale}px`, repeat: "repeat"}
-        ];
-        default: return [{image: dots(1, 20), size: `${20 * scale}px ${20 * scale}px`, repeat: "repeat"}];
+        case "scales": return [{image: `radial-gradient(ellipse at 50% 0%, transparent 0 10px, ${ink} 10.5px 11.5px, transparent 12px)`, size: `${24 * scale}px ${14 * scale}px`, repeat: "repeat"}];
+        case "topographic": return [{image: `repeating-radial-gradient(ellipse at 32% 42%, transparent 0 ${7 * scale}px, ${ink} ${8 * scale}px ${8.8 * scale}px, transparent ${9.5 * scale}px ${17 * scale}px)`, size: `${88 * scale}px ${64 * scale}px`, repeat: "repeat"}];
+        case "waves": return [{image: `repeating-radial-gradient(ellipse at 50% 100%, transparent 0 ${9 * scale}px, ${ink} ${10 * scale}px ${11 * scale}px, transparent ${12 * scale}px ${20 * scale}px)`, size: `${76 * scale}px ${54 * scale}px`, repeat: "repeat"}];
+        case "wave-lines": return [{image: `repeating-linear-gradient(0deg, transparent 0 ${9 * scale}px, ${ink} ${9 * scale}px ${10 * scale}px, transparent ${10 * scale}px ${20 * scale}px)`, size: `100% ${42 * scale}px`, repeat: "repeat"}];
+        case "concentric-arcs": return [{image: `repeating-radial-gradient(circle at 50% 100%, transparent 0 ${10 * scale}px, ${ink} ${10.8 * scale}px ${11.6 * scale}px, transparent ${12.4 * scale}px ${22 * scale}px)`, size: `${56 * scale}px ${38 * scale}px`, repeat: "repeat"}];
+        case "mesh-glow": return [{image: `radial-gradient(ellipse at 18% 20%, ${ink}, transparent 42%)`, size: "100% 100%", repeat: "no-repeat"}, {image: `radial-gradient(ellipse at 82% 76%, ${rgba(layer.color, layer.opacity * 0.55)}, transparent 46%)`, size: "100% 100%", repeat: "no-repeat"}];
+        case "aurora": return [{image: `linear-gradient(112deg, transparent 10%, ${ink} 34%, transparent 55%), linear-gradient(72deg, transparent 35%, ${rgba(layer.color, layer.opacity * 0.55)} 52%, transparent 75%)`, size: "100% 100%", repeat: "no-repeat"}];
+        case "soft-blobs": return [{image: `radial-gradient(ellipse at 22% 30%, ${ink} 0%, transparent 38%), radial-gradient(ellipse at 78% 72%, ${rgba(layer.color, layer.opacity * 0.65)} 0%, transparent 42%)`, size: "100% 100%", repeat: "no-repeat"}];
+        case "radial-light": return [{image: `radial-gradient(circle at ${layer.positionX}% ${layer.positionY}%, ${ink} 0%, transparent 62%)`, size: "100% 100%", repeat: "no-repeat"}];
+        case "cosmos": return [{image: `radial-gradient(circle at 18% 28%, ${ink} 0 1px, transparent 1.8px), radial-gradient(circle at 72% 64%, ${ink} 0 1.5px, transparent 2px)`, size: "71px 63px", repeat: "repeat"}, {image: `radial-gradient(ellipse at 68% 28%, ${rgba(layer.color, layer.opacity * 0.35)}, transparent 48%)`, size: "100% 100%", repeat: "no-repeat"}];
+        case "stars": return [{image: `radial-gradient(circle at 25% 30%, ${ink} 0 1.5px, transparent 2px), radial-gradient(circle at 70% 65%, ${ink} 0 1px, transparent 1.7px)`, size: "47px 53px", repeat: "repeat"}];
+        case "starfield-dense": return [{image: `radial-gradient(circle, ${ink} 0 1px, transparent 1.8px)`, size: "17px 19px", repeat: "repeat"}, {image: `radial-gradient(circle at 25% 60%, ${ink} 0 0.7px, transparent 1.2px)`, size: "11px 13px", repeat: "repeat"}];
+        case "paper-grain": return [{image: dots(0.5, 4), size: `${4 * scale}px ${4 * scale}px`, repeat: "repeat"}, {image: `radial-gradient(circle at 70% 30%, ${rgba(layer.color, layer.opacity * 0.3)} 0 0.5px, transparent 1px)`, size: "7px 9px", repeat: "repeat"}];
+        case "subtle-noise": return [{image: dots(0.35, 3), size: `${3 * scale}px ${3 * scale}px`, repeat: "repeat"}, {image: `radial-gradient(circle, ${rgba(layer.color, layer.opacity * 0.3)} 0 0.3px, transparent 0.7px)`, size: "2px 3px", repeat: "repeat"}];
+        case "network-nodes": return [{image: dots(1.7, 48), size: `${48 * scale}px ${48 * scale}px`, repeat: "repeat"}, {image: line(45, 48, 1), size: "100% 100%", repeat: "repeat"}, {image: line(-45, 48, 1), size: "100% 100%", repeat: "repeat"}];
+        case "constellation": return [{image: `radial-gradient(circle at 18% 25%, ${ink} 0 1.7px, transparent 2.2px), radial-gradient(circle at 76% 18%, ${ink} 0 1.2px, transparent 1.8px), radial-gradient(circle at 62% 78%, ${ink} 0 1.5px, transparent 2px)`, size: "68px 58px", repeat: "repeat"}, {image: `linear-gradient(24deg, transparent 49.2%, ${rgba(layer.color, layer.opacity * 0.5)} 49.6% 50.4%, transparent 50.8%)`, size: "68px 58px", repeat: "repeat"}];
+        case "circuit": return [{image: dots(1.4, 36), size: `${36 * scale}px ${36 * scale}px`, repeat: "repeat"}, {image: line(90, 36, 1), size: "100% 100%", repeat: "repeat"}, {image: line(0, 36, 1), size: "100% 100%", repeat: "repeat"}];
+        case "maze": return [{image: `conic-gradient(from 90deg at 2px 2px, transparent 0 25%, ${ink} 0 26%, transparent 0 50%, ${ink} 0 51%, transparent 0 75%, ${ink} 0 76%, transparent 0)`, size: `${28 * scale}px ${28 * scale}px`, repeat: "repeat"}, {image: line(90, 14, 2), size: "100% 100%", repeat: "repeat"}];
+        case "checkerboard": return [{image: `repeating-conic-gradient(${ink} 0 25%, transparent 0 50%)`, size: `${28 * scale}px ${28 * scale}px`, repeat: "repeat"}];
+        default: return [];
     }
 }
 

@@ -155,3 +155,13 @@ vibgyor-background:
 - [MDN — CSS gradients](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Images/Using_gradients)
 - [Obsidian CSS snippets](https://help.obsidian.md/snippets)
 - [Obsidian CSS variables](https://docs.obsidian.md/Reference/CSS+variables/CSS+variables)
+
+
+## Audit corrections — 2026-12-27
+
+- Layer type switching now removes incompatible properties and restores a valid default pattern when switching back.
+- Former grouped pattern aliases now have separate renderer definitions; unsupported IDs no longer silently fall back to generic dots.
+- The existing background editor now includes a live composition preview that updates as controls change.
+- Regression tests cover layer-kind switching, renderer coverage/uniqueness and live-preview wiring.
+
+Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings entry points, legacy theme editor, manifest, or release packaging. Changes are restricted to the background composition module, background editor, existing stylesheet, focused tests and these documentation files. Desktop/Android visual acceptance remains pending.
