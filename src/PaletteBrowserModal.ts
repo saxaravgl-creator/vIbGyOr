@@ -2,6 +2,7 @@ import {App, Modal, Notice, Setting} from "obsidian";
 import VibgyorPlugin from "./main";
 import {ThemeEntry, isBackgroundCatalogEntry} from "./settings";
 import {createBackgroundCatalogEntry, createUniqueCatalogId, persistCatalogMutation, removeCategoryFromCatalog, removeThemeFromCatalog, writeBackgroundToNote} from "./paletteCatalog";
+import {BACKGROUND_PATTERNS} from "./backgroundPatterns";
 
 const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
 
@@ -43,24 +44,14 @@ class BackgroundEditorModal extends Modal {
                 .onChange(value => this.color = value));
         new Setting(this.contentEl)
             .setName("Узор")
-            .setDesc("Один из 13 встроенных узоров плагина. Можно оставить только цвет.")
-            .addDropdown(dropdown => dropdown
-                .addOption("", "Без узора")
-                .addOption("lined", "Линейка")
-                .addOption("dotted", "Точки")
-                .addOption("grid", "Сетка")
-                .addOption("cornell", "Cornell")
-                .addOption("blueprint", "Чертёж")
-                .addOption("woven", "Плетение")
-                .addOption("hexagonal", "Шестиугольники")
-                .addOption("checkerboard", "Шахматный")
-                .addOption("cosmos", "Космос")
-                .addOption("stars", "Звёзды")
-                .addOption("waves", "Волны")
-                .addOption("maze", "Лабиринт")
-                .addOption("circuit", "Микросхемы")
-                .setValue(this.pattern)
-                .onChange(value => this.pattern = value));
+            .setDesc("Выберите один из встроенных узоров. Библиотека расширяется через единый реестр; можно оставить только цвет.")
+            .addDropdown(dropdown => {
+                dropdown.addOption("", "Без узора");
+                BACKGROUND_PATTERNS.forEach(pattern => {
+                    dropdown.addOption(pattern.id, pattern.name);
+                });
+                dropdown.setValue(this.pattern).onChange(value => this.pattern = value);
+            });
         new Setting(this.contentEl)
             .addButton(button => button
                 .setButtonText("Отмена")
