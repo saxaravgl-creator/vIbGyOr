@@ -77,4 +77,4 @@
 - `src/PaletteBrowserModal.ts` строит dropdown из реестра.
 - `styles.css` получил CSS-рендереры 33 новых вариантов и правила preview; масштаб привязан к `pattern-scale`.
 - Не реализовано в этом этапе: редактор произвольных многослойных композиций, versioned frontmatter schema, операции перестановки/дублирования/удаления слоёв.
-- GitHub Actions workflow `Node.js build` запущен для последнего commit и на момент фиксации находился в очереди. До получения итогового статуса build/lint/tests не считать пройденными. Визуальная проверка Obsidian Desktop/Android не выполнялась.
+- GitHub Actions workflow `Node.js build` завершился успешно: build, tests и lint прошли на Node.js 20 и 22; packaging install bundle прошёл на Node.js 22. Визуальная проверка Obsidian Desktop/Android не выполнялась.
