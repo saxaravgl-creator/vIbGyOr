@@ -581,7 +581,7 @@ test("radial gradient position and scale are represented in rendered CSS", () =>
     });
     assert.match(rendered.image, /17% 83%/);
     assert.match(rendered.size, /180% 180%/);
-    assert.match(rendered.position, /17% 83%/);
+    assert.equal(rendered.position, "50% 50%");
 });
 
 test("fixed-tile pattern families respond to scale", () => {
