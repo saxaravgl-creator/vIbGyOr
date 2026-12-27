@@ -633,3 +633,15 @@ test("invalid note composition displays a warning only once per open file", () =
     assert.match(mainSource, /invalidBackgroundNoticePaths/);
     assert.match(mainSource, /неизвестная или повреждённая композиция фона/);
 });
+
+
+test("pattern registry owns the ID union and renderer coverage is compile-time exhaustive", () => {
+    assert.match(patternsSource, /export type BackgroundPatternId = typeof BACKGROUND_PATTERNS\\[number\\]\\["id"\\]/);
+    assert.match(compositionSource, /default:\\s*return assertNever\\(patternId\\)/);
+    assert.doesNotMatch(patternsSource, /renderer:/);
+});
+
+test("layered backgrounds are painted on the visible Reading View and Live Preview surfaces", () => {
+    assert.match(styles, /vibgyor-has-composition \\.markdown-preview-view/);
+    assert.match(styles, /vibgyor-has-composition \\.cm-scroller/);
+});
