@@ -1,6 +1,7 @@
 import {App, PluginSettingTab, Setting} from "obsidian";
 import VibgyorPlugin from "./main";
 import {isBackgroundCatalogEntry} from "./paletteCatalog";
+import type {BackgroundComposition} from "./backgroundComposition";
 export {isBackgroundCatalogEntry} from "./paletteCatalog";
 
 export interface ThemeCategory {
@@ -17,6 +18,7 @@ export interface ThemeEntry {
     accentColor: string;
     penColor: string;
     pagePattern?: string;
+    backgroundComposition?: BackgroundComposition;
     patternColor?: string;
     gridColor?: string;
     patternScale?: number;

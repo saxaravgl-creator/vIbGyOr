@@ -9,6 +9,7 @@ export interface CatalogThemeLike {
     isPreset?: boolean;
     pageColor?: string;
     pagePattern?: string;
+    backgroundComposition?: unknown;
 }
 
 export interface PaletteCatalogState<T extends CatalogThemeLike> {
@@ -113,9 +114,18 @@ export function createBackgroundCatalogEntry(
     name: string,
     category: string,
     pageColor: string,
-    pagePattern?: string
+    pagePattern?: string,
+    backgroundComposition?: unknown
 ): BackgroundCatalogEntry {
-    return {id, name, category, pageColor, ...(pagePattern ? {pagePattern} : {}), isBackgroundOnly: true};
+    return {
+        id,
+        name,
+        category,
+        pageColor,
+        ...(pagePattern ? {pagePattern} : {}),
+        ...(backgroundComposition ? {backgroundComposition} : {}),
+        isBackgroundOnly: true
+    };
 }
 
 /** Normalize persisted catalog settings while preserving legacy custom themes and tombstones. */
@@ -218,7 +228,8 @@ export function getPatternInkColor(background: string): string {
 export async function writeBackgroundToNote(
     write: (mutate: (frontmatter: Record<string, unknown>) => void) => Promise<void>,
     pageColor: string,
-    pagePattern?: string
+    pagePattern?: string,
+    backgroundComposition?: unknown
 ): Promise<void> {
     const normalizedPageColor = normalizeHexColor(pageColor);
     if (!normalizedPageColor) {
@@ -234,8 +245,14 @@ export async function writeBackgroundToNote(
     await write(frontmatter => {
         frontmatter["page-color"] = normalizedPageColor;
         frontmatter["vibgyor-background-only"] = true;
-        if (pagePattern) frontmatter["page-pattern"] = pagePattern;
-        else delete frontmatter["page-pattern"];
+        if (backgroundComposition !== undefined) {
+            frontmatter["vibgyor-background"] = backgroundComposition;
+            delete frontmatter["page-pattern"];
+        } else {
+            delete frontmatter["vibgyor-background"];
+            if (pagePattern) frontmatter["page-pattern"] = pagePattern;
+            else delete frontmatter["page-pattern"];
+        }
     });
 }
 
