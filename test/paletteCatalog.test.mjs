@@ -8,6 +8,7 @@ import ts from "typescript";
 const source = await readFile(new URL("../src/paletteCatalog.ts", import.meta.url), "utf8");
 const styles = await readFile(new URL("../styles.css", import.meta.url), "utf8");
 const modalSource = await readFile(new URL("../src/PaletteBrowserModal.ts", import.meta.url), "utf8");
+const patternsSource = await readFile(new URL("../src/backgroundPatterns.ts", import.meta.url), "utf8");
 const mainSource = await readFile(new URL("../src/main.ts", import.meta.url), "utf8");
 const settingsSource = await readFile(new URL("../src/settings.ts", import.meta.url), "utf8");
 const readmeSource = await readFile(new URL("../README.md", import.meta.url), "utf8");
@@ -273,7 +274,8 @@ test("new background records contain no legacy palette color placeholders", () =
     const patterned = catalog.createBackgroundCatalogEntry("paper-abc124", "Dotted", "paper", "#f4ecd8", "dotted");
     assert.equal(patterned.pagePattern, "dotted");
     assert.match(modalSource, /createBackgroundCatalogEntry/);
-    assert.match(modalSource, /addOption\("dotted", "Точки"\)/);
+    assert.match(modalSource, /BACKGROUND_PATTERNS\.forEach/);
+    assert.match(patternsSource, /id:"dotted",name:"Точки"/);
     assert.match(modalSource, /theme\.pagePattern/);
     assert.doesNotMatch(modalSource, /linkColor:\s*"#315f9b"/);
     assert.doesNotMatch(modalSource, /accentColor:\s*"#b46a35"/);
@@ -357,10 +359,17 @@ test("checkerboard pattern does not paint an overlay over note content", () => {
     assert.doesNotMatch(styles, /pattern-checkerboard[^}]*cm-content[^}]*background\\s*:/s);
 });
 
-test("background catalog previews expose all 13 supported pattern variants", () => {
+test("background catalog previews expose every registered pattern variant", () => {
     assert.ok(modalSource.includes("pattern-${theme.pagePattern}"));
-    const patterns = ["lined", "dotted", "grid", "cornell", "blueprint", "woven", "hexagonal", "checkerboard", "cosmos", "stars", "waves", "maze", "circuit"];
-    for (const pattern of patterns) assert.ok(styles.includes("vibgyor-palette-preview.pattern-" + pattern), pattern);
+    assert.match(modalSource, /BACKGROUND_PATTERNS\.forEach/);
+    const patterns = [...patternsSource.matchAll(/\{id:"([^"]+)"/g)].map(match => match[1]);
+    assert.equal(patterns.length, 46);
+    assert.equal(new Set(patterns).size, patterns.length);
+    for (const pattern of patterns) {
+        assert.ok(styles.includes("vibgyor-palette-preview.pattern-" + pattern), pattern);
+    }
+    assert.match(mainSource, /isBackgroundPatternId\(pattern\)/);
+    assert.match(mainSource, /BACKGROUND_PATTERN_IDS\.map/);
 });
 test("background-only CSS changes note canvas surfaces but not global component color tokens", () => {
     const start = styles.indexOf("body .vibgyor-background-only .markdown-reading-view");
