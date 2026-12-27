@@ -28,6 +28,7 @@ class BackgroundEditorModal extends Modal {
     private layers: BackgroundLayer[] = [];
     private onSave: (name: string, color: string, composition?: BackgroundComposition) => Promise<boolean>;
     private initial?: ThemeEntry;
+    private invalidInitialComposition = false;
 
     constructor(
         app: App,
@@ -40,6 +41,7 @@ class BackgroundEditorModal extends Modal {
         this.name = initial?.name ?? "";
         this.color = initial?.pageColor ?? "#f4f1e8";
         const saved = normalizeBackgroundComposition(initial?.backgroundComposition);
+        this.invalidInitialComposition = initial?.backgroundComposition !== undefined && !saved;
         this.layers = saved ? saved.layers.map(layer => ({...layer})) : [];
         if (!saved && initial?.pagePattern && isBackgroundPatternId(initial.pagePattern)) {
             this.layers = [createBackgroundLayer("pattern", initial.pagePattern, getPreviewTextColor(this.color))];
@@ -62,6 +64,9 @@ class BackgroundEditorModal extends Modal {
                 .onChange(value => this.color = value));
 
         this.renderLayers();
+        if (this.invalidInitialComposition) {
+            this.contentEl.createEl("p", {text: "Сохранённая композиция использует неизвестную или повреждённую схему. Редактирование заблокировано, чтобы не потерять данные.", cls: "mod-warning"});
+        }
         new Setting(this.contentEl)
             .setName("Добавить слой")
             .setDesc("Композиция может содержать любое количество независимых слоёв.")
@@ -80,6 +85,10 @@ class BackgroundEditorModal extends Modal {
                 .setButtonText(this.initial ? "Сохранить" : "Добавить")
                 .setCta()
                 .onClick(async () => {
+                    if (this.invalidInitialComposition) {
+                        new Notice("Нельзя перезаписать неизвестную схему композиции. Сначала требуется отдельная миграция.");
+                        return;
+                    }
                     if (!this.name.trim()) {
                         new Notice("Введите название фона.");
                         return;
@@ -108,6 +117,9 @@ class BackgroundEditorModal extends Modal {
             cls: "vibgyor-palette-description"
         });
         const list = editor.createDiv({cls: "vibgyor-background-layer-list"});
+        if (this.layers.length > 12) {
+            editor.createEl("p", {text: "Много слоёв могут замедлить прокрутку на мобильных устройствах. Формат не ограничивает их количество.", cls: "mod-warning"});
+        }
         if (this.layers.length === 0) {
             list.createEl("p", {text: "Пока только базовый цвет. Добавьте слой, чтобы создать узор или световой эффект.", cls: "theme-empty-state"});
         }
@@ -178,6 +190,9 @@ class BackgroundEditorModal extends Modal {
                     });
             }
 
+            const enabledInput = field("Видимость слоя").createEl("input", {attr: {type: "checkbox"}});
+            enabledInput.checked = layer.enabled;
+            enabledInput.addEventListener("change", () => layer.enabled = enabledInput.checked);
             const colorInput = field("Цвет слоя").createEl("input", {attr: {type: "color", value: layer.color}});
             colorInput.value = layer.color;
             colorInput.addEventListener("input", () => layer.color = colorInput.value);
@@ -552,12 +567,20 @@ export class PaletteBrowserModal extends Modal {
             return;
         }
 
+        const composition = theme.backgroundComposition === undefined
+            ? undefined
+            : normalizeBackgroundComposition(theme.backgroundComposition);
+        if (theme.backgroundComposition !== undefined && !composition) {
+            new Notice("Композиция фона повреждена или использует неизвестную версию. Фон не применён, данные заметки не изменены.");
+            return;
+        }
+
         try {
             await writeBackgroundToNote(
                 mutate => this.app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => mutate(frontmatter)),
                 theme.pageColor,
                 theme.pagePattern,
-                theme.backgroundComposition
+                composition
             );
         } catch (error) {
             const reason = error instanceof Error ? ` ${error.message}` : "";
