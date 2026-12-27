@@ -48,8 +48,8 @@ Fix: exported `normalizeBackgroundLayerScale` applies strict type-aware normaliz
 - [x] Verify Reading View and Live Preview selectors and stacking.
 - [x] Verify radial gradient hotspot and scale are independent.
 - [x] Verify CSS cleanup when switching notes/views.
-- [ ] Run build, tests and lint on Node.js 20 and 22; package ZIP on Node.js 22.
-- [ ] Inspect workflow logs and artifact result.
+- [x] Run build, tests and lint on Node.js 20 and 22; package ZIP on Node.js 22.
+- [x] Inspect workflow logs and artifact result.
 - [ ] Record manual Desktop and Android acceptance separately.
 
 ## Acceptance boundary
@@ -64,3 +64,14 @@ Static source/diff review completed after the fixes. The PR diff against its sta
 The first review of the newly added tests caught two test-harness issues before acceptance: registry IDs were referenced before initialization, and a legacy migration assertion still expected the old coercion code. Both were corrected. The harness now declares the registry first and asserts the strict normalizer call.
 
 **Execution limitation:** no GitHub Actions run or status check is currently exposed for the latest PR #6 head commit, and this environment cannot reach GitHub from a local shell to run `npm ci`. Therefore build/tests/lint/package are not claimed as passed for this new commit. PR #6 remains Draft and mergeable; CI must run before approval. Obsidian Desktop/Android visual acceptance remains pending.
+
+
+## Final CI verification — 2026-12-27
+
+GitHub Actions run [#702](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52143082162) completed successfully on the hardening branch:
+- Node.js 20: install, build, 56/56 tests, lint — success.
+- Node.js 22: install, build, 56/56 tests, lint — success.
+- Node.js 22: plugin ZIP packaging and artifact upload — success.
+- Artifact SHA-256: `07341e8a377df8a6876932b8ea26f1467690561a5a0da4ba6ed3ab42d339e031`.
+
+Manual Obsidian Desktop/Android visual acceptance remains pending; no claim of visual acceptance is made.
