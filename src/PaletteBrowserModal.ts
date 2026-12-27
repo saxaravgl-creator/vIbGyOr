@@ -413,7 +413,9 @@ export class PaletteBrowserModal extends Modal {
             attr: {type: "button", "aria-label": `Применить фон ${theme.name}`}
         });
         const previewText = getPreviewTextColor(theme.pageColor);
-        if (theme.pagePattern) {
+        if (theme.backgroundComposition) {
+            applyBackgroundCompositionStyles(preview, theme.backgroundComposition);
+        } else if (theme.pagePattern) {
             preview.classList.add(`pattern-${theme.pagePattern}`);
             preview.setAttribute("aria-label", `Применить фон ${theme.name}, узор: ${theme.pagePattern}`);
             preview.style.setProperty("--note-pattern-color", previewText);
@@ -422,7 +424,6 @@ export class PaletteBrowserModal extends Modal {
         preview.style.backgroundColor = theme.pageColor;
         preview.style.color = previewText;
         preview.style.borderColor = previewText;
-
         preview.createEl("span", {text: "Заголовок", cls: "vibgyor-preview-heading"});
         preview.createEl("span", {text: "Подзаголовок", cls: "vibgyor-preview-title"});
         preview.createEl("span", {text: "Пример обычного текста на выбранном фоне.", cls: "vibgyor-preview-text"});
@@ -430,6 +431,12 @@ export class PaletteBrowserModal extends Modal {
 
         const footer = card.createDiv({cls: "vibgyor-palette-card-footer"});
         footer.createEl("span", {text: theme.name, cls: "vibgyor-palette-name"});
+        const edit = footer.createEl("button", {text: "Изменить", cls: "vibgyor-palette-edit"});
+        edit.type = "button";
+        edit.addEventListener("click", event => {
+            event.stopPropagation();
+            void this.editPalette(theme);
+        });
         const remove = footer.createEl("button", {text: "Удалить", cls: "vibgyor-palette-delete"});
         remove.type = "button";
         remove.addEventListener("click", event => {
@@ -475,7 +482,7 @@ export class PaletteBrowserModal extends Modal {
     }
 
     private async addPalette(categoryId: string): Promise<void> {
-        new BackgroundEditorModal(this.app, async (name, color, pattern) => {
+        new BackgroundEditorModal(this.app, async (name, color, composition) => {
             if (this.plugin.settings.themes.some(theme =>
                 isBackgroundCatalogEntry(theme) &&
                 theme.category === categoryId &&
@@ -490,10 +497,8 @@ export class PaletteBrowserModal extends Modal {
                 new Notice("Категория больше не существует. Обновите каталог и повторите попытку.");
                 return false;
             }
-            // The runtime record contains only background-owned data. The cast keeps
-            // the legacy settings array compatible without persisting placeholder colors.
             const theme = createBackgroundCatalogEntry(
-                this.createId(name), name, categoryId, color, pattern || undefined
+                this.createId(name), name, categoryId, color, undefined, composition
             ) as ThemeEntry;
             if (!(await this.persistCatalogChanges(
                 () => { this.plugin.settings.themes.push(theme); },
@@ -502,6 +507,40 @@ export class PaletteBrowserModal extends Modal {
             this.render();
             return true;
         }).open();
+    }
+
+    private async editPalette(theme: ThemeEntry): Promise<void> {
+        new BackgroundEditorModal(this.app, async (name, color, composition) => {
+            const currentIndex = this.plugin.settings.themes.findIndex(item =>
+                item.id === theme.id && isBackgroundCatalogEntry(item)
+            );
+            if (currentIndex < 0) {
+                new Notice("Этот фон больше не найден в каталоге.");
+                return false;
+            }
+            if (this.plugin.settings.themes.some(item =>
+                item.id !== theme.id &&
+                isBackgroundCatalogEntry(item) &&
+                item.category === theme.category &&
+                item.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase()
+            )) {
+                new Notice("Фон с таким названием уже есть в этой категории.");
+                return false;
+            }
+            const updated = {
+                ...this.plugin.settings.themes[currentIndex]!,
+                name,
+                pageColor: color,
+                pagePattern: undefined,
+                backgroundComposition: composition
+            } as ThemeEntry;
+            if (!(await this.persistCatalogChanges(
+                () => { this.plugin.settings.themes[currentIndex] = updated; },
+                "Фон обновлён."
+            ))) return false;
+            this.render();
+            return true;
+        }, theme).open();
     }
 
     private async applyPalette(theme: ThemeEntry): Promise<void> {
@@ -515,7 +554,8 @@ export class PaletteBrowserModal extends Modal {
             await writeBackgroundToNote(
                 mutate => this.app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => mutate(frontmatter)),
                 theme.pageColor,
-                theme.pagePattern
+                theme.pagePattern,
+                theme.backgroundComposition
             );
         } catch (error) {
             const reason = error instanceof Error ? ` ${error.message}` : "";
