@@ -2,6 +2,7 @@ import {App, Modal, Setting, Notice, TFile, ColorComponent, DropdownComponent, S
 import VibgyorPlugin from "./main";
 import {isBackgroundCatalogEntry} from "./settings";
 import {BACKGROUND_PATTERNS} from "./backgroundPatterns";
+import {clearBackgroundCompositionFrontmatter} from "./backgroundComposition";
 
 
 /** Keep the legacy theme editor on the canonical pattern registry. */
@@ -364,9 +365,8 @@ export class ThemeModal extends Modal {
             if (activeFile) {
                 await this.app.fileManager.processFrontMatter(activeFile, (frontmatter: Record<string, unknown>) => {
                     // Switching back to the legacy full-theme editor must restore its original renderer.
-                    delete frontmatter['vibgyor-background-only'];
-                    // A legacy theme must not leave a stale multi-layer composition behind.
-                    delete frontmatter['vibgyor-background'];
+                    // Restore the legacy renderer and remove stale versioned composition data.
+                    clearBackgroundCompositionFrontmatter(frontmatter);
                     // Delete old properties first to help with cleanup/ordering
                     const keysToDelete = ['page-color', 'link-color', 'accent-color', 'pen-color', 'grid-color', 'theme-id', 'theme-name', 'page-pattern', 'pattern-color', 'pattern-scale', 'theme-images'];
                     keysToDelete.forEach(k => delete frontmatter[k]);
