@@ -3,7 +3,7 @@ import VibgyorPlugin from "./main";
 import {ThemeEntry, isBackgroundCatalogEntry} from "./settings";
 import {createBackgroundCatalogEntry, createUniqueCatalogId, persistCatalogMutation, removeCategoryFromCatalog, removeThemeFromCatalog, writeBackgroundToNote} from "./paletteCatalog";
 import {BACKGROUND_PATTERNS, BACKGROUND_PATTERN_FAMILY_LABELS, isBackgroundPatternId} from "./backgroundPatterns";
-import {createBackgroundLayer, normalizeBackgroundComposition, applyBackgroundCompositionStyles, setBackgroundLayerKind} from "./backgroundComposition";
+import {createBackgroundLayer, normalizeBackgroundComposition, normalizeBackgroundLayerScale, applyBackgroundCompositionStyles, setBackgroundLayerKind} from "./backgroundComposition";
 import type {BackgroundComposition, BackgroundLayer} from "./backgroundComposition";
 
 const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
@@ -54,10 +54,7 @@ class BackgroundEditorModal extends Modal {
                     ? legacyPatternColor
                     : getPreviewTextColor(this.color)
             );
-            const legacyScale = Number(initial.patternScale);
-            legacyLayer.scale = Number.isFinite(legacyScale)
-                ? Math.min(5, Math.max(0.2, legacyScale))
-                : 1;
+            legacyLayer.scale = normalizeBackgroundLayerScale(initial.patternScale);
             this.layers = [legacyLayer];
         }
     }
