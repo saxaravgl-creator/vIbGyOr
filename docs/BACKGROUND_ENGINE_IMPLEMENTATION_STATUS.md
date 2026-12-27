@@ -222,3 +222,19 @@ Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings 
 ## Final hardening CI — 2026-12-27
 
 GitHub Actions run [#702](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52143082162) succeeded: build, 56/56 tests and lint on Node.js 20 and 22; ZIP packaging and artifact upload on Node.js 22. This verifies the hardening code at that run's head. Manual Obsidian Desktop/Android visual acceptance remains pending.
+
+
+## Final compatibility remediation — 2026-12-27
+
+Draft PR #7 (`fix/background-engine-final-hardening`) applies the follow-up fixes identified by the independent audit:
+
+- Legacy ThemeModal removes stale `vibgyor-background` as well as the background-only marker before saving a legacy theme.
+- The legacy editor now builds its pattern choices from the canonical `BACKGROUND_PATTERNS` registry instead of maintaining a duplicate 12-ID list.
+- Linear-gradient layers now expose the X/Y controls already supported by the renderer.
+- Legacy pattern scale values down to 0.1 are preserved; null/boolean coercion remains rejected.
+- Four regression tests were added. Expected suite size is 60; final CI result must be checked against the final branch head.
+- The old SVG path for five legacy patterns is intentionally retained to preserve old note appearance. This is a compatibility adapter; new compositions use the versioned composition renderer.
+
+Final audit report: `docs/FINAL_BACKGROUND_ENGINE_REMEDIATION_AUDIT_2026-12-27.md`.
+
+Desktop/Android visual acceptance remains pending. Do not mark the engine fully accepted or merge until that manual check is complete.
