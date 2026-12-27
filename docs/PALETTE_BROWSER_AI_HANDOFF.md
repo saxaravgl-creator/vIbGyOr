@@ -165,3 +165,14 @@ vibgyor-background:
 - Regression tests cover layer-kind switching, renderer coverage/uniqueness and live-preview wiring.
 
 Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings entry points, legacy theme editor, manifest, or release packaging. Changes are restricted to the background composition module, background editor, existing stylesheet, focused tests and these documentation files. Desktop/Android visual acceptance remains pending.
+
+
+## Follow-up audit fixes — 2026-12-27
+
+- Legacy single-pattern catalog records now migrate their saved `patternScale` and preserve a valid pattern color when opened in the composition editor.
+- Unknown legacy pattern IDs are treated as unsafe-to-edit records; the editor blocks saving instead of silently dropping the pattern.
+- A present but invalid versioned composition is distinguished from an absent field. Note rendering no longer silently falls back to a legacy pattern when the versioned field is malformed; original frontmatter remains untouched.
+- Linear-gradient scale now affects its rendered dimensions. Radial-gradient position/scale are represented in its image and positioning data.
+- Position controls are shown only for layer kinds that actually consume those values. Fixed-tile atmospheric patterns now scale their tile dimensions.
+- Added regression tests for gradient controls, fixed-tile scaling, legacy scale migration, unknown legacy IDs and invalid versioned frontmatter fallback.
+- Physical Obsidian Desktop/Android visual acceptance remains pending.
