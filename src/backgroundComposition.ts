@@ -74,6 +74,7 @@ export function normalizeBackgroundComposition(value: unknown): BackgroundCompos
     if (!isRecord(value) || Object.keys(value).some(key => !compositionKeys.has(key)) ||
         value.version !== 1 || !Array.isArray(value.layers)) return undefined;
     const layers: BackgroundLayer[] = [];
+    const layerIds = new Set<string>();
     for (const candidate of value.layers) {
         if (!isRecord(candidate) || Object.keys(candidate).some(key => !layerKeys.has(key))) return undefined;
         if (candidate.enabled !== undefined && typeof candidate.enabled !== "boolean") return undefined;
@@ -83,10 +84,11 @@ export function normalizeBackgroundComposition(value: unknown): BackgroundCompos
             ? candidate.color : undefined;
         const id = typeof candidate.id === "string" && /^[a-zA-Z0-9_-]{1,80}$/.test(candidate.id)
             ? candidate.id : undefined;
-        if (!color || !id) return undefined;
+        if (!color || !id || layerIds.has(id)) return undefined;
+        layerIds.add(id);
         const patternId = typeof candidate.patternId === "string" && isBackgroundPatternId(candidate.patternId)
             ? candidate.patternId : undefined;
-        if (kind === "pattern" && !patternId) return undefined;
+        if ((kind === "pattern" && !patternId) || (kind !== "pattern" && candidate.patternId !== undefined)) return undefined;
         const blendMode = typeof candidate.blendMode === "string" &&
             BLEND_MODES.includes(candidate.blendMode as BackgroundBlendMode)
             ? candidate.blendMode as BackgroundBlendMode : "normal";
