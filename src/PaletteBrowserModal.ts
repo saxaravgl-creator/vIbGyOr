@@ -3,7 +3,6 @@ import VibgyorPlugin from "./main";
 import {ThemeEntry, isBackgroundCatalogEntry} from "./settings";
 import {createBackgroundCatalogEntry, createUniqueCatalogId, persistCatalogMutation, removeCategoryFromCatalog, removeThemeFromCatalog, writeBackgroundToNote} from "./paletteCatalog";
 import {BACKGROUND_PATTERNS, BACKGROUND_PATTERN_FAMILY_LABELS, isBackgroundPatternId} from "./backgroundPatterns";
-import type {BackgroundPatternId} from "./backgroundPatterns";
 import {createBackgroundLayer, normalizeBackgroundComposition, applyBackgroundCompositionStyles, setBackgroundLayerKind} from "./backgroundComposition";
 import type {BackgroundComposition, BackgroundLayer} from "./backgroundComposition";
 
