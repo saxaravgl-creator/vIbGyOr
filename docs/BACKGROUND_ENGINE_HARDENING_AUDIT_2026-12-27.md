@@ -59,7 +59,7 @@ A green CI proves code-level checks only. It does not prove pixel-level renderin
 
 ## Second-audit result — 2026-12-27
 
-Static source/diff review completed after the fixes. The PR diff against its stacked parent contains exactly seven intended files: three background-engine source/test files and three technical documents plus the new audit report (seven total paths: source, test, docs). The pattern registry is now the sole runtime allowlist for note writes; CSS selector coverage and renderer coverage are already guarded by the existing suite, and the new test iterates the complete registry for note writes.
+Static source/diff review completed after the fixes. The PR diff against its stacked parent contains exactly seven intended paths: three background-engine source files, one focused test file, and three technical documents. The pattern registry is now the sole runtime allowlist for note writes; CSS selector coverage and renderer coverage are already guarded by the existing suite, and the new test iterates the complete registry for note writes.
 
 The first review of the newly added tests caught two test-harness issues before acceptance: registry IDs were referenced before initialization, and a legacy migration assertion still expected the old coercion code. Both were corrected. The harness now declares the registry first and asserts the strict normalizer call.
 
