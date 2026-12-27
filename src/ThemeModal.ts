@@ -1,6 +1,23 @@
 import {App, Modal, Setting, Notice, TFile, ColorComponent, DropdownComponent, SliderComponent} from "obsidian";
 import VibgyorPlugin from "./main";
 import {isBackgroundCatalogEntry} from "./settings";
+import {BACKGROUND_PATTERNS} from "./backgroundPatterns";
+
+
+/** Keep the legacy theme editor on the canonical pattern registry. */
+function getThemePatternCategory(patternId: string): string {
+    const pattern = BACKGROUND_PATTERNS.find(item => item.id === patternId);
+    if (!pattern) return "";
+    switch (pattern.family) {
+        case "paper":
+        case "lines": return "basic";
+        case "geometry":
+        case "ornament": return "geometry";
+        case "contours":
+        case "atmosphere":
+        case "technical": return "artistic";
+    }
+}
 
 export class ThemeModal extends Modal {
     plugin: VibgyorPlugin;
@@ -91,12 +108,7 @@ export class ThemeModal extends Modal {
                     }
 
                     if (this.customPagePattern !== "none") {
-                        const allPatterns: Record<string, string> = {
-                            "lined": "basic", "dotted": "basic", "grid": "basic", "cornell": "basic", "blueprint": "basic",
-                            "woven": "geometry", "hexagonal": "geometry",
-                            "cosmos": "artistic", "stars": "artistic", "waves": "artistic", "maze": "artistic", "circuit": "artistic"
-                        };
-                        this.selectedPatternCategory = allPatterns[this.customPagePattern] || "";
+                        this.selectedPatternCategory = getThemePatternCategory(this.customPagePattern);
                     } else {
                         this.selectedPatternCategory = "basic"; // Default to basic if none
                     }
@@ -210,24 +222,9 @@ export class ThemeModal extends Modal {
 
             if (this.selectedPatternCategory) {
                 const patternOptions: Record<string, string> = { "none": "None" };
-                const allPatterns: Record<string, {name: string, cat: string}> = {
-                    "lined": {name: "Lined", cat: "basic"},
-                    "dotted": {name: "Dotted", cat: "basic"},
-                    "grid": {name: "Grid", cat: "basic"},
-                    "cornell": {name: "Cornell", cat: "basic"},
-                    "blueprint": {name: "Blueprint", cat: "basic"},
-                    "woven": {name: "Woven", cat: "geometry"},
-                    "hexagonal": {name: "Hexagonal", cat: "geometry"},
-                    "cosmos": {name: "Space / Cosmos (Icon)", cat: "artistic"},
-                    "stars": {name: "Starfield", cat: "artistic"},
-                    "waves": {name: "Zen Waves", cat: "artistic"},
-                    "maze": {name: "Cyber Maze", cat: "artistic"},
-                    "circuit": {name: "Cyber Circuit", cat: "artistic"}
-                };
-
-                for (const [id, info] of Object.entries(allPatterns)) {
-                    if (info.cat === this.selectedPatternCategory) {
-                        patternOptions[id] = info.name;
+                for (const pattern of BACKGROUND_PATTERNS) {
+                    if (getThemePatternCategory(pattern.id) === this.selectedPatternCategory) {
+                        patternOptions[pattern.id] = pattern.name;
                     }
                 }
 
@@ -261,7 +258,7 @@ export class ThemeModal extends Modal {
                         .addSlider(slider => {
                             patScaleSlider = slider;
                             slider
-                                .setLimits(0.5, 2.5, 0.1)
+                                .setLimits(0.1, 5, 0.1)
                                 .setValue(this.customPatternScale)
                                 .setDynamicTooltip()
                                 .onChange(v => {
@@ -367,6 +364,8 @@ export class ThemeModal extends Modal {
                 await this.app.fileManager.processFrontMatter(activeFile, (frontmatter: Record<string, unknown>) => {
                     // Switching back to the legacy full-theme editor must restore its original renderer.
                     delete frontmatter['vibgyor-background-only'];
+                    // A legacy theme must not leave a stale multi-layer composition behind.
+                    delete frontmatter['vibgyor-background'];
                     // Delete old properties first to help with cleanup/ordering
                     const keysToDelete = ['page-color', 'link-color', 'accent-color', 'pen-color', 'grid-color', 'theme-id', 'theme-name', 'page-pattern', 'pattern-color', 'pattern-scale', 'theme-images'];
                     keysToDelete.forEach(k => delete frontmatter[k]);
