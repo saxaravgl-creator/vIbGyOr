@@ -323,3 +323,15 @@ Read `docs/FINAL_BACKGROUND_ENGINE_REMEDIATION_AUDIT_2026-12-27.md` before furth
 - Final code head `fb048d811c89d124db5278612c9434c1e12b97cc` passed run [#731](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52145020085): Node.js 20/22 build, 61/61 tests, lint; Node.js 22 ZIP packaging/upload.
 - Artifact digest: `73b8d19d49ba4515e5186061a93c1ab661a77472c4bcd101020c1b43fa3b81e8`.
 - Desktop/Android visual acceptance is still required.
+
+
+## Повторный аудит документации 1.8 — 2026-12-27
+
+Проверены три документа авторинга на HEAD `d5db5e4`, а также соответствующие участки runtime-кода и регрессионных тестов.
+
+- Обнаружено противоречие в `AI_NOTE_AUTHORING_GUIDE.md`: текст создавал впечатление, что `page-pattern` допускает только исходные 13 ID. Фактический код использует единый реестр из 46 ID: `isBackgroundPatternId()`, редактор legacy-тем и тесты записи заметки подтверждают поддержку всех зарегистрированных ID.
+- Исправлено: 13 ID теперь описаны как исторический исходный набор; `page-pattern` — совместимый формат хранения, а его текущая валидация/редактор используют все 46 ID из единого реестра. Новые многослойные композиции по-прежнему хранятся отдельно в `vibgyor-background`.
+- Подтверждены версии 1.8 спецификации и руководства, корректные разделы 5/6 руководства, действующая граница ответственности плагина и snippet, а также разграничение 46 runtime-ID и 280 дизайн-рецептов каталога.
+- Проверка CI на предыдущем HEAD `d5db5e4`: Node.js 20/22 build, tests и lint — PASS; упаковка ZIP и загрузка артефакта на Node.js 22 — PASS. Новый CI после этой правки должен подтвердиться отдельно.
+- Ручная проверка в Obsidian Desktop/Android не выполнялась и остаётся обязательной.
+
