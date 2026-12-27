@@ -284,7 +284,7 @@ test("new background records contain no legacy palette color placeholders", () =
     const patterned = catalog.createBackgroundCatalogEntry("paper-abc124", "Dotted", "paper", "#f4ecd8", "dotted");
     assert.equal(patterned.pagePattern, "dotted");
     assert.match(modalSource, /createBackgroundCatalogEntry/);
-    assert.match(modalSource, /BACKGROUND_PATTERNS\.forEach/);
+    assert.match(modalSource, /BACKGROUND_PATTERNS\.map/);
     assert.match(patternsSource, /id:"dotted",name:"Точки"/);
     assert.match(modalSource, /theme\.pagePattern/);
     assert.doesNotMatch(modalSource, /linkColor:\s*"#315f9b"/);
@@ -371,7 +371,7 @@ test("checkerboard pattern does not paint an overlay over note content", () => {
 
 test("background catalog previews expose every registered pattern variant", () => {
     assert.ok(modalSource.includes("pattern-${theme.pagePattern}"));
-    assert.match(modalSource, /BACKGROUND_PATTERNS\.forEach/);
+    assert.match(modalSource, /BACKGROUND_PATTERNS\.map/);
     const patterns = [...patternsSource.matchAll(/\{id:"([^"]+)"/g)].map(match => match[1]);
     assert.equal(patterns.length, 46);
     assert.equal(new Set(patterns).size, patterns.length);
