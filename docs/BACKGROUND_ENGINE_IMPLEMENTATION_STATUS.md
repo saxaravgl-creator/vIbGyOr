@@ -141,3 +141,26 @@ Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings 
 - Final code commit: `bb15dd8d4bc2e0b5b838e0f600e3dd0b70a85756`; verification commit: `a1dd3165c2e6f0a63ce6c71490698f887807a55e`.
 - GitHub Actions run `52137204489`: build, all 48 tests and lint succeeded on Node.js 20 and 22; packaging and install bundle upload succeeded on Node.js 22.
 - Desktop/Android manual visual acceptance is still required; CI cannot replace rendering inside Obsidian.
+
+## Дополнительный аудит и исправления Reading View
+
+В отдельной ветке `fix/background-engine-audit-followup` выполнены два исправления по итогам повторного аудита:
+
+1. **Reading View:** композиция теперь рисуется на фактической поверхности `.markdown-preview-view`, а не только на внешнем `.markdown-reading-view`. Это устраняет перекрытие фонового изображения непрозрачным фоном внутренней поверхности. Для Live Preview сохранён отдельный слой `.cm-scroller`.
+2. **Единый реестр узоров:** тип `BackgroundPatternId` выводится непосредственно из `BACKGROUND_PATTERNS`. Рендерер композиции использует исчерпывающую проверку `assertNever`: новый ID нельзя добавить в реестр без реализации рендеринга — TypeScript должен остановить сборку.
+3. Удалено неиспользуемое поле `renderer`, которое создавало ложное впечатление, что выбор рендерера управляется метаданными реестра.
+4. Добавлены регрессионные тесты для единого источника ID, полноты рендереров и CSS-поверхностей Reading View/Live Preview.
+
+**Статус проверки:** автоматическая проверка завершена успешно (50/50 тестов, build и lint на Node.js 20/22; упаковка на Node.js 22). Визуальная приёмка внутри Obsidian Desktop/Android остаётся отдельным обязательным этапом.
+
+5. **Шахматный узор:** удалён старый CSS-блок, который накладывал непрозрачную тёмную подложку на область текста. Узор больше не должен перекрашивать поверхность содержимого заметки.
+
+## Итоговая проверка follow-up
+
+**GitHub Actions run 52140544323 — SUCCESS** для исходного кода commit `443685a78de6d18b92112e4715a27d0bb0c05055`:
+
+- Node.js 20: build, 50/50 tests, lint — успешно.
+- Node.js 22: build, 50/50 tests, lint, упаковка плагина и загрузка ZIP-артефакта — успешно.
+- Дополнительно регрессионно проверены видимые поверхности Reading View/Live Preview и отсутствие шахматной подложки поверх текста.
+
+Изменение документации после проверенного commit не меняет исходный код. Визуальная приёмка в реальном Obsidian Desktop и Android остаётся отдельным обязательным этапом.

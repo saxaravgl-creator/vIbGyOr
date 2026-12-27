@@ -365,8 +365,8 @@ test("pattern ink color is chosen from the background and remains stable across 
 });
 
 test("checkerboard pattern does not paint an overlay over note content", () => {
-    assert.doesNotMatch(styles, /pattern-checkerboard[^}]*markdown-preview-sizer[^}]*background\\s*:/s);
-    assert.doesNotMatch(styles, /pattern-checkerboard[^}]*cm-content[^}]*background\\s*:/s);
+    assert.doesNotMatch(styles, /pattern-checkerboard[^}]*markdown-preview-sizer[^}]*background\s*:/s);
+    assert.doesNotMatch(styles, /pattern-checkerboard[^}]*cm-content[^}]*background\s*:/s);
 });
 
 test("background catalog previews expose every registered pattern variant", () => {
@@ -632,4 +632,16 @@ test("composition style application updates real CSS properties and clears stale
 test("invalid note composition displays a warning only once per open file", () => {
     assert.match(mainSource, /invalidBackgroundNoticePaths/);
     assert.match(mainSource, /неизвестная или повреждённая композиция фона/);
+});
+
+
+test("pattern registry owns the ID union and renderer coverage is compile-time exhaustive", () => {
+    assert.match(patternsSource, /export type BackgroundPatternId = typeof BACKGROUND_PATTERNS\[number\]\["id"\]/);
+    assert.match(compositionSource, /default:\s*return assertNever\(patternId\)/);
+    assert.doesNotMatch(patternsSource, /renderer:/);
+});
+
+test("layered backgrounds are painted on the visible Reading View and Live Preview surfaces", () => {
+    assert.match(styles, /vibgyor-has-composition \.markdown-preview-view/);
+    assert.match(styles, /vibgyor-has-composition \.cm-scroller/);
 });
