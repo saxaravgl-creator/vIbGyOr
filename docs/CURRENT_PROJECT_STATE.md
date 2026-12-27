@@ -30,7 +30,7 @@
 - vibgyor-background-only: true;
 - необязательные page-pattern и pattern-scale.
 
-Текущие 13 допустимых ID: lined, dotted, grid, cornell, blueprint, woven, hexagonal, cosmos, stars, waves, maze, circuit, checkerboard.
+13 legacy ID сохранены; единый реестр содержит 46 ID (13 прежних + 33 новых CSS-based). Источник истины — `src/backgroundPatterns.ts`.
 
 Контейнер получает custom-note-theme, vibgyor-background-only, pattern-{id} и CSS-переменные --note-page-color, --note-pattern-color, --note-pattern-scale; для части старых узоров также --note-grid-color и --dynamic-svg. Этот контракт только читается и документируется — он не расширяется в рамках задачи.
 
@@ -77,4 +77,4 @@
 - `src/PaletteBrowserModal.ts` строит dropdown из реестра.
 - `styles.css` получил CSS-рендереры 33 новых вариантов и правила preview; масштаб привязан к `pattern-scale`.
 - Не реализовано в этом этапе: редактор произвольных многослойных композиций, versioned frontmatter schema, операции перестановки/дублирования/удаления слоёв.
-- Build/lint/unit tests и визуальная проверка Obsidian не запускались в этом окружении; не считать изменения прошедшими эти проверки.
+- GitHub Actions workflow `Node.js build` запущен для последнего commit и на момент фиксации находился в очереди. До получения итогового статуса build/lint/tests не считать пройденными. Визуальная проверка Obsidian Desktop/Android не выполнялась.
