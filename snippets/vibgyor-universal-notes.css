@@ -798,7 +798,8 @@ cssclasses:
   --note-role-icon: var(--note-role-info-icon, var(--note-accent));
 }
 .markdown-preview-view.note-design .callout[data-callout="tip"],
-.markdown-preview-view.note-design .callout[data-callout="hint"] {
+.markdown-preview-view.note-design .callout[data-callout="hint"],
+.markdown-preview-view.note-design .callout[data-callout="important"] {
   --note-role-bg: var(--note-role-success-bg, var(--note-surface));
   --note-role-fg: var(--note-role-success-fg, var(--note-text, inherit));
   --note-role-title: var(--note-role-success-title, var(--note-accent));
@@ -1151,7 +1152,8 @@ Implementation boundaries:
 - Tabs, flip-card state changes and click-to-reveal widgets require a plugin or
   a separately tested interaction implementation; they are intentionally not
   faked with CSS-only hover behavior.
-- Ruby and blur-reveal are optional HTML/CSS patterns and need device testing.
+- Blur-reveal text needs a focusable element for keyboard reveal; on touch it is shown unblurred.
+- Ruby is optional HTML/CSS and needs device testing.
 - This is Reading View-first. Live Preview/Source mode and Android/Desktop
   visual compatibility remain UNVERIFIED until tested in the target app versions.
 - Color tokens are consumed only when explicitly supplied locally; defaults are color-neutral.
@@ -1182,13 +1184,6 @@ Implementation boundaries:
   quotes: "“" "”" "‘" "’";
   color: var(--note-quote-text, inherit);
   text-decoration-color: var(--note-accent, currentColor);
-}
-.markdown-preview-view.note-design .callout[data-callout="important"] {
-  --note-role-bg: var(--note-role-important-bg, var(--note-accent-soft, var(--note-surface)));
-  --note-role-fg: var(--note-role-important-fg, var(--note-text, inherit));
-  --note-role-title: var(--note-role-important-title, var(--note-accent));
-  --note-role-border: var(--note-role-important-border, var(--note-border));
-  --note-role-icon: var(--note-role-important-icon, var(--note-accent));
 }
 .markdown-preview-view.note-design .callout[data-callout="attention"] {
   --note-role-bg: var(--note-role-warning-bg, var(--note-surface));
