@@ -207,3 +207,13 @@ Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings 
 - Проверить workflow logs и итоговый PR diff, не ограничиваться зелёным статусом.
 
 Ограничение приёмки: автоматические проверки не подтверждают фактический рендер в Obsidian. Desktop и Android visual acceptance остаётся внешним обязательным шагом.
+
+
+## Hardening branch final audit status — 2026-12-27
+
+- Fixed the duplicate 13-ID allowlist; note writes now validate against the canonical 46-ID registry.
+- Fixed legacy pattern scale coercion for YAML null/boolean values.
+- Added regression tests for all registered IDs and legacy scale normalization.
+- Static second audit completed; the PR diff is limited to the intended background engine source, tests and docs.
+- CI for the final hardening head is not yet available; do not treat build/tests/lint/package as verified for this branch until Actions reports success.
+- Obsidian Desktop/Android visual acceptance remains pending.
