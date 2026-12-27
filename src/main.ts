@@ -5,6 +5,7 @@ import {PaletteBrowserModal} from "./PaletteBrowserModal";
 import {ReleaseNotesModal} from "./ReleaseNotesModal";
 import {findThemeForNote, getPatternInkColor, normalizeHexColor, normalizePaletteCatalogSettings} from "./paletteCatalog";
 import {BACKGROUND_PATTERN_IDS, isBackgroundPatternId} from "./backgroundPatterns";
+import {applyBackgroundCompositionStyles, normalizeBackgroundComposition} from "./backgroundComposition";
 
 export default class VibgyorPlugin extends Plugin {
 	settings: VibgyorSettings;
@@ -229,6 +230,7 @@ export default class VibgyorPlugin extends Plugin {
 			const cache = this.app.metadataCache.getFileCache(file);
 			const frontmatter = (cache?.frontmatter ?? {}) as Record<string, unknown>;
 			const gs = (key: string) => this.getFrontmatterString(frontmatter, key);
+            const backgroundComposition = normalizeBackgroundComposition(frontmatter['vibgyor-background']);
 
 			this.app.workspace.iterateAllLeaves(leaf => {
 				if (!(leaf.view instanceof MarkdownView)) return;
@@ -306,9 +308,10 @@ export default class VibgyorPlugin extends Plugin {
 							view.containerEl.style.removeProperty('--note-grid-color');
 						}
 						view.containerEl.classList.add('custom-note-theme');
+                        applyBackgroundCompositionStyles(view.containerEl, backgroundComposition);
 
-						// Handle Page Pattern
-						const pattern = pat || gs('page-pattern');
+						// Legacy single-pattern notes remain supported. A valid versioned composition takes precedence.
+						const pattern = backgroundComposition ? undefined : pat || gs('page-pattern');
 						if (pattern && isBackgroundPatternId(pattern)) {
 							view.containerEl.classList.add(`pattern-${pattern}`);
 
@@ -427,6 +430,7 @@ export default class VibgyorPlugin extends Plugin {
 						view.containerEl.style.removeProperty('--note-grid-color');
 						view.containerEl.style.removeProperty('--img-recolor-filter');
 						view.containerEl.style.removeProperty('--note-pattern-scale');
+                        applyBackgroundCompositionStyles(view.containerEl, undefined);
 						view.containerEl.classList.remove('custom-note-theme', 'vibgyor-background-only');
 					}
 				}
