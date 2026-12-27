@@ -486,8 +486,8 @@ test("composition renderer preserves layer order and emits only validated CSS im
         ]
     });
     assert.ok(rendered);
-    assert.match(rendered.image, /rgba\(18, 52, 86, 0.2\\)/);
-    assert.match(rendered.image, /rgba\(171, 205, 239, 0.35\\)/);
+    assert.match(rendered.image, /rgba\(18, 52, 86, 0.2\)/);
+    assert.match(rendered.image, /rgba\(171, 205, 239, 0.35\)/);
     assert.doesNotMatch(rendered.image, /javascript:|url\(/i);
     assert.doesNotMatch(rendered.image, /stars/);
     assert.equal(rendered.blendMode.split(",").length, 3);
