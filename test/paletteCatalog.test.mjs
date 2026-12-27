@@ -14,10 +14,11 @@ const mainSource = await readFile(new URL("../src/main.ts", import.meta.url), "u
 const settingsSource = await readFile(new URL("../src/settings.ts", import.meta.url), "utf8");
 const readmeSource = await readFile(new URL("../README.md", import.meta.url), "utf8");
 const workflowSource = await readFile(new URL("../.github/workflows/lint.yml", import.meta.url), "utf8");
-const registeredPatternIds = [...patternsSource.matchAll(/\\{id:"([^"]+)"/g)].map(match => match[1]);
+const registeredPatternIds = [...patternsSource.matchAll(/\{id:"([^"]+)"/g)].map(match => match[1]);
 const catalogModuleSource = source.replace(
     'import {isBackgroundPatternId} from "./backgroundPatterns";',
-    `const BACKGROUND_PATTERN_IDS = ${JSON.stringify(registeredPatternIds)};\\nconst isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);`
+    `const BACKGROUND_PATTERN_IDS = ${JSON.stringify(registeredPatternIds)};
+const isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);`
 );
 const compiled = ts.transpileModule(catalogModuleSource, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
@@ -606,7 +607,7 @@ test("fixed-tile pattern families respond to scale", () => {
 });
 
 test("legacy background editor migrates pattern scale and blocks unknown legacy IDs", () => {
-    assert.match(modalSource, /legacyLayer\.scale = Number\.isFinite\(legacyScale\)/);
+    assert.match(modalSource, /legacyLayer\.scale = normalizeBackgroundLayerScale\(initial\.patternScale\)/);
     assert.match(modalSource, /unknownLegacyPattern/);
     assert.match(modalSource, /this\.invalidInitialComposition = \(hasSavedComposition && !saved\) \|\| unknownLegacyPattern/);
 });
