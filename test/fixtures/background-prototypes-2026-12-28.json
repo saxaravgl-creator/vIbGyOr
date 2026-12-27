@@ -1,0 +1,840 @@
+[
+  {
+    "id": "BG-P01",
+    "name": "BG-P01 — Фарфоровое утро",
+    "pageColor": "#F2EDE3",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p01-l1",
+          "kind": "radial-gradient",
+          "color": "#D8A66C",
+          "opacity": 22,
+          "scale": 1.6,
+          "angle": 45,
+          "positionX": 15,
+          "positionY": 12,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p01-l2",
+          "kind": "linear-gradient",
+          "color": "#FFF9EF",
+          "opacity": 15,
+          "scale": 1.4,
+          "angle": 125,
+          "positionX": 50,
+          "positionY": 55,
+          "blendMode": "normal",
+          "enabled": true
+        },
+        {
+          "id": "p01-l3",
+          "kind": "pattern",
+          "patternId": "paper-grain",
+          "color": "#7A6554",
+          "opacity": 8,
+          "scale": 1.5,
+          "angle": 45,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "soft-light",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P02",
+    "name": "BG-P02 — Сапфировая глубина",
+    "pageColor": "#101E36",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p02-l1",
+          "kind": "pattern",
+          "patternId": "constellation",
+          "color": "#A7C9E8",
+          "opacity": 18,
+          "scale": 1.1,
+          "angle": 45,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "overlay",
+          "enabled": true
+        },
+        {
+          "id": "p02-l2",
+          "kind": "radial-gradient",
+          "color": "#4279A8",
+          "opacity": 28,
+          "scale": 1.8,
+          "angle": 45,
+          "positionX": 78,
+          "positionY": 18,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p02-l3",
+          "kind": "linear-gradient",
+          "color": "#1B365B",
+          "opacity": 20,
+          "scale": 1.2,
+          "angle": 145,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "multiply",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P03",
+    "name": "BG-P03 — Завеса сияния",
+    "pageColor": "#101D2A",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p03-l1",
+          "kind": "pattern",
+          "patternId": "aurora",
+          "color": "#4FAE9C",
+          "opacity": 32,
+          "scale": 1,
+          "angle": 45,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p03-l2",
+          "kind": "radial-gradient",
+          "color": "#9B78C6",
+          "opacity": 25,
+          "scale": 1.6,
+          "angle": 45,
+          "positionX": 82,
+          "positionY": 72,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p03-l3",
+          "kind": "linear-gradient",
+          "color": "#4F8EAB",
+          "opacity": 12,
+          "scale": 1.3,
+          "angle": 15,
+          "positionX": 35,
+          "positionY": 30,
+          "blendMode": "screen",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P04",
+    "name": "BG-P04 — Бархатная роза",
+    "pageColor": "#351B2A",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p04-l1",
+          "kind": "pattern",
+          "patternId": "soft-blobs",
+          "color": "#B95F80",
+          "opacity": 24,
+          "scale": 1.2,
+          "angle": 45,
+          "positionX": 20,
+          "positionY": 30,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p04-l2",
+          "kind": "radial-gradient",
+          "color": "#D49B75",
+          "opacity": 15,
+          "scale": 1.3,
+          "angle": 45,
+          "positionX": 80,
+          "positionY": 10,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p04-l3",
+          "kind": "pattern",
+          "patternId": "pinstripe",
+          "color": "#F0C6D1",
+          "opacity": 5,
+          "scale": 2.2,
+          "angle": 50,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "soft-light",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P05",
+    "name": "BG-P05 — Нефритовая топография",
+    "pageColor": "#102D2A",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p05-l1",
+          "kind": "pattern",
+          "patternId": "topographic",
+          "color": "#6FAE92",
+          "opacity": 16,
+          "scale": 1.4,
+          "angle": 45,
+          "positionX": 35,
+          "positionY": 45,
+          "blendMode": "overlay",
+          "enabled": true
+        },
+        {
+          "id": "p05-l2",
+          "kind": "radial-gradient",
+          "color": "#B6C58A",
+          "opacity": 19,
+          "scale": 1.5,
+          "angle": 45,
+          "positionX": 20,
+          "positionY": 15,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p05-l3",
+          "kind": "linear-gradient",
+          "color": "#0D4940",
+          "opacity": 18,
+          "scale": 1.2,
+          "angle": 135,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "multiply",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P06",
+    "name": "BG-P06 — Песчаные дюны",
+    "pageColor": "#D5B58D",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p06-l1",
+          "kind": "pattern",
+          "patternId": "waves",
+          "color": "#76543D",
+          "opacity": 12,
+          "scale": 1.7,
+          "angle": 45,
+          "positionX": 25,
+          "positionY": 70,
+          "blendMode": "normal",
+          "enabled": true
+        },
+        {
+          "id": "p06-l2",
+          "kind": "radial-gradient",
+          "color": "#F7DDAA",
+          "opacity": 45,
+          "scale": 1.4,
+          "angle": 45,
+          "positionX": 20,
+          "positionY": 10,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p06-l3",
+          "kind": "linear-gradient",
+          "color": "#B9784D",
+          "opacity": 14,
+          "scale": 1.1,
+          "angle": 25,
+          "positionX": 50,
+          "positionY": 75,
+          "blendMode": "multiply",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P07",
+    "name": "BG-P07 — Чернильная бумага",
+    "pageColor": "#E9E2D3",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p07-l1",
+          "kind": "pattern",
+          "patternId": "subtle-noise",
+          "color": "#4A4034",
+          "opacity": 10,
+          "scale": 1.4,
+          "angle": 45,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "soft-light",
+          "enabled": true
+        },
+        {
+          "id": "p07-l2",
+          "kind": "linear-gradient",
+          "color": "#A8A093",
+          "opacity": 13,
+          "scale": 1.2,
+          "angle": 90,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "normal",
+          "enabled": true
+        },
+        {
+          "id": "p07-l3",
+          "kind": "pattern",
+          "patternId": "dotted",
+          "color": "#3D4A51",
+          "opacity": 7,
+          "scale": 2.3,
+          "angle": 50,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "normal",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P08",
+    "name": "BG-P08 — Медная геометрия",
+    "pageColor": "#231B18",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p08-l1",
+          "kind": "pattern",
+          "patternId": "hexagonal",
+          "color": "#D38A54",
+          "opacity": 13,
+          "scale": 1.6,
+          "angle": 45,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "soft-light",
+          "enabled": true
+        },
+        {
+          "id": "p08-l2",
+          "kind": "radial-gradient",
+          "color": "#F2B26C",
+          "opacity": 20,
+          "scale": 1.5,
+          "angle": 45,
+          "positionX": 75,
+          "positionY": 15,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p08-l3",
+          "kind": "linear-gradient",
+          "color": "#693F2D",
+          "opacity": 20,
+          "scale": 1.2,
+          "angle": 140,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "multiply",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P09",
+    "name": "BG-P09 — Океанская глубина",
+    "pageColor": "#092B3A",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p09-l1",
+          "kind": "pattern",
+          "patternId": "ripple",
+          "color": "#4C9CA6",
+          "opacity": 14,
+          "scale": 1.5,
+          "angle": 45,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "soft-light",
+          "enabled": true
+        },
+        {
+          "id": "p09-l2",
+          "kind": "radial-gradient",
+          "color": "#3FABB9",
+          "opacity": 23,
+          "scale": 1.4,
+          "angle": 45,
+          "positionX": 80,
+          "positionY": 70,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p09-l3",
+          "kind": "linear-gradient",
+          "color": "#0D5061",
+          "opacity": 18,
+          "scale": 1.2,
+          "angle": 180,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "multiply",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P10",
+    "name": "BG-P10 — Графитовая схема",
+    "pageColor": "#151B21",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p10-l1",
+          "kind": "pattern",
+          "patternId": "circuit",
+          "color": "#70A7A5",
+          "opacity": 15,
+          "scale": 1.3,
+          "angle": 45,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "soft-light",
+          "enabled": true
+        },
+        {
+          "id": "p10-l2",
+          "kind": "radial-gradient",
+          "color": "#4DA7B2",
+          "opacity": 16,
+          "scale": 1.3,
+          "angle": 45,
+          "positionX": 85,
+          "positionY": 15,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p10-l3",
+          "kind": "linear-gradient",
+          "color": "#304858",
+          "opacity": 16,
+          "scale": 1.1,
+          "angle": 135,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "soft-light",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P11",
+    "name": "BG-P11 — Орхидейная дымка",
+    "pageColor": "#2C1F3C",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p11-l1",
+          "kind": "pattern",
+          "patternId": "soft-blobs",
+          "color": "#A68BD2",
+          "opacity": 28,
+          "scale": 1.4,
+          "angle": 45,
+          "positionX": 20,
+          "positionY": 20,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p11-l2",
+          "kind": "radial-gradient",
+          "color": "#D28AAE",
+          "opacity": 18,
+          "scale": 1.5,
+          "angle": 45,
+          "positionX": 85,
+          "positionY": 70,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p11-l3",
+          "kind": "pattern",
+          "patternId": "wave-lines",
+          "color": "#8B75AD",
+          "opacity": 8,
+          "scale": 2.2,
+          "angle": 45,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "soft-light",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P12",
+    "name": "BG-P12 — Льняной минимализм",
+    "pageColor": "#E8DFCF",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p12-l1",
+          "kind": "linear-gradient",
+          "color": "#B9A58B",
+          "opacity": 18,
+          "scale": 1.4,
+          "angle": 12,
+          "positionX": 50,
+          "positionY": 70,
+          "blendMode": "normal",
+          "enabled": true
+        },
+        {
+          "id": "p12-l2",
+          "kind": "radial-gradient",
+          "color": "#FFF6E7",
+          "opacity": 22,
+          "scale": 1.1,
+          "angle": 45,
+          "positionX": 15,
+          "positionY": 10,
+          "blendMode": "screen",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P13",
+    "name": "BG-P13 — Архитектурный монохром",
+    "pageColor": "#24272B",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p13-l1",
+          "kind": "pattern",
+          "patternId": "diagonal-stripes",
+          "color": "#B6BCC4",
+          "opacity": 9,
+          "scale": 1.5,
+          "angle": 45,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "soft-light",
+          "enabled": true
+        },
+        {
+          "id": "p13-l2",
+          "kind": "linear-gradient",
+          "color": "#59636F",
+          "opacity": 22,
+          "scale": 1.2,
+          "angle": 315,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p13-l3",
+          "kind": "radial-gradient",
+          "color": "#A3ADB8",
+          "opacity": 12,
+          "scale": 1.2,
+          "angle": 45,
+          "positionX": 80,
+          "positionY": 20,
+          "blendMode": "screen",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P14",
+    "name": "BG-P14 — Цитрусовая тень",
+    "pageColor": "#26352B",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p14-l1",
+          "kind": "radial-gradient",
+          "color": "#C6B65B",
+          "opacity": 26,
+          "scale": 1.7,
+          "angle": 45,
+          "positionX": 12,
+          "positionY": 20,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p14-l2",
+          "kind": "radial-gradient",
+          "color": "#7EAA62",
+          "opacity": 18,
+          "scale": 1.2,
+          "angle": 45,
+          "positionX": 80,
+          "positionY": 75,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p14-l3",
+          "kind": "pattern",
+          "patternId": "paper-grain",
+          "color": "#C6C09A",
+          "opacity": 6,
+          "scale": 1.3,
+          "angle": 45,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "soft-light",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P15",
+    "name": "BG-P15 — Звёздный атлас",
+    "pageColor": "#11152C",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p15-l1",
+          "kind": "pattern",
+          "patternId": "constellation",
+          "color": "#B7C7F0",
+          "opacity": 20,
+          "scale": 1.2,
+          "angle": 45,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p15-l2",
+          "kind": "pattern",
+          "patternId": "starfield-dense",
+          "color": "#F0D8A8",
+          "opacity": 10,
+          "scale": 0.9,
+          "angle": 45,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p15-l3",
+          "kind": "radial-gradient",
+          "color": "#695DA8",
+          "opacity": 22,
+          "scale": 1.6,
+          "angle": 45,
+          "positionX": 80,
+          "positionY": 20,
+          "blendMode": "screen",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P16",
+    "name": "BG-P16 — Спокойный чертёж",
+    "pageColor": "#D8E2E8",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p16-l1",
+          "kind": "pattern",
+          "patternId": "blueprint",
+          "color": "#52748B",
+          "opacity": 11,
+          "scale": 1.2,
+          "angle": 45,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "normal",
+          "enabled": true
+        },
+        {
+          "id": "p16-l2",
+          "kind": "radial-gradient",
+          "color": "#FFFFFF",
+          "opacity": 30,
+          "scale": 1.4,
+          "angle": 45,
+          "positionX": 20,
+          "positionY": 20,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p16-l3",
+          "kind": "linear-gradient",
+          "color": "#9CB5C4",
+          "opacity": 18,
+          "scale": 1.3,
+          "angle": 135,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "soft-light",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P17",
+    "name": "BG-P17 — Цветение рассвета",
+    "pageColor": "#F0DCE2",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p17-l1",
+          "kind": "pattern",
+          "patternId": "soft-blobs",
+          "color": "#D47F91",
+          "opacity": 18,
+          "scale": 1.2,
+          "angle": 45,
+          "positionX": 18,
+          "positionY": 30,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p17-l2",
+          "kind": "radial-gradient",
+          "color": "#F3C28F",
+          "opacity": 22,
+          "scale": 1.4,
+          "angle": 45,
+          "positionX": 85,
+          "positionY": 10,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p17-l3",
+          "kind": "pattern",
+          "patternId": "subtle-noise",
+          "color": "#875C68",
+          "opacity": 5,
+          "scale": 1.3,
+          "angle": 45,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "soft-light",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "BG-P18",
+    "name": "BG-P18 — Полуночная слива",
+    "pageColor": "#21172B",
+    "backgroundComposition": {
+      "version": 1,
+      "layers": [
+        {
+          "id": "p18-l1",
+          "kind": "pattern",
+          "patternId": "concentric-arcs",
+          "color": "#9D7BB7",
+          "opacity": 11,
+          "scale": 1.2,
+          "angle": 45,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "soft-light",
+          "enabled": true
+        },
+        {
+          "id": "p18-l2",
+          "kind": "radial-gradient",
+          "color": "#B38ABF",
+          "opacity": 18,
+          "scale": 1.2,
+          "angle": 45,
+          "positionX": 50,
+          "positionY": 18,
+          "blendMode": "screen",
+          "enabled": true
+        },
+        {
+          "id": "p18-l3",
+          "kind": "linear-gradient",
+          "color": "#54345C",
+          "opacity": 16,
+          "scale": 1.2,
+          "angle": 270,
+          "positionX": 50,
+          "positionY": 50,
+          "blendMode": "multiply",
+          "enabled": true
+        }
+      ]
+    }
+  }
+]
