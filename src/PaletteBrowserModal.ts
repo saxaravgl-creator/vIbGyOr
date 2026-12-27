@@ -41,10 +41,24 @@ class BackgroundEditorModal extends Modal {
         this.name = initial?.name ?? "";
         this.color = initial?.pageColor ?? "#f4f1e8";
         const saved = normalizeBackgroundComposition(initial?.backgroundComposition);
-        this.invalidInitialComposition = initial?.backgroundComposition !== undefined && !saved;
+        const hasSavedComposition = initial?.backgroundComposition !== undefined;
+        const hasLegacyPattern = initial?.pagePattern !== undefined && initial.pagePattern !== "";
+        const unknownLegacyPattern = hasLegacyPattern && !isBackgroundPatternId(initial.pagePattern);
+        this.invalidInitialComposition = (hasSavedComposition && !saved) || unknownLegacyPattern;
         this.layers = saved ? saved.layers.map(layer => ({...layer})) : [];
-        if (!saved && initial?.pagePattern && isBackgroundPatternId(initial.pagePattern)) {
-            this.layers = [createBackgroundLayer("pattern", initial.pagePattern, getPreviewTextColor(this.color))];
+        if (!saved && hasLegacyPattern && !unknownLegacyPattern) {
+            const legacyLayer = createBackgroundLayer(
+                "pattern",
+                initial!.pagePattern as BackgroundPatternId,
+                HEX_COLOR.test(initial!.patternColor ?? "")
+                    ? initial!.patternColor!
+                    : getPreviewTextColor(this.color)
+            );
+            const legacyScale = Number(initial!.patternScale);
+            legacyLayer.scale = Number.isFinite(legacyScale)
+                ? Math.min(5, Math.max(0.2, legacyScale))
+                : 1;
+            this.layers = [legacyLayer];
         }
     }
 
@@ -65,7 +79,7 @@ class BackgroundEditorModal extends Modal {
 
         this.renderLayers();
         if (this.invalidInitialComposition) {
-            this.contentEl.createEl("p", {text: "Сохранённая композиция использует неизвестную или повреждённую схему. Редактирование заблокировано, чтобы не потерять данные.", cls: "mod-warning"});
+            this.contentEl.createEl("p", {text: "Сохранённый фон содержит неизвестную или повреждённую схему либо старый неизвестный узор. Редактирование заблокировано, чтобы не потерять данные.", cls: "mod-warning"});
         }
         new Setting(this.contentEl)
             .setName("Добавить слой")
@@ -205,8 +219,11 @@ class BackgroundEditorModal extends Modal {
             if (layer.kind === "linear-gradient") {
                 range(field("Угол"), layer.angle, 0, 360, 1, value => layer.angle = value, "°");
             }
-            range(field("Позиция по горизонтали"), layer.positionX, 0, 100, 1, value => layer.positionX = value, "%");
-            range(field("Позиция по вертикали"), layer.positionY, 0, 100, 1, value => layer.positionY = value, "%");
+            if (layer.kind === "radial-gradient" ||
+                (layer.kind === "pattern" && layer.patternId === "radial-light")) {
+                range(field("Позиция по горизонтали"), layer.positionX, 0, 100, 1, value => layer.positionX = value, "%");
+                range(field("Позиция по вертикали"), layer.positionY, 0, 100, 1, value => layer.positionY = value, "%");
+            }
             select(field("Смешивание"), layer.blendMode, [
                 ["normal", "Обычное"],
                 ["multiply", "Умножение"],
