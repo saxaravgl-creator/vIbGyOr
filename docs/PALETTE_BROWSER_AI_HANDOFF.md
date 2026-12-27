@@ -188,3 +188,5 @@ Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings 
 - Добавлены регрессионные тесты для перечисленных случаев.
 
 Автоматический CI и ручная проверка Obsidian Desktop/Android для новой ветки ещё не завершены.
+
+- Для `radial-gradient` и `radial-light` масштаб меняет радиус свечения, а X/Y — только положение hotspot; размер CSS-изображения остаётся 100%, чтобы параметры не влияли друг на друга.
