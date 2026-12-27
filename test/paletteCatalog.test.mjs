@@ -749,9 +749,9 @@ test("malformed numeric values use defaults instead of coercing null and boolean
 
 
 test("legacy theme editor clears a stale multi-layer composition when applying a legacy theme", () => {
-    assert.match(themeModalSource, /delete frontmatter\[['"]vibgyor-background-only['"]\]/);
-    assert.match(themeModalSource, /delete frontmatter\[['"]vibgyor-background['"]\]/);
-  });
+    assert.match(themeModalSource, /clearBackgroundCompositionFrontmatter\(frontmatter\)/);
+    assert.match(themeModalSource, /import \{clearBackgroundCompositionFrontmatter\} from "\.\/backgroundComposition"/);
+});
 
 test("legacy theme editor reads pattern options from the canonical 46-pattern registry", () => {
     assert.match(themeModalSource, /import \{BACKGROUND_PATTERNS\} from "\.\/backgroundPatterns"/);
@@ -786,3 +786,18 @@ test("linear gradient layers expose editable X/Y position controls", () => {
     assert.ok(rendered);
     assert.equal(rendered.position, "20% 70%");
   });
+
+
+test("legacy composition cleanup removes only plugin-owned background metadata", () => {
+    const frontmatter = {
+        "vibgyor-background": {version: 1, layers: []},
+        "vibgyor-background-only": true,
+        "page-color": "#123456",
+        "custom-user-field": "preserve"
+    };
+    composition.clearBackgroundCompositionFrontmatter(frontmatter);
+    assert.deepEqual(frontmatter, {
+        "page-color": "#123456",
+        "custom-user-field": "preserve"
+    });
+});
