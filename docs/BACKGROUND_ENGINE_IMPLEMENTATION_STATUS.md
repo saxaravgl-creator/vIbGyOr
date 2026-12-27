@@ -93,7 +93,7 @@ vibgyor-background:
 
 ## 5. Проверки CI и ручная приёмка
 
-**CI — успешно на последнем commit `9d29c8383038ce4561fa99f5277bfda13eaa0afd`:** production build, все tests и lint прошли на Node.js 20 и 22; packaging install bundle прошёл на Node.js 22. Node.js 20 packaging в workflow намеренно пропускается.
+**CI — успешно на последнем commit с изменениями кода `9d29c8383038ce4561fa99f5277bfda13eaa0afd`:** production build, все tests и lint прошли на Node.js 20 и 22; packaging install bundle прошёл на Node.js 22. Node.js 20 packaging в workflow намеренно пропускается.
 
 **Не выполнено:**
 - визуальная проверка Obsidian Desktop;
