@@ -18,10 +18,10 @@ const compiled = ts.transpileModule(source, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
 }).outputText;
 const catalog = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
-const registeredPatternIds = [...patternsSource.matchAll(/\\{id:"([^"]+)"/g)].map(match => match[1]);
+const registeredPatternIds = [...patternsSource.matchAll(/\{id:"([^"]+)"/g)].map(match => match[1]);
 const compositionModuleSource = compositionSource.replace(
     'import {isBackgroundPatternId, BackgroundPatternId} from "./backgroundPatterns";',
-    `const BACKGROUND_PATTERN_IDS = ${JSON.stringify(registeredPatternIds)};\\nconst isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);`
+    `const BACKGROUND_PATTERN_IDS = ${JSON.stringify(registeredPatternIds)};\nconst isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);`
 );
 const compositionCompiled = ts.transpileModule(compositionModuleSource, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
@@ -486,9 +486,9 @@ test("composition renderer preserves layer order and emits only validated CSS im
         ]
     });
     assert.ok(rendered);
-    assert.match(rendered.image, /rgba\\(18, 52, 86, 0.2\\)/);
-    assert.match(rendered.image, /rgba\\(171, 205, 239, 0.35\\)/);
-    assert.doesNotMatch(rendered.image, /javascript:|url\\(/i);
+    assert.match(rendered.image, /rgba\(18, 52, 86, 0.2\\)/);
+    assert.match(rendered.image, /rgba\(171, 205, 239, 0.35\\)/);
+    assert.doesNotMatch(rendered.image, /javascript:|url\(/i);
     assert.doesNotMatch(rendered.image, /stars/);
     assert.equal(rendered.blendMode.split(",").length, 3);
 });
@@ -520,7 +520,7 @@ test("background catalog records can store an optional composition without legac
 });
 
 test("layered composition renderer and editor are integrated only through the existing background UI", () => {
-    assert.match(mainSource, /normalizeBackgroundComposition\\(frontmatter\\['vibgyor-background'\\]\\)/);
+    assert.match(mainSource, /normalizeBackgroundComposition\(frontmatter\['vibgyor-background'\]\\)/);
     assert.match(mainSource, /applyBackgroundCompositionStyles/);
     assert.match(modalSource, /Добавить слой/);
     assert.match(modalSource, /Дублировать слой/);
