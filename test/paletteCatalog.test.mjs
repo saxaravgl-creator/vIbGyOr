@@ -602,3 +602,34 @@ test("invalid versioned note composition suppresses legacy fallback", () => {
     assert.match(mainSource, /invalidBackgroundComposition = hasBackgroundComposition && !backgroundComposition/);
     assert.match(mainSource, /backgroundComposition \|\| invalidBackgroundComposition/);
 });
+
+
+test("composition style application updates real CSS properties and clears stale state", () => {
+    const properties = new Map();
+    const classes = new Set();
+    const element = {
+        style: {
+            setProperty: (key, value) => properties.set(key, value),
+            removeProperty: key => properties.delete(key)
+        },
+        classList: {
+            add: value => classes.add(value),
+            remove: value => classes.delete(value)
+        }
+    };
+    const layer = {id: "preview", kind: "linear-gradient", color: "#123456", opacity: 40, scale: 1, angle: 45, enabled: true};
+    assert.equal(composition.applyBackgroundCompositionStyles(element, {version: 1, layers: [layer]}), true);
+    assert.equal(classes.has("vibgyor-has-composition"), true);
+    const originalSize = properties.get("--vibgyor-composition-size");
+    layer.scale = 2;
+    composition.applyBackgroundCompositionStyles(element, {version: 1, layers: [layer]});
+    assert.notEqual(properties.get("--vibgyor-composition-size"), originalSize);
+    assert.equal(composition.applyBackgroundCompositionStyles(element, undefined), false);
+    assert.equal(classes.has("vibgyor-has-composition"), false);
+    assert.equal(properties.size, 0);
+});
+
+test("invalid note composition displays a warning only once per open file", () => {
+    assert.match(mainSource, /invalidBackgroundNoticePaths/);
+    assert.match(mainSource, /неизвестная или повреждённая композиция фона/);
+});
