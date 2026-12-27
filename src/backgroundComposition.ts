@@ -204,7 +204,7 @@ function patternImages(layer: BackgroundLayer): Array<{image: string; size: stri
         ...item,
         size: item.size === "100% 100%"
             ? `${Math.round(100 * scale)}% ${Math.round(100 * scale)}%`
-            : item.size.replace(/(-?\\d+(?:\\.\\d+)?)px/g, (_match, raw) => `${Number(raw) * scale}px`)
+            : item.size.replace(/(-?\d+(?:\.\d+)?)px/g, (_match, raw) => `${Number(raw) * scale}px`)
     }));
 }
 
