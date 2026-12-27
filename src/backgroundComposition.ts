@@ -51,7 +51,7 @@ function normalizeNumber(value: unknown, fallback: number, min: number, max: num
 
 /** Normalize legacy single-pattern scale without coercing YAML null/booleans. */
 export function normalizeBackgroundLayerScale(value: unknown): number {
-    return normalizeNumber(value, 1, 0.2, 5);
+    return normalizeNumber(value, 1, 0.1, 5);
 }
 
 export function createBackgroundLayer(
