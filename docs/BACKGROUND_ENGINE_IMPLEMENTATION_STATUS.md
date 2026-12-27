@@ -232,7 +232,7 @@ Draft PR #7 (`fix/background-engine-final-hardening`) applies the follow-up fixe
 - The legacy editor now builds its pattern choices from the canonical `BACKGROUND_PATTERNS` registry instead of maintaining a duplicate 12-ID list.
 - Linear-gradient layers now expose the X/Y controls already supported by the renderer.
 - Legacy pattern scale values down to 0.1 are preserved; null/boolean coercion remains rejected.
-- Four regression tests were added. Expected suite size is 60; final CI result must be checked against the final branch head.
+- Five regression tests were added. Expected suite size is 60; final CI result must be checked against the final branch head.
 - The old SVG path for five legacy patterns is intentionally retained to preserve old note appearance. This is a compatibility adapter; new compositions use the versioned composition renderer.
 
 Final audit report: `docs/FINAL_BACKGROUND_ENGINE_REMEDIATION_AUDIT_2026-12-27.md`.
