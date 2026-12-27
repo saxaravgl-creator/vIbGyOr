@@ -138,6 +138,11 @@ function patternImages(layer: BackgroundLayer): Array<{image: string; size: stri
         {image: `linear-gradient(${ink} 1px, transparent 1px)`, size: `${spacing * scale}px ${spacing * scale}px`, repeat: "repeat"},
         {image: `linear-gradient(90deg, ${ink} 1px, transparent 1px)`, size: `${spacing * scale}px ${spacing * scale}px`, repeat: "repeat"}
     ];
+    const scaleFixedTile = new Set([
+        "mesh-glow", "aurora", "soft-blobs", "radial-light", "cosmos",
+        "stars", "starfield-dense", "constellation"
+    ]).has(layer.patternId ?? "");
+    const items = (() => {
     switch (layer.patternId) {
         case "lined": return [{image: line(0, 28, 1), size: "100% 100%", repeat: "repeat"}];
         case "dotted": return [{image: dots(1.2, 22), size: `${22 * scale}px ${22 * scale}px`, repeat: "repeat"}];
@@ -193,6 +198,14 @@ function patternImages(layer: BackgroundLayer): Array<{image: string; size: stri
         case "checkerboard": return [{image: `repeating-conic-gradient(${ink} 0 25%, transparent 0 50%)`, size: `${28 * scale}px ${28 * scale}px`, repeat: "repeat"}];
         default: return [];
     }
+    })();
+    if (!scaleFixedTile || scale === 1) return items;
+    return items.map(item => ({
+        ...item,
+        size: item.size === "100% 100%"
+            ? `${Math.round(100 * scale)}% ${Math.round(100 * scale)}%`
+            : item.size.replace(/(-?\\d+(?:\\.\\d+)?)px/g, (_match, raw) => `${Number(raw) * scale}px`)
+    }));
 }
 
 export function renderBackgroundComposition(value: unknown): RenderedBackgroundComposition | undefined {
@@ -211,7 +224,9 @@ export function renderBackgroundComposition(value: unknown): RenderedBackgroundC
                 image: layer.kind === "linear-gradient"
                     ? `linear-gradient(${layer.angle}deg, transparent 0%, ${rgba(layer.color, layer.opacity)} 50%, transparent 100%)`
                     : `radial-gradient(ellipse at ${layer.positionX}% ${layer.positionY}%, ${rgba(layer.color, layer.opacity)}, transparent 70%)`,
-                size: layer.kind === "linear-gradient" ? "100% 100%" : `${Math.round(100 * layer.scale)}% ${Math.round(100 * layer.scale)}%`,
+                size: layer.kind === "linear-gradient"
+                    ? `${Math.round(100 * layer.scale)}% ${Math.round(100 * layer.scale)}%`
+                    : `${Math.round(100 * layer.scale)}% ${Math.round(100 * layer.scale)}%`,
                 repeat: "no-repeat"
             }];
         for (const item of rendered) {
