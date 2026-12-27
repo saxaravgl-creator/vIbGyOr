@@ -580,7 +580,8 @@ test("radial gradient position and scale are represented in rendered CSS", () =>
         layers: [{id: "radial", kind: "radial-gradient", color: "#abcdef", opacity: 40, scale: 1.8, positionX: 17, positionY: 83, enabled: true}]
     });
     assert.match(rendered.image, /17% 83%/);
-    assert.match(rendered.size, /180% 180%/);
+    assert.equal(rendered.size, "100% 100%");
+    assert.ok(rendered.image.includes("transparent 126%"));
     assert.equal(rendered.position, "50% 50%");
 });
 
@@ -694,6 +695,8 @@ test("radial-light pattern position is not applied a second time to its scaled t
     });
     assert.ok(rendered);
     assert.ok(rendered.image.includes("radial-gradient(circle at 20% 70%"));
+    assert.ok(rendered.image.includes("transparent 93%"));
+    assert.equal(rendered.size, "100% 100%");
     assert.equal(rendered.position, "50% 50%");
 });
 
