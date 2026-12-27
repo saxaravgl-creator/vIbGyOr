@@ -217,3 +217,8 @@ Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings 
 - Static second audit completed; the PR diff is limited to the intended background engine source, tests and docs.
 - CI for the final hardening head is not yet available; do not treat build/tests/lint/package as verified for this branch until Actions reports success.
 - Obsidian Desktop/Android visual acceptance remains pending.
+
+
+## Final hardening CI — 2026-12-27
+
+GitHub Actions run [#702](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52143082162) succeeded: build, 56/56 tests and lint on Node.js 20 and 22; ZIP packaging and artifact upload on Node.js 22. This verifies the hardening code at that run's head. Manual Obsidian Desktop/Android visual acceptance remains pending.
