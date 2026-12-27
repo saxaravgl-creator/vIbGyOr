@@ -238,3 +238,7 @@ Draft PR #7 (`fix/background-engine-final-hardening`) applies the follow-up fixe
 Final audit report: `docs/FINAL_BACKGROUND_ENGINE_REMEDIATION_AUDIT_2026-12-27.md`.
 
 Desktop/Android visual acceptance remains pending. Do not mark the engine fully accepted or merge until that manual check is complete.
+
+## Final compatibility remediation CI — 2026-12-27
+
+GitHub Actions run [#719](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52144789627) passed for code/doc head `c1d0f13c6f2f1b455e02c7277319bd91d615bc1d`: Node.js 20 and 22 build/tests/lint succeeded; Node.js 22 packaging and artifact upload succeeded. The Node.js 22 test log reports 60/60 tests passing. Artifact digest: `70766f51ae0f112d36781c491d458aa320c88df0689e01cec1536eba48e4774e`. Desktop/Android visual acceptance remains pending.
