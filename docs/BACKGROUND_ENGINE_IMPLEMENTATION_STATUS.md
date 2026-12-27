@@ -187,3 +187,38 @@ Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings 
 - Node.js 22 packaging and install ZIP artifact upload passed. Node.js 20 packaging is intentionally skipped by the existing workflow.
 - Follow-up documentation commits do not change the verified source code.
 - Desktop/Android visual acceptance remains pending.
+
+
+## Hardening pass — 2026-12-27
+
+Отдельная ветка: `fix/background-engine-hardening-audit` (создана от `fix/background-engine-deep-audit`; PR #3–#5 и `main` не изменялись).
+
+Исправления:
+- Удалён второй, устаревший список из 13 pattern ID в `paletteCatalog.ts`. Проверка записи legacy `page-pattern` теперь использует единый registry из `backgroundPatterns.ts`; все 46 зарегистрированных ID принимаются, неизвестные отклоняются до записи frontmatter.
+- Нормализация `patternScale` при открытии старой записи теперь использует строгую числовую нормализацию. YAML `null` и boolean не превращаются в 0/1; числовые строки сохраняют совместимость, диапазон ограничен 0.2–5.
+- Добавлены регрессионные тесты на все ID реестра и некорректные значения legacy scale.
+
+Повторный аудит после исправлений:
+- Сверить diff только с родительской веткой фонового движка.
+- Проверить единственность registry и все 46 путей записи/применения.
+- Проверить миграцию legacy scale, повреждённую композицию, неизвестные ID и сохранность frontmatter.
+- Запустить CI: build, tests, lint на Node.js 20/22 и ZIP packaging на Node.js 22.
+- Отдельно проверить CSS-поверхности Reading View/Live Preview, radial positioning, слойность и очистку стилей.
+- Проверить workflow logs и итоговый PR diff, не ограничиваться зелёным статусом.
+
+Ограничение приёмки: автоматические проверки не подтверждают фактический рендер в Obsidian. Desktop и Android visual acceptance остаётся внешним обязательным шагом.
+
+
+## Hardening branch final audit status — 2026-12-27
+
+- Fixed the duplicate 13-ID allowlist; note writes now validate against the canonical 46-ID registry.
+- Fixed legacy pattern scale coercion for YAML null/boolean values.
+- Added regression tests for all registered IDs and legacy scale normalization.
+- Static second audit completed; the PR diff is limited to the intended background engine source, tests and docs.
+- CI for the final hardening head is not yet available; do not treat build/tests/lint/package as verified for this branch until Actions reports success.
+- Obsidian Desktop/Android visual acceptance remains pending.
+
+
+## Final hardening CI — 2026-12-27
+
+GitHub Actions run [#702](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52143082162) succeeded: build, 56/56 tests and lint on Node.js 20 and 22; ZIP packaging and artifact upload on Node.js 22. This verifies the hardening code at that run's head. Manual Obsidian Desktop/Android visual acceptance remains pending.

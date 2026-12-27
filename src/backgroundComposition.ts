@@ -49,6 +49,11 @@ function normalizeNumber(value: unknown, fallback: number, min: number, max: num
     return Number.isFinite(number) ? clamp(number, min, max) : fallback;
 }
 
+/** Normalize legacy single-pattern scale without coercing YAML null/booleans. */
+export function normalizeBackgroundLayerScale(value: unknown): number {
+    return normalizeNumber(value, 1, 0.2, 5);
+}
+
 export function createBackgroundLayer(
     kind: BackgroundLayerKind = "pattern",
     patternId: BackgroundPatternId = "dotted",

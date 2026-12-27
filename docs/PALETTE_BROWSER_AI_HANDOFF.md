@@ -195,3 +195,42 @@ Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings 
 ## Final deep-audit CI result — 2026-12-27
 
 Code commit `e2922d23ac21c0648cdde61fedbc6c5a3e7e6527` passed GitHub Actions run `52141770806`: build, 54/54 tests and lint on Node.js 20 and 22; packaging and ZIP artifact upload on Node.js 22. Manual Obsidian Desktop/Android acceptance is still required.
+
+
+## Hardening pass — 2026-12-27
+
+Отдельная ветка: `fix/background-engine-hardening-audit` (создана от `fix/background-engine-deep-audit`; PR #3–#5 и `main` не изменялись).
+
+Исправления:
+- Удалён второй, устаревший список из 13 pattern ID в `paletteCatalog.ts`. Проверка записи legacy `page-pattern` теперь использует единый registry из `backgroundPatterns.ts`; все 46 зарегистрированных ID принимаются, неизвестные отклоняются до записи frontmatter.
+- Нормализация `patternScale` при открытии старой записи теперь использует строгую числовую нормализацию. YAML `null` и boolean не превращаются в 0/1; числовые строки сохраняют совместимость, диапазон ограничен 0.2–5.
+- Добавлены регрессионные тесты на все ID реестра и некорректные значения legacy scale.
+
+Повторный аудит после исправлений:
+- Сверить diff только с родительской веткой фонового движка.
+- Проверить единственность registry и все 46 путей записи/применения.
+- Проверить миграцию legacy scale, повреждённую композицию, неизвестные ID и сохранность frontmatter.
+- Запустить CI: build, tests, lint на Node.js 20/22 и ZIP packaging на Node.js 22.
+- Отдельно проверить CSS-поверхности Reading View/Live Preview, radial positioning, слойность и очистку стилей.
+- Проверить workflow logs и итоговый PR diff, не ограничиваться зелёным статусом.
+
+Ограничение приёмки: автоматические проверки не подтверждают фактический рендер в Obsidian. Desktop и Android visual acceptance остаётся внешним обязательным шагом.
+
+
+## Hardening branch — second audit update (2026-12-27)
+
+- Work branch: `fix/background-engine-hardening-audit`; stacked Draft PR [#6](https://github.com/saxaravgl-creator/vIbGyOr/pull/6) targets `fix/background-engine-deep-audit` so its diff stays incremental.
+- The 13-ID write allowlist has been replaced by the canonical `BACKGROUND_PATTERNS` registry validator; all 46 registered IDs are covered by a looped regression test.
+- Legacy `patternScale` migration now rejects null/boolean coercion and uses the same bounded normalization rules as composition layers.
+- A second static audit caught and corrected the new test harness initialization order and stale assertion.
+- Latest PR head: `32c66b6f7ed9fd97c948d23b23f1e96e4a6341c9`. CI status is not yet available for this head; do not claim a green build until Actions reports it.
+- Desktop/Android visual acceptance is still required. Do not merge automatically.
+
+
+## Final hardening CI result — 2026-12-27
+
+- GitHub Actions [run #702](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52143082162) passed on the hardening branch.
+- Node.js 20 and 22: build, 56/56 tests and lint passed.
+- Node.js 22: plugin ZIP packaging and artifact upload passed.
+- Artifact SHA-256: `07341e8a377df8a6876932b8ea26f1467690561a5a0da4ba6ed3ab42d339e031`.
+- Desktop/Android visual acceptance remains a required manual check; do not mark it complete based on CI.
