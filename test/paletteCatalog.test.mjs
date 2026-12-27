@@ -563,3 +563,42 @@ test("layer editor includes a live preview and refreshes it for every visual con
     assert.match(modalSource, /this\.updatePreview\(\)/);
     assert.match(modalSource, /setBackgroundLayerKind\(layer/);
 });
+
+
+test("linear gradient scale changes rendered background dimensions", () => {
+    const make = scale => composition.renderBackgroundComposition({
+        version: 1,
+        layers: [{id: "linear", kind: "linear-gradient", color: "#123456", opacity: 40, scale, angle: 35, positionX: 50, positionY: 50, blendMode: "normal", enabled: true}]
+    });
+    assert.notEqual(make(0.5).size, make(2).size);
+    assert.match(make(2).size, /200% 200%/);
+});
+
+test("radial gradient position and scale are represented in rendered CSS", () => {
+    const rendered = composition.renderBackgroundComposition({
+        version: 1,
+        layers: [{id: "radial", kind: "radial-gradient", color: "#abcdef", opacity: 40, scale: 1.8, positionX: 17, positionY: 83, enabled: true}]
+    });
+    assert.match(rendered.image, /17% 83%/);
+    assert.match(rendered.size, /180% 180%/);
+    assert.match(rendered.position, /17% 83%/);
+});
+
+test("fixed-tile pattern families respond to scale", () => {
+    const make = scale => composition.renderBackgroundComposition({
+        version: 1,
+        layers: [{id: "stars", kind: "pattern", patternId: "stars", color: "#123456", opacity: 40, scale, positionX: 50, positionY: 50, enabled: true}]
+    });
+    assert.notEqual(make(0.5).size, make(2).size);
+});
+
+test("legacy background editor migrates pattern scale and blocks unknown legacy IDs", () => {
+    assert.match(modalSource, /legacyLayer\.scale = Number\.isFinite\(legacyScale\)/);
+    assert.match(modalSource, /unknownLegacyPattern/);
+    assert.match(modalSource, /this\.invalidInitialComposition = \(hasSavedComposition && !saved\) \|\| unknownLegacyPattern/);
+});
+
+test("invalid versioned note composition suppresses legacy fallback", () => {
+    assert.match(mainSource, /invalidBackgroundComposition = hasBackgroundComposition && !backgroundComposition/);
+    assert.match(mainSource, /backgroundComposition \|\| invalidBackgroundComposition/);
+});
