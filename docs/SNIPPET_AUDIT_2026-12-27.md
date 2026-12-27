@@ -26,6 +26,7 @@ It is **not** a complete note-specific color engine and it cannot independently 
 8. **Dead width rule** — removed the earlier 78ch width token/rule that was always overridden later by the 72ch reading-width rule.
 9. **Cascade cleanup** — removed repeated editorial preset rules and redundant mobile declarations.
 10. **Color neutrality** — removed the fixed blue fallback from pull quotes; it now falls back to `currentColor`.
+11. **Unused tokens** — removed spacing variables that had no consumers (`--nd-space-1`, `--nd-space-2`, `--nd-space-6`).
 
 ### Remaining design limitations (not defects introduced by this audit)
 
@@ -40,11 +41,11 @@ It is **not** a complete note-specific color engine and it cannot independently 
 
 - Final snippet version: `v0.4.1`.
 - CSS source remains scoped to Reading View notes with `note-design`.
-- Balanced delimiters: 245 opening and 245 closing braces; parentheses/brackets/strings/comments passed the static delimiter scan.
+- Balanced delimiters: opening and closing braces are balanced (final count recorded by the latest source scan); parentheses/brackets/strings/comments passed the static delimiter scan.
 - All 27 documented built-in Callout types/aliases are represented by selectors.
 - No Obsidian theme color variables (`--background-*`, `--text-*`, `--interactive-*`, `--color-*`) are referenced as palette fallbacks.
 - Focus-visible rules and `prefers-reduced-motion` support remain present.
-- The CI run triggered by the first code commit completed successfully on Node 20 and Node 22: build, tests and lint passed; Node 22 packaging/artifact upload passed. The subsequent alias-only and audit refinements were not individually covered by that run at the time of this report.
+- The CI run triggered by the first code commit completed successfully on Node 20 and Node 22: build, tests and lint passed; Node 22 packaging/artifact upload passed. A separate workflow run for the final audit branch head was queued after the latest changes; its result is tracked in the final handoff, not assumed here.
 
 ## Public references compared
 
