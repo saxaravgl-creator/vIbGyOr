@@ -190,3 +190,8 @@ Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings 
 Автоматический CI и ручная проверка Obsidian Desktop/Android для новой ветки ещё не завершены.
 
 - Для `radial-gradient` и `radial-light` масштаб меняет радиус свечения, а X/Y — только положение hotspot; размер CSS-изображения остаётся 100%, чтобы параметры не влияли друг на друга.
+
+
+## Final deep-audit CI result — 2026-12-27
+
+Code commit `e2922d23ac21c0648cdde61fedbc6c5a3e7e6527` passed GitHub Actions run `52141770806`: build, 54/54 tests and lint on Node.js 20 and 22; packaging and ZIP artifact upload on Node.js 22. Manual Obsidian Desktop/Android acceptance is still required.
