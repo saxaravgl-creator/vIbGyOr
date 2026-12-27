@@ -42,7 +42,7 @@ Fix: exported `normalizeBackgroundLayerScale` applies strict type-aware normaliz
 - [x] Verify branch diff against the exact parent commit.
 - [x] Confirm one canonical registry is used by editor, renderer, note writer and cleanup.
 - [x] Verify all 46 pattern IDs have renderer coverage and CSS surface coverage.
-- [x] Verify legacy notes preserve pattern data contract and safe scale normalization (code-level) page pattern, pattern color and pattern scale.
+- [x] Verify legacy pattern data contract and safe scale normalization at code level.
 - [x] Verify malformed versioned composition is not overwritten or silently downgraded.
 - [x] Verify frontmatter writes preserve unrelated properties.
 - [x] Verify Reading View and Live Preview selectors and stacking.
