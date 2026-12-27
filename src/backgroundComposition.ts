@@ -126,7 +126,10 @@ function patternImages(layer: BackgroundLayer): Array<{image: string; size: stri
             {image: line(0, 28, 1), size: "100% 100%", repeat: "repeat"},
             {image: `linear-gradient(90deg, transparent 0 78px, ${ink} 79px 80px, transparent 81px)`, size: "100% 100%", repeat: "no-repeat"}
         ];
-        case "margin-lines": return [{image: `linear-gradient(90deg, transparent 0 28px, ${ink} 29px 30px, transparent 31px), ${line(0, 20, 1)}`, size: "100% 100%", repeat: "repeat"}];
+        case "margin-lines": return [
+            {image: `linear-gradient(90deg, transparent 0 28px, ${ink} 29px 30px, transparent 31px)`, size: "100% 100%", repeat: "no-repeat"},
+            {image: line(0, 20, 1), size: "100% 100%", repeat: "repeat"}
+        ];
         case "diagonal-stripes": return [{image: line(135, 18, 1), size: "100% 100%", repeat: "repeat"}];
         case "pinstripe": return [{image: line(90, 7, 1), size: "100% 100%", repeat: "repeat"}];
         case "crosshatch": return [{image: line(45, 16, 1), size: "100% 100%", repeat: "repeat"}, {image: line(-45, 16, 1), size: "100% 100%", repeat: "repeat"}];
@@ -147,7 +150,10 @@ function patternImages(layer: BackgroundLayer): Array<{image: string; size: stri
         case "subtle-noise": case "paper-grain": return [{image: dots(0.5, 4), size: `${4 * scale}px ${4 * scale}px`, repeat: "repeat"}];
         case "network-nodes": case "constellation": case "circuit": case "maze":
             return [{image: dots(1.4, 36), size: `${36 * scale}px ${36 * scale}px`, repeat: "repeat"}, {image: line(45, 36, 1), size: "100% 100%", repeat: "repeat"}];
-        case "checkerboard": return [ {image: `linear-gradient(45deg, ${ink} 25%, transparent 25%, transparent 75%, ${ink} 75%), linear-gradient(45deg, ${ink} 25%, transparent 25%, transparent 75%, ${ink} 75%)`, size: `${24 * scale}px ${24 * scale}px`, repeat: "repeat"} ];
+        case "checkerboard": return [
+            {image: `linear-gradient(45deg, ${ink} 25%, transparent 25%, transparent 75%, ${ink} 75%)`, size: `${24 * scale}px ${24 * scale}px`, repeat: "repeat"},
+            {image: `linear-gradient(45deg, ${ink} 25%, transparent 25%, transparent 75%, ${ink} 75%)`, size: `${24 * scale}px ${24 * scale}px`, repeat: "repeat"}
+        ];
         default: return [{image: dots(1, 20), size: `${20 * scale}px ${20 * scale}px`, repeat: "repeat"}];
     }
 }
