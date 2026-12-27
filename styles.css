@@ -880,3 +880,73 @@ body .custom-note-theme.pattern-starfield-dense .cm-scroller,
     background-attachment: local;
 }
 
+
+/* Versioned multi-layer background compositions. The same renderer variables
+   are applied to note canvases and catalog previews; content colors stay untouched. */
+body .vibgyor-background-only.vibgyor-has-composition .markdown-reading-view,
+body .vibgyor-background-only.vibgyor-has-composition .markdown-preview-view,
+body .vibgyor-background-only.vibgyor-has-composition .cm-scroller,
+.vibgyor-palette-preview.vibgyor-has-composition {
+    background-image: var(--vibgyor-composition-image);
+    background-size: var(--vibgyor-composition-size);
+    background-position: var(--vibgyor-composition-position);
+    background-repeat: var(--vibgyor-composition-repeat);
+    background-blend-mode: var(--vibgyor-composition-blend);
+    background-attachment: local;
+}
+
+/* Layer editor is intentionally scoped to the existing Backgrounds modal. */
+.vibgyor-background-layer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 12px 0;
+}
+.vibgyor-background-layer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 10px;
+    padding: 12px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 10px;
+}
+.vibgyor-background-layer-header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.vibgyor-background-layer-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+.vibgyor-background-layer-field label {
+    color: var(--text-muted);
+    font-size: var(--font-ui-smaller);
+}
+.vibgyor-background-layer-field input,
+.vibgyor-background-layer-field select {
+    width: 100%;
+    min-width: 0;
+}
+.vibgyor-background-layer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.vibgyor-background-layer-actions button,
+.vibgyor-background-layer-add {
+    min-height: 28px;
+}
+.vibgyor-background-layer-add {
+    width: 100%;
+    margin: 6px 0 12px;
+}
+@media (max-width: 520px) {
+    .vibgyor-background-layer {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
