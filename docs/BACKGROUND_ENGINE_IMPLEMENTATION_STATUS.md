@@ -32,7 +32,7 @@
 - Для всех 33 новых ID найдены CSS-правила.
 - Баланс фигурных скобок в styles.css: 0.
 - Подтверждено, что main и редактор используют единый реестр.
-- GitHub Actions `Node.js build` запущен; итоговый результат на момент записи ещё не получен.
+- GitHub Actions `Node.js build` завершился успешно: build, tests и lint прошли на Node.js 20 и 22; packaging install bundle прошёл на Node.js 22.
 - Не выполнялась ручная визуальная проверка в Obsidian Desktop/Android.
 
 ## Не завершено — следующий этап
