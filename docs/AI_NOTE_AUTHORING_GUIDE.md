@@ -33,7 +33,7 @@ cssclasses:
 
 ### Граница каталога фоновых рецептов
 
-Каталог VIBGYOR содержит 280 дизайн-рецептов, но не является runtime-источником. Для legacy-поля `page-pattern` сохраняются 13 старых ID: lined, dotted, grid, cornell, blueprint, woven, hexagonal, cosmos, stars, waves, maze, circuit, checkerboard. Новый движок использует реестр из 46 ID (`src/backgroundPatterns.ts`) и поле `vibgyor-background` для versioned-композиций. 280 рецептов каталога не являются 280 runtime-узорами или автоматически импортируемыми пресетами.
+Каталог VIBGYOR содержит 280 дизайн-рецептов, но не является runtime-источником. 13 ID (lined, dotted, grid, cornell, blueprint, woven, hexagonal, cosmos, stars, waves, maze, circuit, checkerboard) — это исходный исторический набор узоров. Существующий формат `page-pattern` сохранён для совместимости; текущая проверка и редактор используют единый реестр `src/backgroundPatterns.ts` из 46 ID, и запись заметки допускает любой ID из этого реестра. Новые многослойные композиции хранятся отдельно в `vibgyor-background` с версией схемы. 280 рецептов каталога не являются 280 runtime-узорами или автоматически импортируемыми пресетами.
 
 ## 2. Алгоритм подготовки заметки
 
