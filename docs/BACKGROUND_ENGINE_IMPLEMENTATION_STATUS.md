@@ -141,3 +141,14 @@ Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings 
 - Final code commit: `bb15dd8d4bc2e0b5b838e0f600e3dd0b70a85756`; verification commit: `a1dd3165c2e6f0a63ce6c71490698f887807a55e`.
 - GitHub Actions run `52137204489`: build, all 48 tests and lint succeeded on Node.js 20 and 22; packaging and install bundle upload succeeded on Node.js 22.
 - Desktop/Android manual visual acceptance is still required; CI cannot replace rendering inside Obsidian.
+
+## Дополнительный аудит и исправления Reading View
+
+В отдельной ветке `fix/background-engine-audit-followup` выполнены два исправления по итогам повторного аудита:
+
+1. **Reading View:** композиция теперь рисуется на фактической поверхности `.markdown-preview-view`, а не только на внешнем `.markdown-reading-view`. Это устраняет перекрытие фонового изображения непрозрачным фоном внутренней поверхности. Для Live Preview сохранён отдельный слой `.cm-scroller`.
+2. **Единый реестр узоров:** тип `BackgroundPatternId` выводится непосредственно из `BACKGROUND_PATTERNS`. Рендерер композиции использует исчерпывающую проверку `assertNever`: новый ID нельзя добавить в реестр без реализации рендеринга — TypeScript должен остановить сборку.
+3. Удалено неиспользуемое поле `renderer`, которое создавало ложное впечатление, что выбор рендерера управляется метаданными реестра.
+4. Добавлены регрессионные тесты для единого источника ID, полноты рендереров и CSS-поверхностей Reading View/Live Preview.
+
+**Статус проверки:** изменения отправлены в GitHub Actions; итог CI и визуальная проверка внутри Obsidian фиксируются после завершения проверок. Ручная проверка Desktop/Android не заменяется автоматическими тестами.
