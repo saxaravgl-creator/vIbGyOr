@@ -129,3 +129,14 @@ Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings 
 - Position controls are shown only for layer kinds that actually consume those values. Fixed-tile atmospheric patterns now scale their tile dimensions.
 - Added regression tests for gradient controls, fixed-tile scaling, legacy scale migration, unknown legacy IDs and invalid versioned frontmatter fallback.
 - Physical Obsidian Desktop/Android visual acceptance remains pending.
+
+
+## Final verification — 2026-12-27
+
+- Legacy catalog editing now carries the stored pattern scale into the new layer model; unknown legacy pattern IDs cannot be silently removed.
+- Invalid versioned frontmatter is kept distinct from an absent field, suppresses legacy fallback, and displays a per-note warning without rewriting the YAML.
+- Gradient and applicable pattern controls now affect renderer output; irrelevant position controls are hidden for layer types that do not consume them.
+- Added behavioral tests for CSS style application, live renderer updates, stale-style cleanup and invalid-schema warning behavior.
+- Latest verified code commit before this documentation update: `1231cf2f955e9a2f3733318c6ed1fccdfd623b55`.
+- GitHub Actions run `52137037899`: Node.js 20 and 22 build/tests/lint succeeded; Node.js 22 packaging and install bundle upload succeeded.
+- Desktop/Android manual visual acceptance is still required; CI cannot replace rendering inside Obsidian.
