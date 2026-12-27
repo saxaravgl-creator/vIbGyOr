@@ -40,7 +40,6 @@ cssclasses:
   --nd-radius-md: 0.65rem;
   --nd-radius-lg: 1rem;
   --nd-border-width: 1px;
-  --nd-content-width: var(--note-content-max-width, 78ch);
 
   /* Optional local tokens may be supplied on rendered elements; no global theme palette is injected. */
   color: var(--note-text, inherit);
@@ -48,10 +47,6 @@ cssclasses:
   line-height: var(--note-body-line-height, 1.65);
   overflow-wrap: anywhere;
   word-break: normal;
-}
-
-.markdown-preview-view.note-design .markdown-preview-sizer {
-  max-width: var(--nd-content-width, 78ch);
 }
 
 .markdown-preview-view.note-design .markdown-rendered {
@@ -220,7 +215,10 @@ cssclasses:
   margin-inline: 0;
   padding: 0.65em 1em;
   border-inline-start: 3px solid var(--note-quote-border, var(--note-accent, currentColor));
-  border-radius: 0 var(--nd-radius-md) var(--nd-radius-md) 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-start-end-radius: var(--nd-radius-md);
+  border-end-end-radius: var(--nd-radius-md);
   background: var(--note-quote-bg, var(--note-surface, transparent));
   color: var(--note-quote-text, var(--note-text, inherit));
 }
@@ -618,7 +616,8 @@ cssclasses:
 .markdown-preview-view.note-design .nd-pull-quote {
   display: block;
   margin: 1.4em 0;
-  padding: 0.25em 0 0.25em 1em;
+  padding-block: 0.25em;
+  padding-inline-start: 1em;
   border-inline-start: 4px solid var(--note-accent, currentColor);
   color: var(--note-quote-text, var(--note-text, inherit));
   font-size: 1.28em;
@@ -1152,7 +1151,7 @@ Implementation boundaries:
 - Tabs, flip-card state changes and click-to-reveal widgets require a plugin or
   a separately tested interaction implementation; they are intentionally not
   faked with CSS-only hover behavior.
-- Blur-reveal text needs a focusable element for keyboard reveal; on touch it is shown unblurred.
+- Blur-reveal is visual-only (not a secure concealment); it needs a focusable element for keyboard reveal and is shown unblurred on touch.
 - Ruby is optional HTML/CSS and needs device testing.
 - This is Reading View-first. Live Preview/Source mode and Android/Desktop
   visual compatibility remain UNVERIFIED until tested in the target app versions.
