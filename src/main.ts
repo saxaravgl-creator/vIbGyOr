@@ -315,7 +315,10 @@ export default class VibgyorPlugin extends Plugin {
                         applyBackgroundCompositionStyles(view.containerEl, backgroundComposition);
 
 						// Legacy single-pattern notes remain supported. A valid versioned composition takes precedence.
-						const pattern = backgroundComposition ? undefined : pat || gs('page-pattern');
+						// A present but invalid versioned composition must not silently fall back to legacy data.
+						const pattern = backgroundComposition || invalidBackgroundComposition
+							? undefined
+							: pat || gs('page-pattern');
 						if (pattern && isBackgroundPatternId(pattern)) {
 							view.containerEl.classList.add(`pattern-${pattern}`);
 
