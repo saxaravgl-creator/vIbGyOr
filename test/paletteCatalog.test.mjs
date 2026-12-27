@@ -801,3 +801,98 @@ test("legacy composition cleanup removes only plugin-owned background metadata",
         "custom-user-field": "preserve"
     });
 });
+
+
+const paletteCatalogText = await readFile(new URL("../docs/PALETTE_CATALOG.md", import.meta.url), "utf8");
+const paletteRecipeBlocks = paletteCatalogText
+    .split(/(?=^###\s+[A-Z0-9]{3,4}-\d{3}\s+·|^##\s)/m)
+    .filter(block => /^###\s+[A-Z0-9]{3,4}-\d{3}\s+·/.test(block));
+const expandedPaletteRecipes = paletteRecipeBlocks.filter(block => !/^###\s+(?:VEL|SIL|BLO|OPU)-/.test(block));
+const paletteLayerLine = /^- \*\*Слои для переноса \(сверху вниз\):\*\*(.*)$/m;
+const paletteLayerPattern = /\x60([^\x60]+)\x60:\s*\x60(pattern|linear-gradient|radial-gradient)\x60(?:\s*\/\s*patternId\s*\x60([^\x60]+)\x60)?,\s*color\s+(#[0-9A-Fa-f]{6}),\s*opacity\s+(\d+),\s*scale\s+([\d.]+),\s*angle\s+([\d.]+)°?,\s*positionX\s+([\d.]+),\s*positionY\s+([\d.]+),\s*blendMode\s*\x60([^\x60]+)\x60,\s*enabled\s+(true|false)/g;
+
+function parsePaletteRecipeLayers(block) {
+    const recipeId = block.match(/^###\s+(\S+)/)[1];
+    const line = block.match(paletteLayerLine)?.[1];
+    assert.ok(line, recipeId + ": missing layer schema");
+    const layers = [...line.matchAll(paletteLayerPattern)].map(match => ({
+        id: match[1], kind: match[2], patternId: match[3] ?? null, color: match[4],
+        opacity: Number(match[5]), scale: Number(match[6]), angle: Number(match[7]),
+        x: Number(match[8]), y: Number(match[9]), blend: match[10], enabled: match[11] === "true"
+    }));
+    assert.ok(layers.length > 0, recipeId + ": no parsable layers");
+    return layers;
+}
+
+function expectedPaletteRecipeSummary(layers) {
+    const patterns = layers.filter(layer => layer.kind === "pattern");
+    const linear = layers.filter(layer => layer.kind === "linear-gradient");
+    const radial = layers.filter(layer => layer.kind === "radial-gradient");
+    const position = layer => layer.x + "% " + layer.y + "%";
+    const patternText = patterns.length
+        ? patterns.map(layer => layer.patternId + " (opacity " + layer.opacity + "%, scale " + layer.scale + ", " + position(layer) + ", " + layer.blend + ")").join("; ")
+        : "нет";
+    const linearText = linear.length
+        ? linear.map(layer => layer.angle + "° / " + layer.color + " / " + layer.opacity + "%").join("; ")
+        : "нет";
+    const radialText = radial.length
+        ? radial.map(layer => position(layer) + " / " + layer.color + " / " + layer.opacity + "%").join("; ")
+        : "нет";
+    const signature = layers.map(layer => layer.kind === "pattern"
+        ? layer.patternId + "@" + layer.opacity + "/" + layer.scale + "/" + position(layer) + "/" + layer.blend
+        : layer.kind + "@" + layer.color + "/" + layer.opacity + "/" + layer.angle + "/" + position(layer) + "/" + layer.blend
+    ).join("; ");
+    return {
+        composition: "базовый цвет + " + layers.length + " слоёв (" + patterns.length + " паттернов, " + linear.length + " линейных и " + radial.length + " радиальных градиентов). Паттерны: " + patternText + ". Линейные градиенты: " + linearText + ". Радиальные градиенты: " + radialText + ".",
+        difference: "Композиционный профиль: " + signature + "."
+    };
+}
+
+test("expanded palette catalog contains 695 recipes and 2648 complete layers", () => {
+    assert.equal(paletteRecipeBlocks.length, 975);
+    assert.equal(expandedPaletteRecipes.length, 695);
+    const allLayerIds = expandedPaletteRecipes.flatMap(block => parsePaletteRecipeLayers(block).map(layer => layer.id));
+    assert.equal(allLayerIds.length, 2648);
+    assert.equal(new Set(allLayerIds).size, allLayerIds.length);
+});
+
+test("expanded palette recipes use only renderer-supported layer fields and values", () => {
+    for (const block of expandedPaletteRecipes) {
+        const recipeId = block.match(/^###\s+(\S+)/)[1];
+        assert.match(block, /^- \*\*Основа:\*\*\s*#[0-9A-Fa-f]{6}/m, recipeId);
+        assert.match(block, /^- \*\*Палитра:\*\*/m, recipeId);
+        const accent = block.match(/световой акцент\s*(#[0-9A-Fa-f]{6})/i)?.[1]?.toLowerCase();
+        assert.ok(accent, recipeId + ": missing light accent");
+        const layers = parsePaletteRecipeLayers(block);
+        assert.ok(layers.some(layer => layer.color.toLowerCase() === accent), recipeId + ": light accent is not used by a layer");
+        for (const layer of layers) {
+            assert.match(layer.id, /^[A-Za-z0-9_-]{1,80}$/);
+            assert.match(layer.color, /^#[0-9A-Fa-f]{6}$/);
+            assert.ok(layer.opacity >= 0 && layer.opacity <= 100, recipeId + ": opacity out of range");
+            assert.ok(layer.scale >= 0.2 && layer.scale <= 5, recipeId + ": scale out of range");
+            assert.ok(layer.angle >= 0 && layer.angle <= 360, recipeId + ": angle out of range");
+            assert.ok(layer.x >= 0 && layer.x <= 100 && layer.y >= 0 && layer.y <= 100, recipeId + ": position out of range");
+            assert.ok(["normal", "multiply", "screen", "overlay", "soft-light"].includes(layer.blend), recipeId + ": unsupported blend mode");
+            assert.equal(layer.enabled, true, recipeId + ": disabled layer");
+            if (layer.kind === "pattern") {
+                assert.ok(layer.patternId && registeredPatternIds.includes(layer.patternId), recipeId + ": unknown pattern");
+            } else {
+                assert.equal(layer.patternId, null, recipeId + ": gradient must not contain patternId");
+            }
+        }
+    }
+});
+
+test("expanded palette composition and difference descriptions match exact layer parameters", () => {
+    const descriptions = [];
+    for (const block of expandedPaletteRecipes) {
+        const recipeId = block.match(/^###\s+(\S+)/)[1];
+        const expected = expectedPaletteRecipeSummary(parsePaletteRecipeLayers(block));
+        const compositionLine = block.match(/^- \*\*Композиция:\*\*\s*(.+)$/m)?.[1];
+        const differenceLine = block.match(/^- \*\*Отличие рецепта:\*\*\s*(.+)$/m)?.[1];
+        assert.equal(compositionLine, expected.composition, recipeId + ": composition description drift");
+        assert.equal(differenceLine, expected.difference, recipeId + ": difference description drift");
+        descriptions.push(differenceLine);
+    }
+    assert.equal(new Set(descriptions).size, descriptions.length);
+});
