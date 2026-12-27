@@ -140,8 +140,12 @@ function patternImages(layer: BackgroundLayer): Array<{image: string; size: stri
     ];
     switch (layer.patternId) {
         case "lined": return [{image: line(0, 28, 1), size: "100% 100%", repeat: "repeat"}];
-        case "dotted": case "notebook-dots": return [{image: dots(1.2, 22), size: `${22 * scale}px ${22 * scale}px`, repeat: "repeat"}];
-        case "grid": case "graph-paper-fine": case "blueprint": case "isometric": return grid(layer.patternId === "graph-paper-fine" ? 10 : 30);
+        case "dotted": return [{image: dots(1.2, 22), size: `${22 * scale}px ${22 * scale}px`, repeat: "repeat"}];
+        case "notebook-dots": return [{image: dots(1, 18), size: `${18 * scale}px ${18 * scale}px`, repeat: "repeat"}];
+        case "grid": return grid(30);
+        case "graph-paper-fine": return grid(10);
+        case "blueprint": return [...grid(30), ...grid(150)];
+        case "isometric": return [{image: line(30, 24), size: "100% 100%", repeat: "repeat"}, {image: line(150, 24), size: "100% 100%", repeat: "repeat"}, {image: line(90, 24), size: "100% 100%", repeat: "repeat"}];
         case "cornell": return [
             {image: line(0, 28, 1), size: "100% 100%", repeat: "repeat"},
             {image: `linear-gradient(90deg, transparent 0 78px, ${ink} 79px 80px, transparent 81px)`, size: "100% 100%", repeat: "no-repeat"}
