@@ -89,11 +89,22 @@
 - Musterli — 34 patterns, категории dots/grid/stripes/waves/geometric: https://musterli.app/en/css-patterns
 - uiCookies — подборка 44 дизайнов и наборы geometric/textures/mesh: https://uicookies.com/css-background-pattern/
 - CSS Background — recipes for clouds, dots, grids, plaid and overlays: https://cssbackground.net/guide/patterns
-- MDN — документация по CSS gradients и наложению нескольких gradient layers: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Images/Using_gradients\n- Adobe — цветовые гармонии, роль оттенка/насыщенности/светлоты: https://www.adobe.com/uk/creativecloud/design/discover/analogous-colours.html и https://www.adobe.com/uk/creativecloud/design/discover/color-wheel.html\n- University of Kentucky — паттерн не должен доминировать над содержимым: https://brand.uky.edu/sites/default/files/2025-04/uky-006-guidelines-new-april-8.pdf\n- Clay — сдержанное применение текстур и фоновых паттернов: https://clay.global/blog/web-design-guide/website-texture и https://clay.global/blog/web-design-guide/website-design-background
+- MDN — документация по CSS gradients и наложению нескольких gradient layers: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Images/Using_gradients
+- Adobe — цветовые гармонии, роль оттенка/насыщенности/светлоты: https://www.adobe.com/uk/creativecloud/design/discover/analogous-colours.html и https://www.adobe.com/uk/creativecloud/design/discover/color-wheel.html
+- University of Kentucky — паттерн не должен доминировать над содержимым: https://brand.uky.edu/sites/default/files/2025-04/uky-006-guidelines-new-april-8.pdf
+- Clay — сдержанное применение текстур и фоновых паттернов: https://clay.global/blog/web-design-guide/website-texture и https://clay.global/blog/web-design-guide/website-design-background
 
 Источники подтверждают разнообразие подходов, но не являются спецификацией проекта. До разработки необходимо сверить текущий snippet и фактический способ применения фона в плагине, затем зафиксировать контракт и тесты.
 
-### Каталог фоновых композиций\n\n- Полный актуальный каталог: [docs/PALETTE_CATALOG.md](./PALETTE_CATALOG.md).\n- 280 дизайн-рецептов: VEL/SIL/BLO/OPU, по 70 в каждом направлении.\n- Каталог задаёт только фон заметки; цвета текста и компонентов остаются вне его области.\n- Структура композиции переменная, фиксированного количества слоёв/эффектов нет. Рецепты являются дизайн-спецификациями, а не доказательством runtime-поддержки или визуальной проверки.\n- Формальное наличие ID или уникальных HEX не доказывает визуального разнообразия: оценивать композицию, свет, геометрию, масштаб, ритм и фактуру.\n\n## 3. Ветки и их назначение
+### Каталог фоновых композиций
+
+- Полный актуальный каталог: [docs/PALETTE_CATALOG.md](./PALETTE_CATALOG.md).
+- 280 дизайн-рецептов: VEL/SIL/BLO/OPU, по 70 в каждом направлении.
+- Каталог задаёт только фон заметки; цвета текста и компонентов остаются вне его области.
+- Структура композиции переменная, фиксированного количества слоёв/эффектов нет. Рецепты являются дизайн-спецификациями, а не доказательством runtime-поддержки или визуальной проверки.
+- Формальное наличие ID или уникальных HEX не доказывает визуального разнообразия: оценивать композицию, свет, геометрию, масштаб, ритм и фактуру.
+
+## 3. Ветки и их назначение
 
 ### `main`
 - Оригинальный VIBGYOR 1.1.0.
