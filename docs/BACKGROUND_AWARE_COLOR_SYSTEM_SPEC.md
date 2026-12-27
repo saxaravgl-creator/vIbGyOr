@@ -136,7 +136,7 @@
 <span class="nd-marker" style="--note-highlight-bg: #FCE7A8; --note-highlight-text: #382600;">важный термин</span>
 ```
 
-Цвета в примере демонстрационные: перед использованием рассчитать и проверить контраст фактической пары. `==выделение==` остаётся удобным Markdown-акцентом, но само по себе не задаёт индивидуальную пару цветов для каждого фрагмента. Не обещать одинаковое отображение такого HTML/CSS в Reading View и Live Preview без проверки.
+Цвета в примере демонстрационные: перед использованием рассчитать и проверить контраст фактической пары. Для этой конкретной непрозрачной sRGB-пары расчёт WCAG составляет примерно 11.85:1; это подтверждает только пример, а не все локальные выделения. `==выделение==` остаётся удобным Markdown-акцентом, но само по себе не задаёт индивидуальную пару цветов для каждого фрагмента. Не обещать одинаковое отображение такого HTML/CSS в Reading View и Live Preview без проверки.
 
 ### Допустимые формы
 - короткое выделение термина или ключевого слова;
@@ -233,6 +233,7 @@
 - [MDN — Relative Colors](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Colors/Using_relative_colors).
 - [MDN — contrast-color()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/contrast-color).
 - [WebAIM — Contrast Checker](https://webaim.org/resources/contrastchecker/).
+- [APCA — Accessible Perceptual Contrast Algorithm (overview)](https://git.apcacontrast.com/documentation/README) — дополнительный метод; не критерий WCAG 2.2.
 - [WebAIM — Link Contrast Checker](https://webaim.org/resources/linkcontrastchecker/).
 - [Adobe Express — Color Contrast Checker](https://color.adobe.com/create/color-contrast-analyzer) (инструмент описывает проверку по WCAG 2.1; нормативные пороги сверять с W3C WCAG 2.2).
 - [Adobe — Analogous Colors](https://www.adobe.com/uk/creativecloud/design/discover/analogous-colours.html).
