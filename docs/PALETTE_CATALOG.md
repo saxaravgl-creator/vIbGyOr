@@ -52,15 +52,25 @@
 
 Все рецепты рассчитаны на CSS-отрисовку без обязательных внешних картинок, шрифтов, сетевых ресурсов, Canvas или JavaScript-генерации текстур.
 
-| Конструкция | CSS-подход | Назначение |
+| ID конструкции | CSS-рецепт (C4 — цвет узора; S — шаг) | Назначение |
 |---|---|---|
-| Мягкие точки | radial-gradient() | редкий точечный рисунок |
-| Тонкая сетка | два repeating-linear-gradient() | спокойная координатная сетка |
-| Диагональная вуаль | repeating-linear-gradient() | диагональные тонкие линии |
-| Мягкие волны | повторяемый линейный градиент | горизонтальный ритм без резких полос |
-| Контурные кольца | repeating-radial-gradient() | концентрические контуры |
-| Перекрёстная штриховка | два повторяемых линейных градиента | деликатная текстильная/техническая фактура |
-| Вертикальный ритм | repeating-linear-gradient() | редкие вертикальные линии |
+| soft-dots | radial-gradient(circle, C4@10% 0 1px, transparent 1.4px); background-size: 18px 18px | редкий точечный рисунок |
+| fine-grid | repeating-linear-gradient(0deg, C4@8% 0 1px, transparent 1px S), repeating-linear-gradient(90deg, C4@8% 0 1px, transparent 1px S); S=22px | спокойная координатная сетка |
+| diagonal-veil | repeating-linear-gradient(135deg, C4@9% 0 1px, transparent 1px S); S=13px | диагональные тонкие линии |
+| soft-waves | repeating-linear-gradient(0deg, transparent 0 10px, C4@9% 10px 11px, transparent 11px 22px) | горизонтальный ритм без резких полос |
+| contour-rings | repeating-radial-gradient(ellipse at 50% 50%, transparent 0 12px, C4@8% 12.5px 13.5px, transparent 14px 26px); background-size: 120px 120px | концентрические контуры |
+| crosshatch | repeating-linear-gradient(45deg, C4@6% 0 1px, transparent 1px S), repeating-linear-gradient(-45deg, C4@5% 0 1px, transparent 1px S); S=16px | деликатная перекрёстная фактура |
+| vertical-rhythm | repeating-linear-gradient(90deg, C4@8% 0 1px, transparent 1px S); S=26px | редкие вертикальные линии |
+
+Запись C4@8% означает цвет C4 с альфа-каналом 8%; в итоговом CSS цвет переводится в rgb(R G B / 0.08). Для каждого узора обязательно хранить его background-size, background-position, repeat и прозрачность отдельно от остальных слоёв. Формулы выше — CSS-рецепты с подставляемыми значениями, а не уже добавленный код сниппета.
+
+### Точная формула микрофактуры L5
+
+L5 не является растровым шумом. Это контролируемая CSS-штриховка:
+- диагональный вариант: repeating-linear-gradient(45deg, C4@2.5% 0 1px, transparent 1px 7px);
+- горизонтальный вариант: repeating-linear-gradient(0deg, C4@2.5% 0 1px, transparent 1px 5px).
+
+L5 всегда слабее L4. Его прозрачность, угол и период задаются отдельно; при отключении L5 узор L4 и все нижние слои должны оставаться неизменными.
 
 ### Правила наложения
 
