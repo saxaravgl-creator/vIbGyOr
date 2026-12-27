@@ -136,7 +136,8 @@ Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings 
 - Legacy catalog editing now carries the stored pattern scale into the new layer model; unknown legacy pattern IDs cannot be silently removed.
 - Invalid versioned frontmatter is kept distinct from an absent field, suppresses legacy fallback, and displays a per-note warning without rewriting the YAML.
 - Gradient and applicable pattern controls now affect renderer output; irrelevant position controls are hidden for layer types that do not consume them.
-- Added behavioral tests for CSS style application, live renderer updates, stale-style cleanup and invalid-schema warning behavior.
-- Latest verified code commit before this documentation update: `1231cf2f955e9a2f3733318c6ed1fccdfd623b55`.
-- GitHub Actions run `52137037899`: Node.js 20 and 22 build/tests/lint succeeded; Node.js 22 packaging and install bundle upload succeeded.
+- Added behavioral tests for CSS style application, live renderer updates, stale-style cleanup and invalid-schema warning behavior; the suite now contains 48 tests.
+- Invalid versioned frontmatter now raises a per-note warning once per file and does not trigger a legacy-pattern fallback.
+- Final code commit: `bb15dd8d4bc2e0b5b838e0f600e3dd0b70a85756`; verification commit: `a1dd3165c2e6f0a63ce6c71490698f887807a55e`.
+- GitHub Actions run `52137204489`: build, all 48 tests and lint succeeded on Node.js 20 and 22; packaging and install bundle upload succeeded on Node.js 22.
 - Desktop/Android manual visual acceptance is still required; CI cannot replace rendering inside Obsidian.
