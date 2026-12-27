@@ -70,7 +70,7 @@
 - **Поддерживающие цвета:** #582D3B, #773E38; световой акцент #864C50; цвет узора #241019.
 - **Градиент:** linear-gradient(0.0deg, rgba(88, 45, 59, 0.28) 0%, rgba(119, 62, 56, 0.15) 38%, transparent 100%).
 - **Свет:** radial-gradient(circle at 11% 7%, rgba(134, 76, 80, 0.150) 0%, transparent 48%); компактный световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 0% 0%, rgba(36, 16, 25, 0.050) 0 1px, transparent 1.6px); background-size: 16px 18px; background-position: 0% 0%; background-position: 0% 0%; background-repeat: repeat; сценарий композиции — боковой свет.
+- **Узор:** пыльца; radial-gradient(circle at 0% 0%, rgba(36, 16, 25, 0.050) 0 1px, transparent 1.6px); background-size: 16px 18px; background-position: 0% 0%; background-repeat: repeat; сценарий композиции — боковой свет.
 - **Фактура:** repeating-linear-gradient(0deg, rgba(100, 65, 64, 0.022) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
@@ -277,7 +277,7 @@
 - **Поддерживающие цвета:** #6B4E42, #894D57; световой акцент #968664; цвет узора #3B3120.
 - **Градиент:** linear-gradient(282.7deg, rgba(107, 78, 66, 0.26) 0%, rgba(137, 77, 87, 0.14) 39%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 72% 78%, rgba(150, 134, 100, 0.276) 0%, transparent 79%); мягкий эллиптический световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 43% 90%, rgba(59, 49, 32, 0.074) 0 1px, transparent 1.6px); background-size: 22px 24px; background-position: 43% 90%; background-position: 43% 90%; background-repeat: repeat; сценарий композиции — двухполюсный.
+- **Узор:** пыльца; radial-gradient(circle at 43% 90%, rgba(59, 49, 32, 0.074) 0 1px, transparent 1.6px); background-size: 22px 24px; background-position: 43% 90%; background-repeat: repeat; сценарий композиции — двухполюсный.
 - **Фактура:** repeating-linear-gradient(118deg, rgba(116, 97, 88, 0.022) 0 1px, transparent 1px 11px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
@@ -349,7 +349,7 @@
 - **Поддерживающие цвета:** #5C384B, #794479; световой акцент #875A6E; цвет узора #2B1724.
 - **Градиент:** linear-gradient(302.7deg, rgba(92, 56, 75, 0.19) 0%, rgba(121, 68, 121, 0.22) 58%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 1% 50%, rgba(135, 90, 110, 0.276) 0%, transparent 56%); мягкий эллиптический световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 36% 73%, rgba(43, 23, 36, 0.058) 0 1px, transparent 1.6px); background-size: 25px 27px; background-position: 36% 73%; background-position: 36% 73%; background-repeat: repeat; сценарий композиции — орбитальный.
+- **Узор:** пыльца; radial-gradient(circle at 36% 73%, rgba(43, 23, 36, 0.058) 0 1px, transparent 1.6px); background-size: 25px 27px; background-position: 36% 73%; background-repeat: repeat; сценарий композиции — орбитальный.
 - **Фактура:** repeating-linear-gradient(16deg, rgba(102, 77, 90, 0.022) 0 1px, transparent 1px 11px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
@@ -556,7 +556,7 @@
 - **Поддерживающие цвета:** #4B3D5B, #734978; световой акцент #856078; цвет узора #251A2C.
 - **Градиент:** linear-gradient(225.4deg, rgba(75, 61, 91, 0.24) 0%, rgba(115, 73, 120, 0.18) 59%, transparent 100%).
 - **Свет:** radial-gradient(circle at 62% 20%, rgba(133, 96, 120, 0.258) 0%, transparent 50%); компактный световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 79% 62%, rgba(37, 26, 44, 0.082) 0 1px, transparent 1.6px); background-size: 31px 33px; background-position: 79% 62%; background-position: 79% 62%; background-repeat: repeat; сценарий композиции — нижний.
+- **Узор:** пыльца; radial-gradient(circle at 79% 62%, rgba(37, 26, 44, 0.082) 0 1px, transparent 1.6px); background-size: 31px 33px; background-position: 79% 62%; background-repeat: repeat; сценарий композиции — нижний.
 - **Фактура:** не добавляется — композиция намеренно оставлена чистой.
 - **Композиционный акцент:** двухполюсное распределение света.
 
@@ -628,7 +628,7 @@
 - **Поддерживающие цвета:** #76374B, #964940; световой акцент #A56855; цвет узора #41251B.
 - **Градиент:** linear-gradient(245.5deg, rgba(118, 55, 75, 0.22) 0%, rgba(150, 73, 64, 0.2) 39%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 92% 93%, rgba(165, 104, 85, 0.258) 0%, transparent 64%); мягкий эллиптический световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 72% 45%, rgba(65, 37, 27, 0.066) 0 1px, transparent 1.6px); background-size: 34px 36px; background-position: 72% 45%; background-position: 72% 45%; background-repeat: repeat; сценарий композиции — диагональный.
+- **Узор:** пыльца; radial-gradient(circle at 72% 45%, rgba(65, 37, 27, 0.066) 0 1px, transparent 1.6px); background-size: 34px 36px; background-position: 72% 45%; background-repeat: repeat; сценарий композиции — диагональный.
 - **Фактура:** repeating-linear-gradient(32deg, rgba(129, 77, 75, 0.022) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
@@ -703,7 +703,7 @@
 - **Поддерживающие цвета:** #CEC3B9, #E0DFCF; световой акцент #F5F5F2; цвет узора #B39282.
 - **Градиент:** linear-gradient(265.6deg, rgba(206, 195, 185, 0.28) 0%, rgba(224, 223, 207, 0.15) 58%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 21% 65%, rgba(245, 245, 242, 0.258) 0%, transparent 78%); мягкий эллиптический световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 65% 28%, rgba(179, 146, 130, 0.050) 0 1px, transparent 1.6px); background-size: 16px 18px; background-position: 65% 28%; background-position: 65% 28%; background-repeat: repeat; сценарий композиции — боковой свет.
+- **Узор:** пыльца; radial-gradient(circle at 65% 28%, rgba(179, 146, 130, 0.050) 0 1px, transparent 1.6px); background-size: 16px 18px; background-position: 65% 28%; background-repeat: repeat; сценарий композиции — боковой свет.
 - **Фактура:** repeating-linear-gradient(0deg, rgba(186, 184, 174, 0.022) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
@@ -910,7 +910,7 @@
 - **Поддерживающие цвета:** #C6C7D3, #DDE1E5; световой акцент #F4F4F6; цвет узора #9E95B2.
 - **Градиент:** linear-gradient(188.2deg, rgba(198, 199, 211, 0.26) 0%, rgba(221, 225, 229, 0.14) 59%, transparent 100%).
 - **Свет:** radial-gradient(circle at 82% 35%, rgba(244, 244, 246, 0.240) 0%, transparent 72%); компактный световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 7% 17%, rgba(158, 149, 178, 0.074) 0 1px, transparent 1.6px); background-size: 22px 24px; background-position: 7% 17%; background-position: 7% 17%; background-repeat: repeat; сценарий композиции — двухполюсный.
+- **Узор:** пыльца; radial-gradient(circle at 7% 17%, rgba(158, 149, 178, 0.074) 0 1px, transparent 1.6px); background-size: 22px 24px; background-position: 7% 17%; background-repeat: repeat; сценарий композиции — двухполюсный.
 - **Фактура:** repeating-linear-gradient(118deg, rgba(184, 184, 194, 0.022) 0 1px, transparent 1px 11px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
@@ -982,7 +982,7 @@
 - **Поддерживающие цвета:** #C3B0B7, #D7C5D4; световой акцент #ECE8E9; цвет узора #A77B8F.
 - **Градиент:** linear-gradient(208.3deg, rgba(195, 176, 183, 0.19) 0%, rgba(215, 197, 212, 0.22) 39%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 11% 7%, rgba(236, 232, 233, 0.240) 0%, transparent 49%); мягкий эллиптический световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 0% 0%, rgba(167, 123, 143, 0.058) 0 1px, transparent 1.6px); background-size: 25px 27px; background-position: 0% 0%; background-position: 0% 0%; background-repeat: repeat; сценарий композиции — орбитальный.
+- **Узор:** пыльца; radial-gradient(circle at 0% 0%, rgba(167, 123, 143, 0.058) 0 1px, transparent 1.6px); background-size: 25px 27px; background-position: 0% 0%; background-repeat: repeat; сценарий композиции — орбитальный.
 - **Фактура:** repeating-linear-gradient(16deg, rgba(177, 164, 168, 0.022) 0 1px, transparent 1px 11px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
@@ -1189,7 +1189,7 @@
 - **Поддерживающие цвета:** #B6C6B9, #CCD8D4; световой акцент #ECF0F0; цвет узора #84A68F.
 - **Градиент:** linear-gradient(131.0deg, rgba(182, 198, 185, 0.24) 0%, rgba(204, 216, 212, 0.18) 40%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 72% 78%, rgba(236, 240, 240, 0.222) 0%, transparent 80%); мягкий эллиптический световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 43% 90%, rgba(132, 166, 143, 0.082) 0 1px, transparent 1.6px); background-size: 31px 33px; background-position: 43% 90%; background-position: 43% 90%; background-repeat: repeat; сценарий композиции — нижний.
+- **Узор:** пыльца; radial-gradient(circle at 43% 90%, rgba(132, 166, 143, 0.082) 0 1px, transparent 1.6px); background-size: 31px 33px; background-position: 43% 90%; background-repeat: repeat; сценарий композиции — нижний.
 - **Фактура:** не добавляется — композиция намеренно оставлена чистой.
 - **Композиционный акцент:** двухполюсное распределение света.
 
@@ -1261,7 +1261,7 @@
 - **Поддерживающие цвета:** #D0C3D0, #E1DBDE; световой акцент #F6F4F5; цвет узора #AC959E.
 - **Градиент:** linear-gradient(151.1deg, rgba(208, 195, 208, 0.22) 0%, rgba(225, 219, 222, 0.2) 59%, transparent 100%).
 - **Свет:** radial-gradient(circle at 1% 50%, rgba(246, 244, 245, 0.222) 0%, transparent 57%); компактный световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 36% 73%, rgba(172, 149, 158, 0.066) 0 1px, transparent 1.6px); background-size: 34px 36px; background-position: 36% 73%; background-position: 36% 73%; background-repeat: repeat; сценарий композиции — диагональный.
+- **Узор:** пыльца; radial-gradient(circle at 36% 73%, rgba(172, 149, 158, 0.066) 0 1px, transparent 1.6px); background-size: 34px 36px; background-position: 36% 73%; background-repeat: repeat; сценарий композиции — диагональный.
 - **Фактура:** repeating-linear-gradient(32deg, rgba(192, 181, 188, 0.022) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
@@ -1336,7 +1336,7 @@
 - **Поддерживающие цвета:** #D8876C, #E3C68A; световой акцент #EBD3BB; цвет узора #C73B2C.
 - **Градиент:** linear-gradient(171.1deg, rgba(216, 135, 108, 0.28) 0%, rgba(227, 198, 138, 0.15) 39%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 31% 22%, rgba(235, 211, 187, 0.222) 0%, transparent 71%); мягкий эллиптический световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 29% 56%, rgba(199, 59, 44, 0.050) 0 1px, transparent 1.6px); background-size: 16px 18px; background-position: 29% 56%; background-position: 29% 56%; background-repeat: repeat; сценарий композиции — боковой свет.
+- **Узор:** пыльца; radial-gradient(circle at 29% 56%, rgba(199, 59, 44, 0.050) 0 1px, transparent 1.6px); background-size: 16px 18px; background-position: 29% 56%; background-repeat: repeat; сценарий композиции — боковой свет.
 - **Фактура:** repeating-linear-gradient(0deg, rgba(199, 157, 95, 0.022) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
@@ -1543,7 +1543,7 @@
 - **Поддерживающие цвета:** #B6A0CC, #B9B8DC; световой акцент #EBE0ED; цвет узора #A864B6.
 - **Градиент:** linear-gradient(93.8deg, rgba(182, 160, 204, 0.26) 0%, rgba(185, 184, 220, 0.14) 40%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 92% 93%, rgba(235, 224, 237, 0.204) 0%, transparent 65%); мягкий эллиптический световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 72% 45%, rgba(168, 100, 182, 0.074) 0 1px, transparent 1.6px); background-size: 22px 24px; background-position: 72% 45%; background-position: 72% 45%; background-repeat: repeat; сценарий композиции — двухполюсный.
+- **Узор:** пыльца; radial-gradient(circle at 72% 45%, rgba(168, 100, 182, 0.074) 0 1px, transparent 1.6px); background-size: 22px 24px; background-position: 72% 45%; background-repeat: repeat; сценарий композиции — двухполюсный.
 - **Фактура:** repeating-linear-gradient(118deg, rgba(167, 149, 184, 0.022) 0 1px, transparent 1px 11px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
@@ -1615,7 +1615,7 @@
 - **Поддерживающие цвета:** #DCAC83, #E7A0A0; световой акцент #F0E2D0; цвет узора #D1733C.
 - **Градиент:** linear-gradient(113.9deg, rgba(220, 172, 131, 0.19) 0%, rgba(231, 160, 160, 0.22) 59%, transparent 100%).
 - **Свет:** radial-gradient(circle at 21% 65%, rgba(240, 226, 208, 0.204) 0%, transparent 79%); компактный световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 65% 28%, rgba(209, 115, 60, 0.058) 0 1px, transparent 1.6px); background-size: 25px 27px; background-position: 65% 28%; background-position: 65% 28%; background-repeat: repeat; сценарий композиции — орбитальный.
+- **Узор:** пыльца; radial-gradient(circle at 65% 28%, rgba(209, 115, 60, 0.058) 0 1px, transparent 1.6px); background-size: 25px 27px; background-position: 65% 28%; background-repeat: repeat; сценарий композиции — орбитальный.
 - **Фактура:** repeating-linear-gradient(16deg, rgba(204, 160, 117, 0.022) 0 1px, transparent 1px 11px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
@@ -1822,7 +1822,7 @@
 - **Поддерживающие цвета:** #D8B585, #E5E5A1; световой акцент #E1EECF; цвет узора #CCA23F.
 - **Градиент:** linear-gradient(36.6deg, rgba(216, 181, 133, 0.24) 0%, rgba(229, 229, 161, 0.18) 60%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 82% 35%, rgba(225, 238, 207, 0.186) 0%, transparent 73%); мягкий эллиптический световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 7% 17%, rgba(204, 162, 63, 0.082) 0 1px, transparent 1.6px); background-size: 31px 33px; background-position: 7% 17%; background-position: 7% 17%; background-repeat: repeat; сценарий композиции — нижний.
+- **Узор:** пыльца; radial-gradient(circle at 7% 17%, rgba(204, 162, 63, 0.082) 0 1px, transparent 1.6px); background-size: 31px 33px; background-position: 7% 17%; background-repeat: repeat; сценарий композиции — нижний.
 - **Фактура:** не добавляется — композиция намеренно оставлена чистой.
 - **Композиционный акцент:** двухполюсное распределение света.
 
@@ -1894,7 +1894,7 @@
 - **Поддерживающие цвета:** #8EBB7C, #93CC9B; световой акцент #BEDAC5; цвет узора #479E61.
 - **Градиент:** linear-gradient(56.6deg, rgba(142, 187, 124, 0.22) 0%, rgba(147, 204, 155, 0.2) 40%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 11% 7%, rgba(190, 218, 197, 0.186) 0%, transparent 50%); мягкий эллиптический световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 0% 0%, rgba(71, 158, 97, 0.066) 0 1px, transparent 1.6px); background-size: 34px 36px; background-position: 0% 0%; background-position: 0% 0%; background-repeat: repeat; сценарий композиции — диагональный.
+- **Узор:** пыльца; radial-gradient(circle at 0% 0%, rgba(71, 158, 97, 0.066) 0 1px, transparent 1.6px); background-size: 34px 36px; background-position: 0% 0%; background-repeat: repeat; сценарий композиции — диагональный.
 - **Фактура:** repeating-linear-gradient(32deg, rgba(115, 165, 118, 0.022) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
@@ -2086,7 +2086,7 @@
 - **Поддерживающие цвета:** #37727B, #3F9B7D; световой акцент #547EAB; цвет узора #1B3E45.
 - **Градиент:** linear-gradient(64.3deg, rgba(55, 114, 123, 0.26) 0%, rgba(63, 155, 125, 0.14) 46%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 14% 85%, rgba(84, 126, 171, 0.276) 0%, transparent 59%); мягкий эллиптический световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 70% 69%, rgba(27, 62, 69, 0.074) 0 1px, transparent 1.6px); background-size: 34px 36px; background-position: 70% 69%; background-position: 70% 69%; background-repeat: repeat; сценарий композиции — двухполюсный.
+- **Узор:** пыльца; radial-gradient(circle at 70% 69%, rgba(27, 62, 69, 0.074) 0 1px, transparent 1.6px); background-size: 34px 36px; background-position: 70% 69%; background-repeat: repeat; сценарий композиции — двухполюсный.
 - **Фактура:** repeating-linear-gradient(128deg, rgba(75, 124, 133, 0.022) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
@@ -2158,7 +2158,7 @@
 - **Поддерживающие цвета:** #752929, #983060; световой акцент #A94A42; цвет узора #3B1222.
 - **Градиент:** linear-gradient(84.3deg, rgba(117, 41, 41, 0.19) 0%, rgba(152, 48, 96, 0.22) 65%, transparent 100%).
 - **Свет:** radial-gradient(circle at 44% 57%, rgba(169, 74, 66, 0.276) 0%, transparent 73%); компактный световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 63% 52%, rgba(59, 18, 34, 0.058) 0 1px, transparent 1.6px); background-size: 16px 18px; background-position: 63% 52%; background-position: 63% 52%; background-repeat: repeat; сценарий композиции — орбитальный.
+- **Узор:** пыльца; radial-gradient(circle at 63% 52%, rgba(59, 18, 34, 0.058) 0 1px, transparent 1.6px); background-size: 16px 18px; background-position: 63% 52%; background-repeat: repeat; сценарий композиции — орбитальный.
 - **Фактура:** repeating-linear-gradient(26deg, rgba(131, 61, 59, 0.022) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
@@ -2365,7 +2365,7 @@
 - **Поддерживающие цвета:** #327040, #3B9071; световой акцент #4F9BA0; цвет узора #173A38.
 - **Градиент:** linear-gradient(7.0deg, rgba(50, 112, 64, 0.24) 0%, rgba(59, 144, 113, 0.18) 66%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 4% 27%, rgba(79, 155, 160, 0.258) 0%, transparent 67%); мягкий эллиптический световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 5% 41%, rgba(23, 58, 56, 0.082) 0 1px, transparent 1.6px); background-size: 22px 24px; background-position: 5% 41%; background-position: 5% 41%; background-repeat: repeat; сценарий композиции — нижний.
+- **Узор:** пыльца; radial-gradient(circle at 5% 41%, rgba(23, 58, 56, 0.082) 0 1px, transparent 1.6px); background-size: 22px 24px; background-position: 5% 41%; background-repeat: repeat; сценарий композиции — нижний.
 - **Фактура:** repeating-linear-gradient(144deg, rgba(69, 123, 100, 0.022) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
@@ -2437,7 +2437,7 @@
 - **Поддерживающие цвета:** #532E61, #813777; световой акцент #914B7E; цвет узора #2B122B.
 - **Градиент:** linear-gradient(27.1deg, rgba(83, 46, 97, 0.22) 0%, rgba(129, 55, 119, 0.2) 46%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 34% 100%, rgba(145, 75, 126, 0.258) 0%, transparent 81%); мягкий эллиптический световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 99% 24%, rgba(43, 18, 43, 0.066) 0 1px, transparent 1.6px); background-size: 25px 27px; background-position: 99% 24%; background-position: 99% 24%; background-repeat: repeat; сценарий композиции — диагональный.
+- **Узор:** пыльца; radial-gradient(circle at 99% 24%, rgba(43, 18, 43, 0.066) 0 1px, transparent 1.6px); background-size: 25px 27px; background-position: 99% 24%; background-repeat: repeat; сценарий композиции — диагональный.
 - **Фактура:** не добавляется — композиция намеренно оставлена чистой.
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
@@ -2509,7 +2509,7 @@
 - **Поддерживающие цвета:** #64272C, #854B2F; световой акцент #974F41; цвет узора #2B0E15.
 - **Градиент:** linear-gradient(47.2deg, rgba(100, 39, 44, 0.28) 0%, rgba(133, 75, 47, 0.15) 65%, transparent 100%).
 - **Свет:** radial-gradient(circle at 64% 72%, rgba(151, 79, 65, 0.258) 0%, transparent 58%); компактный световой спад.
-- **Узор:** пыльца; radial-gradient(circle at 92% 7%, rgba(43, 14, 21, 0.050) 0 1px, transparent 1.6px); background-size: 28px 30px; background-position: 92% 7%; background-position: 92% 7%; background-repeat: repeat; сценарий композиции — боковой свет.
+- **Узор:** пыльца; radial-gradient(circle at 92% 7%, rgba(43, 14, 21, 0.050) 0 1px, transparent 1.6px); background-size: 28px 30px; background-position: 92% 7%; background-repeat: repeat; сценарий композиции — боковой свет.
 - **Фактура:** repeating-linear-gradient(120deg, rgba(113, 71, 56, 0.022) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
