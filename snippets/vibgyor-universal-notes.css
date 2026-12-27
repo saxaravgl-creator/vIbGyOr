@@ -1,5 +1,5 @@
 /*
-VIBGYOR / Universal Notes Design — v0.4.0
+VIBGYOR / Universal Notes Design — v0.4.1
 Single Obsidian CSS snippet: semantic components + selectable geometry.
 Color-neutral by default. Local inline styles may color individual HTML elements; no YAML/frontmatter palette is read.
 This file intentionally does NOT recolor the Obsidian workspace or force a Light/Dark palette.
@@ -590,9 +590,16 @@ cssclasses:
   color: var(--note-lead, var(--note-text, inherit));
 }
 .markdown-preview-view.note-design .nd-small-label,
-.markdown-preview-view.note-design .nd-eyebrow,
-.markdown-preview-view.note-design .nd-panel-label {
+.markdown-preview-view.note-design .nd-eyebrow {
   display: inline-block;
+  color: var(--note-muted, inherit);
+  font-size: 0.74em;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.markdown-preview-view.note-design .nd-panel-label {
   color: var(--note-muted, inherit);
   font-size: 0.74em;
   font-weight: 750;
@@ -612,7 +619,7 @@ cssclasses:
   display: block;
   margin: 1.4em 0;
   padding: 0.25em 0 0.25em 1em;
-  border-inline-start: 4px solid var(--note-accent, #7894a8);
+  border-inline-start: 4px solid var(--note-accent, currentColor);
   color: var(--note-quote-text, var(--note-text, inherit));
   font-size: 1.28em;
   font-weight: 620;
@@ -753,8 +760,7 @@ cssclasses:
   color: var(--note-accent, var(--note-text, inherit));
   font-weight: 680;
   min-height: 2.25em;
-  display: flex;
-  align-items: center;
+  /* Preserve the native list-item display and its disclosure marker. */
 }
 .markdown-preview-view.note-design details[open] > summary {
   margin-bottom: 0.65em;
@@ -774,7 +780,9 @@ cssclasses:
 }
 
 /* ==========================================================================
-   11. Callout geometry library — semantic role stays independent of shape
+   11. Callout geometry library.
+   Each data-callout value is one Obsidian callout type; semantic role and
+   geometry are not independently composable in the current identifier model.
    ========================================================================== */
 
 /* Native Obsidian aliases and common built-in types. */
@@ -822,8 +830,7 @@ cssclasses:
   --note-role-border: var(--note-role-question-border, var(--note-border));
   --note-role-icon: var(--note-role-question-icon, var(--note-accent));
 }
-.markdown-preview-view.note-design .callout[data-callout="check"],
-.markdown-preview-view.note-design .callout[data-callout="done"] {
+.markdown-preview-view.note-design .callout[data-callout="check"] {
   --note-role-bg: var(--note-role-success-bg, var(--note-surface));
   --note-role-fg: var(--note-role-success-fg, var(--note-text, inherit));
   --note-role-title: var(--note-role-success-title, var(--note-accent));
@@ -1076,6 +1083,7 @@ cssclasses:
   --nd-radius-lg: 1rem;
 }
 .markdown-preview-view.note-design.nd-high-contrast {
+  /* Strengthens borders only; text contrast still depends on authored colors. */
   --nd-border-width: 2px;
   --note-border: var(--note-border-strong, var(--note-text, currentColor));
 }
@@ -1088,14 +1096,7 @@ cssclasses:
 .markdown-preview-view.note-design.nd-full-width .markdown-preview-sizer {
   max-width: 100%;
 }
-.markdown-preview-view.note-design.nd-editorial h1 {
-  letter-spacing: -0.035em;
-  font-weight: 780;
-}
-.markdown-preview-view.note-design.nd-editorial h2 {
-  padding-bottom: 0.28em;
-  border-bottom: 1px solid var(--note-border, currentColor);
-}
+
 .markdown-preview-view.note-design.nd-technical :is(h2, h3) {
   font-family: var(--font-text);
   letter-spacing: -0.01em;
@@ -1105,7 +1106,7 @@ cssclasses:
   border-radius: 0.08em 0.18em 0.12em 0.2em;
 }
 .markdown-preview-view.note-design.nd-high-contrast :is(.callout, blockquote, table, pre) {
-  border-width: 2px;
+  border-width: var(--nd-border-width, 2px);
 }
 .markdown-preview-view.note-design.nd-academic table { font-size: 0.92em; }
 
@@ -1120,16 +1121,9 @@ cssclasses:
   overscroll-behavior-inline: contain;
 }
 @media (max-width: 600px) {
-  .markdown-preview-view.note-design .markdown-preview-sizer {
-    padding-inline: max(1rem, var(--size-4-2, 8px));
-  }
   .markdown-preview-view.note-design .nd-pull-quote {
     font-size: 1.12em;
     margin-inline: 0;
-  }
-  .markdown-preview-view.note-design .callout {
-    max-width: 100%;
-    overflow-wrap: anywhere;
   }
   .markdown-preview-view.note-design .markdown-embed {
     margin-inline: 0;
@@ -1140,9 +1134,13 @@ cssclasses:
   }
 }
 @media (hover: none) {
+  /* CSS-only hover reveal cannot be activated reliably on touch devices.
+     Keep the text readable instead of presenting a non-working tap affordance. */
   .markdown-preview-view.note-design .nd-blur,
   .markdown-preview-view.note-design .nd-spoiler {
-    cursor: pointer;
+    filter: none;
+    cursor: inherit;
+    transition: none;
   }
 }
 
@@ -1199,7 +1197,8 @@ Implementation boundaries:
   --note-role-border: var(--note-role-warning-border, var(--note-border));
   --note-role-icon: var(--note-role-warning-icon, var(--note-accent));
 }
-.markdown-preview-view.note-design .callout[data-callout="quote"] {
+.markdown-preview-view.note-design .callout[data-callout="quote"],
+.markdown-preview-view.note-design .callout[data-callout="cite"] {
   --note-role-bg: var(--note-role-source-bg, var(--note-surface));
   --note-role-fg: var(--note-role-source-fg, var(--note-text, inherit));
   --note-role-title: var(--note-role-source-title, var(--note-muted, inherit));
