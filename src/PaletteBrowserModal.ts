@@ -50,7 +50,7 @@ class BackgroundEditorModal extends Modal {
             const legacyPatternColor = initial.patternColor;
             const legacyLayer = createBackgroundLayer(
                 "pattern",
-                initial.pagePattern as BackgroundPatternId,
+                initial.pagePattern,
                 typeof legacyPatternColor === "string" && HEX_COLOR.test(legacyPatternColor)
                     ? legacyPatternColor
                     : getPreviewTextColor(this.color)
