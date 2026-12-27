@@ -14,6 +14,7 @@ const mainSource = await readFile(new URL("../src/main.ts", import.meta.url), "u
 const settingsSource = await readFile(new URL("../src/settings.ts", import.meta.url), "utf8");
 const readmeSource = await readFile(new URL("../README.md", import.meta.url), "utf8");
 const workflowSource = await readFile(new URL("../.github/workflows/lint.yml", import.meta.url), "utf8");
+const registeredPatternIds = [...patternsSource.matchAll(/\\{id:"([^"]+)"/g)].map(match => match[1]);
 const catalogModuleSource = source.replace(
     'import {isBackgroundPatternId} from "./backgroundPatterns";',
     `const BACKGROUND_PATTERN_IDS = ${JSON.stringify(registeredPatternIds)};\\nconst isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);`
@@ -22,7 +23,6 @@ const compiled = ts.transpileModule(catalogModuleSource, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
 }).outputText;
 const catalog = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
-const registeredPatternIds = [...patternsSource.matchAll(/\{id:"([^"]+)"/g)].map(match => match[1]);
 const compositionModuleSource = compositionSource.replace(
     'import {isBackgroundPatternId, BackgroundPatternId} from "./backgroundPatterns";',
     `const BACKGROUND_PATTERN_IDS = ${JSON.stringify(registeredPatternIds)};\nconst isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);`
