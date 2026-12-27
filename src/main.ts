@@ -124,6 +124,7 @@ export default class VibgyorPlugin extends Plugin {
 				view.containerEl.style.removeProperty('--img-recolor-filter');
 				view.containerEl.style.removeProperty('--dynamic-svg');
 				view.containerEl.style.removeProperty('--note-pattern-scale');
+                applyBackgroundCompositionStyles(view.containerEl, undefined);
 				view.containerEl.classList.remove('custom-note-theme', 'vibgyor-background-only', ...BACKGROUND_PATTERN_IDS.map(id => `pattern-${id}`));
 			}
 		});
