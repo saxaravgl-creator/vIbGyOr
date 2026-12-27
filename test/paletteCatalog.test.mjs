@@ -645,3 +645,79 @@ test("layered backgrounds are painted on the visible Reading View and Live Previ
     assert.match(styles, /vibgyor-has-composition \.markdown-preview-view/);
     assert.match(styles, /vibgyor-has-composition \.cm-scroller/);
 });
+
+
+test("every registered legacy and new pattern paints the visible Reading View surface", () => {
+    for (const pattern of registeredPatternIds) {
+        assert.ok(
+            styles.includes(`body .custom-note-theme.pattern-${pattern} .markdown-preview-view`),
+            `Reading View surface missing for pattern: ${pattern}`
+        );
+    }
+});
+
+test("radial gradient position is applied once to the hotspot, not again to the image", () => {
+    const rendered = composition.renderBackgroundComposition({
+        version: 1,
+        layers: [{
+            id: "radial-position",
+            kind: "radial-gradient",
+            color: "#abcdef",
+            opacity: 40,
+            scale: 1.5,
+            positionX: 20,
+            positionY: 70,
+            blendMode: "normal",
+            enabled: true
+        }]
+    });
+    assert.ok(rendered);
+    assert.match(rendered.image, /radial-gradient\\(ellipse at 20% 70%/);
+    assert.equal(rendered.position, "50% 50%");
+});
+
+test("radial-light pattern position is not applied a second time to its scaled tile", () => {
+    const rendered = composition.renderBackgroundComposition({
+        version: 1,
+        layers: [{
+            id: "radial-light-position",
+            kind: "pattern",
+            patternId: "radial-light",
+            color: "#abcdef",
+            opacity: 40,
+            scale: 1.5,
+            positionX: 20,
+            positionY: 70,
+            blendMode: "normal",
+            enabled: true
+        }]
+    });
+    assert.ok(rendered);
+    assert.match(rendered.image, /radial-gradient\\(circle at 20% 70%/);
+    assert.equal(rendered.position, "50% 50%");
+});
+
+test("malformed numeric values use defaults instead of coercing null and booleans", () => {
+    const normalized = composition.normalizeBackgroundComposition({
+        version: 1,
+        layers: [{
+            id: "safe-numbers",
+            kind: "pattern",
+            patternId: "dotted",
+            color: "#abc",
+            opacity: null,
+            scale: true,
+            angle: "",
+            positionX: false,
+            positionY: "not-a-number",
+            blendMode: "normal",
+            enabled: true
+        }]
+    });
+    assert.ok(normalized);
+    assert.equal(normalized.layers[0].opacity, 18);
+    assert.equal(normalized.layers[0].scale, 1);
+    assert.equal(normalized.layers[0].angle, 45);
+    assert.equal(normalized.layers[0].positionX, 50);
+    assert.equal(normalized.layers[0].positionY, 50);
+});
