@@ -144,7 +144,7 @@ vibgyor-background:
 
 ## 9. Обязательные следующие действия
 
-1. CI на последнем commit `9d29c8383038ce4561fa99f5277bfda13eaa0afd` успешно прошёл: build/tests/lint на Node.js 20 и 22, packaging на Node.js 22.
+1. CI на последнем commit с изменениями кода `9d29c8383038ce4561fa99f5277bfda13eaa0afd` успешно прошёл: build/tests/lint на Node.js 20 и 22, packaging на Node.js 22.
 2. Осталась ручная визуальная проверка Desktop и Android: Reading View, Live Preview, длинная прокрутка, Callouts, таблицы, изображения, переключение Light/Dark.
 3. Исправлять только обнаруженные проблемы фоновой подсистемы.
 4. После успешной визуальной приёмки обновить статус PR и только затем рассматривать выход из Draft.
