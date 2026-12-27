@@ -45,7 +45,7 @@ class BackgroundEditorModal extends Modal {
         const unknownLegacyPattern = hasLegacyPattern && !isBackgroundPatternId(initial.pagePattern ?? "");
         this.invalidInitialComposition = (hasSavedComposition && !saved) || unknownLegacyPattern;
         this.layers = saved ? saved.layers.map(layer => ({...layer})) : [];
-        if (initial && !saved && hasLegacyPattern && !unknownLegacyPattern) {
+        if (initial && !saved && hasLegacyPattern && isBackgroundPatternId(initial.pagePattern)) {
             const legacyPatternColor = initial.patternColor;
             const legacyLayer = createBackgroundLayer(
                 "pattern",
