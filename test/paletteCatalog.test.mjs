@@ -498,6 +498,8 @@ test("composition validator rejects unsupported schema versions, unsafe colors a
     assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{id: "x", kind: "pattern", patternId: "unknown", color: "#fff"}]}), undefined);
     assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{id: "x", kind: "pattern", patternId: "dotted", color: "red"}]}), undefined);
     assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: "bad"}), undefined);
+    assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [], futureField: true}), undefined);
+    assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{id: "x", kind: "pattern", patternId: "dotted", color: "#fff", futureField: true}]}), undefined);
 });
 
 test("applying a composition to a note stores a versioned object and removes the ambiguous legacy pattern", async () => {
