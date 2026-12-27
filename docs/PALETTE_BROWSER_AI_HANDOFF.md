@@ -244,7 +244,7 @@ PR #7: https://github.com/saxaravgl-creator/vIbGyOr/pull/7
 - Legacy ThemeModal uses the canonical 46-pattern registry rather than a duplicated 12-pattern map.
 - Linear gradient X/Y controls are available and wired to renderer-supported position values.
 - Legacy single-pattern scale 0.1 is preserved; invalid YAML null/boolean values still normalize safely.
-- Four regression tests were added; final test count and CI must be verified on the final PR head.
+- Five regression tests were added; final code head passed 61/61 tests.
 - The original five-pattern SVG adapter remains intentionally for legacy visual fidelity; new versioned compositions use the shared composition renderer.
 
 Read `docs/FINAL_BACKGROUND_ENGINE_REMEDIATION_AUDIT_2026-12-27.md` before further work. Desktop/Android visual acceptance is still required; do not merge based on CI alone.
