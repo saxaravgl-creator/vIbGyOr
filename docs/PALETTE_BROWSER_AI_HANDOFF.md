@@ -215,3 +215,13 @@ Code commit `e2922d23ac21c0648cdde61fedbc6c5a3e7e6527` passed GitHub Actions run
 - Проверить workflow logs и итоговый PR diff, не ограничиваться зелёным статусом.
 
 Ограничение приёмки: автоматические проверки не подтверждают фактический рендер в Obsidian. Desktop и Android visual acceptance остаётся внешним обязательным шагом.
+
+
+## Hardening branch — second audit update (2026-12-27)
+
+- Work branch: `fix/background-engine-hardening-audit`; stacked Draft PR [#6](https://github.com/saxaravgl-creator/vIbGyOr/pull/6) targets `fix/background-engine-deep-audit` so its diff stays incremental.
+- The 13-ID write allowlist has been replaced by the canonical `BACKGROUND_PATTERNS` registry validator; all 46 registered IDs are covered by a looped regression test.
+- Legacy `patternScale` migration now rejects null/boolean coercion and uses the same bounded normalization rules as composition layers.
+- A second static audit caught and corrected the new test harness initialization order and stale assertion.
+- Latest PR head: `32c66b6f7ed9fd97c948d23b23f1e96e4a6341c9`. CI status is not yet available for this head; do not claim a green build until Actions reports it.
+- Desktop/Android visual acceptance is still required. Do not merge automatically.
