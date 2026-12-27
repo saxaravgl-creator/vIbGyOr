@@ -520,7 +520,7 @@ test("background catalog records can store an optional composition without legac
 });
 
 test("layered composition renderer and editor are integrated only through the existing background UI", () => {
-    assert.match(mainSource, /normalizeBackgroundComposition\(frontmatter\['vibgyor-background'\]\\)/);
+    assert.ok(mainSource.includes("normalizeBackgroundComposition(frontmatter['vibgyor-background'])"));
     assert.match(mainSource, /applyBackgroundCompositionStyles/);
     assert.match(modalSource, /Добавить слой/);
     assert.match(modalSource, /Дублировать слой/);
