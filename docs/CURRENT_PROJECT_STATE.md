@@ -101,7 +101,7 @@ vibgyor-background:
 ## 6. Проверки и ограничения
 
 - Сборка TypeScript/production build ранее прошла для нового движка; автоматические тесты выявили и помогли исправить несовпадение старых статических ожиданий с registry-driven UI.
-- GitHub Actions для последнего commit `9d29c8383038ce4561fa99f5277bfda13eaa0afd`: build, tests и lint прошли на Node.js 20 и 22; packaging install bundle прошёл на Node.js 22.
+- GitHub Actions для последнего commit с изменениями кода `9d29c8383038ce4561fa99f5277bfda13eaa0afd`: build, tests и lint прошли на Node.js 20 и 22; packaging install bundle прошёл на Node.js 22.
 - Обязательна отдельная ручная визуальная проверка Obsidian Desktop и Android: Reading View, Live Preview, прокрутка, длинные заметки, Callouts/таблицы/изображения, Light/Dark.
 - До ручной проверки не объявлять визуальную приёмку завершённой.
 - Не создавать второй CSS-snippet; `snippets/vibgyor-universal-notes.css` не менялся в рамках движка.
