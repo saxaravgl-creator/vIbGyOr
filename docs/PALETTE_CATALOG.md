@@ -71,7 +71,7 @@
 - **Градиент:** linear-gradient(0.0deg, rgba(88, 45, 59, 0.28) 0%, rgba(119, 62, 56, 0.15) 38%, transparent 100%).
 - **Свет:** radial-gradient(circle at 11% 7%, rgba(134, 76, 80, 0.150) 0%, transparent 48%); компактный световой спад.
 - **Узор:** пыльца; radial-gradient(circle at 0% 0%, rgba(36, 16, 25, 0.050) 0 1px, transparent 1.6px); background-size: 16px 18px; background-position: 0% 0%; background-repeat: repeat; сценарий композиции — боковой свет.
-- **Фактура:** repeating-linear-gradient(0deg, rgba(100, 65, 64, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(0deg, rgba(100, 65, 64, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
 ### VEL-002 · Гранатовый шёлк — дымчатый
@@ -80,7 +80,7 @@
 - **Градиент:** linear-gradient(137.5deg, rgba(91, 47, 47, 0.19) 0%, rgba(122, 57, 87, 0.22) 55%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 40% 54%, rgba(137, 82, 77, 0.168) 0%, transparent 59%); мягкий эллиптический световой спад.
 - **Узор:** шахматная геометрия; conic-gradient(from 17deg, rgba(39, 18, 20, 0.058) 25%, transparent 0 50%, rgba(39, 18, 20, 0.058) 0 75%, transparent 0); background-size: 31px 31px; background-position: 37% 61%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(46deg, rgba(103, 67, 66, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(41deg, rgba(103, 67, 66, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### VEL-003 · Гранатовый шёлк — сатиновый
@@ -89,7 +89,7 @@
 - **Градиент:** linear-gradient(275.0deg, rgba(94, 49, 63, 0.22) 0%, rgba(125, 65, 59, 0.2) 72%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 69% 0%, rgba(140, 93, 79, 0.186) 0%, transparent 70%); мягкий эллиптический световой спад.
 - **Узор:** точечный растр; radial-gradient(circle, rgba(42, 25, 19, 0.066) 0 1px, transparent 1.4px); background-size: 9px 9px; background-position: 74% 21%; background-repeat: repeat; сценарий композиции — диагональный.
-- **Фактура:** repeating-linear-gradient(92deg, rgba(106, 69, 68, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(82deg, rgba(106, 69, 68, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
 ### VEL-004 · Гранатовый шёлк — глубокий
@@ -98,7 +98,7 @@
 - **Градиент:** linear-gradient(52.5deg, rgba(97, 50, 50, 0.26) 0%, rgba(128, 60, 92, 0.14) 50%, transparent 100%).
 - **Свет:** radial-gradient(circle at 98% 47%, rgba(143, 105, 81, 0.204) 0%, transparent 81%); компактный световой спад.
 - **Узор:** концентрические ряби; repeating-radial-gradient(ellipse at 10% 82%, transparent 0 8px, rgba(45, 20, 27, 0.074) 9px 10px, transparent 11px 17px); background-size: 152px 125px; background-position: 10% 82%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(138deg, rgba(109, 71, 69, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(123deg, rgba(109, 71, 69, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### VEL-005 · Гранатовый шёлк — сумеречный
@@ -107,7 +107,7 @@
 - **Градиент:** linear-gradient(190.0deg, rgba(100, 52, 67, 0.24) 0%, rgba(131, 69, 62, 0.18) 67%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 26% 94%, rgba(146, 116, 82, 0.222) 0%, transparent 55%); мягкий эллиптический световой спад.
 - **Узор:** координатная сетка; linear-gradient(rgba(49, 24, 22, 0.082) 1px, transparent 1px), linear-gradient(90deg, rgba(49, 24, 22, 0.082) 1px, transparent 1px); background-size: 40px 40px; background-position: 47% 42%; background-repeat: repeat; сценарий композиции — нижний.
-- **Фактура:** repeating-linear-gradient(4deg, rgba(111, 73, 71, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(164deg, rgba(111, 73, 71, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
 ### VEL-006 · Чёрная вишня — тихий
@@ -125,7 +125,7 @@
 - **Градиент:** linear-gradient(105.0deg, rgba(85, 38, 44, 0.19) 0%, rgba(116, 47, 89, 0.22) 62%, transparent 100%).
 - **Свет:** radial-gradient(circle at 84% 87%, rgba(134, 66, 69, 0.258) 0%, transparent 77%); компактный световой спад.
 - **Узор:** соты; linear-gradient(30deg, rgba(30, 12, 21, 0.058) 1px, transparent 1px), linear-gradient(150deg, rgba(30, 12, 21, 0.058) 1px, transparent 1px), linear-gradient(90deg, rgba(30, 12, 21, 0.058) 1px, transparent 1px); background-size: 42px 72.744px; background-position: 20% 63%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(131deg, rgba(98, 55, 60, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(66deg, rgba(98, 55, 60, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### VEL-008 · Чёрная вишня — сатиновый
@@ -143,7 +143,7 @@
 - **Градиент:** linear-gradient(20.1deg, rgba(91, 41, 48, 0.26) 0%, rgba(123, 50, 94, 0.14) 57%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 41% 80%, rgba(140, 87, 69, 0.150) 0%, transparent 62%); мягкий эллиптический световой спад.
 - **Узор:** эллиптические контуры; radial-gradient(ellipse at 94% 84%, transparent 0 27%, rgba(36, 19, 14, 0.074) 27.5% 28%, transparent 28.5% 43%, rgba(36, 19, 14, 0.074) 43.5% 44%, transparent 44.5% 61%, rgba(36, 19, 14, 0.074) 61.5% 62%, transparent 62.5%); background-size: 152px 114px; background-position: 94% 84%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(43deg, rgba(104, 59, 63, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(148deg, rgba(104, 59, 63, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### VEL-010 · Чёрная вишня — сумеречный
@@ -170,7 +170,7 @@
 - **Градиент:** linear-gradient(72.6deg, rgba(89, 63, 91, 0.19) 0%, rgba(96, 76, 119, 0.22) 69%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 27% 19%, rgba(131, 99, 131, 0.204) 0%, transparent 58%); мягкий эллиптический световой спад.
 - **Узор:** концентрические ряби; repeating-radial-gradient(ellipse at 3% 65%, transparent 0 6px, rgba(45, 27, 42, 0.058) 7px 8px, transparent 9px 18px); background-size: 166px 95px; background-position: 3% 65%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(36deg, rgba(99, 85, 99, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(91deg, rgba(99, 85, 99, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### VEL-013 · Сливовый дым — сатиновый
@@ -188,7 +188,7 @@
 - **Градиент:** linear-gradient(347.6deg, rgba(94, 67, 96, 0.26) 0%, rgba(100, 79, 124, 0.14) 64%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 85% 12%, rgba(136, 103, 126, 0.240) 0%, transparent 80%); мягкий эллиптический световой спад.
 - **Узор:** радиальные лучи; repeating-conic-gradient(from 169deg at 77% 86%, rgba(50, 31, 50, 0.074) 0deg 1deg, transparent 1.5deg 18deg); background-size: 272px 272px; background-position: 77% 86%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(128deg, rgba(104, 89, 104, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(173deg, rgba(104, 89, 104, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### VEL-015 · Сливовый дым — сумеречный
@@ -215,7 +215,7 @@
 - **Градиент:** linear-gradient(40.1deg, rgba(106, 52, 65, 0.19) 0%, rgba(138, 62, 115, 0.22) 76%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 71% 52%, rgba(153, 82, 93, 0.150) 0%, transparent 76%); мягкий эллиптический световой спад.
 - **Узор:** эллиптические контуры; radial-gradient(ellipse at 87% 67%, transparent 0 27%, rgba(54, 23, 33, 0.058) 27.5% 28%, transparent 28.5% 43%, rgba(54, 23, 33, 0.058) 43.5% 44%, transparent 44.5% 61%, rgba(54, 23, 33, 0.058) 61.5% 62%, transparent 62.5%); background-size: 176px 132px; background-position: 87% 67%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(121deg, rgba(117, 72, 81, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(116deg, rgba(117, 72, 81, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### VEL-018 · Малиновый бархат — сатиновый
@@ -233,7 +233,7 @@
 - **Градиент:** linear-gradient(315.1deg, rgba(112, 55, 69, 0.26) 0%, rgba(144, 65, 120, 0.14) 71%, transparent 100%).
 - **Свет:** radial-gradient(circle at 28% 45%, rgba(159, 96, 86, 0.186) 0%, transparent 61%); компактный световой спад.
 - **Узор:** переплетение; repeating-linear-gradient(45deg, transparent 0 10px, rgba(60, 26, 43, 0.074) 11px 12px), repeating-linear-gradient(-45deg, transparent 0 10px, rgba(60, 26, 43, 0.074) 11px 12px); background-size: 32px 32px; background-position: 60% 88%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(33deg, rgba(123, 75, 85, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(18deg, rgba(123, 75, 85, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### VEL-020 · Малиновый бархат — сумеречный
@@ -251,7 +251,7 @@
 - **Градиент:** linear-gradient(230.2deg, rgba(99, 60, 61, 0.28) 0%, rgba(128, 94, 72, 0.15) 66%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 86% 38%, rgba(141, 105, 94, 0.222) 0%, transparent 83%); мягкий эллиптический световой спад.
 - **Узор:** координатная сетка; linear-gradient(rgba(50, 37, 27, 0.050) 1px, transparent 1px), linear-gradient(90deg, rgba(50, 37, 27, 0.050) 1px, transparent 1px); background-size: 46px 46px; background-position: 33% 8%; background-repeat: repeat; сценарий композиции — боковой свет.
-- **Фактура:** repeating-linear-gradient(160deg, rgba(108, 90, 82, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(100deg, rgba(108, 90, 82, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
 ### VEL-022 · Каштановая роза — дымчатый
@@ -260,7 +260,7 @@
 - **Градиент:** linear-gradient(7.7deg, rgba(102, 74, 62, 0.19) 0%, rgba(131, 74, 83, 0.22) 44%, transparent 100%).
 - **Свет:** radial-gradient(circle at 14% 85%, rgba(144, 115, 96, 0.240) 0%, transparent 57%); компактный световой спад.
 - **Узор:** радиальные лучи; repeating-conic-gradient(from 273deg at 70% 69%, rgba(53, 29, 31, 0.058) 0deg 1deg, transparent 1.5deg 12deg); background-size: 128px 128px; background-position: 70% 69%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(26deg, rgba(111, 93, 84, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(141deg, rgba(111, 93, 84, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### VEL-023 · Каштановая роза — сатиновый
@@ -269,7 +269,7 @@
 - **Градиент:** linear-gradient(145.2deg, rgba(104, 64, 65, 0.22) 0%, rgba(134, 99, 75, 0.2) 61%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 43% 31%, rgba(147, 124, 98, 0.258) 0%, transparent 68%); мягкий эллиптический световой спад.
 - **Узор:** диагональная вуаль; repeating-linear-gradient(123deg, transparent 0 18px, rgba(56, 37, 30, 0.066) 19px 20px, transparent 21px 36px); background-position: 6% 29%; background-repeat: repeat; сценарий композиции — диагональный.
-- **Фактура:** repeating-linear-gradient(72deg, rgba(113, 95, 86, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(2deg, rgba(113, 95, 86, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
 ### VEL-024 · Каштановая роза — глубокий
@@ -278,7 +278,7 @@
 - **Градиент:** linear-gradient(282.7deg, rgba(107, 78, 66, 0.26) 0%, rgba(137, 77, 87, 0.14) 39%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 72% 78%, rgba(150, 134, 100, 0.276) 0%, transparent 79%); мягкий эллиптический световой спад.
 - **Узор:** пыльца; radial-gradient(circle at 43% 90%, rgba(59, 49, 32, 0.074) 0 1px, transparent 1.6px); background-size: 22px 24px; background-position: 43% 90%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(118deg, rgba(116, 97, 88, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(43deg, rgba(116, 97, 88, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### VEL-025 · Каштановая роза — сумеречный
@@ -287,7 +287,7 @@
 - **Градиент:** linear-gradient(60.2deg, rgba(110, 67, 68, 0.24) 0%, rgba(140, 103, 79, 0.18) 56%, transparent 100%).
 - **Свет:** radial-gradient(circle at 0% 24%, rgba(152, 144, 102, 0.150) 0%, transparent 53%); компактный световой спад.
 - **Узор:** шахматная геометрия; conic-gradient(from 48deg, rgba(62, 36, 34, 0.082) 25%, transparent 0 50%, rgba(62, 36, 34, 0.082) 0 75%, transparent 0); background-size: 37px 37px; background-position: 80% 50%; background-repeat: repeat; сценарий композиции — нижний.
-- **Фактура:** repeating-linear-gradient(164deg, rgba(119, 99, 89, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(84deg, rgba(119, 99, 89, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
 ### VEL-026 · Инжир и какао — тихий
@@ -305,7 +305,7 @@
 - **Градиент:** linear-gradient(335.2deg, rgba(87, 71, 56, 0.19) 0%, rgba(116, 68, 68, 0.22) 51%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 58% 17%, rgba(130, 112, 90, 0.186) 0%, transparent 75%); мягкий эллиптический световой спад.
 - **Узор:** переплетение; repeating-linear-gradient(45deg, transparent 0 8px, rgba(39, 34, 22, 0.058) 9px 10px), repeating-linear-gradient(-45deg, transparent 0 8px, rgba(39, 34, 22, 0.058) 9px 10px); background-size: 35px 35px; background-position: 53% 71%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(111deg, rgba(97, 87, 77, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(166deg, rgba(97, 87, 77, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### VEL-028 · Инжир и какао — сатиновый
@@ -323,7 +323,7 @@
 - **Градиент:** linear-gradient(250.2deg, rgba(93, 75, 59, 0.26) 0%, rgba(122, 72, 72, 0.14) 46%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 15% 10%, rgba(135, 129, 94, 0.222) 0%, transparent 60%); мягкий эллиптический световой спад.
 - **Узор:** смещённые точки; radial-gradient(circle at 0 0, rgba(45, 35, 26, 0.074) 0 1px, transparent 1.5px), radial-gradient(circle at 8px 8px, rgba(45, 35, 26, 0.074) 0 1px, transparent 1.5px); background-size: 16px 16px; background-position: 26% 92%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(23deg, rgba(103, 92, 81, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(68deg, rgba(103, 92, 81, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### VEL-030 · Инжир и какао — сумеречный
@@ -350,7 +350,7 @@
 - **Градиент:** linear-gradient(302.7deg, rgba(92, 56, 75, 0.19) 0%, rgba(121, 68, 121, 0.22) 58%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 1% 50%, rgba(135, 90, 110, 0.276) 0%, transparent 56%); мягкий эллиптический световой спад.
 - **Узор:** пыльца; radial-gradient(circle at 36% 73%, rgba(43, 23, 36, 0.058) 0 1px, transparent 1.6px); background-size: 25px 27px; background-position: 36% 73%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(16deg, rgba(102, 77, 90, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(11deg, rgba(102, 77, 90, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### VEL-033 · Бордовый аметист — сатиновый
@@ -368,7 +368,7 @@
 - **Градиент:** linear-gradient(217.8deg, rgba(98, 60, 80, 0.26) 0%, rgba(127, 71, 127, 0.14) 53%, transparent 100%).
 - **Свет:** radial-gradient(circle at 59% 43%, rgba(140, 94, 101, 0.168) 0%, transparent 78%); компактный световой спад.
 - **Узор:** точечный растр; radial-gradient(circle, rgba(49, 27, 45, 0.074) 0 1px, transparent 1.4px); background-size: 10px 10px; background-position: 9% 94%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(108deg, rgba(107, 81, 94, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(93deg, rgba(107, 81, 94, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### VEL-035 · Бордовый аметист — сумеречный
@@ -395,7 +395,7 @@
 - **Градиент:** linear-gradient(270.3deg, rgba(105, 43, 45, 0.19) 0%, rgba(138, 51, 95, 0.22) 65%, transparent 100%).
 - **Свет:** radial-gradient(circle at 45% 83%, rgba(155, 74, 70, 0.222) 0%, transparent 74%); компактный световой спад.
 - **Узор:** смещённые точки; radial-gradient(circle at 0 0, rgba(49, 17, 31, 0.058) 0 1px, transparent 1.5px), radial-gradient(circle at 9.5px 9.5px, rgba(49, 17, 31, 0.058) 0 1px, transparent 1.5px); background-size: 19px 19px; background-position: 19% 75%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(101deg, rgba(118, 61, 61, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(36deg, rgba(118, 61, 61, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### VEL-038 · Клюквенный сумрак — сатиновый
@@ -413,7 +413,7 @@
 - **Градиент:** linear-gradient(185.3deg, rgba(112, 46, 48, 0.26) 0%, rgba(145, 54, 99, 0.14) 60%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 2% 76%, rgba(162, 104, 73, 0.258) 0%, transparent 59%); мягкий эллиптический световой спад.
 - **Узор:** кольца; repeating-radial-gradient(circle at 93% 96%, transparent 0 8px, rgba(56, 31, 20, 0.074) 9px 10px, transparent 11px 17px); background-size: 175px 175px; background-position: 93% 96%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(13deg, rgba(124, 64, 64, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(118deg, rgba(124, 64, 64, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### VEL-040 · Клюквенный сумрак — сумеречный
@@ -431,7 +431,7 @@
 - **Градиент:** linear-gradient(100.3deg, rgba(102, 77, 85, 0.28) 0%, rgba(130, 94, 90, 0.15) 55%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 60% 69%, rgba(141, 115, 117, 0.150) 0%, transparent 81%); мягкий эллиптический световой спад.
 - **Узор:** шахматная геометрия; conic-gradient(from 50deg, rgba(59, 39, 42, 0.050) 25%, transparent 0 50%, rgba(59, 39, 42, 0.050) 0 75%, transparent 0); background-size: 43px 43px; background-position: 66% 16%; background-repeat: repeat; сценарий композиции — боковой свет.
-- **Фактура:** repeating-linear-gradient(140deg, rgba(113, 97, 97, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(20deg, rgba(113, 97, 97, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
 ### VEL-042 · Сухая роза — дымчатый
@@ -440,7 +440,7 @@
 - **Градиент:** linear-gradient(237.8deg, rgba(105, 79, 79, 0.19) 0%, rgba(133, 92, 111, 0.22) 72%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 89% 15%, rgba(143, 120, 118, 0.168) 0%, transparent 55%); мягкий эллиптический световой спад.
 - **Узор:** точечный растр; radial-gradient(circle, rgba(62, 45, 41, 0.058) 0 1px, transparent 1.4px); background-size: 12px 12px; background-position: 2% 77%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(6deg, rgba(116, 99, 99, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(61deg, rgba(116, 99, 99, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### VEL-043 · Сухая роза — сатиновый
@@ -449,7 +449,7 @@
 - **Градиент:** linear-gradient(15.3deg, rgba(108, 81, 90, 0.22) 0%, rgba(135, 98, 94, 0.2) 50%, transparent 100%).
 - **Свет:** radial-gradient(circle at 17% 62%, rgba(145, 126, 120, 0.186) 0%, transparent 66%); компактный световой спад.
 - **Узор:** концентрические ряби; repeating-radial-gradient(ellipse at 39% 37%, transparent 0 7px, rgba(64, 43, 50, 0.066) 8px 9px, transparent 10px 14px); background-size: 110px 110px; background-position: 39% 37%; background-repeat: repeat; сценарий композиции — диагональный.
-- **Фактура:** repeating-linear-gradient(52deg, rgba(118, 101, 101, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(102deg, rgba(118, 101, 101, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
 ### VEL-044 · Сухая роза — глубокий
@@ -458,7 +458,7 @@
 - **Градиент:** linear-gradient(152.8deg, rgba(110, 83, 83, 0.26) 0%, rgba(138, 96, 116, 0.14) 67%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 46% 8%, rgba(147, 132, 123, 0.204) 0%, transparent 77%); мягкий эллиптический световой спад.
 - **Узор:** координатная сетка; linear-gradient(rgba(67, 45, 45, 0.074) 1px, transparent 1px), linear-gradient(90deg, rgba(67, 45, 45, 0.074) 1px, transparent 1px); background-size: 31px 31px; background-position: 76% 98%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(98deg, rgba(121, 104, 103, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(143deg, rgba(121, 104, 103, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### VEL-045 · Сухая роза — сумеречный
@@ -467,7 +467,7 @@
 - **Градиент:** linear-gradient(290.4deg, rgba(113, 85, 94, 0.24) 0%, rgba(141, 102, 98, 0.18) 45%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 75% 55%, rgba(149, 138, 125, 0.222) 0%, transparent 51%); мягкий эллиптический световой спад.
 - **Узор:** радиальные лучи; repeating-conic-gradient(from 212deg at 12% 58%, rgba(70, 56, 47, 0.082) 0deg 1deg, transparent 1.5deg 14deg); background-size: 176px 176px; background-position: 12% 58%; background-repeat: repeat; сценарий композиции — нижний.
-- **Фактура:** repeating-linear-gradient(144deg, rgba(123, 106, 105, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(4deg, rgba(123, 106, 105, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
 ### VEL-046 · Махагон — тихий
@@ -485,7 +485,7 @@
 - **Градиент:** linear-gradient(205.4deg, rgba(90, 64, 48, 0.19) 0%, rgba(120, 59, 65, 0.22) 40%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 32% 48%, rgba(135, 105, 79, 0.258) 0%, transparent 73%); мягкий эллиптический световой спад.
 - **Узор:** кольца; repeating-radial-gradient(circle at 86% 79%, transparent 0 6px, rgba(38, 24, 18, 0.058) 7px 8px, transparent 9px 18px); background-size: 196px 196px; background-position: 86% 79%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(91deg, rgba(101, 81, 68, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(86deg, rgba(101, 81, 68, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### VEL-048 · Махагон — сатиновый
@@ -503,7 +503,7 @@
 - **Градиент:** linear-gradient(120.4deg, rgba(96, 68, 52, 0.26) 0%, rgba(126, 62, 69, 0.14) 74%, transparent 100%).
 - **Свет:** radial-gradient(circle at 90% 41%, rgba(141, 126, 83, 0.150) 0%, transparent 58%); компактный световой спад.
 - **Узор:** изометрия; linear-gradient(30deg, rgba(45, 23, 21, 0.074) 1px, transparent 1px), linear-gradient(150deg, rgba(45, 23, 21, 0.074) 1px, transparent 1px), linear-gradient(90deg, rgba(45, 23, 21, 0.074) 1px, transparent 1px); background-size: 44px 76.208px; background-position: 59% 100%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(3deg, rgba(107, 85, 71, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(168deg, rgba(107, 85, 71, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### VEL-050 · Махагон — сумеречный
@@ -530,7 +530,7 @@
 - **Градиент:** linear-gradient(172.9deg, rgba(77, 55, 83, 0.19) 0%, rgba(82, 68, 111, 0.22) 47%, transparent 100%).
 - **Свет:** radial-gradient(circle at 76% 81%, rgba(121, 90, 125, 0.204) 0%, transparent 54%); компактный световой спад.
 - **Узор:** координатная сетка; linear-gradient(rgba(27, 21, 36, 0.058) 1px, transparent 1px), linear-gradient(90deg, rgba(27, 21, 36, 0.058) 1px, transparent 1px); background-size: 34px 34px; background-position: 69% 81%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(176deg, rgba(90, 76, 93, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(111deg, rgba(90, 76, 93, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### VEL-053 · Ежевичный мох — сатиновый
@@ -548,7 +548,7 @@
 - **Градиент:** linear-gradient(87.9deg, rgba(83, 59, 88, 0.26) 0%, rgba(87, 72, 117, 0.14) 42%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 33% 74%, rgba(130, 94, 123, 0.240) 0%, transparent 76%); мягкий эллиптический световой спад.
 - **Узор:** диагональная вуаль; repeating-linear-gradient(52deg, transparent 0 20px, rgba(41, 24, 39, 0.074) 21px 22px, transparent 23px 39px); background-position: 42% 1%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(88deg, rgba(95, 80, 98, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(13deg, rgba(95, 80, 98, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### VEL-055 · Ежевичный мох — сумеречный
@@ -575,7 +575,7 @@
 - **Градиент:** linear-gradient(140.4deg, rgba(85, 48, 84, 0.19) 0%, rgba(91, 59, 115, 0.22) 54%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 19% 13%, rgba(130, 80, 124, 0.150) 0%, transparent 72%); мягкий эллиптический световой спад.
 - **Узор:** изометрия; linear-gradient(30deg, rgba(35, 17, 30, 0.058) 1px, transparent 1px), linear-gradient(150deg, rgba(35, 17, 30, 0.058) 1px, transparent 1px), linear-gradient(90deg, rgba(35, 17, 30, 0.058) 1px, transparent 1px); background-size: 26px 45.032px; background-position: 52% 83%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(81deg, rgba(97, 67, 95, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(136deg, rgba(97, 67, 95, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### VEL-058 · Тёмная слива — сатиновый
@@ -593,7 +593,7 @@
 - **Градиент:** linear-gradient(55.5deg, rgba(91, 51, 90, 0.26) 0%, rgba(95, 62, 121, 0.14) 49%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 77% 6%, rgba(136, 83, 114, 0.186) 0%, transparent 57%); мягкий эллиптический световой спад.
 - **Узор:** ромбическая решётка; repeating-linear-gradient(135deg, transparent 0 11px, rgba(41, 20, 39, 0.074) 12px 13px), repeating-linear-gradient(225deg, transparent 0 11px, rgba(41, 20, 39, 0.074) 12px 13px); background-size: 28px 28px; background-position: 25% 3%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(173deg, rgba(102, 71, 100, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(38deg, rgba(102, 71, 100, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### VEL-060 · Тёмная слива — сумеречный
@@ -611,7 +611,7 @@
 - **Градиент:** linear-gradient(330.5deg, rgba(112, 53, 71, 0.28) 0%, rgba(144, 70, 62, 0.15) 44%, transparent 100%).
 - **Свет:** radial-gradient(circle at 34% 100%, rgba(159, 82, 87, 0.222) 0%, transparent 79%); компактный световой спад.
 - **Узор:** радиальные лучи; repeating-conic-gradient(from 60deg at 99% 24%, rgba(59, 24, 40, 0.050) 0deg 1deg, transparent 1.5deg 16deg); background-size: 224px 224px; background-position: 99% 24%; background-repeat: repeat; сценарий композиции — боковой свет.
-- **Фактура:** repeating-linear-gradient(120deg, rgba(123, 74, 72, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(120deg, rgba(123, 74, 72, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
 ### VEL-062 · Рубиновая пыль — дымчатый
@@ -620,7 +620,7 @@
 - **Градиент:** linear-gradient(108.0deg, rgba(115, 54, 54, 0.19) 0%, rgba(147, 63, 102, 0.22) 61%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 63% 46%, rgba(162, 90, 83, 0.240) 0%, transparent 53%); мягкий эллиптический световой спад.
 - **Узор:** диагональная вуаль; repeating-linear-gradient(94deg, transparent 0 12px, rgba(62, 25, 29, 0.058) 13px 14px, transparent 15px 27px); background-position: 35% 85%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(166deg, rgba(126, 76, 74, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(161deg, rgba(126, 76, 74, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### VEL-063 · Рубиновая пыль — сатиновый
@@ -629,7 +629,7 @@
 - **Градиент:** linear-gradient(245.5deg, rgba(118, 55, 75, 0.22) 0%, rgba(150, 73, 64, 0.2) 39%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 92% 93%, rgba(165, 104, 85, 0.258) 0%, transparent 64%); мягкий эллиптический световой спад.
 - **Узор:** пыльца; radial-gradient(circle at 72% 45%, rgba(65, 37, 27, 0.066) 0 1px, transparent 1.6px); background-size: 34px 36px; background-position: 72% 45%; background-repeat: repeat; сценарий композиции — диагональный.
-- **Фактура:** repeating-linear-gradient(32deg, rgba(129, 77, 75, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(22deg, rgba(129, 77, 75, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
 ### VEL-064 · Рубиновая пыль — глубокий
@@ -638,7 +638,7 @@
 - **Градиент:** linear-gradient(23.0deg, rgba(121, 57, 57, 0.26) 0%, rgba(153, 66, 106, 0.14) 56%, transparent 100%).
 - **Свет:** radial-gradient(circle at 20% 39%, rgba(168, 118, 87, 0.276) 0%, transparent 75%); компактный световой спад.
 - **Узор:** шахматная геометрия; conic-gradient(from 81deg, rgba(68, 28, 39, 0.074) 25%, transparent 0 50%, rgba(68, 28, 39, 0.074) 0 75%, transparent 0); background-size: 28px 28px; background-position: 8% 5%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(78deg, rgba(131, 79, 77, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(63deg, rgba(131, 79, 77, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### VEL-065 · Рубиновая пыль — сумеречный
@@ -647,7 +647,7 @@
 - **Градиент:** linear-gradient(160.5deg, rgba(124, 58, 79, 0.24) 0%, rgba(156, 76, 67, 0.18) 73%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 49% 86%, rgba(170, 132, 89, 0.150) 0%, transparent 49%); мягкий эллиптический световой спад.
 - **Узор:** точечный растр; radial-gradient(circle, rgba(72, 34, 29, 0.082) 0 1px, transparent 1.4px); background-size: 11px 11px; background-position: 45% 66%; background-repeat: repeat; сценарий композиции — нижний.
-- **Фактура:** repeating-linear-gradient(124deg, rgba(134, 81, 79, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(104deg, rgba(134, 81, 79, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
 ### VEL-066 · Кофейная ягода — тихий
@@ -665,7 +665,7 @@
 - **Градиент:** linear-gradient(75.5deg, rgba(89, 67, 59, 0.19) 0%, rgba(117, 72, 81, 0.22) 68%, transparent 100%).
 - **Свет:** radial-gradient(circle at 6% 79%, rgba(130, 107, 94, 0.186) 0%, transparent 71%); компактный световой спад.
 - **Узор:** ромбическая решётка; repeating-linear-gradient(135deg, transparent 0 9px, rgba(42, 25, 27, 0.058) 10px 11px), repeating-linear-gradient(225deg, transparent 0 9px, rgba(42, 25, 27, 0.058) 10px 11px); background-size: 31px 31px; background-position: 18% 87%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(71deg, rgba(98, 86, 81, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(6deg, rgba(98, 86, 81, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### VEL-068 · Кофейная ягода — сатиновый
@@ -683,7 +683,7 @@
 - **Градиент:** linear-gradient(350.5deg, rgba(95, 71, 63, 0.26) 0%, rgba(123, 75, 85, 0.14) 63%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 64% 72%, rgba(136, 123, 98, 0.222) 0%, transparent 56%); мягкий эллиптический световой спад.
 - **Узор:** соты; linear-gradient(30deg, rgba(48, 40, 28, 0.074) 1px, transparent 1px), linear-gradient(150deg, rgba(48, 40, 28, 0.074) 1px, transparent 1px), linear-gradient(90deg, rgba(48, 40, 28, 0.074) 1px, transparent 1px); background-size: 39px 67.548px; background-position: 92% 7%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(163deg, rgba(104, 90, 85, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(88deg, rgba(104, 90, 85, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### VEL-070 · Кофейная ягода — сумеречный
@@ -704,7 +704,7 @@
 - **Градиент:** linear-gradient(265.6deg, rgba(206, 195, 185, 0.28) 0%, rgba(224, 223, 207, 0.15) 58%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 21% 65%, rgba(245, 245, 242, 0.258) 0%, transparent 78%); мягкий эллиптический световой спад.
 - **Узор:** пыльца; radial-gradient(circle at 65% 28%, rgba(179, 146, 130, 0.050) 0 1px, transparent 1.6px); background-size: 16px 18px; background-position: 65% 28%; background-repeat: repeat; сценарий композиции — боковой свет.
-- **Фактура:** repeating-linear-gradient(0deg, rgba(186, 184, 174, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(170deg, rgba(186, 184, 174, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
 ### SIL-002 · Сливочная пена — дымчатый
@@ -713,7 +713,7 @@
 - **Градиент:** linear-gradient(43.1deg, rgba(209, 205, 188, 0.19) 0%, rgba(227, 216, 211, 0.22) 75%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 50% 11%, rgba(246, 246, 243, 0.276) 0%, transparent 52%); мягкий эллиптический световой спад.
 - **Узор:** шахматная геометрия; conic-gradient(from 37deg, rgba(181, 167, 134, 0.058) 25%, transparent 0 50%, rgba(181, 167, 134, 0.058) 0 75%, transparent 0); background-size: 31px 31px; background-position: 1% 89%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(46deg, rgba(189, 187, 177, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(31deg, rgba(189, 187, 177, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### SIL-003 · Сливочная пена — сатиновый
@@ -722,7 +722,7 @@
 - **Градиент:** linear-gradient(180.6deg, rgba(211, 201, 192, 0.22) 0%, rgba(229, 228, 215, 0.2) 53%, transparent 100%).
 - **Свет:** radial-gradient(circle at 79% 58%, rgba(246, 246, 243, 0.150) 0%, transparent 63%); компактный световой спад.
 - **Узор:** точечный растр; radial-gradient(circle, rgba(180, 183, 138, 0.066) 0 1px, transparent 1.4px); background-size: 7px 7px; background-position: 38% 49%; background-repeat: repeat; сценарий композиции — диагональный.
-- **Фактура:** repeating-linear-gradient(92deg, rgba(192, 190, 181, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(72deg, rgba(192, 190, 181, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
 ### SIL-004 · Сливочная пена — глубокий
@@ -731,7 +731,7 @@
 - **Градиент:** linear-gradient(318.1deg, rgba(214, 210, 195, 0.26) 0%, rgba(232, 223, 218, 0.14) 70%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 7% 4%, rgba(246, 246, 243, 0.168) 0%, transparent 74%); мягкий эллиптический световой спад.
 - **Узор:** концентрические ряби; repeating-radial-gradient(ellipse at 75% 9%, transparent 0 8px, rgba(186, 165, 142, 0.074) 9px 10px, transparent 11px 17px); background-size: 152px 125px; background-position: 75% 9%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(138deg, rgba(194, 193, 184, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(113deg, rgba(194, 193, 184, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### SIL-005 · Сливочная пена — сумеречный
@@ -740,7 +740,7 @@
 - **Градиент:** linear-gradient(95.6deg, rgba(216, 207, 199, 0.24) 0%, rgba(234, 233, 222, 0.18) 48%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 36% 51%, rgba(245, 246, 243, 0.186) 0%, transparent 48%); мягкий эллиптический световой спад.
 - **Узор:** координатная сетка; linear-gradient(rgba(188, 184, 146, 0.082) 1px, transparent 1px), linear-gradient(90deg, rgba(188, 184, 146, 0.082) 1px, transparent 1px); background-size: 40px 40px; background-position: 11% 70%; background-repeat: repeat; сценарий композиции — нижний.
-- **Фактура:** repeating-linear-gradient(4deg, rgba(197, 196, 187, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(154deg, rgba(197, 196, 187, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
 ### SIL-006 · Жемчужный иней — тихий
@@ -758,7 +758,7 @@
 - **Градиент:** linear-gradient(10.6deg, rgba(183, 188, 198, 0.19) 0%, rgba(206, 214, 216, 0.22) 43%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 94% 44%, rgba(238, 238, 241, 0.222) 0%, transparent 70%); мягкий эллиптический световой спад.
 - **Узор:** соты; linear-gradient(30deg, rgba(135, 157, 165, 0.058) 1px, transparent 1px), linear-gradient(150deg, rgba(135, 157, 165, 0.058) 1px, transparent 1px), linear-gradient(90deg, rgba(135, 157, 165, 0.058) 1px, transparent 1px); background-size: 42px 72.744px; background-position: 85% 91%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(131deg, rgba(169, 173, 182, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(56deg, rgba(169, 173, 182, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### SIL-008 · Жемчужный иней — сатиновый
@@ -776,7 +776,7 @@
 - **Градиент:** linear-gradient(285.6deg, rgba(190, 195, 204, 0.26) 0%, rgba(213, 220, 222, 0.14) 38%, transparent 100%).
 - **Свет:** radial-gradient(circle at 51% 37%, rgba(244, 244, 246, 0.258) 0%, transparent 55%); компактный световой спад.
 - **Узор:** эллиптические контуры; radial-gradient(ellipse at 58% 11%, transparent 0 27%, rgba(142, 142, 170, 0.074) 27.5% 28%, transparent 28.5% 43%, rgba(142, 142, 170, 0.074) 43.5% 44%, transparent 44.5% 61%, rgba(142, 142, 170, 0.074) 61.5% 62%, transparent 62.5%); background-size: 152px 114px; background-position: 58% 11%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(43deg, rgba(176, 179, 187, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(138deg, rgba(176, 179, 187, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### SIL-010 · Жемчужный иней — сумеречный
@@ -803,7 +803,7 @@
 - **Градиент:** linear-gradient(338.1deg, rgba(201, 180, 180, 0.19) 0%, rgba(220, 202, 211, 0.22) 50%, transparent 100%).
 - **Свет:** radial-gradient(circle at 37% 77%, rgba(241, 238, 237, 0.168) 0%, transparent 51%); компактный световой спад.
 - **Узор:** концентрические ряби; repeating-radial-gradient(ellipse at 68% 93%, transparent 0 6px, rgba(173, 136, 127, 0.058) 7px 8px, transparent 9px 18px); background-size: 166px 95px; background-position: 68% 93%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(36deg, rgba(182, 169, 169, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(81deg, rgba(182, 169, 169, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### SIL-013 · Розовый фарфор — сатиновый
@@ -821,7 +821,7 @@
 - **Градиент:** linear-gradient(253.2deg, rgba(206, 188, 188, 0.26) 0%, rgba(225, 210, 217, 0.14) 45%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 95% 70%, rgba(246, 245, 244, 0.204) 0%, transparent 73%); мягкий эллиптический световой спад.
 - **Узор:** радиальные лучи; repeating-conic-gradient(from 359deg at 41% 13%, rgba(178, 136, 134, 0.074) 0deg 1deg, transparent 1.5deg 18deg); background-size: 272px 272px; background-position: 41% 13%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(128deg, rgba(187, 176, 176, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(163deg, rgba(187, 176, 176, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### SIL-015 · Розовый фарфор — сумеречный
@@ -848,7 +848,7 @@
 - **Градиент:** linear-gradient(305.7deg, rgba(192, 186, 169, 0.19) 0%, rgba(211, 196, 191, 0.22) 57%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 81% 9%, rgba(232, 231, 226, 0.258) 0%, transparent 69%); мягкий эллиптический световой спад.
 - **Узор:** эллиптические контуры; radial-gradient(ellipse at 51% 95%, transparent 0 27%, rgba(164, 146, 116, 0.058) 27.5% 28%, transparent 28.5% 43%, rgba(164, 146, 116, 0.058) 43.5% 44%, transparent 44.5% 61%, rgba(164, 146, 116, 0.058) 61.5% 62%, transparent 62.5%); background-size: 176px 132px; background-position: 51% 95%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(121deg, rgba(172, 169, 158, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(106deg, rgba(172, 169, 158, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### SIL-018 · Льняной шёлк — сатиновый
@@ -866,7 +866,7 @@
 - **Градиент:** linear-gradient(220.7deg, rgba(197, 191, 176, 0.26) 0%, rgba(216, 203, 198, 0.14) 52%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 38% 2%, rgba(237, 237, 233, 0.150) 0%, transparent 54%); мягкий эллиптический световой спад.
 - **Узор:** переплетение; repeating-linear-gradient(45deg, transparent 0 10px, rgba(169, 144, 123, 0.074) 11px 12px), repeating-linear-gradient(-45deg, transparent 0 10px, rgba(169, 144, 123, 0.074) 11px 12px); background-size: 32px 32px; background-position: 24% 15%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(33deg, rgba(178, 175, 165, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(8deg, rgba(178, 175, 165, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### SIL-020 · Льняной шёлк — сумеречный
@@ -884,7 +884,7 @@
 - **Градиент:** linear-gradient(135.7deg, rgba(188, 193, 202, 0.28) 0%, rgba(211, 210, 221, 0.15) 47%, transparent 100%).
 - **Свет:** radial-gradient(circle at 96% 96%, rgba(243, 243, 245, 0.186) 0%, transparent 76%); компактный световой спад.
 - **Узор:** координатная сетка; linear-gradient(rgba(142, 138, 171, 0.050) 1px, transparent 1px), linear-gradient(90deg, rgba(142, 138, 171, 0.050) 1px, transparent 1px); background-size: 46px 46px; background-position: 98% 36%; background-repeat: repeat; сценарий композиции — боковой свет.
-- **Фактура:** repeating-linear-gradient(160deg, rgba(174, 174, 186, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(90deg, rgba(174, 174, 186, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
 ### SIL-022 · Лунный опал — дымчатый
@@ -893,7 +893,7 @@
 - **Градиент:** linear-gradient(273.2deg, rgba(192, 192, 205, 0.19) 0%, rgba(214, 219, 224, 0.22) 64%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 24% 42%, rgba(244, 244, 246, 0.204) 0%, transparent 50%); мягкий эллиптический световой спад.
 - **Узор:** радиальные лучи; repeating-conic-gradient(from 103deg at 34% 97%, rgba(142, 156, 173, 0.058) 0deg 1deg, transparent 1.5deg 12deg); background-size: 128px 128px; background-position: 34% 97%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(26deg, rgba(177, 177, 189, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(131deg, rgba(177, 177, 189, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### SIL-023 · Лунный опал — сатиновый
@@ -902,7 +902,7 @@
 - **Градиент:** linear-gradient(50.7deg, rgba(195, 200, 208, 0.22) 0%, rgba(218, 217, 226, 0.2) 42%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 53% 89%, rgba(244, 244, 246, 0.222) 0%, transparent 61%); мягкий эллиптический световой спад.
 - **Узор:** диагональная вуаль; repeating-linear-gradient(133deg, transparent 0 14px, rgba(146, 148, 176, 0.066) 15px 16px, transparent 17px 30px); background-position: 71% 57%; background-repeat: repeat; сценарий композиции — диагональный.
-- **Фактура:** repeating-linear-gradient(72deg, rgba(181, 181, 192, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(172deg, rgba(181, 181, 192, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
 ### SIL-024 · Лунный опал — глубокий
@@ -911,7 +911,7 @@
 - **Градиент:** linear-gradient(188.2deg, rgba(198, 199, 211, 0.26) 0%, rgba(221, 225, 229, 0.14) 59%, transparent 100%).
 - **Свет:** radial-gradient(circle at 82% 35%, rgba(244, 244, 246, 0.240) 0%, transparent 72%); компактный световой спад.
 - **Узор:** пыльца; radial-gradient(circle at 7% 17%, rgba(158, 149, 178, 0.074) 0 1px, transparent 1.6px); background-size: 22px 24px; background-position: 7% 17%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(118deg, rgba(184, 184, 194, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(33deg, rgba(184, 184, 194, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### SIL-025 · Лунный опал — сумеречный
@@ -920,7 +920,7 @@
 - **Градиент:** linear-gradient(325.8deg, rgba(202, 206, 213, 0.24) 0%, rgba(225, 224, 232, 0.18) 76%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 10% 82%, rgba(245, 244, 246, 0.258) 0%, transparent 83%); мягкий эллиптический световой спад.
 - **Узор:** шахматная геометрия; conic-gradient(from 68deg, rgba(153, 159, 181, 0.082) 25%, transparent 0 50%, rgba(153, 159, 181, 0.082) 0 75%, transparent 0); background-size: 37px 37px; background-position: 44% 78%; background-repeat: repeat; сценарий композиции — нижний.
-- **Фактура:** repeating-linear-gradient(164deg, rgba(187, 187, 197, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(74deg, rgba(187, 187, 197, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
 ### SIL-026 · Миндальное молоко — тихий
@@ -938,7 +938,7 @@
 - **Градиент:** linear-gradient(240.8deg, rgba(204, 192, 172, 0.19) 0%, rgba(222, 200, 196, 0.22) 71%, transparent 100%).
 - **Свет:** radial-gradient(circle at 68% 75%, rgba(240, 238, 233, 0.150) 0%, transparent 68%); компактный световой спад.
 - **Узор:** переплетение; repeating-linear-gradient(45deg, transparent 0 8px, rgba(180, 169, 115, 0.058) 9px 10px), repeating-linear-gradient(-45deg, transparent 0 8px, rgba(180, 169, 115, 0.058) 9px 10px); background-size: 35px 35px; background-position: 17% 99%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(111deg, rgba(184, 177, 161, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(156deg, rgba(184, 177, 161, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### SIL-028 · Миндальное молоко — сатиновый
@@ -956,7 +956,7 @@
 - **Градиент:** linear-gradient(155.8deg, rgba(209, 198, 180, 0.26) 0%, rgba(226, 207, 203, 0.14) 66%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 25% 68%, rgba(245, 245, 240, 0.186) 0%, transparent 53%); мягкий эллиптический световой спад.
 - **Узор:** смещённые точки; radial-gradient(circle at 0 0, rgba(184, 164, 123, 0.074) 0 1px, transparent 1.5px), radial-gradient(circle at 8px 8px, rgba(184, 164, 123, 0.074) 0 1px, transparent 1.5px); background-size: 16px 16px; background-position: 91% 19%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(23deg, rgba(190, 183, 168, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(58deg, rgba(190, 183, 168, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### SIL-030 · Миндальное молоко — сумеречный
@@ -983,7 +983,7 @@
 - **Градиент:** linear-gradient(208.3deg, rgba(195, 176, 183, 0.19) 0%, rgba(215, 197, 212, 0.22) 39%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 11% 7%, rgba(236, 232, 233, 0.240) 0%, transparent 49%); мягкий эллиптический световой спад.
 - **Узор:** пыльца; radial-gradient(circle at 0% 0%, rgba(167, 123, 143, 0.058) 0 1px, transparent 1.6px); background-size: 25px 27px; background-position: 0% 0%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(16deg, rgba(177, 164, 168, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(1deg, rgba(177, 164, 168, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### SIL-033 · Пудровый кварц — сатиновый
@@ -1001,7 +1001,7 @@
 - **Градиент:** linear-gradient(123.3deg, rgba(201, 183, 189, 0.26) 0%, rgba(220, 204, 217, 0.14) 73%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 69% 0%, rgba(242, 239, 239, 0.276) 0%, transparent 71%); мягкий эллиптический световой спад.
 - **Узор:** точечный растр; radial-gradient(circle, rgba(172, 130, 157, 0.074) 0 1px, transparent 1.4px); background-size: 8px 8px; background-position: 74% 21%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(108deg, rgba(183, 170, 174, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(83deg, rgba(183, 170, 174, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### SIL-035 · Пудровый кварц — сумеречный
@@ -1028,7 +1028,7 @@
 - **Градиент:** linear-gradient(175.8deg, rgba(201, 199, 186, 0.19) 0%, rgba(219, 213, 208, 0.22) 46%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 55% 40%, rgba(243, 243, 240, 0.186) 0%, transparent 67%); мягкий эллиптический световой спад.
 - **Узор:** смещённые точки; radial-gradient(circle at 0 0, rgba(169, 151, 136, 0.058) 0 1px, transparent 1.5px), radial-gradient(circle at 9.5px 9.5px, rgba(169, 151, 136, 0.058) 0 1px, transparent 1.5px); background-size: 19px 19px; background-position: 84% 2%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(101deg, rgba(184, 183, 172, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(26deg, rgba(184, 183, 172, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### SIL-038 · Тёплый мел — сатиновый
@@ -1046,7 +1046,7 @@
 - **Градиент:** linear-gradient(90.9deg, rgba(206, 204, 193, 0.26) 0%, rgba(225, 219, 215, 0.14) 41%, transparent 100%).
 - **Свет:** radial-gradient(circle at 12% 33%, rgba(245, 246, 244, 0.222) 0%, transparent 52%); компактный световой спад.
 - **Узор:** кольца; repeating-radial-gradient(circle at 57% 23%, transparent 0 8px, rgba(168, 174, 143, 0.074) 9px 10px, transparent 11px 17px); background-size: 175px 175px; background-position: 57% 23%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(13deg, rgba(190, 189, 178, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(108deg, rgba(190, 189, 178, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### SIL-040 · Тёплый мел — сумеречный
@@ -1064,7 +1064,7 @@
 - **Градиент:** linear-gradient(5.9deg, rgba(174, 182, 191, 0.28) 0%, rgba(198, 198, 208, 0.15) 75%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 70% 26%, rgba(229, 230, 233, 0.258) 0%, transparent 74%); мягкий эллиптический световой спад.
 - **Узор:** шахматная геометрия; conic-gradient(from 70deg, rgba(130, 138, 153, 0.050) 25%, transparent 0 50%, rgba(130, 138, 153, 0.050) 0 75%, transparent 0); background-size: 43px 43px; background-position: 30% 44%; background-repeat: repeat; сценарий композиции — боковой свет.
-- **Фактура:** repeating-linear-gradient(140deg, rgba(160, 162, 174, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(10deg, rgba(160, 162, 174, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
 ### SIL-042 · Серебряный туман — дымчатый
@@ -1073,7 +1073,7 @@
 - **Градиент:** linear-gradient(143.4deg, rgba(177, 180, 194, 0.19) 0%, rgba(201, 207, 211, 0.22) 53%, transparent 100%).
 - **Свет:** radial-gradient(circle at 99% 73%, rgba(232, 232, 236, 0.276) 0%, transparent 48%); компактный световой спад.
 - **Узор:** точечный растр; radial-gradient(circle, rgba(135, 134, 156, 0.058) 0 1px, transparent 1.4px); background-size: 10px 10px; background-position: 67% 4%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(6deg, rgba(164, 165, 177, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(51deg, rgba(164, 165, 177, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### SIL-043 · Серебряный туман — сатиновый
@@ -1082,7 +1082,7 @@
 - **Градиент:** linear-gradient(280.9deg, rgba(181, 188, 197, 0.22) 0%, rgba(205, 205, 214, 0.2) 70%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 27% 19%, rgba(236, 235, 239, 0.150) 0%, transparent 59%); мягкий эллиптический световой спад.
 - **Узор:** концентрические ряби; repeating-radial-gradient(ellipse at 3% 65%, transparent 0 7px, rgba(137, 148, 159, 0.066) 8px 9px, transparent 10px 14px); background-size: 110px 110px; background-position: 3% 65%; background-repeat: repeat; сценарий композиции — диагональный.
-- **Фактура:** repeating-linear-gradient(52deg, rgba(167, 169, 180, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(92deg, rgba(167, 169, 180, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
 ### SIL-044 · Серебряный туман — глубокий
@@ -1091,7 +1091,7 @@
 - **Градиент:** linear-gradient(58.4deg, rgba(184, 187, 199, 0.26) 0%, rgba(208, 213, 216, 0.14) 48%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 56% 66%, rgba(239, 239, 242, 0.168) 0%, transparent 70%); мягкий эллиптический световой спад.
 - **Узор:** координатная сетка; linear-gradient(rgba(141, 143, 161, 0.074) 1px, transparent 1px), linear-gradient(90deg, rgba(141, 143, 161, 0.074) 1px, transparent 1px); background-size: 31px 31px; background-position: 40% 25%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(98deg, rgba(170, 172, 183, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(133deg, rgba(170, 172, 183, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### SIL-045 · Серебряный туман — сумеречный
@@ -1100,7 +1100,7 @@
 - **Градиент:** linear-gradient(195.9deg, rgba(188, 195, 202, 0.24) 0%, rgba(211, 212, 219, 0.18) 65%, transparent 100%).
 - **Свет:** radial-gradient(circle at 85% 12%, rgba(243, 242, 244, 0.186) 0%, transparent 81%); компактный световой спад.
 - **Узор:** радиальные лучи; repeating-conic-gradient(from 42deg at 77% 86%, rgba(149, 144, 164, 0.082) 0deg 1deg, transparent 1.5deg 14deg); background-size: 176px 176px; background-position: 77% 86%; background-repeat: repeat; сценарий композиции — нижний.
-- **Фактура:** repeating-linear-gradient(144deg, rgba(173, 175, 186, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(174deg, rgba(173, 175, 186, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
 ### SIL-046 · Ванильная вуаль — тихий
@@ -1118,7 +1118,7 @@
 - **Градиент:** linear-gradient(110.9deg, rgba(209, 208, 177, 0.19) 0%, rgba(226, 214, 201, 0.22) 60%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 42% 5%, rgba(244, 245, 239, 0.222) 0%, transparent 66%); мягкий эллиптический световой спад.
 - **Узор:** кольца; repeating-radial-gradient(circle at 50% 6%, transparent 0 6px, rgba(185, 177, 120, 0.058) 7px 8px, transparent 9px 18px); background-size: 196px 196px; background-position: 50% 6%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(91deg, rgba(190, 190, 166, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(76deg, rgba(190, 190, 166, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### SIL-048 · Ванильная вуаль — сатиновый
@@ -1136,7 +1136,7 @@
 - **Градиент:** linear-gradient(25.9deg, rgba(214, 213, 185, 0.26) 0%, rgba(230, 220, 209, 0.14) 55%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 100% 99%, rgba(245, 247, 243, 0.258) 0%, transparent 51%); мягкий эллиптический световой спад.
 - **Узор:** изометрия; linear-gradient(30deg, rgba(189, 171, 128, 0.074) 1px, transparent 1px), linear-gradient(150deg, rgba(189, 171, 128, 0.074) 1px, transparent 1px), linear-gradient(90deg, rgba(189, 171, 128, 0.074) 1px, transparent 1px); background-size: 44px 76.208px; background-position: 23% 27%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(3deg, rgba(195, 195, 173, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(158deg, rgba(195, 195, 173, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### SIL-050 · Ванильная вуаль — сумеречный
@@ -1163,7 +1163,7 @@
 - **Градиент:** linear-gradient(78.5deg, rgba(172, 189, 181, 0.19) 0%, rgba(193, 209, 194, 0.22) 67%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 86% 38%, rgba(226, 232, 230, 0.168) 0%, transparent 84%); мягкий эллиптический световой спад.
 - **Узор:** координатная сетка; linear-gradient(rgba(121, 158, 126, 0.058) 1px, transparent 1px), linear-gradient(90deg, rgba(121, 158, 126, 0.058) 1px, transparent 1px); background-size: 34px 34px; background-position: 33% 8%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(176deg, rgba(158, 172, 166, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(101deg, rgba(158, 172, 166, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### SIL-053 · Светлый шалфей — сатиновый
@@ -1181,7 +1181,7 @@
 - **Градиент:** linear-gradient(353.5deg, rgba(178, 195, 187, 0.26) 0%, rgba(200, 214, 201, 0.14) 62%, transparent 100%).
 - **Свет:** radial-gradient(circle at 43% 31%, rgba(233, 237, 237, 0.204) 0%, transparent 69%); компактный световой спад.
 - **Узор:** диагональная вуаль; repeating-linear-gradient(62deg, transparent 0 16px, rgba(128, 163, 159, 0.074) 17px 18px, transparent 19px 33px); background-position: 6% 29%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(88deg, rgba(165, 178, 172, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(3deg, rgba(165, 178, 172, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### SIL-055 · Светлый шалфей — сумеречный
@@ -1208,7 +1208,7 @@
 - **Градиент:** linear-gradient(46.0deg, rgba(175, 187, 202, 0.19) 0%, rgba(197, 218, 220, 0.22) 74%, transparent 100%).
 - **Свет:** radial-gradient(circle at 29% 71%, rgba(234, 236, 240, 0.258) 0%, transparent 65%); компактный световой спад.
 - **Узор:** изометрия; linear-gradient(30deg, rgba(119, 134, 175, 0.058) 1px, transparent 1px), linear-gradient(150deg, rgba(119, 134, 175, 0.058) 1px, transparent 1px), linear-gradient(90deg, rgba(119, 134, 175, 0.058) 1px, transparent 1px); background-size: 26px 45.032px; background-position: 16% 10%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(81deg, rgba(165, 172, 181, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(126deg, rgba(165, 172, 181, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### SIL-058 · Голубой фарфор — сатиновый
@@ -1226,7 +1226,7 @@
 - **Градиент:** linear-gradient(321.0deg, rgba(182, 194, 206, 0.26) 0%, rgba(205, 223, 224, 0.14) 69%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 87% 64%, rgba(241, 241, 245, 0.150) 0%, transparent 50%); мягкий эллиптический световой спад.
 - **Узор:** ромбическая решётка; repeating-linear-gradient(135deg, transparent 0 11px, rgba(127, 150, 180, 0.074) 12px 13px), repeating-linear-gradient(225deg, transparent 0 11px, rgba(127, 150, 180, 0.074) 12px 13px); background-size: 28px 28px; background-position: 90% 31%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(173deg, rgba(171, 178, 187, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(28deg, rgba(171, 178, 187, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### SIL-060 · Голубой фарфор — сумеречный
@@ -1244,7 +1244,7 @@
 - **Градиент:** linear-gradient(236.0deg, rgba(202, 188, 202, 0.28) 0%, rgba(220, 212, 216, 0.15) 64%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 44% 57%, rgba(245, 243, 244, 0.186) 0%, transparent 72%); мягкий эллиптический световой спад.
 - **Узор:** радиальные лучи; repeating-conic-gradient(from 250deg at 63% 52%, rgba(163, 142, 167, 0.050) 0deg 1deg, transparent 1.5deg 16deg); background-size: 224px 224px; background-position: 63% 52%; background-repeat: repeat; сценарий композиции — боковой свет.
-- **Фактура:** repeating-linear-gradient(120deg, rgba(186, 174, 182, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(110deg, rgba(186, 174, 182, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
 ### SIL-062 · Перламутр — дымчатый
@@ -1253,7 +1253,7 @@
 - **Градиент:** linear-gradient(13.5deg, rgba(205, 192, 201, 0.19) 0%, rgba(221, 215, 222, 0.22) 42%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 73% 3%, rgba(246, 244, 245, 0.204) 0%, transparent 83%); мягкий эллиптический световой спад.
 - **Узор:** диагональная вуаль; repeating-linear-gradient(104deg, transparent 0 20px, rgba(169, 146, 164, 0.058) 21px 22px, transparent 23px 39px); background-position: 100% 12%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(166deg, rgba(189, 177, 185, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(151deg, rgba(189, 177, 185, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### SIL-063 · Перламутр — сатиновый
@@ -1262,7 +1262,7 @@
 - **Градиент:** linear-gradient(151.1deg, rgba(208, 195, 208, 0.22) 0%, rgba(225, 219, 222, 0.2) 59%, transparent 100%).
 - **Свет:** radial-gradient(circle at 1% 50%, rgba(246, 244, 245, 0.222) 0%, transparent 57%); компактный световой спад.
 - **Узор:** пыльца; radial-gradient(circle at 36% 73%, rgba(172, 149, 158, 0.066) 0 1px, transparent 1.6px); background-size: 34px 36px; background-position: 36% 73%; background-repeat: repeat; сценарий композиции — диагональный.
-- **Фактура:** repeating-linear-gradient(32deg, rgba(192, 181, 188, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(12deg, rgba(192, 181, 188, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
 ### SIL-064 · Перламутр — глубокий
@@ -1271,7 +1271,7 @@
 - **Градиент:** linear-gradient(288.6deg, rgba(211, 198, 207, 0.26) 0%, rgba(227, 222, 228, 0.14) 76%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 30% 97%, rgba(246, 244, 244, 0.240) 0%, transparent 68%); мягкий эллиптический световой спад.
 - **Узор:** шахматная геометрия; conic-gradient(from 11deg, rgba(175, 153, 173, 0.074) 25%, transparent 0 50%, rgba(175, 153, 173, 0.074) 0 75%, transparent 0); background-size: 28px 28px; background-position: 73% 33%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(78deg, rgba(194, 184, 191, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(53deg, rgba(194, 184, 191, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### SIL-065 · Перламутр — сумеречный
@@ -1280,7 +1280,7 @@
 - **Градиент:** linear-gradient(66.1deg, rgba(213, 202, 213, 0.24) 0%, rgba(231, 225, 228, 0.18) 54%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 59% 43%, rgba(246, 244, 244, 0.258) 0%, transparent 79%); мягкий эллиптический световой спад.
 - **Узор:** точечный растр; radial-gradient(circle, rgba(177, 156, 168, 0.082) 0 1px, transparent 1.4px); background-size: 9px 9px; background-position: 9% 94%; background-repeat: repeat; сценарий композиции — нижний.
-- **Фактура:** repeating-linear-gradient(124deg, rgba(197, 187, 194, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(94deg, rgba(197, 187, 194, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
 ### SIL-066 · Песочная органза — тихий
@@ -1298,7 +1298,7 @@
 - **Градиент:** linear-gradient(341.1deg, rgba(193, 184, 163, 0.19) 0%, rgba(212, 191, 185, 0.22) 49%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 16% 36%, rgba(231, 229, 222, 0.150) 0%, transparent 64%); мягкий эллиптический световой спад.
 - **Узор:** ромбическая решётка; repeating-linear-gradient(135deg, transparent 0 9px, rgba(168, 125, 107, 0.058) 10px 11px), repeating-linear-gradient(225deg, transparent 0 9px, rgba(168, 125, 107, 0.058) 10px 11px); background-size: 31px 31px; background-position: 83% 14%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(71deg, rgba(172, 167, 153, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(176deg, rgba(172, 167, 153, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### SIL-068 · Песочная органза — сатиновый
@@ -1316,7 +1316,7 @@
 - **Градиент:** linear-gradient(256.1deg, rgba(198, 190, 170, 0.26) 0%, rgba(217, 198, 192, 0.14) 44%, transparent 100%).
 - **Свет:** radial-gradient(circle at 74% 29%, rgba(236, 236, 229, 0.186) 0%, transparent 49%); компактный световой спад.
 - **Узор:** соты; linear-gradient(30deg, rgba(170, 172, 114, 0.074) 1px, transparent 1px), linear-gradient(150deg, rgba(170, 172, 114, 0.074) 1px, transparent 1px), linear-gradient(90deg, rgba(170, 172, 114, 0.074) 1px, transparent 1px); background-size: 39px 67.548px; background-position: 56% 35%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(163deg, rgba(177, 173, 160, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(78deg, rgba(177, 173, 160, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### SIL-070 · Песочная органза — сумеречный
@@ -1337,7 +1337,7 @@
 - **Градиент:** linear-gradient(171.1deg, rgba(216, 135, 108, 0.28) 0%, rgba(227, 198, 138, 0.15) 39%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 31% 22%, rgba(235, 211, 187, 0.222) 0%, transparent 71%); мягкий эллиптический световой спад.
 - **Узор:** пыльца; radial-gradient(circle at 29% 56%, rgba(199, 59, 44, 0.050) 0 1px, transparent 1.6px); background-size: 16px 18px; background-position: 29% 56%; background-repeat: repeat; сценарий композиции — боковой свет.
-- **Фактура:** repeating-linear-gradient(0deg, rgba(199, 157, 95, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(160deg, rgba(199, 157, 95, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
 ### BLO-002 · Абрикосовый сад — дымчатый
@@ -1346,7 +1346,7 @@
 - **Градиент:** linear-gradient(308.6deg, rgba(217, 172, 113, 0.19) 0%, rgba(229, 151, 143, 0.22) 56%, transparent 100%).
 - **Свет:** radial-gradient(circle at 60% 69%, rgba(236, 220, 191, 0.240) 0%, transparent 82%); компактный световой спад.
 - **Узор:** шахматная геометрия; conic-gradient(from 57deg, rgba(204, 119, 45, 0.058) 25%, transparent 0 50%, rgba(204, 119, 45, 0.058) 0 75%, transparent 0); background-size: 31px 31px; background-position: 66% 16%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(46deg, rgba(200, 160, 100, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(21deg, rgba(200, 160, 100, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### BLO-003 · Абрикосовый сад — сатиновый
@@ -1355,7 +1355,7 @@
 - **Градиент:** linear-gradient(86.1deg, rgba(219, 143, 118, 0.22) 0%, rgba(230, 202, 148, 0.2) 73%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 89% 15%, rgba(237, 229, 196, 0.258) 0%, transparent 56%); мягкий эллиптический световой спад.
 - **Узор:** точечный растр; radial-gradient(circle, rgba(209, 182, 46, 0.066) 0 1px, transparent 1.4px); background-size: 11px 11px; background-position: 2% 77%; background-repeat: repeat; сценарий композиции — диагональный.
-- **Фактура:** repeating-linear-gradient(92deg, rgba(202, 163, 104, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(62deg, rgba(202, 163, 104, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
 ### BLO-004 · Абрикосовый сад — глубокий
@@ -1364,7 +1364,7 @@
 - **Градиент:** linear-gradient(223.6deg, rgba(220, 178, 123, 0.26) 0%, rgba(231, 160, 153, 0.14) 51%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 17% 62%, rgba(239, 237, 201, 0.276) 0%, transparent 67%); мягкий эллиптический световой спад.
 - **Узор:** концентрические ряби; repeating-radial-gradient(ellipse at 39% 37%, transparent 0 8px, rgba(210, 99, 51, 0.074) 9px 10px, transparent 11px 17px); background-size: 152px 125px; background-position: 39% 37%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(138deg, rgba(204, 166, 109, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(103deg, rgba(204, 166, 109, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### BLO-005 · Абрикосовый сад — сумеречный
@@ -1373,7 +1373,7 @@
 - **Градиент:** linear-gradient(1.2deg, rgba(221, 151, 128, 0.24) 0%, rgba(232, 207, 158, 0.18) 68%, transparent 100%).
 - **Свет:** radial-gradient(circle at 46% 8%, rgba(237, 240, 206, 0.150) 0%, transparent 78%); компактный световой спад.
 - **Узор:** координатная сетка; linear-gradient(rgba(211, 160, 56, 0.082) 1px, transparent 1px), linear-gradient(90deg, rgba(211, 160, 56, 0.082) 1px, transparent 1px); background-size: 40px 40px; background-position: 76% 98%; background-repeat: repeat; сценарий композиции — нижний.
-- **Фактура:** repeating-linear-gradient(4deg, rgba(205, 168, 113, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(144deg, rgba(205, 168, 113, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
 ### BLO-006 · Пионовый рассвет — тихий
@@ -1391,7 +1391,7 @@
 - **Градиент:** linear-gradient(276.2deg, rgba(206, 125, 136, 0.19) 0%, rgba(220, 152, 192, 0.22) 63%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 3% 1%, rgba(231, 197, 198, 0.186) 0%, transparent 63%); мягкий эллиптический световой спад.
 - **Узор:** соты; linear-gradient(30deg, rgba(188, 61, 129, 0.058) 1px, transparent 1px), linear-gradient(150deg, rgba(188, 61, 129, 0.058) 1px, transparent 1px), linear-gradient(90deg, rgba(188, 61, 129, 0.058) 1px, transparent 1px); background-size: 42px 72.744px; background-position: 49% 18%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(131deg, rgba(187, 113, 121, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(46deg, rgba(187, 113, 121, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### BLO-008 · Пионовый рассвет — сатиновый
@@ -1409,7 +1409,7 @@
 - **Градиент:** linear-gradient(191.2deg, rgba(209, 134, 144, 0.26) 0%, rgba(223, 161, 198, 0.14) 58%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 61% 95%, rgba(234, 213, 205, 0.222) 0%, transparent 48%); мягкий эллиптический световой спад.
 - **Узор:** эллиптические контуры; radial-gradient(ellipse at 22% 39%, transparent 0 27%, rgba(194, 92, 67, 0.074) 27.5% 28%, transparent 28.5% 43%, rgba(194, 92, 67, 0.074) 43.5% 44%, transparent 44.5% 61%, rgba(194, 92, 67, 0.074) 61.5% 62%, transparent 62.5%); background-size: 152px 114px; background-position: 22% 39%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(43deg, rgba(191, 121, 128, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(128deg, rgba(191, 121, 128, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### BLO-010 · Пионовый рассвет — сумеречный
@@ -1436,7 +1436,7 @@
 - **Градиент:** linear-gradient(243.7deg, rgba(182, 131, 194, 0.19) 0%, rgba(174, 156, 210, 0.22) 70%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 47% 34%, rgba(221, 198, 224, 0.276) 0%, transparent 81%); мягкий эллиптический световой спад.
 - **Узор:** концентрические ряби; repeating-radial-gradient(ellipse at 32% 20%, transparent 0 6px, rgba(171, 73, 171, 0.058) 7px 8px, transparent 9px 18px); background-size: 166px 95px; background-position: 32% 20%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(36deg, rgba(165, 122, 173, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(71deg, rgba(165, 122, 173, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### BLO-013 · Сиреневый дождь — сатиновый
@@ -1454,7 +1454,7 @@
 - **Градиент:** linear-gradient(158.7deg, rgba(186, 140, 198, 0.26) 0%, rgba(181, 164, 214, 0.14) 65%, transparent 100%).
 - **Свет:** radial-gradient(circle at 4% 27%, rgba(229, 206, 224, 0.168) 0%, transparent 66%); компактный световой спад.
 - **Узор:** радиальные лучи; repeating-conic-gradient(from 189deg at 5% 41%, rgba(162, 77, 179, 0.074) 0deg 1deg, transparent 1.5deg 18deg); background-size: 272px 272px; background-position: 5% 41%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(128deg, rgba(170, 129, 178, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(153deg, rgba(170, 129, 178, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### BLO-015 · Сиреневый дождь — сумеречный
@@ -1481,7 +1481,7 @@
 - **Градиент:** linear-gradient(211.2deg, rgba(206, 131, 99, 0.19) 0%, rgba(219, 127, 142, 0.22) 38%, transparent 100%).
 - **Свет:** radial-gradient(circle at 91% 67%, rgba(227, 195, 175, 0.222) 0%, transparent 62%); компактный световой спад.
 - **Узор:** эллиптические контуры; radial-gradient(ellipse at 15% 22%, transparent 0 27%, rgba(176, 73, 47, 0.058) 27.5% 28%, transparent 28.5% 43%, rgba(176, 73, 47, 0.058) 43.5% 44%, transparent 44.5% 61%, rgba(176, 73, 47, 0.058) 61.5% 62%, transparent 62.5%); background-size: 176px 132px; background-position: 15% 22%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(121deg, rgba(187, 121, 88, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(96deg, rgba(187, 121, 88, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### BLO-018 · Коралловый лепесток — сатиновый
@@ -1499,7 +1499,7 @@
 - **Градиент:** linear-gradient(126.3deg, rgba(209, 139, 108, 0.26) 0%, rgba(222, 136, 151, 0.14) 72%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 48% 60%, rgba(230, 215, 184, 0.258) 0%, transparent 84%); мягкий эллиптический световой спад.
 - **Узор:** переплетение; repeating-linear-gradient(45deg, transparent 0 10px, rgba(186, 54, 49, 0.074) 11px 12px), repeating-linear-gradient(-45deg, transparent 0 10px, rgba(186, 54, 49, 0.074) 11px 12px); background-size: 32px 32px; background-position: 89% 43%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(33deg, rgba(190, 128, 96, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(178deg, rgba(190, 128, 96, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### BLO-020 · Коралловый лепесток — сумеречный
@@ -1517,7 +1517,7 @@
 - **Градиент:** linear-gradient(41.3deg, rgba(157, 148, 197, 0.28) 0%, rgba(197, 172, 214, 0.15) 67%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 5% 53%, rgba(220, 212, 230, 0.150) 0%, transparent 69%); мягкий эллиптический световой спад.
 - **Узор:** координатная сетка; linear-gradient(rgba(143, 87, 176, 0.050) 1px, transparent 1px), linear-gradient(90deg, rgba(143, 87, 176, 0.050) 1px, transparent 1px); background-size: 46px 46px; background-position: 62% 64%; background-repeat: repeat; сценарий композиции — боковой свет.
-- **Фактура:** repeating-linear-gradient(160deg, rgba(158, 137, 177, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(80deg, rgba(158, 137, 177, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
 ### BLO-022 · Лавандовая дымка — дымчатый
@@ -1526,7 +1526,7 @@
 - **Градиент:** linear-gradient(178.8deg, rgba(175, 152, 199, 0.19) 0%, rgba(177, 176, 216, 0.22) 45%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 34% 100%, rgba(225, 216, 232, 0.168) 0%, transparent 80%); мягкий эллиптический световой спад.
 - **Узор:** радиальные лучи; repeating-conic-gradient(from 293deg at 99% 24%, rgba(100, 91, 178, 0.058) 0deg 1deg, transparent 1.5deg 12deg); background-size: 128px 128px; background-position: 99% 24%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(26deg, rgba(161, 141, 179, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(121deg, rgba(161, 141, 179, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### BLO-023 · Лавандовая дымка — сатиновый
@@ -1535,7 +1535,7 @@
 - **Градиент:** linear-gradient(316.3deg, rgba(164, 156, 201, 0.22) 0%, rgba(203, 180, 218, 0.2) 62%, transparent 100%).
 - **Свет:** radial-gradient(circle at 63% 46%, rgba(230, 220, 234, 0.186) 0%, transparent 54%); компактный световой спад.
 - **Узор:** диагональная вуаль; repeating-linear-gradient(143deg, transparent 0 10px, rgba(135, 95, 180, 0.066) 11px 12px, transparent 13px 24px); background-position: 35% 85%; background-repeat: repeat; сценарий композиции — диагональный.
-- **Фактура:** repeating-linear-gradient(72deg, rgba(164, 145, 182, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(162deg, rgba(164, 145, 182, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
 ### BLO-024 · Лавандовая дымка — глубокий
@@ -1544,7 +1544,7 @@
 - **Градиент:** linear-gradient(93.8deg, rgba(182, 160, 204, 0.26) 0%, rgba(185, 184, 220, 0.14) 40%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 92% 93%, rgba(235, 224, 237, 0.204) 0%, transparent 65%); мягкий эллиптический световой спад.
 - **Узор:** пыльца; radial-gradient(circle at 72% 45%, rgba(168, 100, 182, 0.074) 0 1px, transparent 1.6px); background-size: 22px 24px; background-position: 72% 45%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(118deg, rgba(167, 149, 184, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(23deg, rgba(167, 149, 184, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### BLO-025 · Лавандовая дымка — сумеречный
@@ -1553,7 +1553,7 @@
 - **Градиент:** linear-gradient(231.3deg, rgba(171, 164, 206, 0.24) 0%, rgba(208, 188, 222, 0.18) 57%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 20% 39%, rgba(239, 227, 238, 0.222) 0%, transparent 76%); мягкий эллиптический световой спад.
 - **Узор:** шахматная геометрия; conic-gradient(from 88deg, rgba(128, 104, 184, 0.082) 25%, transparent 0 50%, rgba(128, 104, 184, 0.082) 0 75%, transparent 0); background-size: 37px 37px; background-position: 8% 5%; background-repeat: repeat; сценарий композиции — нижний.
-- **Фактура:** repeating-linear-gradient(164deg, rgba(170, 152, 186, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(64deg, rgba(170, 152, 186, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
 ### BLO-026 · Малиновый нектар — тихий
@@ -1571,7 +1571,7 @@
 - **Градиент:** linear-gradient(146.3deg, rgba(200, 100, 133, 0.19) 0%, rgba(214, 126, 197, 0.22) 52%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 78% 32%, rgba(223, 173, 186, 0.258) 0%, transparent 61%); мягкий эллиптический световой спад.
 - **Узор:** переплетение; repeating-linear-gradient(45deg, transparent 0 8px, rgba(168, 50, 66, 0.058) 9px 10px), repeating-linear-gradient(-45deg, transparent 0 8px, rgba(168, 50, 66, 0.058) 9px 10px); background-size: 35px 35px; background-position: 82% 26%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(111deg, rgba(180, 89, 116, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(146deg, rgba(180, 89, 116, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### BLO-028 · Малиновый нектар — сатиновый
@@ -1589,7 +1589,7 @@
 - **Градиент:** linear-gradient(61.3deg, rgba(204, 109, 140, 0.26) 0%, rgba(217, 136, 201, 0.14) 47%, transparent 100%).
 - **Свет:** radial-gradient(circle at 35% 25%, rgba(227, 185, 182, 0.150) 0%, transparent 83%); компактный световой спад.
 - **Узор:** смещённые точки; radial-gradient(circle at 0 0, rgba(178, 53, 90, 0.074) 0 1px, transparent 1.5px), radial-gradient(circle at 8px 8px, rgba(178, 53, 90, 0.074) 0 1px, transparent 1.5px); background-size: 16px 16px; background-position: 55% 47%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(23deg, rgba(184, 97, 123, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(48deg, rgba(184, 97, 123, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### BLO-030 · Малиновый нектар — сумеречный
@@ -1616,7 +1616,7 @@
 - **Градиент:** linear-gradient(113.9deg, rgba(220, 172, 131, 0.19) 0%, rgba(231, 160, 160, 0.22) 59%, transparent 100%).
 - **Свет:** radial-gradient(circle at 21% 65%, rgba(240, 226, 208, 0.204) 0%, transparent 79%); компактный световой спад.
 - **Узор:** пыльца; radial-gradient(circle at 65% 28%, rgba(209, 115, 60, 0.058) 0 1px, transparent 1.6px); background-size: 25px 27px; background-position: 65% 28%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(16deg, rgba(204, 160, 117, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(171deg, rgba(204, 160, 117, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### BLO-033 · Персиковый шёлк — сатиновый
@@ -1634,7 +1634,7 @@
 - **Градиент:** linear-gradient(28.9deg, rgba(223, 179, 140, 0.26) 0%, rgba(234, 170, 170, 0.14) 54%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 79% 58%, rgba(243, 239, 217, 0.240) 0%, transparent 64%); мягкий эллиптический световой спад.
 - **Узор:** точечный растр; radial-gradient(circle, rgba(212, 98, 70, 0.074) 0 1px, transparent 1.4px); background-size: 12px 12px; background-position: 38% 49%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(108deg, rgba(207, 166, 125, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(73deg, rgba(207, 166, 125, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### BLO-035 · Персиковый шёлк — сумеречный
@@ -1661,7 +1661,7 @@
 - **Градиент:** linear-gradient(81.4deg, rgba(138, 192, 178, 0.19) 0%, rgba(162, 209, 175, 0.22) 66%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 65% 98%, rgba(203, 224, 220, 0.150) 0%, transparent 60%); мягкий эллиптический световой спад.
 - **Узор:** смещённые точки; radial-gradient(circle at 0 0, rgba(80, 169, 110, 0.058) 0 1px, transparent 1.5px), radial-gradient(circle at 9.5px 9.5px, rgba(80, 169, 110, 0.058) 0 1px, transparent 1.5px); background-size: 19px 19px; background-position: 48% 30%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(101deg, rgba(129, 171, 161, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(16deg, rgba(129, 171, 161, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### BLO-038 · Мятное цветение — сатиновый
@@ -1679,7 +1679,7 @@
 - **Градиент:** linear-gradient(356.4deg, rgba(146, 196, 183, 0.26) 0%, rgba(170, 213, 182, 0.14) 61%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 22% 91%, rgba(211, 227, 229, 0.186) 0%, transparent 82%); мягкий эллиптический световой спад.
 - **Узор:** кольца; repeating-radial-gradient(circle at 21% 51%, transparent 0 8px, rgba(86, 169, 175, 0.074) 9px 10px, transparent 11px 17px); background-size: 175px 175px; background-position: 21% 51%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(13deg, rgba(136, 176, 167, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(98deg, rgba(136, 176, 167, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### BLO-040 · Мятное цветение — сумеречный
@@ -1697,7 +1697,7 @@
 - **Градиент:** linear-gradient(271.4deg, rgba(118, 141, 191, 0.28) 0%, rgba(149, 143, 207, 0.15) 56%, transparent 100%).
 - **Свет:** radial-gradient(circle at 80% 84%, rgba(186, 189, 220, 0.222) 0%, transparent 67%); компактный световой спад.
 - **Узор:** шахматная геометрия; conic-gradient(from 0deg, rgba(66, 82, 161, 0.050) 25%, transparent 0 50%, rgba(66, 82, 161, 0.050) 0 75%, transparent 0); background-size: 43px 43px; background-position: 95% 72%; background-repeat: repeat; сценарий композиции — боковой свет.
-- **Фактура:** repeating-linear-gradient(140deg, rgba(111, 109, 169, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(0deg, rgba(111, 109, 169, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
 ### BLO-042 · Гортензия — дымчатый
@@ -1706,7 +1706,7 @@
 - **Градиент:** linear-gradient(48.9deg, rgba(123, 123, 193, 0.19) 0%, rgba(147, 176, 209, 0.22) 73%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 8% 30%, rgba(193, 190, 222, 0.240) 0%, transparent 78%); мягкий эллиптический световой спад.
 - **Узор:** точечный растр; radial-gradient(circle, rgba(87, 68, 166, 0.058) 0 1px, transparent 1.4px); background-size: 8px 8px; background-position: 31% 32%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(6deg, rgba(115, 113, 172, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(41deg, rgba(115, 113, 172, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### BLO-043 · Гортензия — сатиновый
@@ -1715,7 +1715,7 @@
 - **Градиент:** linear-gradient(186.5deg, rgba(127, 148, 195, 0.22) 0%, rgba(157, 151, 211, 0.2) 51%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 37% 77%, rgba(201, 194, 224, 0.258) 0%, transparent 52%); мягкий эллиптический световой спад.
 - **Узор:** концентрические ряби; repeating-radial-gradient(ellipse at 68% 93%, transparent 0 7px, rgba(70, 103, 170, 0.066) 8px 9px, transparent 10px 14px); background-size: 110px 110px; background-position: 68% 93%; background-repeat: repeat; сценарий композиции — диагональный.
-- **Фактура:** repeating-linear-gradient(52deg, rgba(119, 117, 174, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(82deg, rgba(119, 117, 174, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
 ### BLO-044 · Гортензия — глубокий
@@ -1724,7 +1724,7 @@
 - **Градиент:** linear-gradient(324.0deg, rgba(131, 131, 197, 0.26) 0%, rgba(156, 182, 212, 0.14) 68%, transparent 100%).
 - **Свет:** radial-gradient(circle at 66% 23%, rgba(209, 198, 226, 0.276) 0%, transparent 63%); компактный световой спад.
 - **Узор:** координатная сетка; linear-gradient(rgba(75, 71, 175, 0.074) 1px, transparent 1px), linear-gradient(90deg, rgba(75, 71, 175, 0.074) 1px, transparent 1px); background-size: 31px 31px; background-position: 4% 53%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(98deg, rgba(123, 121, 176, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(123deg, rgba(123, 121, 176, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### BLO-045 · Гортензия — сумеречный
@@ -1733,7 +1733,7 @@
 - **Градиент:** linear-gradient(101.5deg, rgba(135, 155, 199, 0.24) 0%, rgba(165, 160, 214, 0.18) 46%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 95% 70%, rgba(216, 202, 228, 0.150) 0%, transparent 74%); мягкий эллиптический световой спад.
 - **Узор:** радиальные лучи; repeating-conic-gradient(from 232deg at 41% 13%, rgba(115, 73, 179, 0.082) 0deg 1deg, transparent 1.5deg 14deg); background-size: 176px 176px; background-position: 41% 13%; background-repeat: repeat; сценарий композиции — нижний.
-- **Фактура:** repeating-linear-gradient(144deg, rgba(126, 125, 178, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(164deg, rgba(126, 125, 178, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
 ### BLO-046 · Розовый гранит — тихий
@@ -1751,7 +1751,7 @@
 - **Градиент:** linear-gradient(16.5deg, rgba(177, 123, 123, 0.19) 0%, rgba(196, 145, 169, 0.22) 41%, transparent 100%).
 - **Свет:** radial-gradient(circle at 52% 63%, rgba(211, 188, 186, 0.186) 0%, transparent 59%); компактный световой спад.
 - **Узор:** кольца; repeating-radial-gradient(circle at 14% 34%, transparent 0 6px, rgba(144, 74, 81, 0.058) 7px 8px, transparent 9px 18px); background-size: 196px 196px; background-position: 14% 34%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(91deg, rgba(154, 117, 115, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(66deg, rgba(154, 117, 115, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### BLO-048 · Розовый гранит — сатиновый
@@ -1769,7 +1769,7 @@
 - **Градиент:** linear-gradient(291.5deg, rgba(182, 130, 130, 0.26) 0%, rgba(200, 153, 175, 0.14) 75%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 9% 56%, rgba(216, 202, 193, 0.222) 0%, transparent 81%); мягкий эллиптический световой спад.
 - **Узор:** изометрия; linear-gradient(30deg, rgba(152, 78, 98, 0.074) 1px, transparent 1px), linear-gradient(150deg, rgba(152, 78, 98, 0.074) 1px, transparent 1px), linear-gradient(90deg, rgba(152, 78, 98, 0.074) 1px, transparent 1px); background-size: 44px 76.208px; background-position: 88% 55%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(3deg, rgba(159, 124, 122, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(148deg, rgba(159, 124, 122, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### BLO-050 · Розовый гранит — сумеречный
@@ -1796,7 +1796,7 @@
 - **Градиент:** linear-gradient(344.0deg, rgba(212, 203, 119, 0.19) 0%, rgba(224, 180, 147, 0.22) 48%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 96% 96%, rgba(234, 233, 194, 0.276) 0%, transparent 77%); мягкий эллиптический световой спад.
 - **Узор:** координатная сетка; linear-gradient(rgba(197, 124, 52, 0.058) 1px, transparent 1px), linear-gradient(90deg, rgba(197, 124, 52, 0.058) 1px, transparent 1px); background-size: 34px 34px; background-position: 98% 36%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(176deg, rgba(194, 188, 106, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(91deg, rgba(194, 188, 106, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### BLO-053 · Жёлтая акация — сатиновый
@@ -1814,7 +1814,7 @@
 - **Градиент:** linear-gradient(259.0deg, rgba(215, 206, 128, 0.26) 0%, rgba(227, 187, 156, 0.14) 43%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 53% 89%, rgba(227, 237, 203, 0.168) 0%, transparent 62%); мягкий эллиптический световой спад.
 - **Узор:** диагональная вуаль; repeating-linear-gradient(72deg, transparent 0 12px, rgba(169, 203, 58, 0.074) 13px 14px, transparent 15px 27px); background-position: 71% 57%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(88deg, rgba(198, 192, 115, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(173deg, rgba(198, 192, 115, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### BLO-055 · Жёлтая акация — сумеречный
@@ -1841,7 +1841,7 @@
 - **Градиент:** linear-gradient(311.6deg, rgba(201, 140, 180, 0.19) 0%, rgba(210, 165, 216, 0.22) 55%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 39% 28%, rgba(230, 207, 221, 0.222) 0%, transparent 58%); мягкий эллиптический световой спад.
 - **Узор:** изометрия; linear-gradient(30deg, rgba(182, 77, 126, 0.058) 1px, transparent 1px), linear-gradient(150deg, rgba(182, 77, 126, 0.058) 1px, transparent 1px), linear-gradient(90deg, rgba(182, 77, 126, 0.058) 1px, transparent 1px); background-size: 26px 45.032px; background-position: 81% 38%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(81deg, rgba(181, 129, 162, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(116deg, rgba(181, 129, 162, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### BLO-058 · Лотос — сатиновый
@@ -1859,7 +1859,7 @@
 - **Градиент:** linear-gradient(226.6deg, rgba(205, 148, 186, 0.26) 0%, rgba(214, 174, 220, 0.14) 50%, transparent 100%).
 - **Свет:** radial-gradient(circle at 97% 21%, rgba(235, 215, 221, 0.258) 0%, transparent 80%); компактный световой спад.
 - **Узор:** ромбическая решётка; repeating-linear-gradient(135deg, transparent 0 11px, rgba(186, 86, 149, 0.074) 12px 13px), repeating-linear-gradient(225deg, transparent 0 11px, rgba(186, 86, 149, 0.074) 12px 13px); background-size: 28px 28px; background-position: 54% 59%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(173deg, rgba(186, 137, 168, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(18deg, rgba(186, 137, 168, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### BLO-060 · Лотос — сумеречный
@@ -1877,7 +1877,7 @@
 - **Градиент:** linear-gradient(141.6deg, rgba(135, 183, 116, 0.28) 0%, rgba(139, 200, 147, 0.15) 45%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 54% 14%, rgba(183, 214, 182, 0.150) 0%, transparent 65%); мягкий эллиптический световой спад.
 - **Узор:** радиальные лучи; repeating-conic-gradient(from 80deg at 27% 80%, rgba(103, 150, 67, 0.050) 0deg 1deg, transparent 1.5deg 16deg); background-size: 224px 224px; background-position: 27% 80%; background-repeat: repeat; сценарий композиции — боковой свет.
-- **Фактура:** repeating-linear-gradient(120deg, rgba(108, 161, 111, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(100deg, rgba(108, 161, 111, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
 ### BLO-062 · Лист инжира — дымчатый
@@ -1886,7 +1886,7 @@
 - **Градиент:** linear-gradient(279.1deg, rgba(120, 185, 122, 0.19) 0%, rgba(169, 202, 143, 0.22) 62%, transparent 100%).
 - **Свет:** radial-gradient(circle at 83% 61%, rgba(186, 216, 189, 0.168) 0%, transparent 76%); компактный световой спад.
 - **Узор:** диагональная вуаль; repeating-linear-gradient(114deg, transparent 0 16px, rgba(75, 154, 69, 0.058) 17px 18px, transparent 19px 33px); background-position: 64% 40%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(166deg, rgba(111, 163, 115, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(141deg, rgba(111, 163, 115, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### BLO-063 · Лист инжира — сатиновый
@@ -1895,7 +1895,7 @@
 - **Градиент:** linear-gradient(56.6deg, rgba(142, 187, 124, 0.22) 0%, rgba(147, 204, 155, 0.2) 40%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 11% 7%, rgba(190, 218, 197, 0.186) 0%, transparent 50%); мягкий эллиптический световой спад.
 - **Узор:** пыльца; radial-gradient(circle at 0% 0%, rgba(71, 158, 97, 0.066) 0 1px, transparent 1.6px); background-size: 34px 36px; background-position: 0% 0%; background-repeat: repeat; сценарий композиции — диагональный.
-- **Фактура:** repeating-linear-gradient(32deg, rgba(115, 165, 118, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(2deg, rgba(115, 165, 118, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
 ### BLO-064 · Лист инжира — глубокий
@@ -1904,7 +1904,7 @@
 - **Градиент:** linear-gradient(194.1deg, rgba(128, 189, 130, 0.26) 0%, rgba(175, 206, 152, 0.14) 57%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 40% 54%, rgba(194, 220, 205, 0.204) 0%, transparent 61%); мягкий эллиптический световой спад.
 - **Узор:** шахматная геометрия; conic-gradient(from 31deg, rgba(94, 163, 73, 0.074) 25%, transparent 0 50%, rgba(94, 163, 73, 0.074) 0 75%, transparent 0); background-size: 28px 28px; background-position: 37% 61%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(78deg, rgba(119, 168, 122, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(43deg, rgba(119, 168, 122, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### BLO-065 · Лист инжира — сумеречный
@@ -1913,7 +1913,7 @@
 - **Градиент:** linear-gradient(331.6deg, rgba(149, 192, 132, 0.24) 0%, rgba(156, 208, 163, 0.18) 74%, transparent 100%).
 - **Свет:** radial-gradient(circle at 69% 0%, rgba(198, 223, 212, 0.222) 0%, transparent 72%); компактный световой спад.
 - **Узор:** точечный растр; radial-gradient(circle, rgba(75, 167, 87, 0.082) 0 1px, transparent 1.4px); background-size: 7px 7px; background-position: 74% 21%; background-repeat: repeat; сценарий композиции — нижний.
-- **Фактура:** repeating-linear-gradient(124deg, rgba(122, 170, 126, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(84deg, rgba(122, 170, 126, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
 ### BLO-066 · Васильковый сад — тихий
@@ -1931,7 +1931,7 @@
 - **Градиент:** linear-gradient(246.6deg, rgba(118, 135, 202, 0.19) 0%, rgba(145, 192, 216, 0.22) 69%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 26% 94%, rgba(190, 194, 227, 0.258) 0%, transparent 57%); мягкий эллиптический световой спад.
 - **Узор:** ромбическая решётка; repeating-linear-gradient(135deg, transparent 0 9px, rgba(60, 131, 179, 0.058) 10px 11px), repeating-linear-gradient(225deg, transparent 0 9px, rgba(60, 131, 179, 0.058) 10px 11px); background-size: 31px 31px; background-position: 47% 42%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(71deg, rgba(107, 120, 182, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(166deg, rgba(107, 120, 182, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### BLO-068 · Васильковый сад — сатиновый
@@ -1949,7 +1949,7 @@
 - **Градиент:** linear-gradient(161.7deg, rgba(127, 143, 205, 0.26) 0%, rgba(154, 198, 219, 0.14) 64%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 84% 87%, rgba(205, 199, 231, 0.150) 0%, transparent 79%); мягкий эллиптический световой спад.
 - **Узор:** соты; linear-gradient(30deg, rgba(79, 63, 188, 0.074) 1px, transparent 1px), linear-gradient(150deg, rgba(79, 63, 188, 0.074) 1px, transparent 1px), linear-gradient(90deg, rgba(79, 63, 188, 0.074) 1px, transparent 1px); background-size: 39px 67.548px; background-position: 20% 63%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(163deg, rgba(116, 127, 186, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(68deg, rgba(116, 127, 186, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### BLO-070 · Васильковый сад — сумеречный
@@ -1970,7 +1970,7 @@
 - **Градиент:** linear-gradient(76.7deg, rgba(43, 111, 71, 0.28) 0%, rgba(51, 144, 129, 0.15) 59%, transparent 100%).
 - **Свет:** radial-gradient(circle at 41% 80%, rgba(69, 161, 131, 0.186) 0%, transparent 64%); компактный световой спад.
 - **Узор:** точечный растр; radial-gradient(circle, rgba(18, 54, 28, 0.050) 0 1px, transparent 1.4px); background-size: 7px 7px; background-position: 94% 84%; background-repeat: repeat; сценарий композиции — боковой свет.
-- **Фактура:** repeating-linear-gradient(0deg, rgba(61, 124, 109, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(150deg, rgba(61, 124, 109, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
 ### OPU-002 · Изумрудная галерея — дымчатый
@@ -1979,7 +1979,7 @@
 - **Градиент:** linear-gradient(214.2deg, rgba(44, 114, 96, 0.19) 0%, rgba(52, 148, 77, 0.22) 76%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 70% 26%, rgba(71, 165, 147, 0.204) 0%, transparent 75%); мягкий эллиптический световой спад.
 - **Узор:** концентрические ряби; repeating-radial-gradient(ellipse at 30% 44%, transparent 0 6px, rgba(19, 58, 44, 0.058) 7px 8px, transparent 9px 15px); background-size: 124px 95px; background-position: 30% 44%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(46deg, rgba(62, 127, 112, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(11deg, rgba(62, 127, 112, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### OPU-003 · Изумрудная галерея — сатиновый
@@ -1988,7 +1988,7 @@
 - **Градиент:** linear-gradient(351.7deg, rgba(46, 118, 76, 0.22) 0%, rgba(53, 151, 135, 0.2) 54%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 99% 73%, rgba(72, 168, 165, 0.222) 0%, transparent 49%); мягкий эллиптический световой спад.
 - **Узор:** координатная сетка; linear-gradient(rgba(20, 61, 61, 0.066) 1px, transparent 1px), linear-gradient(90deg, rgba(20, 61, 61, 0.066) 1px, transparent 1px); background-size: 34px 34px; background-position: 67% 4%; background-repeat: repeat; сценарий композиции — диагональный.
-- **Фактура:** repeating-linear-gradient(92deg, rgba(64, 130, 114, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(52deg, rgba(64, 130, 114, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
 ### OPU-004 · Изумрудная галерея — глубокий
@@ -1997,7 +1997,7 @@
 - **Градиент:** linear-gradient(129.2deg, rgba(47, 121, 101, 0.26) 0%, rgba(54, 154, 81, 0.14) 71%, transparent 100%).
 - **Свет:** radial-gradient(circle at 27% 19%, rgba(73, 160, 171, 0.240) 0%, transparent 60%); компактный световой спад.
 - **Узор:** радиальные лучи; repeating-conic-gradient(from 249deg at 3% 65%, rgba(22, 65, 42, 0.074) 0deg 1deg, transparent 1.5deg 15deg); background-size: 200px 200px; background-position: 3% 65%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(138deg, rgba(65, 133, 117, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(93deg, rgba(65, 133, 117, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### OPU-005 · Изумрудная галерея — сумеречный
@@ -2006,7 +2006,7 @@
 - **Градиент:** linear-gradient(266.7deg, rgba(48, 124, 80, 0.24) 0%, rgba(55, 158, 141, 0.18) 49%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 56% 66%, rgba(75, 148, 174, 0.258) 0%, transparent 71%); мягкий эллиптический световой спад.
 - **Узор:** диагональная вуаль; repeating-linear-gradient(141deg, transparent 0 18px, rgba(23, 68, 61, 0.082) 19px 20px, transparent 21px 36px); background-position: 40% 25%; background-repeat: repeat; сценарий композиции — нижний.
-- **Фактура:** repeating-linear-gradient(4deg, rgba(67, 136, 120, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(134deg, rgba(67, 136, 120, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
 ### OPU-006 · Сапфировый зал — тихий
@@ -2024,7 +2024,7 @@
 - **Градиент:** linear-gradient(181.7deg, rgba(39, 50, 110, 0.19) 0%, rgba(45, 108, 144, 0.22) 44%, transparent 100%).
 - **Свет:** radial-gradient(circle at 13% 59%, rgba(63, 71, 162, 0.150) 0%, transparent 56%); компактный световой спад.
 - **Узор:** эллиптические контуры; radial-gradient(ellipse at 13% 46%, transparent 0 27%, rgba(15, 36, 51, 0.058) 27.5% 28%, transparent 28.5% 43%, rgba(15, 36, 51, 0.058) 43.5% 44%, transparent 44.5% 61%, rgba(15, 36, 51, 0.058) 61.5% 62%, transparent 62.5%); background-size: 272px 204px; background-position: 13% 46%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(131deg, rgba(55, 65, 124, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(36deg, rgba(55, 65, 124, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### OPU-008 · Сапфировый зал — сатиновый
@@ -2042,7 +2042,7 @@
 - **Градиент:** linear-gradient(96.7deg, rgba(41, 54, 117, 0.26) 0%, rgba(48, 113, 151, 0.14) 39%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 71% 52%, rgba(88, 66, 169, 0.186) 0%, transparent 78%); мягкий эллиптический световой спад.
 - **Узор:** переплетение; repeating-linear-gradient(45deg, transparent 0 10px, rgba(24, 17, 59, 0.074) 11px 12px), repeating-linear-gradient(-45deg, transparent 0 10px, rgba(24, 17, 59, 0.074) 11px 12px); background-size: 23px 23px; background-position: 87% 67%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(43deg, rgba(58, 68, 130, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(118deg, rgba(58, 68, 130, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### OPU-010 · Сапфировый зал — сумеречный
@@ -2069,7 +2069,7 @@
 - **Градиент:** linear-gradient(149.3deg, rgba(52, 108, 116, 0.19) 0%, rgba(61, 149, 119, 0.22) 51%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 57% 92%, rgba(81, 146, 164, 0.240) 0%, transparent 74%); мягкий эллиптический световой спад.
 - **Узор:** радиальные лучи; repeating-conic-gradient(from 353deg at 97% 48%, rgba(24, 50, 63, 0.058) 0deg 1deg, transparent 1.5deg 16deg); background-size: 224px 224px; background-position: 97% 48%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(36deg, rgba(72, 118, 128, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(61deg, rgba(72, 118, 128, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### OPU-013 · Бирюзовая патина — сатиновый
@@ -2087,7 +2087,7 @@
 - **Градиент:** linear-gradient(64.3deg, rgba(55, 114, 123, 0.26) 0%, rgba(63, 155, 125, 0.14) 46%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 14% 85%, rgba(84, 126, 171, 0.276) 0%, transparent 59%); мягкий эллиптический световой спад.
 - **Узор:** пыльца; radial-gradient(circle at 70% 69%, rgba(27, 62, 69, 0.074) 0 1px, transparent 1.6px); background-size: 34px 36px; background-position: 70% 69%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(128deg, rgba(75, 124, 133, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(143deg, rgba(75, 124, 133, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### OPU-015 · Бирюзовая патина — сумеречный
@@ -2114,7 +2114,7 @@
 - **Градиент:** linear-gradient(116.8deg, rgba(95, 46, 107, 0.19) 0%, rgba(83, 54, 140, 0.22) 58%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 0% 24%, rgba(147, 74, 156, 0.186) 0%, transparent 55%); мягкий эллиптический световой спад.
 - **Узор:** переплетение; repeating-linear-gradient(45deg, transparent 0 8px, rgba(43, 19, 52, 0.058) 9px 10px), repeating-linear-gradient(-45deg, transparent 0 8px, rgba(43, 19, 52, 0.058) 9px 10px); background-size: 26px 26px; background-position: 80% 50%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(121deg, rgba(110, 64, 120, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(86deg, rgba(110, 64, 120, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### OPU-018 · Аметистовая ночь — сатиновый
@@ -2132,7 +2132,7 @@
 - **Градиент:** linear-gradient(31.8deg, rgba(101, 49, 114, 0.26) 0%, rgba(87, 57, 147, 0.14) 53%, transparent 100%).
 - **Свет:** radial-gradient(circle at 58% 17%, rgba(163, 77, 147, 0.222) 0%, transparent 77%); компактный световой спад.
 - **Узор:** смещённые точки; radial-gradient(circle at 0 0, rgba(42, 22, 59, 0.074) 0 1px, transparent 1.5px), radial-gradient(circle at 14px 14px, rgba(42, 22, 59, 0.074) 0 1px, transparent 1.5px); background-size: 28px 28px; background-position: 53% 71%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(33deg, rgba(116, 68, 126, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(168deg, rgba(116, 68, 126, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### OPU-020 · Аметистовая ночь — сумеречный
@@ -2150,7 +2150,7 @@
 - **Градиент:** linear-gradient(306.8deg, rgba(114, 40, 63, 0.28) 0%, rgba(148, 57, 47, 0.15) 48%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 15% 10%, rgba(166, 65, 71, 0.258) 0%, transparent 62%); мягкий эллиптический световой спад.
 - **Узор:** диагональная вуаль; repeating-linear-gradient(115deg, transparent 0 14px, rgba(56, 22, 17, 0.050) 15px 16px, transparent 17px 30px); background-position: 26% 92%; background-repeat: repeat; сценарий композиции — боковой свет.
-- **Фактура:** repeating-linear-gradient(160deg, rgba(127, 60, 57, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(70deg, rgba(127, 60, 57, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
 ### OPU-022 · Рубиновый атлас — дымчатый
@@ -2159,7 +2159,7 @@
 - **Градиент:** linear-gradient(84.3deg, rgba(117, 41, 41, 0.19) 0%, rgba(152, 48, 96, 0.22) 65%, transparent 100%).
 - **Свет:** radial-gradient(circle at 44% 57%, rgba(169, 74, 66, 0.276) 0%, transparent 73%); компактный световой спад.
 - **Узор:** пыльца; radial-gradient(circle at 63% 52%, rgba(59, 18, 34, 0.058) 0 1px, transparent 1.6px); background-size: 16px 18px; background-position: 63% 52%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(26deg, rgba(131, 61, 59, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(111deg, rgba(131, 61, 59, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### OPU-023 · Рубиновый атлас — сатиновый
@@ -2168,7 +2168,7 @@
 - **Градиент:** linear-gradient(221.9deg, rgba(121, 42, 67, 0.22) 0%, rgba(155, 60, 49, 0.2) 43%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 73% 3%, rgba(173, 92, 67, 0.150) 0%, transparent 84%); мягкий эллиптический световой спад.
 - **Узор:** шахматная геометрия; conic-gradient(from 74deg, rgba(63, 19, 20, 0.066) 25%, transparent 0 50%, rgba(63, 19, 20, 0.066) 0 75%, transparent 0); background-size: 31px 31px; background-position: 100% 12%; background-repeat: repeat; сценарий композиции — диагональный.
-- **Фактура:** repeating-linear-gradient(72deg, rgba(134, 63, 60, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(152deg, rgba(134, 63, 60, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
 ### OPU-024 · Рубиновый атлас — глубокий
@@ -2177,7 +2177,7 @@
 - **Градиент:** linear-gradient(359.4deg, rgba(124, 44, 44, 0.26) 0%, rgba(159, 50, 101, 0.14) 60%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 1% 50%, rgba(176, 110, 68, 0.168) 0%, transparent 58%); мягкий эллиптический световой спад.
 - **Узор:** точечный растр; radial-gradient(circle, rgba(66, 35, 20, 0.074) 0 1px, transparent 1.4px); background-size: 12px 12px; background-position: 36% 73%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(118deg, rgba(137, 64, 62, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(13deg, rgba(137, 64, 62, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### OPU-025 · Рубиновый атлас — сумеречный
@@ -2186,7 +2186,7 @@
 - **Градиент:** linear-gradient(136.9deg, rgba(128, 45, 71, 0.24) 0%, rgba(162, 62, 51, 0.18) 38%, transparent 100%).
 - **Свет:** radial-gradient(circle at 30% 97%, rgba(179, 128, 70, 0.186) 0%, transparent 69%); компактный световой спад.
 - **Узор:** концентрические ряби; repeating-radial-gradient(ellipse at 73% 33%, transparent 0 9px, rgba(70, 21, 31, 0.082) 10px 11px, transparent 12px 17px); background-size: 152px 140px; background-position: 73% 33%; background-repeat: repeat; сценарий композиции — нижний.
-- **Фактура:** repeating-linear-gradient(164deg, rgba(140, 65, 63, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(54deg, rgba(140, 65, 63, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
 ### OPU-026 · Бронзовый шёлк — тихий
@@ -2204,7 +2204,7 @@
 - **Градиент:** linear-gradient(51.9deg, rgba(116, 95, 52, 0.19) 0%, rgba(149, 78, 61, 0.22) 72%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 88% 90%, rgba(164, 144, 81, 0.222) 0%, transparent 54%); мягкий эллиптический световой спад.
 - **Узор:** смещённые точки; radial-gradient(circle at 0 0, rgba(63, 58, 24, 0.058) 0 1px, transparent 1.5px), radial-gradient(circle at 15.5px 15.5px, rgba(63, 58, 24, 0.058) 0 1px, transparent 1.5px); background-size: 31px 31px; background-position: 46% 54%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(111deg, rgba(128, 111, 72, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(136deg, rgba(128, 111, 72, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### OPU-028 · Бронзовый шёлк — сатиновый
@@ -2222,7 +2222,7 @@
 - **Градиент:** linear-gradient(326.9deg, rgba(123, 100, 55, 0.26) 0%, rgba(155, 82, 63, 0.14) 67%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 45% 83%, rgba(166, 171, 84, 0.258) 0%, transparent 76%); мягкий эллиптический световой спад.
 - **Узор:** кольца; repeating-radial-gradient(circle at 19% 75%, transparent 0 8px, rgba(69, 57, 27, 0.074) 9px 10px, transparent 11px 14px); background-size: 112px 112px; background-position: 19% 75%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(23deg, rgba(133, 116, 75, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(38deg, rgba(133, 116, 75, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### OPU-030 · Бронзовый шёлк — сумеречный
@@ -2249,7 +2249,7 @@
 - **Градиент:** linear-gradient(19.4deg, rgba(40, 108, 108, 0.19) 0%, rgba(47, 142, 98, 0.22) 40%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 31% 22%, rgba(65, 152, 160, 0.168) 0%, transparent 72%); мягкий эллиптический световой спад.
 - **Узор:** точечный растр; radial-gradient(circle, rgba(16, 51, 47, 0.058) 0 1px, transparent 1.4px); background-size: 8px 8px; background-position: 29% 56%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(16deg, rgba(57, 120, 122, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(161deg, rgba(57, 120, 122, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### OPU-033 · Павлиний нефрит — сатиновый
@@ -2267,7 +2267,7 @@
 - **Градиент:** linear-gradient(294.4deg, rgba(43, 115, 115, 0.26) 0%, rgba(50, 149, 103, 0.14) 74%, transparent 100%).
 - **Свет:** radial-gradient(circle at 89% 15%, rgba(68, 129, 166, 0.204) 0%, transparent 57%); компактный световой спад.
 - **Узор:** координатная сетка; linear-gradient(rgba(18, 58, 47, 0.074) 1px, transparent 1px), linear-gradient(90deg, rgba(18, 58, 47, 0.074) 1px, transparent 1px); background-size: 43px 43px; background-position: 2% 77%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(108deg, rgba(60, 126, 128, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(63deg, rgba(60, 126, 128, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### OPU-035 · Павлиний нефрит — сумеречный
@@ -2294,7 +2294,7 @@
 - **Градиент:** linear-gradient(347.0deg, rgba(33, 33, 105, 0.19) 0%, rgba(39, 86, 140, 0.22) 47%, transparent 100%).
 - **Свет:** radial-gradient(circle at 75% 55%, rgba(64, 56, 159, 0.258) 0%, transparent 53%); компактный световой спад.
 - **Узор:** кольца; repeating-radial-gradient(circle at 12% 58%, transparent 0 6px, rgba(12, 25, 45, 0.058) 7px 8px, transparent 9px 15px); background-size: 133px 133px; background-position: 12% 58%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(101deg, rgba(51, 49, 120, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(6deg, rgba(51, 49, 120, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### OPU-038 · Кобальтовый бархат — сатиновый
@@ -2312,7 +2312,7 @@
 - **Градиент:** linear-gradient(262.0deg, rgba(35, 35, 112, 0.26) 0%, rgba(41, 91, 147, 0.14) 42%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 32% 48%, rgba(99, 58, 166, 0.150) 0%, transparent 75%); мягкий эллиптический световой спад.
 - **Узор:** изометрия; linear-gradient(30deg, rgba(27, 14, 52, 0.074) 1px, transparent 1px), linear-gradient(150deg, rgba(27, 14, 52, 0.074) 1px, transparent 1px), linear-gradient(90deg, rgba(27, 14, 52, 0.074) 1px, transparent 1px); background-size: 35px 60.62px; background-position: 86% 79%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(13deg, rgba(54, 52, 126, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(88deg, rgba(54, 52, 126, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### OPU-040 · Кобальтовый бархат — сумеречный
@@ -2330,7 +2330,7 @@
 - **Градиент:** linear-gradient(177.0deg, rgba(45, 99, 56, 0.28) 0%, rgba(54, 131, 103, 0.15) 76%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 90% 41%, rgba(73, 148, 108, 0.186) 0%, transparent 60%); мягкий эллиптический световой спад.
 - **Узор:** концентрические ряби; repeating-radial-gradient(ellipse at 59% 100%, transparent 0 5px, rgba(17, 45, 27, 0.050) 6px 7px, transparent 8px 19px); background-size: 180px 80px; background-position: 59% 100%; background-repeat: repeat; сценарий композиции — боковой свет.
-- **Фактура:** repeating-linear-gradient(140deg, rgba(63, 112, 90, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(170deg, rgba(63, 112, 90, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
 ### OPU-042 · Малахитовая глубина — дымчатый
@@ -2339,7 +2339,7 @@
 - **Градиент:** linear-gradient(314.5deg, rgba(46, 102, 76, 0.19) 0%, rgba(55, 134, 60, 0.22) 54%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 18% 88%, rgba(74, 151, 121, 0.204) 0%, transparent 71%); мягкий эллиптический световой спад.
 - **Узор:** координатная сетка; linear-gradient(rgba(19, 48, 40, 0.058) 1px, transparent 1px), linear-gradient(90deg, rgba(19, 48, 40, 0.058) 1px, transparent 1px); background-size: 46px 46px; background-position: 96% 60%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(6deg, rgba(64, 115, 93, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(31deg, rgba(64, 115, 93, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### OPU-043 · Малахитовая глубина — сатиновый
@@ -2348,7 +2348,7 @@
 - **Градиент:** linear-gradient(92.0deg, rgba(47, 106, 60, 0.22) 0%, rgba(56, 138, 108, 0.2) 71%, transparent 100%).
 - **Свет:** radial-gradient(circle at 47% 34%, rgba(76, 154, 136, 0.222) 0%, transparent 82%); компактный световой спад.
 - **Узор:** радиальные лучи; repeating-conic-gradient(from 36deg at 32% 20%, rgba(20, 51, 26, 0.066) 0deg 1deg, transparent 1.5deg 12deg); background-size: 128px 128px; background-position: 32% 20%; background-repeat: repeat; сценарий композиции — диагональный.
-- **Фактура:** repeating-linear-gradient(52deg, rgba(66, 118, 95, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(72deg, rgba(66, 118, 95, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
 ### OPU-044 · Малахитовая глубина — глубокий
@@ -2357,7 +2357,7 @@
 - **Градиент:** linear-gradient(229.5deg, rgba(49, 109, 81, 0.26) 0%, rgba(58, 141, 63, 0.14) 49%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 76% 81%, rgba(77, 157, 150, 0.240) 0%, transparent 56%); мягкий эллиптический световой спад.
 - **Узор:** диагональная вуаль; repeating-linear-gradient(112deg, transparent 0 12px, rgba(21, 55, 40, 0.074) 13px 14px, transparent 15px 27px); background-position: 69% 81%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(98deg, rgba(68, 120, 98, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(113deg, rgba(68, 120, 98, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### OPU-045 · Малахитовая глубина — сумеречный
@@ -2366,7 +2366,7 @@
 - **Градиент:** linear-gradient(7.0deg, rgba(50, 112, 64, 0.24) 0%, rgba(59, 144, 113, 0.18) 66%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 4% 27%, rgba(79, 155, 160, 0.258) 0%, transparent 67%); мягкий эллиптический световой спад.
 - **Узор:** пыльца; radial-gradient(circle at 5% 41%, rgba(23, 58, 56, 0.082) 0 1px, transparent 1.6px); background-size: 22px 24px; background-position: 5% 41%; background-repeat: repeat; сценарий композиции — нижний.
-- **Фактура:** repeating-linear-gradient(144deg, rgba(69, 123, 100, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(154deg, rgba(69, 123, 100, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
 ### OPU-046 · Тёмный аквамарин — тихий
@@ -2384,7 +2384,7 @@
 - **Градиент:** linear-gradient(282.0deg, rgba(42, 82, 102, 0.19) 0%, rgba(50, 134, 123, 0.22) 61%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 62% 20%, rgba(68, 117, 152, 0.150) 0%, transparent 52%); мягкий эллиптический световой спад.
 - **Узор:** изометрия; linear-gradient(30deg, rgba(16, 39, 46, 0.058) 1px, transparent 1px), linear-gradient(150deg, rgba(16, 39, 46, 0.058) 1px, transparent 1px), linear-gradient(90deg, rgba(16, 39, 46, 0.058) 1px, transparent 1px); background-size: 38px 65.816px; background-position: 79% 62%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(91deg, rgba(59, 94, 115, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(56deg, rgba(59, 94, 115, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### OPU-048 · Тёмный аквамарин — сатиновый
@@ -2402,7 +2402,7 @@
 - **Градиент:** linear-gradient(197.1deg, rgba(44, 87, 108, 0.26) 0%, rgba(52, 141, 129, 0.14) 56%, transparent 100%).
 - **Свет:** radial-gradient(circle at 19% 13%, rgba(71, 96, 158, 0.186) 0%, transparent 74%); компактный световой спад.
 - **Узор:** ромбическая решётка; repeating-linear-gradient(135deg, transparent 0 11px, rgba(18, 50, 52, 0.074) 12px 13px), repeating-linear-gradient(225deg, transparent 0 11px, rgba(18, 50, 52, 0.074) 12px 13px); background-size: 40px 40px; background-position: 52% 83%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(3deg, rgba(62, 99, 121, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(138deg, rgba(62, 99, 121, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### OPU-050 · Тёмный аквамарин — сумеречный
@@ -2429,7 +2429,7 @@
 - **Градиент:** linear-gradient(249.6deg, rgba(94, 44, 92, 0.19) 0%, rgba(94, 54, 125, 0.22) 68%, transparent 100%).
 - **Свет:** radial-gradient(circle at 5% 53%, rgba(142, 73, 134, 0.240) 0%, transparent 70%); компактный световой спад.
 - **Узор:** диагональная вуаль; repeating-linear-gradient(44deg, transparent 0 16px, rgba(31, 16, 40, 0.058) 17px 18px, transparent 19px 33px); background-position: 62% 64%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(176deg, rgba(106, 62, 103, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(81deg, rgba(106, 62, 103, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### OPU-053 · Пурпурный обсидиан — сатиновый
@@ -2447,7 +2447,7 @@
 - **Градиент:** linear-gradient(164.6deg, rgba(100, 47, 98, 0.26) 0%, rgba(99, 56, 132, 0.14) 63%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 63% 46%, rgba(148, 76, 118, 0.276) 0%, transparent 55%); мягкий эллиптический световой спад.
 - **Узор:** шахматная геометрия; conic-gradient(from 61deg, rgba(47, 19, 37, 0.074) 25%, transparent 0 50%, rgba(47, 19, 37, 0.074) 0 75%, transparent 0); background-size: 40px 40px; background-position: 35% 85%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(88deg, rgba(112, 66, 109, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(163deg, rgba(112, 66, 109, 0.032) 0 1px, transparent 1px 9px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### OPU-055 · Пурпурный обсидиан — сумеречный
@@ -2474,7 +2474,7 @@
 - **Градиент:** linear-gradient(217.1deg, rgba(113, 105, 51, 0.19) 0%, rgba(145, 94, 59, 0.22) 75%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 49% 86%, rgba(161, 157, 79, 0.186) 0%, transparent 51%); мягкий эллиптический световой спад.
 - **Узор:** ромбическая решётка; repeating-linear-gradient(135deg, transparent 0 9px, rgba(57, 59, 23, 0.058) 10px 11px), repeating-linear-gradient(225deg, transparent 0 9px, rgba(57, 59, 23, 0.058) 10px 11px); background-size: 22px 22px; background-position: 45% 66%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(81deg, rgba(124, 119, 70, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(106deg, rgba(124, 119, 70, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### OPU-058 · Старое золото — сатиновый
@@ -2492,7 +2492,7 @@
 - **Градиент:** linear-gradient(132.1deg, rgba(119, 111, 54, 0.26) 0%, rgba(152, 98, 62, 0.14) 70%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 6% 79%, rgba(146, 167, 82, 0.222) 0%, transparent 73%); мягкий эллиптический световой спад.
 - **Узор:** соты; linear-gradient(30deg, rgba(66, 62, 26, 0.074) 1px, transparent 1px), linear-gradient(150deg, rgba(66, 62, 26, 0.074) 1px, transparent 1px), linear-gradient(90deg, rgba(66, 62, 26, 0.074) 1px, transparent 1px); background-size: 30px 51.96px; background-position: 18% 87%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(173deg, rgba(130, 125, 73, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(8deg, rgba(130, 125, 73, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### OPU-060 · Старое золото — сумеречный
@@ -2510,7 +2510,7 @@
 - **Градиент:** linear-gradient(47.2deg, rgba(100, 39, 44, 0.28) 0%, rgba(133, 75, 47, 0.15) 65%, transparent 100%).
 - **Свет:** radial-gradient(circle at 64% 72%, rgba(151, 79, 65, 0.258) 0%, transparent 58%); компактный световой спад.
 - **Узор:** пыльца; radial-gradient(circle at 92% 7%, rgba(43, 14, 21, 0.050) 0 1px, transparent 1.6px); background-size: 28px 30px; background-position: 92% 7%; background-repeat: repeat; сценарий композиции — боковой свет.
-- **Фактура:** repeating-linear-gradient(120deg, rgba(113, 71, 56, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(90deg, rgba(113, 71, 56, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** асимметричное боковое освещение.
 
 ### OPU-062 · Гранатовый лак — дымчатый
@@ -2519,7 +2519,7 @@
 - **Градиент:** linear-gradient(184.7deg, rgba(103, 55, 40, 0.19) 0%, rgba(136, 48, 68, 0.22) 43%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 93% 18%, rgba(154, 94, 66, 0.276) 0%, transparent 69%); мягкий эллиптический световой спад.
 - **Узор:** шахматная геометрия; conic-gradient(from 17deg, rgba(46, 20, 15, 0.058) 25%, transparent 0 50%, rgba(46, 20, 15, 0.058) 0 75%, transparent 0); background-size: 43px 43px; background-position: 28% 68%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(166deg, rgba(117, 73, 57, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(131deg, rgba(117, 73, 57, 0.016) 0 1px, transparent 1px 5px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### OPU-063 · Гранатовый лак — сатиновый
@@ -2528,7 +2528,7 @@
 - **Градиент:** linear-gradient(322.2deg, rgba(106, 41, 47, 0.22) 0%, rgba(140, 79, 49, 0.2) 60%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 21% 65%, rgba(157, 109, 67, 0.150) 0%, transparent 80%); мягкий эллиптический световой спад.
 - **Узор:** точечный растр; radial-gradient(circle, rgba(50, 33, 17, 0.066) 0 1px, transparent 1.4px); background-size: 9px 9px; background-position: 65% 28%; background-repeat: repeat; сценарий композиции — диагональный.
-- **Фактура:** repeating-linear-gradient(32deg, rgba(120, 75, 59, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(172deg, rgba(120, 75, 59, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** нижняя подсветка с открытой центральной зоной.
 
 ### OPU-064 · Гранатовый лак — глубокий
@@ -2537,7 +2537,7 @@
 - **Градиент:** linear-gradient(99.7deg, rgba(110, 58, 43, 0.26) 0%, rgba(143, 50, 72, 0.14) 38%, transparent 100%).
 - **Свет:** radial-gradient(circle at 50% 11%, rgba(160, 125, 69, 0.168) 0%, transparent 54%); компактный световой спад.
 - **Узор:** концентрические ряби; repeating-radial-gradient(ellipse at 1% 89%, transparent 0 8px, rgba(53, 18, 19, 0.074) 9px 10px, transparent 11px 14px); background-size: 110px 125px; background-position: 1% 89%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(78deg, rgba(123, 77, 60, 0.022) 0 1px, transparent 1px 6px).
+- **Фактура:** repeating-linear-gradient(33deg, rgba(123, 77, 60, 0.024) 0 1px, transparent 1px 7px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### OPU-065 · Гранатовый лак — сумеречный
@@ -2546,7 +2546,7 @@
 - **Градиент:** linear-gradient(237.2deg, rgba(113, 44, 50, 0.24) 0%, rgba(146, 83, 51, 0.18) 55%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 79% 58%, rgba(164, 142, 70, 0.186) 0%, transparent 65%); мягкий эллиптический световой спад.
 - **Узор:** координатная сетка; linear-gradient(rgba(57, 31, 19, 0.082) 1px, transparent 1px), linear-gradient(90deg, rgba(57, 31, 19, 0.082) 1px, transparent 1px); background-size: 31px 31px; background-position: 38% 49%; background-repeat: repeat; сценарий композиции — нижний.
-- **Фактура:** repeating-linear-gradient(124deg, rgba(126, 79, 62, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(74deg, rgba(126, 79, 62, 0.028) 0 1px, transparent 1px 8px).
 - **Композиционный акцент:** двухполюсное распределение света.
 
 ### OPU-066 · Лазурит и медь — тихий
@@ -2564,7 +2564,7 @@
 - **Градиент:** linear-gradient(152.2deg, rgba(44, 73, 114, 0.19) 0%, rgba(52, 136, 148, 0.22) 50%, transparent 100%).
 - **Свет:** radial-gradient(circle at 36% 51%, rgba(71, 102, 165, 0.222) 0%, transparent 50%); компактный световой спад.
 - **Узор:** соты; linear-gradient(30deg, rgba(19, 51, 58, 0.058) 1px, transparent 1px), linear-gradient(150deg, rgba(19, 51, 58, 0.058) 1px, transparent 1px), linear-gradient(90deg, rgba(19, 51, 58, 0.058) 1px, transparent 1px); background-size: 33px 57.156px; background-position: 11% 70%; background-repeat: repeat; сценарий композиции — орбитальный.
-- **Фактура:** repeating-linear-gradient(71deg, rgba(62, 87, 127, 0.022) 0 1px, transparent 1px 8px).
+- **Фактура:** repeating-linear-gradient(156deg, rgba(62, 87, 127, 0.012) 0 1px, transparent 1px 4px).
 - **Композиционный акцент:** направленная диагональная глубина.
 
 ### OPU-068 · Лазурит и медь — сатиновый
@@ -2582,7 +2582,7 @@
 - **Градиент:** linear-gradient(67.2deg, rgba(47, 78, 121, 0.26) 0%, rgba(54, 143, 154, 0.14) 45%, transparent 100%).
 - **Свет:** radial-gradient(ellipse at 94% 44%, rgba(73, 77, 171, 0.258) 0%, transparent 72%); мягкий эллиптический световой спад.
 - **Узор:** эллиптические контуры; radial-gradient(ellipse at 85% 91%, transparent 0 27%, rgba(22, 25, 65, 0.074) 27.5% 28%, transparent 28.5% 43%, rgba(22, 25, 65, 0.074) 43.5% 44%, transparent 44.5% 61%, rgba(22, 25, 65, 0.074) 61.5% 62%, transparent 62.5%); background-size: 248px 186px; background-position: 85% 91%; background-repeat: repeat; сценарий композиции — двухполюсный.
-- **Фактура:** repeating-linear-gradient(163deg, rgba(65, 91, 133, 0.022) 0 1px, transparent 1px 11px).
+- **Фактура:** repeating-linear-gradient(58deg, rgba(65, 91, 133, 0.020) 0 1px, transparent 1px 6px).
 - **Композиционный акцент:** орбитальный фокус вне геометрического центра.
 
 ### OPU-070 · Лазурит и медь — сумеречный
