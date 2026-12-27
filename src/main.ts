@@ -10,6 +10,7 @@ import {applyBackgroundCompositionStyles, normalizeBackgroundComposition} from "
 export default class VibgyorPlugin extends Plugin {
 	settings: VibgyorSettings;
 	private toggleBtn: HTMLDivElement | null = null;
+    private invalidBackgroundNoticePaths = new Set<string>();
 
 	async onload() {
 		await this.loadSettings();
@@ -235,6 +236,14 @@ export default class VibgyorPlugin extends Plugin {
                 frontmatter['vibgyor-background'] !== undefined;
             const backgroundComposition = normalizeBackgroundComposition(frontmatter['vibgyor-background']);
             const invalidBackgroundComposition = hasBackgroundComposition && !backgroundComposition;
+            if (invalidBackgroundComposition) {
+                if (!this.invalidBackgroundNoticePaths.has(file.path)) {
+                    new Notice("В этой заметке обнаружена неизвестная или повреждённая композиция фона. Сохранённые данные не изменены; legacy-узор не будет применён.");
+                    this.invalidBackgroundNoticePaths.add(file.path);
+                }
+            } else {
+                this.invalidBackgroundNoticePaths.delete(file.path);
+            }
 
 			this.app.workspace.iterateAllLeaves(leaf => {
 				if (!(leaf.view instanceof MarkdownView)) return;
