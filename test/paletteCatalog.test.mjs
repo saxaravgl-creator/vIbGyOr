@@ -672,7 +672,7 @@ test("radial gradient position is applied once to the hotspot, not again to the 
         }]
     });
     assert.ok(rendered);
-    assert.match(rendered.image, /radial-gradient\\(ellipse at 20% 70%/);
+    assert.ok(rendered.image.includes("radial-gradient(ellipse at 20% 70%"));
     assert.equal(rendered.position, "50% 50%");
 });
 
@@ -693,7 +693,7 @@ test("radial-light pattern position is not applied a second time to its scaled t
         }]
     });
     assert.ok(rendered);
-    assert.match(rendered.image, /radial-gradient\\(circle at 20% 70%/);
+    assert.ok(rendered.image.includes("radial-gradient(circle at 20% 70%"));
     assert.equal(rendered.position, "50% 50%");
 });
 
