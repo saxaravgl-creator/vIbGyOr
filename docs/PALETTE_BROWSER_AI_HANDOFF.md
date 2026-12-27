@@ -256,3 +256,11 @@ Read `docs/FINAL_BACKGROUND_ENGINE_REMEDIATION_AUDIT_2026-12-27.md` before furth
 - Node.js 22 test log: 60 tests, 60 passed, 0 failed.
 - Artifact digest: `70766f51ae0f112d36781c491d458aa320c88df0689e01cec1536eba48e4774e`.
 - Obsidian Desktop/Android manual visual acceptance is still required.
+
+
+## Frontmatter cleanup behavior and final CI — 2026-12-27
+
+- Extracted `clearBackgroundCompositionFrontmatter()` and tested that it removes only plugin-owned composition keys while preserving unrelated frontmatter.
+- Final code head `fb048d811c89d124db5278612c9434c1e12b97cc` passed run [#731](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52145020085): Node.js 20/22 build, 61/61 tests, lint; Node.js 22 ZIP packaging/upload.
+- Artifact digest: `73b8d19d49ba4515e5186061a93c1ab661a77472c4bcd101020c1b43fa3b81e8`.
+- Desktop/Android visual acceptance is still required.
