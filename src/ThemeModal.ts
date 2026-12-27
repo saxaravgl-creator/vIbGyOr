@@ -17,6 +17,7 @@ function getThemePatternCategory(patternId: string): string {
         case "atmosphere":
         case "technical": return "artistic";
     }
+    return "";
 }
 
 export class ThemeModal extends Modal {
