@@ -262,6 +262,8 @@ export class ThemeModal extends Modal {
                             slider
                                 .setLimits(0.1, 5, 0.1)
                                 .setValue(this.customPatternScale)
+                                // eslint-disable-next-line @typescript-eslint/no-deprecated -- retain compatibility with minAppVersion 1.4.4
+
                                 .setDynamicTooltip()
                                 .onChange(v => {
                                     this.customPatternScale = v;
