@@ -333,7 +333,14 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
     }
   } else if(journal.version===2) {
     for(const entry of journal.entries) {
-      if(await hashFile(join(dir,entry.target))!==entry.stagedSha256) {
+      const targetPath=join(dir,entry.target);
+      let targetInfo;
+      try { targetInfo=await lstat(targetPath); }
+      catch { throw new Error("Committed catalog target is missing: "+entry.target+"; refusing cleanup"); }
+      if(!targetInfo.isFile()||targetInfo.isSymbolicLink()) {
+        throw new Error("Committed catalog target is not a regular file: "+entry.target+"; refusing cleanup");
+      }
+      if(await hashFile(targetPath)!==entry.stagedSha256) {
         throw new Error("Committed catalog transaction has a mismatched target: "+entry.target+"; refusing cleanup");
       }
     }
