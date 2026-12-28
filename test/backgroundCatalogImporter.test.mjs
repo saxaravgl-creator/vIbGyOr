@@ -659,7 +659,7 @@ test("generation lock cleanup never removes a replacement lock owned by another 
                 await rm(lockPath);
                 await writeFile(lockPath,"replacement lock owner");
             }),
-            /ownership changed/
+            error=>error instanceof AggregateError&&error.errors.some(item=>/ownership changed/.test(String(item)))
         );
         assert.equal(await readFile(lockPath,"utf8"),"replacement lock owner");
     }finally{await rm(root,{recursive:true,force:true});}
