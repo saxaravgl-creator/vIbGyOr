@@ -27,7 +27,16 @@ Journal v1 contains no digests. Its previous recovery path unconditionally copie
 **Regression:** legacy recovery with an unrecognized external target is rejected and all recovery material is retained. The successful legacy fixture now models a target whose bytes exactly match its still-present staged file.
 
 ## Validation boundary
-The changes above are source-level corrections and regression tests. They are not represented as CI-validated until GitHub Actions completes on this branch. No local execution environment is available in this workflow; CI is the execution authority for Node.js 20/22 build, tests, lint, generator consistency, packaging and ZIP integrity.
+The final branch HEAD `9c664fabce93ffbef4cfa91c2a069b4a7e10d0b8` passed GitHub Actions run [52364414445](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52364414445):
+- Node.js 20.x: build, generator consistency, 113/113 tests, lint — success.
+- Node.js 22.x: build, generator consistency, 113/113 tests, lint — success.
+- npm package signature/provenance verification — success.
+- Full-tree audit gate for high/critical advisories — success.
+- Production dependency audit — success.
+- Install ZIP creation and `unzip -t` integrity check — success.
+- ZIP SHA-256: `c7b0d4149cfbbcedda1e9bc5cb86112eed682df25e9e5edad306ab4968f22e3e`.
+
+GitHub Actions validation does not replace physical filesystem fault injection or manual Obsidian Desktop/Android testing.
 
 ## Explicitly unresolved
 - Directory-entry durability after rename and full power-loss guarantees across ext4/APFS/NTFS/Android storage are not proven. File-handle `sync()` alone does not establish cross-platform directory durability.
@@ -36,6 +45,7 @@ The changes above are source-level corrections and regression tests. They are no
 - The seven moderate development-toolchain advisories and the major `eslint-plugin-obsidianmd` migration remain outside this branch's change scope.
 - Obsidian Desktop and Android manual runtime tests remain outstanding. Official Obsidian guidance says Node.js/Electron APIs are unavailable on mobile; this audit must confirm that generator-only Node APIs do not leak into plugin runtime.
 - No physical power-cut or device-level filesystem fault-injection test was run.
+- Manual Obsidian Desktop and Android installation/interaction testing was not performed in this audit.
 
 ## References
 - Obsidian mobile development: https://docs.obsidian.md/Plugins/Getting%20started/Mobile%20development
