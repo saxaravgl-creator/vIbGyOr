@@ -659,7 +659,7 @@ async function main(args) {
     const generatedDir=join(ROOT,"src/generated");
     const pending=(await readdir(generatedDir)).filter(name=>name===TRANSACTION_JOURNAL||name===GENERATION_LOCK||isTransactionArtifact(name));
     if(pending.length) throw new Error("Incomplete catalog transaction artifacts detected; rerun the generator to recover before --check");
-    const meta=JSON.parse(await readFile(join(ROOT,"src/generated/backgroundCatalog.meta.json"),"utf8"));
+    const meta=JSON.parse(await readRegularGeneratedFile(join(ROOT,"src/generated/backgroundCatalog.meta.json"),"Catalog metadata"));
     await verifyGenerated(ROOT,recipes,meta);
     process.stdout.write("Catalog check passed: "+summary.recipes+" source recipes, "+summary.layers+" layers; "+meta.importedCount+" embedded.\n");
     return;
@@ -673,7 +673,7 @@ async function main(args) {
   await recoverInterruptedGeneration(ROOT,{lockHeld:true});
   let meta;
   let rawMeta;
-  try { rawMeta = await readFile(join(dir,"backgroundCatalog.meta.json"),"utf8"); }
+  try { rawMeta = await readRegularGeneratedFile(join(dir,"backgroundCatalog.meta.json"),"Catalog metadata"); }
   catch(error) {
     if (error?.code !== "ENOENT") throw error;
     meta = {sourceVersion:"2026-12-28",batchSize:size,importedCount:0,batchFiles:[]};
