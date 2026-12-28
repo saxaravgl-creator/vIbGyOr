@@ -264,16 +264,21 @@ export async function withGenerationLock(root, operation) {
     operationError=error;
   }
   const cleanupErrors=[];
-  try { await handle.close(); }
+  let lockClosed=false;
+  try { await handle.close(); lockClosed=true; }
   catch(error) { cleanupErrors.push(error); }
-  try {
-    const current=await lstat(lockPath);
+  // If close failed, the process may still hold the lock descriptor. Preserve
+  // the path rather than allowing another generator to enter concurrently.
+  if(lockClosed) {
+    try {
+      const current=await lstat(lockPath);
     if(!lockIdentity||!current.isFile()||current.isSymbolicLink()||
       current.dev!==lockIdentity.dev||current.ino!==lockIdentity.ino) {
       cleanupErrors.push(new Error("Generation lock ownership changed; refusing to remove replacement lock"));
     } else await rm(lockPath,{force:true});
-  } catch(error) {
-    if(error?.code!=="ENOENT") cleanupErrors.push(error);
+    } catch(error) {
+      if(error?.code!=="ENOENT") cleanupErrors.push(error);
+    }
   }
   if(cleanupErrors.length) {
     if(operationError) throw new AggregateError([operationError,...cleanupErrors],"Generation operation failed and lock cleanup was incomplete");
