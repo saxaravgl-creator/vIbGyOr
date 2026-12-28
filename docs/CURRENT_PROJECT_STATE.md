@@ -264,7 +264,7 @@ GitHub Actions run [#913](https://github.com/saxaravgl-creator/vIbGyOr/actions/r
 
 - GitHub compare at `2026-12-28`: **63 commits ahead of Vlogen / 0 behind**; merge-base remains `8920bf0802045116f8c591ecad53fad4800b95dc`.
 - Latest documentation commit at that checkpoint: `7cdcbd8d7d3c6f987ccf32d102468175b239d0ba`.
-- Sixth-audit code CI run: [#52332617924](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52332617924). It has started but is still in progress; no result or artifact is claimed yet.
+- Sixth-audit code CI run: [#52332617924](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52332617924). At the time of this historical snapshot it was still running; it later completed successfully. The follow-up run [#52332821963](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52332821963) also passed and published the install artifact.
 
 
 ## Seventh importer resilience audit — 2026-12-28
