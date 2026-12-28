@@ -127,6 +127,27 @@ test("source validation binds every layer ID to its owning recipe and layer kind
     assert.throws(()=>validateCatalog(wrongKind,loaded.patternIds),/layer ID prefix does not match kind/);
 });
 
+test("source validation rejects unknown recipe, composition and layer fields",()=>{
+    const clone=()=>loaded.recipes.map(recipe=>({
+        ...recipe,
+        backgroundComposition:{
+            ...recipe.backgroundComposition,
+            layers:recipe.backgroundComposition.layers.map(layer=>({...layer}))
+        }
+    }));
+    const extraRecipeField=clone();
+    extraRecipeField[0].unexpected=true;
+    assert.throws(()=>validateCatalog(extraRecipeField,loaded.patternIds),/unexpected recipe field unexpected/);
+
+    const extraCompositionField=clone();
+    extraCompositionField[0].backgroundComposition.unexpected=true;
+    assert.throws(()=>validateCatalog(extraCompositionField,loaded.patternIds),/unexpected composition field unexpected/);
+
+    const extraLayerField=clone();
+    extraLayerField[0].backgroundComposition.layers[0].unexpected=true;
+    assert.throws(()=>validateCatalog(extraLayerField,loaded.patternIds),/unexpected layer field unexpected/);
+});
+
 test("recipe numbering is continuous within every category and matches category IDs",()=>{
     const byPrefix=new Map();
     for(const recipe of loaded.recipes){
@@ -191,6 +212,7 @@ test("every source composition is accepted by the existing runtime normalizer",a
 test("embedded batches and index are deterministic and contiguous",async()=>{
     const dir=join(root,"src/generated");
     const meta=JSON.parse(await readFile(join(dir,"backgroundCatalog.meta.json"),"utf8"));
+    assert.equal(meta.sourceVersion,"2026-12-28");
     assert.ok([100,200].includes(meta.batchSize));
     assert.equal(meta.importedCount,695);
     const expectedFiles=[];
