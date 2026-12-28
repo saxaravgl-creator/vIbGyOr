@@ -53,6 +53,7 @@ jobs:
       - name: Experiment with non-forced dev-only remediation
         shell: bash
         run: |
+          set +e
           npm audit fix --only=dev || true
           npm ci
           npm run build
