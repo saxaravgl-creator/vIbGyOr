@@ -5,8 +5,9 @@
 > **Актуальная ветка финальных исправлений:** [fix/background-engine-final-hardening](https://github.com/saxaravgl-creator/vIbGyOr/tree/fix/background-engine-final-hardening)  
 > **PR финальных исправлений:** [#7 — final background engine hardening](https://github.com/saxaravgl-creator/vIbGyOr/pull/7) — Draft, не слит; основан на ветке PR #6.  
 > **Предыдущие этапы:** PR [#3](https://github.com/saxaravgl-creator/vIbGyOr/pull/3), [#4](https://github.com/saxaravgl-creator/vIbGyOr/pull/4), [#5](https://github.com/saxaravgl-creator/vIbGyOr/pull/5), [#6](https://github.com/saxaravgl-creator/vIbGyOr/pull/6). Не считать их автоматически слитыми.  
-> **Финальный commit PR #7:** `992033650b3fabda64b26bff873164482eac2ed2`  
-> **CI:** [Run #740](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52145177366) — SUCCESS.  
+> **Текущий HEAD PR #7 (проверен 2026-12-28):** `0eb07056263c73cf8a4c4bc5433751a07b272b99`  
+> **Статус PR #7:** Open, Draft, не слит; base — `fix/background-engine-hardening-audit`.  
+> **CI текущего HEAD:** [Run #766](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52151597454) — SUCCESS. Commit `992033650b3fabda64b26bff873164482eac2ed2` — более ранний commit этой линии, а не текущий HEAD.  
 > **ТЗ:** [EXTENSIBLE_BACKGROUND_ENGINE_SPEC.md](./EXTENSIBLE_BACKGROUND_ENGINE_SPEC.md)  
 > **Отчёт о реализации:** [BACKGROUND_ENGINE_IMPLEMENTATION_STATUS.md](./BACKGROUND_ENGINE_IMPLEMENTATION_STATUS.md)  
 > **Финальный отчёт исправлений и аудита:** [FINAL_BACKGROUND_ENGINE_REMEDIATION_AUDIT_2026-12-27.md](https://github.com/saxaravgl-creator/vIbGyOr/blob/fix/background-engine-final-hardening/docs/FINAL_BACKGROUND_ENGINE_REMEDIATION_AUDIT_2026-12-27.md)  
@@ -269,23 +270,22 @@ vibgyor-background:
 
 ## 8. Результат последней программной проверки
 
-Последняя версия финальной ветки исправлений:
+Состояние PR #7 проверено напрямую через GitHub API 2026-12-28:
 - branch: `fix/background-engine-final-hardening`;
 - PR: [#7](https://github.com/saxaravgl-creator/vIbGyOr/pull/7);
-- HEAD: `992033650b3fabda64b26bff873164482eac2ed2`;
-- PR #7 остаётся Draft и не слит;
-- base PR #7 — ветка `fix/background-engine-hardening-audit` (PR #6);
-- `main` не менялся этой работой.
+- текущий HEAD PR и ветки: `0eb07056263c73cf8a4c4bc5433751a07b272b99`;
+- base: `fix/background-engine-hardening-audit` (PR #6);
+- состояние: Open, Draft, не слит; `main` этой работой не изменён;
+- PR содержит 35 коммитов и 11 изменённых файлов.
 
-CI [Run #740](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52145177366) завершился SUCCESS:
-- Node.js 20: Build, Tests, Lint — PASS;
-- Node.js 22: Build, Tests, Lint — PASS;
-- ZIP Packaging — PASS;
-- Artifact Upload — PASS;
-- Node.js 22: 61 тест, 61 pass, 0 fail;
-- artifact digest: `e3cecf8d3a9d3a1132d7b4c8aad432b63506beea8a0a5d1b6bbd0e75457e1bce`.
+**Разрешение расхождения:** `992033650b3fabda64b26bff873164482eac2ed2` — не текущий HEAD, а более ранний commit этой линии. В handoff он ошибочно был обозначен как финальный. Авторитетный текущий HEAD — значение `head.sha` из GitHub PR API и branch API; на момент проверки это `0eb07056263c73cf8a4c4bc5433751a07b272b99`.
 
-CI подтверждает успешную программную сборку и автоматические проверки на указанном commit. Он не подтверждает визуальную корректность в реальном Obsidian.
+CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52151597454) — SUCCESS:
+- Node.js 20: build, tests, lint — PASS;
+- Node.js 22: build, tests, lint — PASS;
+- ZIP packaging и upload install bundle на Node.js 22 — PASS.
+
+Ранее [Run #740](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52145177366) успешно проверил commit `992033650...`; он исторический и не заменяет проверку текущего HEAD. CI подтверждает автоматические проверки конкретного commit, но не визуальную корректность в реальном Obsidian.
 
 ## 9. Что ещё НЕ завершено
 
