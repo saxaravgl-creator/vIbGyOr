@@ -255,7 +255,7 @@ GitHub Actions run [#913](https://github.com/saxaravgl-creator/vIbGyOr/actions/r
 - Добавлены regression tests для malformed headings и metadata corruption.
 - Кодовые коммиты: `8390872ff6526a4c4310247e0ff10a125fccd2e8`, `87914a4ea2df9a7b2f3ec45f03d78956228810c3`, `952bc49a096663874c361344d333139cd779b411`.
 - CI #52332113948 для пятого аудита подтверждён: Node 20/22 tests/build/lint passed; Node 22 ZIP 84,125 bytes, SHA-256 `e82f46fefaafb9a2ef719de8bfc845127a6310167ab6dc09024e4629feb5e7db`.
-- CI #52332617924 для шестого аудита ожидает завершения; не считать успешным до фактического результата.
+- CI #52332617924 для шестого аудита завершился success: Node.js 20/22 build, tests и lint прошли; Node.js 22 packaging/upload прошли. Дополнительный CI run #52332821963 на HEAD 224db66 также завершился success.
 - На момент шестого аудита: 61 commit ahead of `Vlogen`, 0 behind; merge-base `8920bf0802045116f8c591ecad53fad4800b95dc`.
 - Слияния нет. Desktop/Android visual and performance acceptance remains pending.
 
@@ -263,5 +263,20 @@ GitHub Actions run [#913](https://github.com/saxaravgl-creator/vIbGyOr/actions/r
 ### Latest branch snapshot after audit documentation
 
 - GitHub compare at `2026-12-28`: **63 commits ahead of Vlogen / 0 behind**; merge-base remains `8920bf0802045116f8c591ecad53fad4800b95dc`.
-- Latest documentation commit: `7cdcbd8d7d3c6f987ccf32d102468175b239d0ba`.
+- Latest documentation commit at that checkpoint: `7cdcbd8d7d3c6f987ccf32d102468175b239d0ba`.
 - Sixth-audit code CI run: [#52332617924](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52332617924). It has started but is still in progress; no result or artifact is claimed yet.
+
+
+## Seventh importer resilience audit — 2026-12-28
+
+- Report: [BACKGROUND_CATALOG_IMPORT_AUDIT_7_2026-12-28.md](./BACKGROUND_CATALOG_IMPORT_AUDIT_7_2026-12-28.md).
+- Исправлен главный оставшийся риск шестого аудита: три generated-файла теперь записываются через журналируемую транзакцию с подготовленными файлами и резервными копиями; ошибка приводит к rollback, незавершённая транзакция восстанавливается при следующем запуске генератора.
+- Перед добавлением новой партии проверяются все предыдущие shards и агрегатор. Изменение размера партии после создания metadata запрещено. `--check` остаётся read-only и отказывает при незавершённых transaction artifacts.
+- Журнал транзакции проверяет безопасные имена, уникальность целей/staging/backup и наличие ровно одного shard, metadata и index.
+- Добавлены тесты rollback после сбоя, recovery после прерывания и успешного commit.
+- Финальный code HEAD: `2389d5acb287bb25a2eb5f3e64dba41b9276b134`.
+- GitHub Actions [#52333886625](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52333886625) passed: 87/87 tests on Node.js 20 and 22; build and lint passed on both; Node.js 22 ZIP packaging/upload passed. Artifact: 84,217 bytes.
+- Седьмой аудит: compare `Vlogen...feat/background-catalog-importer-2026-12-28` — 71 ahead / 0 behind; merge-base `8920bf0802045116f8c591ecad53fad4800b95dc`.
+- Четыре исходных Markdown-файла и сводный каталог не менялись. Старые 280 рецептов, renderer, Pattern registry, CSS, snippet и UI каталога не менялись. `main` и `Vlogen` не менялись.
+- Транзакция обеспечивает recovery/rollback после ошибки процесса, но не является единственной атомарной файловой операцией для трёх файлов и не заявляет power-loss durability.
+- Слияния нет. Ручная визуальная и производительная приёмка Obsidian Desktop/Android остаётся обязательной и не выполнена.
