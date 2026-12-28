@@ -93,7 +93,7 @@ export function parseRecipeFile(markdown, sourceFile = "<memory>") {
     const layers = layerLine.split(/;\s*(?=\x60)/).map((segment, layerIndex) => {
       const match = segment.trim().replace(/\.$/, "").match(layerPattern);
       if (!match) throw new Error(sourceFile + ": " + heading[1] + ": layer " + (layerIndex + 1) + ": cannot parse");
-      return {id:match[1],kind:match[2],...(match[3]?{patternId:match[3]}:{}),color:match[4],opacity:Number(match[5]),scale:Number(match[6]),angle:Number(match[7]),positionX:Number(match[8]),positionY:Number(match[9]),blendMode:match[10],enabled:match[11]==="true"};
+      return {id:match[1],kind:match[2],...(match[3]?{patternId:match[3]}:{}),color:match[4],opacity:Number(match[5]),scale:Number(match[6]),angle:Number(match[7]),positionX:Number(match[8]),positionY:Number(match[9]),blendMode:match[10],enabled:match[11].toLowerCase()==="true"};
     });
     const prefix = heading[1].split("-")[0];
     if (!CATEGORY_LABELS[prefix]) throw new Error(sourceFile + ": " + heading[1] + ": unknown category " + prefix);
