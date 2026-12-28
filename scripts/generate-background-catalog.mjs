@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import {readFile, readdir, mkdir, writeFile, rename, rm, open, lstat} from "node:fs/promises";
+import {readFile, readdir, mkdir, rename, rm, open, lstat} from "node:fs/promises";
 import {randomUUID, createHash} from "node:crypto";
 import {resolve, dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
