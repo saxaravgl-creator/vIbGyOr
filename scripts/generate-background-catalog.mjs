@@ -579,9 +579,17 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
         try { await rm(journalTempPath,{force:true}); }
         catch(cleanupError) { cleanupErrors.push(String(cleanupError)); }
       }
-      for(const artifactPath of preparedArtifacts) {
-        try { await rm(artifactPath,{force:true}); }
-        catch(cleanupError) { cleanupErrors.push(String(cleanupError)); }
+      for(const artifact of preparedArtifacts) {
+        try {
+          const info=await lstat(artifact.path);
+          if(!info.isFile()||info.isSymbolicLink()||await hashFile(artifact.path)!==artifact.sha256) {
+            cleanupErrors.push("refusing to remove changed transaction artifact: "+artifact.path);
+            continue;
+          }
+          await rm(artifact.path);
+        } catch(cleanupError) {
+          if(cleanupError?.code!=="ENOENT") cleanupErrors.push(String(cleanupError));
+        }
       }
     }
     if(journalPathExists) {
