@@ -352,7 +352,7 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
     entries.push({target,staged,backup,existed,stagedSha256:sha256(outputs[target]),backupSha256});
   }
   const journal={version:2,state:"prepared",entries}, journalPath=join(dir,TRANSACTION_JOURNAL);
-  await writeFile(journalPath+".tmp",JSON.stringify(journal,null,2)+"\\n",{encoding:"utf8",flag:"wx"});
+  await writeFile(journalPath+".tmp",JSON.stringify(journal,null,2)+"\n",{encoding:"utf8",flag:"wx"});
   await rename(journalPath+".tmp",journalPath);
   try {
     for(let index=0;index<entries.length;index++) {
@@ -362,7 +362,7 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
       if(options.afterReplace) await options.afterReplace(index,entry.target);
     }
     journal.state="committed";
-    await writeAtomically(journalPath,JSON.stringify(journal,null,2)+"\\n");
+    await writeAtomically(journalPath,JSON.stringify(journal,null,2)+"\n");
   } catch(error) {
     try { await recoverInterruptedGeneration(root); }
     catch(rollbackError) { throw new Error("Catalog transaction failed and rollback is incomplete: "+String(rollbackError)+"; original error: "+String(error)); }
