@@ -366,3 +366,21 @@ Markdown → build-time strict parser/validator → generated TypeScript shards 
 - CI: Node 20/22 build/tests/lint, packaging на Node 22.
 - Desktop/Android Reading View и Live Preview остаются отдельной ручной приёмкой.
 
+---
+
+## Importer execution completed — 2026-12-28
+
+ТЗ: [BACKGROUND_CATALOG_IMPORTER_SPEC_2026-12-28.md](./BACKGROUND_CATALOG_IMPORTER_SPEC_2026-12-28.md).  
+Отчёт семи партий: [BACKGROUND_CATALOG_IMPORT_REPORT_2026-12-28.md](./BACKGROUND_CATALOG_IMPORT_REPORT_2026-12-28.md).
+
+- Все **695/695** новых палитр включены в generated runtime-каталог.
+- 2 465 слоёв: 929 pattern, 876 linear-gradient, 660 radial-gradient.
+- Семь последовательных партий: 100 + 100 + 100 + 100 + 100 + 100 + 95.
+- Generated shards сверяются с четырьмя исходными Markdown-файлами через read-only `--check`.
+- Все 695 композиций проверяются существующим runtime normalizer в тестах.
+- Каталог добавлен через defaults существующего каталога и `normalizePaletteCatalogSettings()`.
+- Исторические 280 не импортировались и не менялись.
+- Renderer, registry, PaletteBrowser UI, styles.css и universal snippet не менялись.
+- Автоматический CI проверяет Node 20/22 build/tests/lint и ZIP packaging на Node 22.
+- Визуальная приёмка Obsidian Desktop/Android, Reading View/Live Preview остаётся отдельной незавершённой задачей.
+
