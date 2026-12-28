@@ -24,6 +24,10 @@ jobs:
                   node-version: ${{ matrix.node-version }}
                   cache: "npm"
             - run: npm ci
+            - name: Dependency advisory details (audit diagnostic)
+              run: |
+                  npm audit --json > /tmp/npm-audit.json || true
+                  node -e 'const r=require("/tmp/npm-audit.json"); for (const [name,v] of Object.entries(r.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,isDirect:v.isDirect,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==="string"?x:{name:x.name,title:x.title,url:x.url,range:x.range})}));'
             - run: npm run build --if-present
             - run: npm test
             - run: npm run lint
