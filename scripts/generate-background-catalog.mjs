@@ -55,7 +55,16 @@ const CATEGORY_LABELS = {
 };
 
 export function parseRecipeFile(markdown, sourceFile = "<memory>") {
+  const allHeadings = [...markdown.matchAll(/^### (.+)$/gm)];
   const headings = [...markdown.matchAll(/^### ([A-Z0-9]+-[0-9]{3}) · (.+)$/gm)];
+  const lastRecipeHeading = headings.at(-1)?.index ?? -1;
+  const malformedInRecipeSection = allHeadings.find(match =>
+    match.index < lastRecipeHeading && !/^[A-Z0-9]+-[0-9]{3} · .+$/.test(match[1])
+  );
+  if (malformedInRecipeSection) {
+    throw new Error(sourceFile + ": malformed heading before the end of recipe section: " + malformedInRecipeSection[1]);
+  }
+  if (headings.length === 0) throw new Error(sourceFile + ": no valid recipe headings found");
   const recipes = [];
   for (const heading of headings) {
     const start = heading.index + heading[0].length;
@@ -197,6 +206,27 @@ async function writeAtomically(target,content) {
   await rename(temporary,target);
 }
 
+export function parseGenerationMetadata(raw, batchSize, recipeCount = EXPECTED_RECIPE_COUNT) {
+  let meta;
+  try { meta = JSON.parse(raw); }
+  catch { throw new Error("backgroundCatalog.meta.json contains invalid JSON; refusing to reset generation state"); }
+  if (!meta || typeof meta !== "object" || Array.isArray(meta)) throw new Error("Invalid backgroundCatalog.meta.json object");
+  const allowedKeys = new Set(["sourceVersion", "batchSize", "importedCount", "batchFiles"]);
+  for (const key of Object.keys(meta)) if (!allowedKeys.has(key)) throw new Error("Unexpected metadata field: " + key);
+  if (meta.sourceVersion !== "2026-12-28") throw new Error("Unsupported catalog sourceVersion");
+  if (![100, 200].includes(meta.batchSize) || meta.batchSize !== batchSize) throw new Error("Batch size cannot change after first batch");
+  if (!Number.isInteger(meta.importedCount) || meta.importedCount < 0 || meta.importedCount > recipeCount) throw new Error("Invalid metadata importedCount");
+  if (!Array.isArray(meta.batchFiles)) throw new Error("Invalid metadata batchFiles");
+  const expectedFiles = [];
+  for (let start = 0, batch = 1; start < meta.importedCount; start += batchSize, batch++) {
+    expectedFiles.push("backgroundCatalog.batch-" + String(batch).padStart(3, "0") + ".ts");
+  }
+  if (JSON.stringify(meta.batchFiles) !== JSON.stringify(expectedFiles)) throw new Error("Metadata batchFiles are not continuous or do not match importedCount");
+  const expectedCount = Math.min(meta.batchFiles.length * batchSize, recipeCount);
+  if (meta.importedCount !== expectedCount) throw new Error("Metadata importedCount does not match completed batches");
+  return meta;
+}
+
 async function verifyGenerated(root,recipes,meta) {
   if (!meta||meta.sourceVersion!=="2026-12-28"||![100,200].includes(meta.batchSize)||!Number.isInteger(meta.importedCount)||meta.importedCount!==recipes.length||!Array.isArray(meta.batchFiles)) throw new Error("Invalid or incomplete backgroundCatalog.meta.json: expected sourceVersion 2026-12-28 and all "+recipes.length+" recipes imported");
   const expectedCount=Math.min(meta.batchFiles.length*meta.batchSize,recipes.length);
@@ -227,9 +257,13 @@ async function main(args) {
   if(!Number.isInteger(batch)||batch<1||![100,200].includes(size)) throw new Error("Invalid batch number/size");
   const dir=join(ROOT,"src/generated"); await mkdir(dir,{recursive:true});
   let meta;
-  try{meta=JSON.parse(await readFile(join(dir,"backgroundCatalog.meta.json"),"utf8"));}
-  catch{meta={sourceVersion:"2026-12-28",batchSize:size,importedCount:0,batchFiles:[]};}
-  if(meta.batchSize!==size) throw new Error("Batch size cannot change after first batch");
+  let rawMeta;
+  try { rawMeta = await readFile(join(dir,"backgroundCatalog.meta.json"),"utf8"); }
+  catch(error) {
+    if (error?.code !== "ENOENT") throw error;
+    meta = {sourceVersion:"2026-12-28",batchSize:size,importedCount:0,batchFiles:[]};
+  }
+  if (rawMeta !== undefined) meta = parseGenerationMetadata(rawMeta,size,recipes.length);
   const isAppend=batch===meta.batchFiles.length+1;
   const isRewrite=force&&batch>=1&&batch<=meta.batchFiles.length;
   if(!isAppend&&!isRewrite) throw new Error("Batches must be generated sequentially; --force may only rewrite an existing batch");
