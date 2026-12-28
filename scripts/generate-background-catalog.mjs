@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import {readFile, readdir, mkdir, rename, rm, open, lstat} from "node:fs/promises";
+import {constants as fsConstants} from "node:fs";
 import {randomUUID, createHash} from "node:crypto";
 import {resolve, dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -322,7 +323,11 @@ function sha256(value) { return createHash("sha256").update(value).digest("hex")
 async function readRegularFile(path,label="Transaction file") {
   const pathInfo=await lstat(path);
   if(!pathInfo.isFile()||pathInfo.isSymbolicLink()) throw new Error(label+" is not a regular file");
-  const handle=await open(path,"r");
+  // O_NOFOLLOW closes the lstat/open symlink-swap window on platforms that
+  // expose it. Windows does not provide this POSIX flag; identity checks remain
+  // useful there but cannot claim equivalent protection from hostile writers.
+  const flags=fsConstants.O_RDONLY|(fsConstants.O_NOFOLLOW??0);
+  const handle=await open(path,flags);
   try {
     const openedInfo=await handle.stat();
     if(!openedInfo.isFile()||openedInfo.dev!==pathInfo.dev||openedInfo.ino!==pathInfo.ino) {
