@@ -231,3 +231,17 @@ GitHub Actions run [#913](https://github.com/saxaravgl-creator/vIbGyOr/actions/r
 - CI [#52330826464](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52330826464) passed: 81 tests, build and lint on Node.js 20/22; Node.js 22 ZIP packaging/upload passed. Artifact size 84,124 bytes.
 - Verified identical Git blob hashes against `Vlogen` for the four source files, legacy `docs/PALETTE_CATALOG.md`, settings/catalog helpers, composition engine, pattern registry, both palette UIs and `styles.css`.
 - No merge performed. Real Obsidian Desktop/Android visual and performance acceptance remains outstanding.
+
+
+## Fifth deep importer audit — 2026-12-28
+
+- Report: [BACKGROUND_CATALOG_IMPORT_AUDIT_5_2026-12-28.md](./BACKGROUND_CATALOG_IMPORT_AUDIT_5_2026-12-28.md).
+- Повторно подтверждены исходные 695 записей, 42 категории, 2 465 слоёв и соответствие generated shards.
+- GitHub Actions run #52330826464 и артефакт 84,124 bytes / SHA-256 `5ee07ad876a0e5b30306ac7a8c284028de87b41beaa2678f17c32f0b81b405c0` проверены по job/artifact API.
+- Исправлена неточность четвёртого отчёта: фактическое сравнение веток на момент аудита показывало 53 ahead / 0 behind, а не 51 / 0.
+- В генератор добавлена строгая проверка неизвестных полей recipe/composition/layer; `--check` теперь требует sourceVersion `2026-12-28` и полный импорт 695/695.
+- Добавлены регрессионные тесты на неизвестные поля и метаданные.
+- Исправления: `470a43e435f2aa1fdc759a615624bbc8d3333cd7`, тесты: `e890936d817f4dafb3f9cd526679d02d9414838e`.
+- Документация четвёртого аудита исправлена; добавлен пятый отчёт.
+- CI для новых коммитов ожидает подтверждения; предыдущий успешный CI не засчитывается как проверка нового HEAD.
+- Слияния нет. Desktop/Android visual and performance acceptance remains pending.
