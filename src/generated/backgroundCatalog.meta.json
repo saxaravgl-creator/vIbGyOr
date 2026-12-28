@@ -1,9 +1,10 @@
 {
   "sourceVersion": "2026-12-28",
   "batchSize": 100,
-  "importedCount": 200,
+  "importedCount": 300,
   "batchFiles": [
     "backgroundCatalog.batch-001.ts",
-    "backgroundCatalog.batch-002.ts"
+    "backgroundCatalog.batch-002.ts",
+    "backgroundCatalog.batch-003.ts"
   ]
 }
