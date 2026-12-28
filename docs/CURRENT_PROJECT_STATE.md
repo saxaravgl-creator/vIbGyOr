@@ -172,3 +172,15 @@ vibgyor-background:
 
 Final CI for importer integration: [workflow #52323635200](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52323635200) passed on Node.js 20 and 22 (build, tests, lint, packaging). Do not mark visual Obsidian acceptance complete until Desktop/Android tests are performed.
 
+
+
+## Deep audit of importer — 2026-12-28
+
+- Audit report: [BACKGROUND_CATALOG_IMPORT_AUDIT_2026-12-28.md](./BACKGROUND_CATALOG_IMPORT_AUDIT_2026-12-28.md).
+- Compared the complete branch diff against `Vlogen`; verified the four source-file counts (174/174/174/173), the 7 generated shards, 695 imported entries, 2,465 layers and 42 categories.
+- Reviewed generator/parser, generated index/metadata, `loadSettings()`, `normalizePaletteCatalogSettings()`, background-only filtering in the existing UI, package scripts and lint exclusions.
+- No production-code defect was identified in the reviewed importer path.
+- Found and fixed a regression-test coverage gap: added a test for runtime catalog normalization, all 695 defaults, 42 categories, theme/category tombstones and preservation of a user-created palette.
+- Test-only fix commit: `7ce331ece35f1ef12d0775e8d3773e12f645fcd5`.
+- Earlier CI checkpoint `d37658f` passed Node 20/22 build, tests and lint; Node 22 ZIP packaging also passed. CI status for the new test commit has not yet been returned, so do not mark the post-audit commit green.
+- No merge performed. Desktop/Android visual and performance acceptance remain pending.
