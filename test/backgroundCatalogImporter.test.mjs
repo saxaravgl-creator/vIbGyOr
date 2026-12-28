@@ -540,6 +540,42 @@ test("recovery resumes safely after interruption while staging a restore file",a
     }finally{await rm(root,{recursive:true,force:true});}
 });
 
+test("abrupt process exit after restore staging resumes without partial data loss",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-restore-process-crash-"));
+    try{
+        const {dir,names}=await writePreparedJournal(root);
+        const moduleUrl=new URL("../scripts/generate-background-catalog.mjs",import.meta.url).href;
+        const childScript=[
+            "const {recoverInterruptedGeneration}=await import(process.argv[2]);",
+            "await recoverInterruptedGeneration(process.argv[1],{afterRestoreStaged(){process.exit(89);}});"
+        ].join("\n");
+        const child=spawnSync(process.execPath,["--input-type=module","-e",childScript,root,moduleUrl],{encoding:"utf8"});
+        assert.equal(child.status,89,"child process should exit immediately after durable restore staging: "+child.stderr);
+        await rm(join(dir,".backgroundCatalog.generation.lock"),{force:true});
+        assert.equal(await recoverInterruptedGeneration(root),true);
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
+        assert.deepEqual((await readdir(dir)).sort(),[...names].sort());
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("abrupt process exit after durable rollback marker resumes cleanup",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-rollback-process-crash-"));
+    try{
+        const {dir,names}=await writePreparedJournal(root);
+        const moduleUrl=new URL("../scripts/generate-background-catalog.mjs",import.meta.url).href;
+        const childScript=[
+            "const {recoverInterruptedGeneration}=await import(process.argv[2]);",
+            "await recoverInterruptedGeneration(process.argv[1],{afterRollbackMarked(){process.exit(90);}});"
+        ].join("\n");
+        const child=spawnSync(process.execPath,["--input-type=module","-e",childScript,root,moduleUrl],{encoding:"utf8"});
+        assert.equal(child.status,90,"child process should exit after durable rollback marker: "+child.stderr);
+        await rm(join(dir,".backgroundCatalog.generation.lock"),{force:true});
+        assert.equal(await recoverInterruptedGeneration(root),true);
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
+        assert.deepEqual((await readdir(dir)).sort(),[...names].sort());
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
 test("recovery resumes cleanup after a crash immediately following rollback completion",async()=>{
     const root=await mkdtemp(join(tmpdir(),"vibgyor-rollback-marked-"));
     try{
