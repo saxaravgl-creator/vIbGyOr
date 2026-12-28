@@ -540,6 +540,23 @@ test("recovery resumes safely after interruption while staging a restore file",a
     }finally{await rm(root,{recursive:true,force:true});}
 });
 
+test("recovery resumes cleanup after a crash immediately following rollback completion",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-rollback-marked-"));
+    try{
+        const {dir,names}=await writePreparedJournal(root);
+        await assert.rejects(
+            recoverInterruptedGeneration(root,{afterRollbackMarked(){throw new Error("crash after rollback marker");}}),
+            /crash after rollback marker/
+        );
+        const journal=JSON.parse(await readFile(join(dir,".backgroundCatalog.transaction.json"),"utf8"));
+        assert.equal(journal.state,"rolledback");
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
+        assert.equal(await recoverInterruptedGeneration(root),true);
+        assert.equal((await readdir(dir)).includes(".backgroundCatalog.transaction.json"),false);
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
 test("committed recovery preserves a backup whose digest changed after commit",async()=>{
     const root=await mkdtemp(join(tmpdir(),"vibgyor-committed-backup-replaced-"));
     const dir=join(root,"src/generated"), token=randomUUID();
