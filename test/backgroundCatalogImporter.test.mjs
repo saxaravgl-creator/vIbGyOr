@@ -458,6 +458,7 @@ test("generated catalog transaction rolls back every file after a mid-commit fai
     const root=await mkdtemp(join(tmpdir(),"vibgyor-catalog-"));
     const dir=join(root,"src/generated");
     const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    const after=Object.fromEntries(names.map(name=>[name,"after:"+name]));
     try{
         await mkdir(dir,{recursive:true});
         const before=Object.fromEntries(names.map(name=>[name,"before:"+name]));
@@ -608,7 +609,6 @@ test("abrupt process exit after each target replacement leaves recoverable journ
         const dir=join(root,"src/generated");
         const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
         const before=Object.fromEntries(names.map(name=>[name,"before:"+name]));
-        const after=Object.fromEntries(names.map(name=>[name,"after:"+name]));
         try{
             await mkdir(dir,{recursive:true});
             for(const name of names) await writeFile(join(dir,name),before[name]);
