@@ -497,6 +497,31 @@ test("interrupted transaction recovery is repeat-safe and restores prior files",
     }finally{await rm(root,{recursive:true,force:true});}
 });
 
+test("preparation cleanup preserves a transaction artifact replaced by an external writer",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-artifact-replacement-"));
+    const dir=join(root,"src/generated");
+    const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    const outputs=Object.fromEntries(names.map(name=>[name,"new:"+name]));
+    const foreignContent="foreign recovery material";
+    let foreignArtifact;
+    try{
+        await mkdir(dir,{recursive:true});
+        for(const name of names) await writeFile(join(dir,name),"old:"+name);
+        await assert.rejects(commitGeneratedFiles(root,outputs,{afterBackup:async(_index,target)=>{
+            const artifact=(await readdir(dir)).find(name=>name.startsWith(".backgroundCatalog-txn-")&&name.endsWith("-"+target+".new"));
+            assert.ok(artifact);
+            foreignArtifact=artifact;
+            await rm(join(dir,artifact));
+            await writeFile(join(dir,artifact),foreignContent);
+            throw new Error("simulated external artifact replacement");
+        }}),/temporary artifact cleanup was incomplete/);
+        assert.equal(await readFile(join(dir,names[0]),"utf8"),"old:"+names[0]);
+        assert.equal(await readFile(join(dir,foreignArtifact),"utf8"),foreignContent);
+        assert.ok((await readdir(dir)).includes(foreignArtifact));
+        await assert.rejects(recoverInterruptedGeneration(root),/artifacts exist without a journal/);
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
 test("generated catalog transaction commits the shard, metadata and index together",async()=>{
     const root=await mkdtemp(join(tmpdir(),"vibgyor-commit-"));
     const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
