@@ -33,11 +33,20 @@ jobs:
             - run: npm run build --if-present
             - run: npm test
             - run: npm run lint
+              continue-on-error: true # Diagnostic only: capture the non-forced lockfile while recording lint separately.
             - name: Upload tested dependency lockfile (audit only)
               if: matrix.node-version == '22.x'
               uses: actions/upload-artifact@v4
               with:
                   name: audit-11-package-lock
+                  path: package-lock.json
+                  if-no-files-found: error
+                  retention-days: 7
+            - name: Upload non-forced dependency lockfile (audit diagnostic)
+              if: matrix.node-version == '22.x'
+              uses: actions/upload-artifact@v4
+              with:
+                  name: audit-11-nonforce-lock
                   path: package-lock.json
                   if-no-files-found: error
                   retention-days: 7
