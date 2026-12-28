@@ -65,10 +65,10 @@ export class ThemeModal extends Modal {
 
                 // Preload current frontmatter values if they exist
                 const cache = this.app.metadataCache.getFileCache(activeFile);
-                const frontmatter = cache?.frontmatter;
-                if (frontmatter) {
+                const frontmatter: unknown = cache?.frontmatter;
+                if (frontmatter && typeof frontmatter === "object" && !Array.isArray(frontmatter)) {
                     const gs = (key: string): string | undefined => {
-                        const val: unknown = frontmatter[key];
+                        const val: unknown = Reflect.get(frontmatter, key);
                         return typeof val === 'string' ? val : undefined;
                     };
 
@@ -87,7 +87,7 @@ export class ThemeModal extends Modal {
                     if (pagePattern) this.customPagePattern = pagePattern;
                     const patternColor = gs('pattern-color');
                     if (patternColor) this.customPatternColor = patternColor;
-                    const fmPatternScale = frontmatter['pattern-scale'];
+                    const fmPatternScale: unknown = Reflect.get(frontmatter, "pattern-scale");
                     if (typeof fmPatternScale === 'number') {
                         this.customPatternScale = fmPatternScale;
                     } else if (typeof fmPatternScale === 'string') {
