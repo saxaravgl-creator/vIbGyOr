@@ -251,13 +251,15 @@ function isTransactionArtifact(name) {
 async function cleanupTransactionArtifacts(dir) {
   for (const name of await readdir(dir)) if(isTransactionArtifact(name)) await rm(join(dir,name),{force:true});
 }
-export async function recoverInterruptedGeneration(root=ROOT) {
+export async function recoverInterruptedGeneration(root=ROOT, options={}) {
+  if(!options.lockHeld) return withGenerationLock(root,()=>recoverInterruptedGeneration(root,{lockHeld:true}));
   const dir=join(root,"src/generated"), journalPath=join(dir,TRANSACTION_JOURNAL);
   let raw;
   try { raw=await readFile(journalPath,"utf8"); }
   catch(error) {
     if(error?.code!=="ENOENT") throw error;
-    await cleanupTransactionArtifacts(dir);
+    const orphaned=(await readdir(dir)).filter(isTransactionArtifact);
+    if(orphaned.length) throw new Error("Transaction artifacts exist without a journal; refusing to delete possible recovery data: "+orphaned.join(", "));
     return false;
   }
   let journal;
@@ -325,7 +327,7 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
   if(!options.lockHeld) return withGenerationLock(root,()=>commitGeneratedFiles(root,outputs,{...options,lockHeld:true}));
   const dir=join(root,"src/generated");
   await mkdir(dir,{recursive:true});
-  await recoverInterruptedGeneration(root);
+  await recoverInterruptedGeneration(root,{lockHeld:true});
   const names=Object.keys(outputs);
   if(names.length!==3||new Set(names).size!==3||names.some(name=>!isGeneratedTarget(name))||
     !names.includes("backgroundCatalog.meta.json")||!names.includes("backgroundCatalog.ts")||
@@ -426,7 +428,7 @@ async function main(args) {
   const batch=Number(args[bi+1]), size=si>=0?Number(args[si+1]):100;
   if(!Number.isInteger(batch)||batch<1||![100,200].includes(size)) throw new Error("Invalid batch number/size");
   const dir=join(ROOT,"src/generated"); await mkdir(dir,{recursive:true});
-  await recoverInterruptedGeneration(ROOT);
+  await recoverInterruptedGeneration(ROOT,{lockHeld:true});
   let meta;
   let rawMeta;
   try { rawMeta = await readFile(join(dir,"backgroundCatalog.meta.json"),"utf8"); }
