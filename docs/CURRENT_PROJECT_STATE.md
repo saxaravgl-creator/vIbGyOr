@@ -204,3 +204,16 @@ Final CI for importer integration: [workflow #52323635200](https://github.com/sa
 ### Second audit CI closed
 
 GitHub Actions run [#913](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52327361385) completed successfully for test commit `c6b4823898675404283bf0a53f4ac897942b860a`: Node.js 20/22 install, build, tests and lint passed; Node.js 22 ZIP packaging and artifact upload passed. The second audit report was updated with this result.
+
+
+## Third deep importer audit — 2026-12-28
+
+- Report: [BACKGROUND_CATALOG_IMPORT_AUDIT_3_2026-12-28.md](./BACKGROUND_CATALOG_IMPORT_AUDIT_3_2026-12-28.md).
+- Re-audited all four source files and all 695 recipes: 42 categories, continuous IDs, category mapping, normalized name uniqueness and 2,465 unique layers.
+- Verified all 46 pattern registry IDs have renderer cases; all 695 compositions preserve their exact values through the existing normalizer and produce renderer output where visible layers exist.
+- Hardened generator validation for Unicode NFKC/case/whitespace-equivalent names, category mapping, sequential IDs and category count.
+- Added regression tests for invalid normalized names, category mismatches, numbering gaps, exact normalizer preservation and rendering of every catalog composition.
+- Fix commits: `88e1e40923abda67fd4ade9177097076097d86d0`, `e12cb0c80998cedf561a5115af5ab7f80d73324b`, `38a8b222350bbe155473f171ef51b9007cc61a7c`, `59391f41b3e0bfb9b09277e7f92c780162dba35d`.
+- CI run [#52328761321](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52328761321) passed Node.js 20/22 build, tests and lint; Node.js 22 packaging/upload passed. Artifact size: 84,133 bytes.
+- No production renderer, pattern registry, CSS, UI or legacy 280-background changes. No merge performed.
+- Visual and performance acceptance in Obsidian Desktop/Android remains outstanding.
