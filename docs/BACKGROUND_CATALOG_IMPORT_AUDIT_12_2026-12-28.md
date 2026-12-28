@@ -7,7 +7,7 @@ Status: **Draft / not merged**
 
 ## 1. Executive result
 
-The twelfth audit found and fixed three new data-safety defects in transaction recovery, corrected atomic journal-write handling, aligned package-lock root metadata, and completed a non-forced dependency remediation.
+The twelfth audit found and fixed four new transaction/concurrency defects, corrected atomic journal-write handling, aligned package-lock root metadata, and completed a non-forced dependency remediation.
 
 The importer remains isolated from `Vlogen` and `main`. No merge was performed.
 
@@ -17,7 +17,7 @@ Current dependency audit result after the validated compatible update:
 - 0 high advisories
 - 0 critical advisories
 
-The remaining moderate advisories require the major transition `eslint-plugin-obsidianmd@0.6.0`. That transition was deliberately not forced.
+The remaining moderate advisories require the major transition `eslint-plugin-obsidianmd@0.6.0`. That transition was deliberately not forced. The production-only dependency audit reports zero vulnerabilities.
 
 ## 2. Scope and protected data
 
@@ -100,6 +100,16 @@ The root `package-lock.json` metadata previously identified `obsidian-sample-plu
 
 **Correction:** both root lockfile metadata fields now match `vibgyor@1.2.0`. A clean `npm ci` was verified in CI.
 
+### Finding 12-06 — lock cleanup could remove a replacement lock file
+
+**Severity: Medium concurrency / lock-integrity risk.**
+
+The lock owner unconditionally removed the lock path during cleanup. If a non-cooperating process unlinked and replaced that path while the original owner still held its file handle, cleanup could remove the replacement process's lock.
+
+**Correction:** the lock owner records the opened file's device/inode identity and removes the path only if it still refers to that same regular file. Close and cleanup failures are collected without throwing from a `finally` block; if ownership changed, the replacement lock is preserved.
+
+**Regression test:** `generation lock cleanup never removes a replacement lock owned by another process`.
+
 ## 4. Dependency audit and remediation
 
 The exact committed lockfile was audited in GitHub Actions. Before remediation it reported 19 advisories:
@@ -148,10 +158,14 @@ The CI workflow now:
 - pins `actions/checkout`, `actions/setup-node`, and `actions/upload-artifact` to full commit SHAs verified against their official action repositories;
 - sets the workflow token permission to `contents: read`;
 - runs the Node.js 20.x and 22.x build/test/lint matrix;
-- verifies npm package signatures and provenance on the Node.js 22.x release-build job;
+- verifies npm package signatures and provenance on the Node.js 22.x release-build job (312 registry signatures and 49 attestations verified);
+- runs a production-only `npm audit --omit=dev --audit-level=moderate` gate, which reported **0 vulnerabilities**;
 - packages the Obsidian plugin only after validation.
 
 The npm audit process follows npm's documented distinction between compatible fixes and potentially breaking `--force` upgrades. No `--force` remediation was used.
+
+Final CI run (Node.js 20.x and 22.x):  
+https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52359532097
 
 ## 6. Previous audit report reconciliation
 
@@ -180,7 +194,7 @@ The importer is safer, but the following limits remain explicit:
 - Four original source files are byte-for-byte unchanged.
 - The 2,465-layer source validation remains enforced.
 - The old 280-background library and engine/renderer/CSS files remain unchanged.
-- Three new transaction-recovery defects were fixed with regression tests.
+- Four new transaction/concurrency defects were fixed with regression tests.
 - Dependency advisories reduced from 19 to 7, with zero high or critical remaining.
 - No merge to `Vlogen` or `main`.
 - PR #14 is to remain Draft until the remaining major dependency migration and real Obsidian Desktop/Android checks are completed.
