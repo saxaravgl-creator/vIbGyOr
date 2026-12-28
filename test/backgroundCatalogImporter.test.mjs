@@ -86,6 +86,16 @@ test("recipe parser rejects malformed headings inside the recipe section",()=>{
     );
 });
 
+test("recipe parser preserves uppercase boolean values accepted by its grammar",()=>{
+    const heading="### BRI-001 · Test recipe";
+    const base="- **Основа:** #123456.";
+    const layers="- **Слои для переноса (сверху вниз):** `BRI-001-pattern-1`: `pattern` / patternId `lined`, color #123456, opacity 10, scale 1, angle 0°, positionX 50, positionY 50, blendMode `normal`, enabled true";
+    const enabledTrue=parseRecipeFile([heading,base,layers.replace("enabled true","enabled TRUE")].join("\n"));
+    const enabledFalse=parseRecipeFile([heading,base,layers.replace("enabled true","enabled FALSE")].join("\n"));
+    assert.equal(enabledTrue[0].backgroundComposition.layers[0].enabled,true);
+    assert.equal(enabledFalse[0].backgroundComposition.layers[0].enabled,false);
+});
+
 test("generation metadata parser refuses corruption and inconsistent batch state",()=>{
     const files=Array.from({length:7},(_,index)=>"backgroundCatalog.batch-"+String(index+1).padStart(3,"0")+".ts");
     const valid={sourceVersion:"2026-12-28",batchSize:100,importedCount:695,batchFiles:files};
