@@ -275,6 +275,8 @@ class PaletteConfirmModal extends Modal {
                 .onClick(() => this.finish(false)))
             .addButton(button => button
                 .setButtonText("Удалить")
+                // eslint-disable-next-line @typescript-eslint/no-deprecated -- retain compatibility with minAppVersion 1.4.4
+
                 .setWarning()
                 .onClick(() => this.finish(true)));
     }
@@ -407,6 +409,8 @@ export class PaletteBrowserModal extends Modal {
 
             row.addButton(button => button
                 .setButtonText("Удалить")
+                // eslint-disable-next-line @typescript-eslint/no-deprecated -- retain compatibility with minAppVersion 1.4.4
+
                 .setWarning()
                 .onClick(() => {
                     void this.deleteCategory(category.id, category.name);
