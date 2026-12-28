@@ -333,7 +333,9 @@ async function verifyGenerated(root,recipes,meta) {
 async function main(args) {
   const {recipes,summary}=await loadCatalogSources();
   if(args.includes("--check")){
-    await recoverInterruptedGeneration(ROOT);
+    const generatedDir=join(ROOT,"src/generated");
+    const pending=(await readdir(generatedDir)).filter(name=>name===TRANSACTION_JOURNAL||name===TRANSACTION_JOURNAL+".tmp"||name.startsWith(TRANSACTION_PREFIX));
+    if(pending.length) throw new Error("Incomplete catalog transaction artifacts detected; rerun the generator to recover before --check");
     const meta=JSON.parse(await readFile(join(ROOT,"src/generated/backgroundCatalog.meta.json"),"utf8"));
     await verifyGenerated(ROOT,recipes,meta);
     process.stdout.write("Catalog check passed: "+summary.recipes+" source recipes, "+summary.layers+" layers; "+meta.importedCount+" embedded.\n");
@@ -344,6 +346,7 @@ async function main(args) {
   const batch=Number(args[bi+1]), size=si>=0?Number(args[si+1]):100;
   if(!Number.isInteger(batch)||batch<1||![100,200].includes(size)) throw new Error("Invalid batch number/size");
   const dir=join(ROOT,"src/generated"); await mkdir(dir,{recursive:true});
+  await recoverInterruptedGeneration(ROOT);
   let meta;
   let rawMeta;
   try { rawMeta = await readFile(join(dir,"backgroundCatalog.meta.json"),"utf8"); }
