@@ -78,7 +78,7 @@ test("transaction refuses a symlink target without changing its external destina
 test("legacy v1 recovery validates every backup before restoring any target", async () => {
   const fixture = await makeLegacyJournalFixture({missingBackup: true});
   try {
-    await assert.rejects(recoverInterruptedGeneration(fixture.root), /backup is missing.*refusing partial restore/);
+    await assert.rejects(recoverInterruptedGeneration(fixture.root), /Legacy Journal v1 lacks integrity hashes/);
     for (let i = 0; i < fixture.targets.length; i++) {
       assert.equal(await readFile(join(fixture.dir, fixture.targets[i]), "utf8"), "new-" + i);
     }
@@ -87,13 +87,16 @@ test("legacy v1 recovery validates every backup before restoring any target", as
   }
 });
 
-test("legacy v1 recovery still restores all targets when the complete backup set exists", async () => {
+test("legacy v1 recovery preserves every target and backup for manual recovery", async () => {
   const fixture = await makeLegacyJournalFixture();
   try {
-    assert.equal(await recoverInterruptedGeneration(fixture.root), true);
+    await assert.rejects(recoverInterruptedGeneration(fixture.root), /Legacy Journal v1 lacks integrity hashes/);
     for (let i = 0; i < fixture.targets.length; i++) {
-      assert.equal(await readFile(join(fixture.dir, fixture.targets[i]), "utf8"), "old-" + i);
+      assert.equal(await readFile(join(fixture.dir, fixture.targets[i]), "utf8"), "new-" + i);
     }
+    const names = await readdir(fixture.dir);
+    assert.ok(names.includes(".backgroundCatalog.transaction.json"));
+    assert.equal(names.filter(name => name.endsWith(".bak")).length, 3);
   } finally {
     await rm(fixture.root, {recursive: true, force: true});
   }
