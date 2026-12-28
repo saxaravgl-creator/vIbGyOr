@@ -157,7 +157,7 @@ The CI workflow now:
 
 - pins `actions/checkout`, `actions/setup-node`, and `actions/upload-artifact` to full commit SHAs verified against their official action repositories;
 - sets the workflow token permission to `contents: read`;
-- runs the Node.js 20.x and 22.x build/test/lint matrix;
+- runs the Node.js 20.x and 22.x build/test/lint matrix; **110/110 tests passed on both versions**;
 - verifies npm package signatures and provenance on the Node.js 22.x release-build job (312 registry signatures and 49 attestations verified);
 - runs a production-only `npm audit --omit=dev --audit-level=moderate` gate, which reported **0 vulnerabilities**;
 - packages the Obsidian plugin only after validation.
@@ -165,7 +165,7 @@ The CI workflow now:
 The npm audit process follows npm's documented distinction between compatible fixes and potentially breaking `--force` upgrades. No `--force` remediation was used.
 
 Final CI run (Node.js 20.x and 22.x):  
-https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52359532097
+https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52359708871
 
 ## 6. Previous audit report reconciliation
 
