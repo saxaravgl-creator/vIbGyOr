@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {spawnSync} from "node:child_process";
 import {readFile, mkdir, mkdtemp, writeFile, readdir, rm, symlink} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {randomUUID, createHash} from "node:crypto";
@@ -578,6 +579,35 @@ test("committed recovery refuses a symlink target even when it points to matchin
         assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
         assert.ok((await readdir(dir)).includes(staged));
     }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("abrupt process exit after each target replacement leaves recoverable journal state",async()=>{
+    for(const failedIndex of [0,1,2]){
+        const root=await mkdtemp(join(tmpdir(),"vibgyor-process-crash-"));
+        const dir=join(root,"src/generated");
+        const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+        const before=Object.fromEntries(names.map(name=>[name,"before:"+name]));
+        const after=Object.fromEntries(names.map(name=>[name,"after:"+name]));
+        try{
+            await mkdir(dir,{recursive:true});
+            for(const name of names) await writeFile(join(dir,name),before[name]);
+            const moduleUrl=new URL("../scripts/generate-background-catalog.mjs",import.meta.url).href;
+            const childScript=[
+                "const {commitGeneratedFiles}=await import(process.argv[2]);",
+                "const root=process.argv[1];",
+                "const names="+JSON.stringify(names)+";",
+                "const outputs=Object.fromEntries(names.map(name=>[name,\"after:\"+name]));",
+                "await commitGeneratedFiles(root,outputs,{afterReplace(index){if(index==="+failedIndex+")process.exit(86);}});"
+            ].join("\\n");
+            const child=spawnSync(process.execPath,["--input-type=module","-e",childScript,root,moduleUrl],{encoding:"utf8"});
+            assert.equal(child.status,86,"child process should terminate without running transaction cleanup: "+child.stderr);
+            // A hard-killed process cannot release its lock. Remove only the test-owned stale lock.
+            await rm(join(dir,".backgroundCatalog.generation.lock"),{force:true});
+            assert.equal(await recoverInterruptedGeneration(root),true);
+            for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),before[name]);
+            assert.equal((await readdir(dir)).some(name=>name.startsWith(".backgroundCatalog-txn-")),false);
+        }finally{await rm(root,{recursive:true,force:true});}
+    }
 });
 
 test("generation lock excludes concurrent writers and releases after errors",async()=>{
