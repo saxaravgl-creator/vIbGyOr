@@ -384,3 +384,5 @@ Markdown → build-time strict parser/validator → generated TypeScript shards 
 - Автоматический CI проверяет Node 20/22 build/tests/lint и ZIP packaging на Node 22.
 - Визуальная приёмка Obsidian Desktop/Android, Reading View/Live Preview остаётся отдельной незавершённой задачей.
 
+Final implementation verification: workflow [#52323635200](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52323635200) passed on Node.js 20/22, including build, tests, lint and ZIP packaging. The branch is not merged; visual acceptance remains pending.
+
