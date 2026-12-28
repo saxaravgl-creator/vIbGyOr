@@ -1,0 +1,193 @@
+#!/usr/bin/env node
+import {readFile, readdir, mkdir, writeFile} from "node:fs/promises";
+import {resolve, dirname, join} from "node:path";
+import {fileURLToPath} from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const SOURCE_FILES = ["PALETTE_CATALOG_NEW_PART1_1-174.md","PALETTE_CATALOG_NEW_PART2_175-348.md","PALETTE_CATALOG_NEW_PART3_349-522.md","PALETTE_CATALOG_NEW_PART4_523-695.md"];
+const EXPECTED_PER_FILE = [174,174,174,173];
+const EXPECTED_RECIPE_COUNT = 695, EXPECTED_LAYER_COUNT = 2465;
+const EXPECTED_LAYER_KINDS = {pattern:929,"linear-gradient":876,"radial-gradient":660};
+const BLEND_MODES = new Set(["normal","multiply","screen","overlay","soft-light"]);
+const CATEGORY_LABELS = {
+  "BRI": "Яркие палитры",
+  "NEO": "Неон",
+  "NAT": "Природа",
+  "COS": "Космос",
+  "MIN": "Минимализм",
+  "PRE": "Премиальные поверхности",
+  "GEO": "Геометрия",
+  "ABS": "Абстракция",
+  "EXP": "Экспериментальные композиции",
+  "ARC": "Арктика",
+  "ALP": "Альпийские пейзажи",
+  "SEA": "Морская эстетика",
+  "POP": "Поп-арт",
+  "ANV": "Ар-нуво",
+  "DEC": "Ар-деко",
+  "BAU": "Баухаус",
+  "SUR": "Сюрреализм",
+  "CUB": "Кубизм",
+  "IMP": "Импрессионизм",
+  "EXPX": "Экспрессионизм",
+  "CON": "Конструктивизм",
+  "OPT": "Оп-арт",
+  "JAP": "Японская живопись",
+  "PSY": "Психоделическое искусство",
+  "DAR": "Dark Academia",
+  "LIG": "Light Academia",
+  "COT": "Cottagecore",
+  "GOT": "Готика",
+  "DRE": "Dreamcore",
+  "VAP": "Vaporwave",
+  "BIO": "Биофилия",
+  "BRU": "Брутализм",
+  "STE": "Steampunk",
+  "SOL": "Solarpunk",
+  "Y2K": "Y2K",
+  "ALC": "Алхимия и герметические символы",
+  "POR": "Фарфор и керамика",
+  "MOS": "Мозаика и витражи",
+  "TEX": "Текстиль и жаккард",
+  "LEA": "Кожа и тиснение",
+  "MAR": "Мрамор и полудрагоценные камни",
+  "MOD": "Архитектура модернизма"
+};
+
+export function parseRecipeFile(markdown, sourceFile = "<memory>") {
+  const headings = [...markdown.matchAll(/^### ([A-Z0-9]+-[0-9]{3}) · (.+)$/gm)];
+  const recipes = [];
+  for (const heading of headings) {
+    const start = heading.index + heading[0].length;
+    const remainder = markdown.slice(start);
+    const boundary = remainder.search(/^#{1,3} /m);
+    const block = remainder.slice(0, boundary < 0 ? remainder.length : boundary);
+    const pageColor = block.match(/^- \*\*Основа:\*\* (#[0-9a-f]{6})\./im)?.[1];
+    const layerLine = block.match(/^- \*\*Слои для переноса \(сверху вниз\):\*\* (.+)$/m)?.[1];
+    if (!pageColor || !layerLine) throw new Error(sourceFile + ": " + heading[1] + ": missing base/layer line");
+    const layerPattern = new RegExp("^\\x60([^\\x60]+)\\x60:\\s*\\x60([^\\x60]+)\\x60(?:\\s*\\/\\s*patternId\\s*\\x60([^\\x60]+)\\x60)?\\s*,\\s*color\\s+(#[0-9a-f]{6})\\s*,\\s*opacity\\s+([\\d.]+)\\s*,\\s*scale\\s+([\\d.]+)\\s*,\\s*angle\\s+([\\d.]+)°\\s*,\\s*positionX\\s+([\\d.]+)\\s*,\\s*positionY\\s+([\\d.]+)\\s*,\\s*blendMode\\s+\\x60([^\\x60]+)\\x60\\s*,\\s*enabled\\s+(true|false)$","i");
+    const layers = layerLine.split(/;\s*(?=\x60)/).map((segment, layerIndex) => {
+      const match = segment.trim().replace(/\.$/, "").match(layerPattern);
+      if (!match) throw new Error(sourceFile + ": " + heading[1] + ": layer " + (layerIndex + 1) + ": cannot parse");
+      return {id:match[1],kind:match[2],...(match[3]?{patternId:match[3]}:{}),color:match[4],opacity:Number(match[5]),scale:Number(match[6]),angle:Number(match[7]),positionX:Number(match[8]),positionY:Number(match[9]),blendMode:match[10],enabled:match[11]==="true"};
+    });
+    const prefix = heading[1].split("-")[0];
+    if (!CATEGORY_LABELS[prefix]) throw new Error(sourceFile + ": " + heading[1] + ": unknown category " + prefix);
+    recipes.push({id:heading[1],name:heading[2].trim(),category:"background-"+prefix.toLowerCase(),pageColor,backgroundComposition:{version:1,layers},isBackgroundOnly:true});
+  }
+  return recipes;
+}
+
+export function validateCatalog(recipes, patternIds) {
+  const errors=[], recipeIds=new Set(), names=new Set(), layerIds=new Set();
+  const kinds={pattern:0,"linear-gradient":0,"radial-gradient":0};
+  for (const recipe of recipes) {
+    if (!/^[A-Z0-9]+-[0-9]{3}$/.test(recipe.id)||recipeIds.has(recipe.id)) errors.push("duplicate/invalid recipe ID: "+recipe.id);
+    recipeIds.add(recipe.id);
+    if (!recipe.name||names.has(recipe.name)) errors.push("duplicate/empty name: "+recipe.name);
+    names.add(recipe.name);
+    if (!/^#[0-9a-f]{6}$/i.test(recipe.pageColor)) errors.push(recipe.id+": invalid base HEX");
+    if (!CATEGORY_LABELS[recipe.id.split("-")[0]]) errors.push(recipe.id+": unknown category");
+    for (const layer of recipe.backgroundComposition.layers) {
+      if (!/^[A-Za-z0-9_-]{1,80}$/.test(layer.id)||layerIds.has(layer.id)) errors.push(recipe.id+": duplicate/invalid layer ID "+layer.id);
+      layerIds.add(layer.id);
+      if (!Object.hasOwn(kinds,layer.kind)) errors.push(recipe.id+"/"+layer.id+": unsupported kind");
+      else kinds[layer.kind]++;
+      if (layer.kind==="pattern"?!patternIds.has(layer.patternId):Object.hasOwn(layer,"patternId")) errors.push(recipe.id+"/"+layer.id+": patternId mismatch");
+      if (!/^#[0-9a-f]{6}$/i.test(layer.color)) errors.push(recipe.id+"/"+layer.id+": invalid HEX");
+      for (const [field,min,max] of [["opacity",0,100],["scale",0.2,5],["angle",0,360],["positionX",0,100],["positionY",0,100]]) {
+        if (!Number.isFinite(layer[field])||layer[field]<min||layer[field]>max) errors.push(recipe.id+"/"+layer.id+": "+field+" out of range");
+      }
+      if (layer.kind!=="linear-gradient"&&layer.angle!==0) errors.push(recipe.id+"/"+layer.id+": unused angle must be 0");
+      if (!BLEND_MODES.has(layer.blendMode)) errors.push(recipe.id+"/"+layer.id+": invalid blendMode");
+      if (typeof layer.enabled!=="boolean") errors.push(recipe.id+"/"+layer.id+": enabled must be boolean");
+    }
+  }
+  const layerCount=recipes.reduce((sum,recipe)=>sum+recipe.backgroundComposition.layers.length,0);
+  if (recipes.length!==EXPECTED_RECIPE_COUNT) errors.push("expected 695 recipes, got "+recipes.length);
+  if (layerCount!==EXPECTED_LAYER_COUNT) errors.push("expected 2465 layers, got "+layerCount);
+  for (const [kind,expected] of Object.entries(EXPECTED_LAYER_KINDS)) if (kinds[kind]!==expected) errors.push("unexpected "+kind+" count: "+kinds[kind]);
+  if (errors.length) throw new Error(errors.slice(0,30).join("\n")+(errors.length>30?"\n... and "+(errors.length-30)+" more":""));
+  return {recipes:recipes.length,layers:layerCount,kinds};
+}
+
+export async function loadCatalogSources(root=ROOT) {
+  const recipes=[], perFile=[];
+  for (let index=0;index<SOURCE_FILES.length;index++) {
+    const file=SOURCE_FILES[index], parsed=parseRecipeFile(await readFile(join(root,file),"utf8"),file);
+    if (parsed.length!==EXPECTED_PER_FILE[index]) throw new Error(file+": expected "+EXPECTED_PER_FILE[index]+", got "+parsed.length);
+    perFile.push(parsed.length); recipes.push(...parsed);
+  }
+  const registry=await readFile(join(root,"src/backgroundPatterns.ts"),"utf8");
+  const patternIds=new Set([...registry.matchAll(/\{id:"([^"]+)"/g)].map(match=>match[1]));
+  if (patternIds.size!==46) throw new Error("Expected 46 pattern IDs, got "+patternIds.size);
+  const summary=validateCatalog(recipes,patternIds);
+  return {recipes,patternIds,perFile,summary};
+}
+
+function categoriesFor(recipes) {
+  return [...new Map(recipes.map(recipe=>{const prefix=recipe.id.split("-")[0];return [recipe.category,{id:recipe.category,name:CATEGORY_LABELS[prefix]}];})).values()];
+}
+export function renderBatchModule(recipes,batchNumber) {
+  const suffix=String(batchNumber).padStart(3,"0");
+  return "// Generated by scripts/generate-background-catalog.mjs. Do not edit manually.\n"+
+    "import type { ThemeEntry } from \"../settings\";\n\n"+
+    "export const BACKGROUND_CATALOG_BATCH_"+suffix+" = "+JSON.stringify(recipes,null,2)+" as unknown as ThemeEntry[];\n\n"+
+    "export const BACKGROUND_CATALOG_BATCH_"+suffix+"_CATEGORIES = "+JSON.stringify(categoriesFor(recipes),null,2)+";\n";
+}
+export function renderCatalogIndex(batchFiles,importedCount) {
+  const imports=batchFiles.map((file,index)=>{const s=String(index+1).padStart(3,"0");return "import { BACKGROUND_CATALOG_BATCH_"+s+", BACKGROUND_CATALOG_BATCH_"+s+"_CATEGORIES } from \"./"+file.replace(/\.ts$/,"")+"\";";}).join("\n");
+  const batches=batchFiles.map((_,index)=>"  ...BACKGROUND_CATALOG_BATCH_"+String(index+1).padStart(3,"0")).join(",\n");
+  const categories=batchFiles.map((_,index)=>"  ...BACKGROUND_CATALOG_BATCH_"+String(index+1).padStart(3,"0")+"_CATEGORIES").join(",\n");
+  return "// Generated by scripts/generate-background-catalog.mjs. Do not edit manually.\n"+
+    "import type { ThemeEntry, ThemeCategory } from \"../settings\";\n"+imports+"\n\n"+
+    "export const BUILT_IN_BACKGROUND_CATALOG: ThemeEntry[] = [\n"+batches+"\n];\n\n"+
+    "export const BUILT_IN_BACKGROUND_CATEGORIES: ThemeCategory[] = [\n  ...new Map([\n"+categories+"\n  ].map(category=>[category.id,category])).values()\n];\n\n"+
+    "export const BUILT_IN_BACKGROUND_CATALOG_COUNT = "+importedCount+";\n";
+}
+async function verifyGenerated(root,recipes,meta) {
+  if (!meta||![100,200].includes(meta.batchSize)||!Number.isInteger(meta.importedCount)||meta.importedCount<0||meta.importedCount>recipes.length||!Array.isArray(meta.batchFiles)) throw new Error("Invalid backgroundCatalog.meta.json");
+  const expectedFiles=[];
+  for(let start=0,batch=1;start<meta.importedCount;start+=meta.batchSize,batch++) expectedFiles.push("backgroundCatalog.batch-"+String(batch).padStart(3,"0")+".ts");
+  if(JSON.stringify(meta.batchFiles)!==JSON.stringify(expectedFiles)) throw new Error("Batch index has gaps or wrong order");
+  const dir=join(root,"src/generated");
+  for(let i=0;i<expectedFiles.length;i++){
+    const expected=renderBatchModule(recipes.slice(i*meta.batchSize,(i+1)*meta.batchSize),i+1);
+    if(await readFile(join(dir,expectedFiles[i]),"utf8")!==expected) throw new Error(expectedFiles[i]+" is stale");
+  }
+  const actual=(await readdir(dir)).filter(file=>/^backgroundCatalog\.batch-\d{3}\.ts$/.test(file)).sort();
+  if(JSON.stringify(actual)!==JSON.stringify([...expectedFiles].sort())) throw new Error("Unexpected generated shard(s)");
+  if(await readFile(join(dir,"backgroundCatalog.ts"),"utf8")!==renderCatalogIndex(expectedFiles,meta.importedCount)) throw new Error("Generated index is stale");
+}
+async function main(args) {
+  const {recipes,summary}=await loadCatalogSources();
+  if(args.includes("--check")){
+    const meta=JSON.parse(await readFile(join(ROOT,"src/generated/backgroundCatalog.meta.json"),"utf8"));
+    await verifyGenerated(ROOT,recipes,meta);
+    process.stdout.write("Catalog check passed: "+summary.recipes+" source recipes, "+summary.layers+" layers; "+meta.importedCount+" embedded.\n");
+    return;
+  }
+  const bi=args.indexOf("--batch"), si=args.indexOf("--batch-size"), force=args.includes("--force");
+  if(bi<0||!args[bi+1]) throw new Error("Use --batch N [--batch-size 100|200] or --check");
+  const batch=Number(args[bi+1]), size=si>=0?Number(args[si+1]):100;
+  if(!Number.isInteger(batch)||batch<1||![100,200].includes(size)) throw new Error("Invalid batch number/size");
+  const dir=join(ROOT,"src/generated"); await mkdir(dir,{recursive:true});
+  let meta;
+  try{meta=JSON.parse(await readFile(join(dir,"backgroundCatalog.meta.json"),"utf8"));}
+  catch{meta={sourceVersion:"2026-12-28",batchSize:size,importedCount:0,batchFiles:[]};}
+  if(meta.batchSize!==size) throw new Error("Batch size cannot change after first batch");
+  if(batch!==meta.batchFiles.length+1) throw new Error("Batches must be generated sequentially");
+  const start=meta.importedCount, selected=recipes.slice(start,start+size);
+  if(!selected.length) throw new Error("No recipes remain");
+  const file="backgroundCatalog.batch-"+String(batch).padStart(3,"0")+".ts", target=join(dir,file);
+  try{await readFile(target,"utf8");if(!force)throw new Error(file+" already exists; use --force after reviewing diff");}
+  catch(error){if(error?.code!=="ENOENT")throw error;}
+  await writeFile(target,renderBatchModule(selected,batch),"utf8");
+  meta={...meta,importedCount:start+selected.length,batchFiles:[...meta.batchFiles,file]};
+  await writeFile(join(dir,"backgroundCatalog.meta.json"),JSON.stringify(meta,null,2)+"\n","utf8");
+  await writeFile(join(dir,"backgroundCatalog.ts"),renderCatalogIndex(meta.batchFiles,meta.importedCount),"utf8");
+  process.stdout.write("Generated batch "+batch+": recipes "+(start+1)+"-"+(start+selected.length)+" of "+recipes.length+".\n");
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  main(process.argv.slice(2)).catch(error=>{process.stderr.write("Background catalog generation failed: "+(error instanceof Error?error.message:String(error))+"\n");process.exitCode=1;});
+}
