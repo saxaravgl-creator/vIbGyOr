@@ -72,3 +72,30 @@ test("committed journal v1 retains backups when a final target is missing", asyn
     await rm(root, {recursive: true, force: true});
   }
 });
+
+
+test("journal publication conflict preserves all recovery artifacts when journal path already exists", async () => {
+  const root = await mkdtemp(join(tmpdir(), "vibgyor-audit11-journal-conflict-"));
+  const dir = join(root, "src", "generated");
+  const journalPath = join(dir, ".backgroundCatalog.transaction.json");
+  const journalTemp = journalPath + ".tmp";
+  try {
+    await mkdir(dir, {recursive: true});
+    for (const name of targets) await writeFile(join(dir, name), "original:" + name);
+    await assert.rejects(commitGeneratedFiles(root, outputs, {
+      afterBackup: async (index) => {
+        if (index === targets.length - 1) await mkdir(journalPath);
+      }
+    }), /EISDIR|ENOTEMPTY|EEXIST|directory/i);
+    for (const name of targets) {
+      assert.equal(await readFile(join(dir, name), "utf8"), "original:" + name);
+    }
+    const names = await readdir(dir);
+    assert.ok(names.includes(".backgroundCatalog.transaction.json"));
+    assert.ok(names.includes(".backgroundCatalog.transaction.json.tmp"));
+    assert.equal(names.filter(name => name.startsWith(".backgroundCatalog-txn-")).length, 6);
+    assert.equal((await readFile(journalTemp, "utf8")).length > 0, true);
+  } finally {
+    await rm(root, {recursive: true, force: true});
+  }
+});
