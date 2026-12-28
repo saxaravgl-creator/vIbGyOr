@@ -62,9 +62,13 @@ export function parseRecipeFile(markdown, sourceFile = "<memory>") {
     const remainder = markdown.slice(start);
     const boundary = remainder.search(/^#{1,3} /m);
     const block = remainder.slice(0, boundary < 0 ? remainder.length : boundary);
-    const pageColor = block.match(/^- \*\*Основа:\*\* (#[0-9a-f]{6})\./im)?.[1];
-    const layerLine = block.match(/^- \*\*Слои для переноса \(сверху вниз\):\*\* (.+)$/m)?.[1];
-    if (!pageColor || !layerLine) throw new Error(sourceFile + ": " + heading[1] + ": missing base/layer line");
+    const pageColors = [...block.matchAll(/^- \*\*Основа:\*\* (#[0-9a-f]{6})\./gim)];
+    const layerLines = [...block.matchAll(/^- \*\*Слои для переноса \(сверху вниз\):\*\* (.+)$/gm)];
+    if (pageColors.length !== 1 || layerLines.length !== 1) {
+      throw new Error(sourceFile + ": " + heading[1] + ": expected exactly one base-color line and one layer-descriptor line");
+    }
+    const pageColor = pageColors[0][1];
+    const layerLine = layerLines[0][1];
     const layerPattern = new RegExp("^\\x60([^\\x60]+)\\x60:\\s*\\x60([^\\x60]+)\\x60(?:\\s*\\/\\s*patternId\\s*\\x60([^\\x60]+)\\x60)?\\s*,\\s*color\\s+(#[0-9a-f]{6})\\s*,\\s*opacity\\s+([\\d.]+)\\s*,\\s*scale\\s+([\\d.]+)\\s*,\\s*angle\\s+([\\d.]+)°\\s*,\\s*positionX\\s+([\\d.]+)\\s*,\\s*positionY\\s+([\\d.]+)\\s*,\\s*blendMode\\s+\\x60([^\\x60]+)\\x60\\s*,\\s*enabled\\s+(true|false)$","i");
     const layers = layerLine.split(/;\s*(?=\x60)/).map((segment, layerIndex) => {
       const match = segment.trim().replace(/\.$/, "").match(layerPattern);
@@ -81,7 +85,12 @@ export function parseRecipeFile(markdown, sourceFile = "<memory>") {
 export function validateCatalog(recipes, patternIds) {
   const errors=[], recipeIds=new Set(), names=new Set(), layerIds=new Set(), nextNumberByPrefix=new Map(), seenPrefixes=new Set();
   const kinds={pattern:0,"linear-gradient":0,"radial-gradient":0};
+  const layerIdPrefixes={pattern:"-pattern-","linear-gradient":"-gradient-","radial-gradient":"-gradient-"};
   for (const recipe of recipes) {
+    if (!recipe || typeof recipe !== "object") {
+      errors.push("invalid recipe record");
+      continue;
+    }
     const idMatch=typeof recipe.id==="string"?recipe.id.match(/^([A-Z0-9]+)-([0-9]{3})$/):null;
     if (!idMatch||recipeIds.has(recipe.id)) errors.push("duplicate/invalid recipe ID: "+recipe.id);
     recipeIds.add(recipe.id);
@@ -100,22 +109,35 @@ export function validateCatalog(recipes, patternIds) {
     if (!normalizedName||names.has(normalizedName)) errors.push("duplicate/empty normalized name: "+recipe.name);
     names.add(normalizedName);
     if (!/^#[0-9a-f]{6}$/i.test(recipe.pageColor)) errors.push(recipe.id+": invalid base HEX");
-    for (const layer of recipe.backgroundComposition.layers) {
-      if (!/^[A-Za-z0-9_-]{1,80}$/.test(layer.id)||layerIds.has(layer.id)) errors.push(recipe.id+": duplicate/invalid layer ID "+layer.id);
-      layerIds.add(layer.id);
-      if (!Object.hasOwn(kinds,layer.kind)) errors.push(recipe.id+"/"+layer.id+": unsupported kind");
-      else kinds[layer.kind]++;
-      if (layer.kind==="pattern"?!patternIds.has(layer.patternId):Object.hasOwn(layer,"patternId")) errors.push(recipe.id+"/"+layer.id+": patternId mismatch");
-      if (!/^#[0-9a-f]{6}$/i.test(layer.color)) errors.push(recipe.id+"/"+layer.id+": invalid HEX");
-      for (const [field,min,max] of [["opacity",0,100],["scale",0.2,5],["angle",0,360],["positionX",0,100],["positionY",0,100]]) {
-        if (!Number.isFinite(layer[field])||layer[field]<min||layer[field]>max) errors.push(recipe.id+"/"+layer.id+": "+field+" out of range");
+    if (recipe.isBackgroundOnly!==true) errors.push(recipe.id+": isBackgroundOnly must be true");
+    if (recipe.backgroundComposition?.version!==1) errors.push(recipe.id+": unsupported composition version");
+    const layers=Array.isArray(recipe.backgroundComposition?.layers)?recipe.backgroundComposition.layers:[];
+    if (!Array.isArray(recipe.backgroundComposition?.layers)||layers.length===0) errors.push(recipe.id+": composition must contain at least one layer");
+    for (const layer of layers) {
+      if (!layer || typeof layer!=="object") {
+        errors.push(recipe.id+": invalid layer record");
+        continue;
       }
-      if (layer.kind!=="linear-gradient"&&layer.angle!==0) errors.push(recipe.id+"/"+layer.id+": unused angle must be 0");
-      if (!BLEND_MODES.has(layer.blendMode)) errors.push(recipe.id+"/"+layer.id+": invalid blendMode");
-      if (typeof layer.enabled!=="boolean") errors.push(recipe.id+"/"+layer.id+": enabled must be boolean");
+      const layerId=typeof layer.id==="string"?layer.id:"";
+      if (!/^[A-Za-z0-9_-]{1,80}$/.test(layerId)||layerIds.has(layerId)) errors.push(recipe.id+": duplicate/invalid layer ID "+layer.id);
+      if (typeof recipe.id==="string"&&!layerId.startsWith(recipe.id+"-")) errors.push(recipe.id+"/"+layerId+": layer ID belongs to another recipe");
+      layerIds.add(layerId);
+      if (!Object.hasOwn(kinds,layer.kind)) errors.push(recipe.id+"/"+layerId+": unsupported kind");
+      else {
+        kinds[layer.kind]++;
+        if (!layerId.startsWith(recipe.id+layerIdPrefixes[layer.kind])) errors.push(recipe.id+"/"+layerId+": layer ID prefix does not match kind");
+      }
+      if (layer.kind==="pattern"?!patternIds.has(layer.patternId):Object.hasOwn(layer,"patternId")) errors.push(recipe.id+"/"+layerId+": patternId mismatch");
+      if (!/^#[0-9a-f]{6}$/i.test(layer.color)) errors.push(recipe.id+"/"+layerId+": invalid HEX");
+      for (const [field,min,max] of [["opacity",0,100],["scale",0.2,5],["angle",0,360],["positionX",0,100],["positionY",0,100]]) {
+        if (!Number.isFinite(layer[field])||layer[field]<min||layer[field]>max) errors.push(recipe.id+"/"+layerId+": "+field+" out of range");
+      }
+      if (layer.kind!=="linear-gradient"&&layer.angle!==0) errors.push(recipe.id+"/"+layerId+": unused angle must be 0");
+      if (!BLEND_MODES.has(layer.blendMode)) errors.push(recipe.id+"/"+layerId+": invalid blendMode");
+      if (typeof layer.enabled!=="boolean") errors.push(recipe.id+"/"+layerId+": enabled must be boolean");
     }
   }
-  const layerCount=recipes.reduce((sum,recipe)=>sum+recipe.backgroundComposition.layers.length,0);
+  const layerCount=recipes.reduce((sum,recipe)=>sum+(Array.isArray(recipe?.backgroundComposition?.layers)?recipe.backgroundComposition.layers.length:0),0);
   if (recipes.length!==EXPECTED_RECIPE_COUNT) errors.push("expected 695 recipes, got "+recipes.length);
   if (seenPrefixes.size!==Object.keys(CATEGORY_LABELS).length) errors.push("expected "+Object.keys(CATEGORY_LABELS).length+" categories, got "+seenPrefixes.size);
   if (layerCount!==EXPECTED_LAYER_COUNT) errors.push("expected 2465 layers, got "+layerCount);
@@ -123,7 +145,6 @@ export function validateCatalog(recipes, patternIds) {
   if (errors.length) throw new Error(errors.slice(0,30).join("\n")+(errors.length>30?"\n... and "+(errors.length-30)+" more":""));
   return {recipes:recipes.length,layers:layerCount,kinds};
 }
-
 export async function loadCatalogSources(root=ROOT) {
   const recipes=[], perFile=[];
   for (let index=0;index<SOURCE_FILES.length;index++) {
