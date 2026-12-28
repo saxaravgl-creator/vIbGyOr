@@ -376,6 +376,23 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
       backupSha256=await hashFile(backupPath);
     }
     entries.push({target,staged,backup,existed,stagedSha256:sha256(outputs[target]),backupSha256});
+    if(options.afterBackup) await options.afterBackup(entries.length-1,target);
+  }
+  // Revalidate the complete target set after backups are prepared and before
+  // writing the journal. This prevents a concurrent external change during
+  // backup preparation from being silently overwritten by the transaction.
+  for(const entry of entries) {
+    const targetPath=join(dir,entry.target);
+    let targetInfo;
+    try { targetInfo=await lstat(targetPath); }
+    catch(error) {
+      if(error?.code==="ENOENT"&&!entry.existed) continue;
+      throw new Error("Generated target changed during transaction preparation: "+entry.target);
+    }
+    if(!entry.existed||!targetInfo.isFile()||targetInfo.isSymbolicLink()||
+      await hashFile(targetPath)!==entry.backupSha256) {
+      throw new Error("Generated target changed during transaction preparation: "+entry.target);
+    }
   }
   const journal={version:2,state:"prepared",entries}, journalPath=join(dir,TRANSACTION_JOURNAL);
   await writeFile(journalPath+".tmp",JSON.stringify(journal,null,2)+"\n",{encoding:"utf8",flag:"wx"});
