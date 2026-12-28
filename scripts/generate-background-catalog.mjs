@@ -687,14 +687,23 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
   }
   const journal={version:2,state:"prepared",entries}, journalPath=join(dir,TRANSACTION_JOURNAL);
   const journalTempPath=journalPath+".tmp";
-  let journalHandle;
+  let journalHandle, journalTempIdentity;
+  const journalBytes=JSON.stringify(journal,null,2)+"\n";
+  const journalDigest=sha256(journalBytes);
   try {
     journalHandle=await open(journalTempPath,"wx",0o600);
-    await journalHandle.writeFile(JSON.stringify(journal,null,2)+"\n",{encoding:"utf8"});
+    await journalHandle.writeFile(journalBytes,{encoding:"utf8"});
     await journalHandle.sync();
+    journalTempIdentity=await journalHandle.stat();
     await journalHandle.close();
     journalHandle=undefined;
     if(options.afterJournalTempClosed) await options.afterJournalTempClosed(journalTempPath);
+    const currentJournalTemp=await lstat(journalTempPath);
+    if(!currentJournalTemp.isFile()||currentJournalTemp.isSymbolicLink()||
+      currentJournalTemp.dev!==journalTempIdentity.dev||currentJournalTemp.ino!==journalTempIdentity.ino||
+      await hashFile(journalTempPath)!==journalDigest) {
+      throw new Error("Initial transaction journal temporary changed before publication; preserving the replacement");
+    }
     await rename(journalTempPath,journalPath);
     await syncDirectory(dir);
   } catch(error) {
