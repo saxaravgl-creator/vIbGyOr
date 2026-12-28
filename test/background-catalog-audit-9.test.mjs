@@ -22,6 +22,11 @@ test("parser rejects malformed headings before the first valid recipe", () => {
   assert.throws(() => parseRecipeFile(markdown, "fixture.md"), /malformed heading.*BROKEN-PREAMBLE/);
 });
 
+test("parser rejects empty level-three headings inside the recipe section", () => {
+  const markdown = ["###", recipe()].join("\n");
+  assert.throws(() => parseRecipeFile(markdown, "fixture.md"), /malformed heading.*<empty>/);
+});
+
 test("parser ignores level-3 headings in appended audit sections after the recipe section", () => {
   const markdown = recipe("## Audit notes\n### Audit subsection\nThis is documentation, not a recipe.");
   assert.equal(parseRecipeFile(markdown, "fixture.md").length, 1);
