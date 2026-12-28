@@ -246,9 +246,9 @@ export async function recoverInterruptedGeneration(root=ROOT) {
   const stagedNames=new Set(), backupNames=new Set();
   for(const entry of journal.entries) {
     if(!entry||!isGeneratedTarget(entry.target)||typeof entry.existed!=="boolean"||
-      typeof entry.staged!=="string"||!/^\\.backgroundCatalog-txn-[0-9a-f-]{36}-[A-Za-z0-9.-]+\\.new$/.test(entry.staged)||
+      typeof entry.staged!=="string"||!/^\.backgroundCatalog-txn-[0-9a-f-]{36}-[A-Za-z0-9.-]+\.new$/.test(entry.staged)||
       !entry.staged.endsWith("-"+entry.target+".new")||
-      typeof entry.backup!=="string"||!/^\\.backgroundCatalog-txn-[0-9a-f-]{36}-[A-Za-z0-9.-]+\\.bak$/.test(entry.backup)||
+      typeof entry.backup!=="string"||!/^\.backgroundCatalog-txn-[0-9a-f-]{36}-[A-Za-z0-9.-]+\.bak$/.test(entry.backup)||
       !entry.backup.endsWith("-"+entry.target+".bak")||
       stagedNames.has(entry.staged)||backupNames.has(entry.backup)) {
       throw new Error("Generation transaction journal contains an unsafe entry");
