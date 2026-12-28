@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import {readFile, readdir, mkdir, writeFile, rename, copyFile, rm} from "node:fs/promises";
-import {randomUUID} from "node:crypto";
+import {readFile, readdir, mkdir, writeFile, rename, copyFile, rm, open, lstat} from "node:fs/promises";
+import {randomUUID, createHash} from "node:crypto";
 import {resolve, dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
 
@@ -208,6 +208,34 @@ async function writeAtomically(target,content) {
 }
 
 const TRANSACTION_JOURNAL = ".backgroundCatalog.transaction.json";
+
+const GENERATION_LOCK = ".backgroundCatalog.generation.lock";
+export async function withGenerationLock(root, operation) {
+  const dir=join(root,"src/generated");
+  await mkdir(dir,{recursive:true});
+  const lockPath=join(dir,GENERATION_LOCK);
+  let handle;
+  try { handle=await open(lockPath,"wx",0o600); }
+  catch(error) {
+    if(error?.code==="EEXIST") {
+      let owner="owner metadata unavailable";
+      try { owner=await readFile(lockPath,"utf8"); } catch {}
+      throw new Error("Background catalog generation is already locked ("+owner.trim()+"). Confirm no generator is running before manually removing "+GENERATION_LOCK);
+    }
+    throw error;
+  }
+  try {
+    await handle.writeFile(JSON.stringify({version:1,pid:process.pid,startedAt:new Date().toISOString()})+"\\n");
+    await handle.sync();
+    return await operation();
+  } finally {
+    await handle.close();
+    await rm(lockPath,{force:true});
+  }
+}
+function sha256(value) { return createHash("sha256").update(value).digest("hex"); }
+async function hashFile(path) { return sha256(await readFile(path)); }
+
 const TRANSACTION_PREFIX = ".backgroundCatalog-txn-";
 const GENERATED_TARGETS = new Set(["backgroundCatalog.meta.json","backgroundCatalog.ts"]);
 function isGeneratedTarget(name) {
@@ -235,7 +263,7 @@ export async function recoverInterruptedGeneration(root=ROOT) {
   let journal;
   try { journal=JSON.parse(raw); }
   catch { throw new Error("Generation transaction journal is corrupt; refusing to modify generated files"); }
-  if(!journal||journal.version!==1||!["prepared","committed"].includes(journal.state)||!Array.isArray(journal.entries)||journal.entries.length!==3) {
+  if(!journal||![1,2].includes(journal.version)||!["prepared","committed"].includes(journal.state)||!Array.isArray(journal.entries)||journal.entries.length!==3) {
     throw new Error("Generation transaction journal has an unsupported structure");
   }
   const targets=journal.entries.map(entry=>entry?.target);
@@ -243,20 +271,37 @@ export async function recoverInterruptedGeneration(root=ROOT) {
     !targets.includes("backgroundCatalog.ts")||targets.filter(name=>typeof name==="string"&&/^backgroundCatalog\.batch-\d{3}\.ts$/.test(name)).length!==1) {
     throw new Error("Generation transaction journal must contain one shard, metadata and index exactly once");
   }
-  const stagedNames=new Set(), backupNames=new Set();
+  const stagedNames=new Set(), backupNames=new Set(), tokens=new Set();
   for(const entry of journal.entries) {
-    if(!entry||!isGeneratedTarget(entry.target)||typeof entry.existed!=="boolean"||
-      typeof entry.staged!=="string"||!/^\.backgroundCatalog-txn-[0-9a-f-]{36}-[A-Za-z0-9.-]+\.new$/.test(entry.staged)||
-      !entry.staged.endsWith("-"+entry.target+".new")||
-      typeof entry.backup!=="string"||!/^\.backgroundCatalog-txn-[0-9a-f-]{36}-[A-Za-z0-9.-]+\.bak$/.test(entry.backup)||
-      !entry.backup.endsWith("-"+entry.target+".bak")||
-      stagedNames.has(entry.staged)||backupNames.has(entry.backup)) {
+    const stagedMatch=typeof entry?.staged==="string"?entry.staged.match(/^\.backgroundCatalog-txn-([0-9a-f-]{36})-[A-Za-z0-9.-]+\.new$/):null;
+    const backupMatch=typeof entry?.backup==="string"?entry.backup.match(/^\.backgroundCatalog-txn-([0-9a-f-]{36})-[A-Za-z0-9.-]+\.bak$/):null;
+    const keys=journal.version===2
+      ? ["target","staged","backup","existed","stagedSha256","backupSha256"]
+      : ["target","staged","backup","existed"];
+    if(!entry||Object.keys(entry).sort().join("|")!==keys.sort().join("|")||
+      !isGeneratedTarget(entry.target)||typeof entry.existed!=="boolean"||
+      !stagedMatch||!entry.staged.endsWith("-"+entry.target+".new")||
+      !backupMatch||!entry.backup.endsWith("-"+entry.target+".bak")||
+      stagedNames.has(entry.staged)||backupNames.has(entry.backup)||
+      (journal.version===2&&(!/^[a-f0-9]{64}$/.test(entry.stagedSha256)||
+        (entry.existed?!/^[a-f0-9]{64}$/.test(entry.backupSha256):entry.backupSha256!==null)))) {
       throw new Error("Generation transaction journal contains an unsafe entry");
     }
+    tokens.add(stagedMatch[1]);
+    if(stagedMatch[1]!==backupMatch[1]) throw new Error("Generation transaction journal mixes transaction identifiers");
     stagedNames.add(entry.staged);
     backupNames.add(entry.backup);
   }
+  if(tokens.size!==1) throw new Error("Generation transaction journal mixes transaction identifiers");
   if(journal.state==="prepared") {
+    // Verify every backup before touching any target, preventing partial rollback.
+    if(journal.version===2) {
+      for(const entry of journal.entries) {
+        if(entry.existed&&await hashFile(join(dir,entry.backup))!==entry.backupSha256) {
+          throw new Error("Generation rollback backup is missing or corrupt for "+entry.target+"; refusing partial restore");
+        }
+      }
+    }
     for(const entry of [...journal.entries].reverse()) {
       const target=join(dir,entry.target), backup=join(dir,entry.backup);
       if(entry.existed) {
@@ -265,20 +310,28 @@ export async function recoverInterruptedGeneration(root=ROOT) {
         await rename(restore,target);
       } else await rm(target,{force:true});
     }
+  } else if(journal.version===2) {
+    for(const entry of journal.entries) {
+      if(await hashFile(join(dir,entry.target))!==entry.stagedSha256) {
+        throw new Error("Committed catalog transaction has a mismatched target: "+entry.target+"; refusing cleanup");
+      }
+    }
   }
   await rm(journalPath,{force:true});
   await cleanupTransactionArtifacts(dir);
   return true;
 }
 export async function commitGeneratedFiles(root, outputs, options={}) {
+  if(!options.lockHeld) return withGenerationLock(root,()=>commitGeneratedFiles(root,outputs,{...options,lockHeld:true}));
   const dir=join(root,"src/generated");
   await mkdir(dir,{recursive:true});
   await recoverInterruptedGeneration(root);
   const names=Object.keys(outputs);
   if(names.length!==3||new Set(names).size!==3||names.some(name=>!isGeneratedTarget(name))||
     !names.includes("backgroundCatalog.meta.json")||!names.includes("backgroundCatalog.ts")||
-    names.filter(name=>/^backgroundCatalog\.batch-\d{3}\.ts$/.test(name)).length!==1) {
-    throw new Error("A catalog transaction must replace exactly one shard, metadata and index");
+    names.filter(name=>/^backgroundCatalog\.batch-\d{3}\.ts$/.test(name)).length!==1||
+    names.some(name=>typeof outputs[name]!=="string")) {
+    throw new Error("A catalog transaction must replace exactly one shard, metadata and index with UTF-8 strings");
   }
   const token=randomUUID(), entries=[];
   for(const target of names) {
@@ -286,22 +339,30 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
     const backup=TRANSACTION_PREFIX+token+"-"+target+".bak";
     const targetPath=join(dir,target), stagedPath=join(dir,staged), backupPath=join(dir,backup);
     await writeFile(stagedPath,outputs[target],{encoding:"utf8",flag:"wx"});
-    let existed=true;
-    try { await copyFile(targetPath,backupPath); }
-    catch(error) { if(error?.code!=="ENOENT") throw error; existed=false; }
-    entries.push({target,staged,backup,existed});
+    let existed=true, backupSha256=null;
+    try {
+      const info=await lstat(targetPath);
+      if(!info.isFile()||info.isSymbolicLink()) throw new Error("Refusing to replace non-regular generated target: "+target);
+      await copyFile(targetPath,backupPath);
+      backupSha256=await hashFile(backupPath);
+    } catch(error) {
+      if(error?.code==="ENOENT") existed=false;
+      else throw error;
+    }
+    entries.push({target,staged,backup,existed,stagedSha256:sha256(outputs[target]),backupSha256});
   }
-  const journal={version:1,state:"prepared",entries}, journalPath=join(dir,TRANSACTION_JOURNAL);
-  await writeFile(journalPath+".tmp",JSON.stringify(journal,null,2)+"\n",{encoding:"utf8",flag:"wx"});
+  const journal={version:2,state:"prepared",entries}, journalPath=join(dir,TRANSACTION_JOURNAL);
+  await writeFile(journalPath+".tmp",JSON.stringify(journal,null,2)+"\\n",{encoding:"utf8",flag:"wx"});
   await rename(journalPath+".tmp",journalPath);
   try {
     for(let index=0;index<entries.length;index++) {
       const entry=entries[index];
+      if(await hashFile(join(dir,entry.staged))!==entry.stagedSha256) throw new Error("Staged generated file is missing or corrupt: "+entry.target);
       await rename(join(dir,entry.staged),join(dir,entry.target));
       if(options.afterReplace) await options.afterReplace(index,entry.target);
     }
     journal.state="committed";
-    await writeAtomically(journalPath,JSON.stringify(journal,null,2)+"\n");
+    await writeAtomically(journalPath,JSON.stringify(journal,null,2)+"\\n");
   } catch(error) {
     try { await recoverInterruptedGeneration(root); }
     catch(rollbackError) { throw new Error("Catalog transaction failed and rollback is incomplete: "+String(rollbackError)+"; original error: "+String(error)); }
@@ -352,13 +413,14 @@ async function main(args) {
   const {recipes,summary}=await loadCatalogSources();
   if(args.includes("--check")){
     const generatedDir=join(ROOT,"src/generated");
-    const pending=(await readdir(generatedDir)).filter(name=>name===TRANSACTION_JOURNAL||isTransactionArtifact(name));
+    const pending=(await readdir(generatedDir)).filter(name=>name===TRANSACTION_JOURNAL||name===GENERATION_LOCK||isTransactionArtifact(name));
     if(pending.length) throw new Error("Incomplete catalog transaction artifacts detected; rerun the generator to recover before --check");
     const meta=JSON.parse(await readFile(join(ROOT,"src/generated/backgroundCatalog.meta.json"),"utf8"));
     await verifyGenerated(ROOT,recipes,meta);
     process.stdout.write("Catalog check passed: "+summary.recipes+" source recipes, "+summary.layers+" layers; "+meta.importedCount+" embedded.\n");
     return;
   }
+  return withGenerationLock(ROOT, async()=>{
   const bi=args.indexOf("--batch"), si=args.indexOf("--batch-size"), force=args.includes("--force");
   if(bi<0||!args[bi+1]) throw new Error("Use --batch N [--batch-size 100|200] or --check");
   const batch=Number(args[bi+1]), size=si>=0?Number(args[si+1]):100;
@@ -388,9 +450,10 @@ async function main(args) {
     [file]:renderBatchModule(selected,batch),
     "backgroundCatalog.meta.json":JSON.stringify(meta,null,2)+"\\n",
     "backgroundCatalog.ts":renderCatalogIndex(meta.batchFiles,meta.importedCount)
-  });
+  },{lockHeld:true});
   await verifyPartialGenerated(ROOT,recipes,meta);
   process.stdout.write("Generated batch "+batch+": recipes "+(start+1)+"-"+(start+selected.length)+" of "+recipes.length+".\\n");
+  });
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   main(process.argv.slice(2)).catch(error=>{process.stderr.write("Background catalog generation failed: "+(error instanceof Error?error.message:String(error))+"\n");process.exitCode=1;});
