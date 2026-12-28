@@ -539,7 +539,7 @@ test("recovery rejects corrupted backups and mixed transaction identifiers",asyn
 test("committed transaction is not cleaned when any final target hash differs",async()=>{
     const root=await mkdtemp(join(tmpdir(),"vibgyor-committed-corrupt-"));
     try{
-        const {dir,names}=await writePreparedJournal(root,{state:"committed"});
+        const {dir}=await writePreparedJournal(root,{state:"committed"});
         await assert.rejects(recoverInterruptedGeneration(root),/mismatched target/);
         assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
     }finally{await rm(root,{recursive:true,force:true});}
