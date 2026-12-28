@@ -354,45 +354,59 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
     names.some(name=>typeof outputs[name]!=="string")) {
     throw new Error("A catalog transaction must replace exactly one shard, metadata and index with UTF-8 strings");
   }
-  const token=randomUUID(), entries=[];
-  for(const target of names) {
-    const staged=TRANSACTION_PREFIX+token+"-"+target+".new";
-    const backup=TRANSACTION_PREFIX+token+"-"+target+".bak";
-    const targetPath=join(dir,target), stagedPath=join(dir,staged), backupPath=join(dir,backup);
-    await writeFile(stagedPath,outputs[target],{encoding:"utf8",flag:"wx"});
-    let existed=true, backupSha256=null, targetInfo;
-    try { targetInfo=await lstat(targetPath); }
-    catch(error) {
-      if(error?.code==="ENOENT") existed=false;
-      else throw error;
-    }
-    if(existed) {
-      if(!targetInfo.isFile()||targetInfo.isSymbolicLink()) {
-        throw new Error("Refusing to replace non-regular generated target: "+target);
+  const token=randomUUID(), entries=[], preparedArtifacts=[];
+  try {
+    for(const target of names) {
+      const staged=TRANSACTION_PREFIX+token+"-"+target+".new";
+      const backup=TRANSACTION_PREFIX+token+"-"+target+".bak";
+      const targetPath=join(dir,target), stagedPath=join(dir,staged), backupPath=join(dir,backup);
+      preparedArtifacts.push(stagedPath,backupPath);
+      let existed=true, backupSha256=null, targetInfo;
+      try { targetInfo=await lstat(targetPath); }
+      catch(error) {
+        if(error?.code==="ENOENT") existed=false;
+        else throw error;
       }
-      // A failure while copying an existing target is never equivalent to
-      // an initially absent target. Propagate it and leave recovery artifacts.
-      await copyFile(targetPath,backupPath);
-      backupSha256=await hashFile(backupPath);
+      if(existed) {
+        if(!targetInfo.isFile()||targetInfo.isSymbolicLink()) {
+          throw new Error("Refusing to replace non-regular generated target: "+target);
+        }
+        // A failure while copying an existing target is never equivalent to
+        // an initially absent target. Propagate it and leave targets untouched.
+        await copyFile(targetPath,backupPath);
+        backupSha256=await hashFile(backupPath);
+      }
+      await writeFile(stagedPath,outputs[target],{encoding:"utf8",flag:"wx"});
+      entries.push({target,staged,backup,existed,stagedSha256:sha256(outputs[target]),backupSha256});
+      if(options.afterBackup) await options.afterBackup(entries.length-1,target);
     }
-    entries.push({target,staged,backup,existed,stagedSha256:sha256(outputs[target]),backupSha256});
-    if(options.afterBackup) await options.afterBackup(entries.length-1,target);
-  }
-  // Revalidate the complete target set after backups are prepared and before
-  // writing the journal. This prevents a concurrent external change during
-  // backup preparation from being silently overwritten by the transaction.
-  for(const entry of entries) {
-    const targetPath=join(dir,entry.target);
-    let targetInfo;
-    try { targetInfo=await lstat(targetPath); }
-    catch(error) {
-      if(error?.code==="ENOENT"&&!entry.existed) continue;
-      throw new Error("Generated target changed during transaction preparation: "+entry.target);
+    // Revalidate the complete target set after backups are prepared and before
+    // writing the journal. This prevents a concurrent external change during
+    // backup preparation from being silently overwritten by the transaction.
+    for(const entry of entries) {
+      const targetPath=join(dir,entry.target);
+      let targetInfo;
+      try { targetInfo=await lstat(targetPath); }
+      catch(error) {
+        if(error?.code==="ENOENT"&&!entry.existed) continue;
+        throw new Error("Generated target changed during transaction preparation: "+entry.target);
+      }
+      if(!entry.existed||!targetInfo.isFile()||targetInfo.isSymbolicLink()||
+        await hashFile(targetPath)!==entry.backupSha256) {
+        throw new Error("Generated target changed during transaction preparation: "+entry.target);
+      }
     }
-    if(!entry.existed||!targetInfo.isFile()||targetInfo.isSymbolicLink()||
-      await hashFile(targetPath)!==entry.backupSha256) {
-      throw new Error("Generated target changed during transaction preparation: "+entry.target);
+  } catch(error) {
+    const cleanupErrors=[];
+    for(const artifactPath of preparedArtifacts) {
+      try { await rm(artifactPath,{force:true}); }
+      catch(cleanupError) { cleanupErrors.push(String(cleanupError)); }
     }
+    if(cleanupErrors.length) {
+      throw new Error("Catalog transaction preparation failed; temporary artifact cleanup was incomplete: "+
+        cleanupErrors.join("; ")+"; original error: "+String(error));
+    }
+    throw error;
   }
   const journal={version:2,state:"prepared",entries}, journalPath=join(dir,TRANSACTION_JOURNAL);
   await writeFile(journalPath+".tmp",JSON.stringify(journal,null,2)+"\n",{encoding:"utf8",flag:"wx"});
