@@ -7,6 +7,9 @@ on:
         branches: ["**"]
     workflow_dispatch:
 
+permissions:
+    contents: read
+
 jobs:
     build:
         runs-on: ubuntu-latest
@@ -17,13 +20,22 @@ jobs:
                 # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
             - name: Use Node.js ${{ matrix.node-version }}
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
               with:
                   node-version: ${{ matrix.node-version }}
                   cache: "npm"
             - run: npm ci
+            - name: Verify npm package signatures and provenance
+              if: matrix.node-version == '22.x'
+              run: npm audit signatures
+            - name: Fail on high or critical dependency advisories
+              if: matrix.node-version == '22.x'
+              run: npm audit --audit-level=high
+            - name: Audit production dependency tree
+              if: matrix.node-version == '22.x'
+              run: npm audit --omit=dev --audit-level=moderate
             - run: npm run build --if-present
             - run: npm test
             - run: npm run lint
@@ -33,9 +45,14 @@ jobs:
                   mkdir -p package/vibgyor
                   cp main.js manifest.json styles.css README.md package/vibgyor/
                   (cd package && zip -r ../vibgyor-plugin.zip vibgyor)
+            - name: Verify install ZIP and print SHA-256
+              if: matrix.node-version == '22.x'
+              run: |
+                  unzip -t vibgyor-plugin.zip
+                  sha256sum vibgyor-plugin.zip
             - name: Upload install bundle
               if: matrix.node-version == '22.x'
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
               with:
                   name: vibgyor-plugin
                   path: vibgyor-plugin.zip

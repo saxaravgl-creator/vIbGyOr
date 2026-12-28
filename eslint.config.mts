@@ -10,6 +10,14 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 export default tseslint.config(
 	{
+		files: ["scripts/**/*.mjs", "test/**/*.mjs"],
+		languageOptions: {
+			globals: {
+				...globals.node,
+			},
+		},
+	},
+	{
 		files: ["**/*.ts", "**/*.mts"],
 		languageOptions: {
 			globals: {
@@ -40,5 +48,6 @@ export default tseslint.config(
 		"version-bump.mjs",
 		"versions.json",
 		"main.js",
+		"src/generated/**",
 	]),
 );
