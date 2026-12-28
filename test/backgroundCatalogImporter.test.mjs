@@ -6,7 +6,7 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import test from "node:test";
 import ts from "typescript";
-import {loadCatalogSources,parseRecipeFile,renderBatchModule,renderCatalogIndex,parseGenerationMetadata,validateCatalog,commitGeneratedFiles,recoverInterruptedGeneration,withGenerationLock} from "../scripts/generate-background-catalog.mjs";
+import {loadCatalogSources,parseRecipeFile,renderBatchModule,renderCatalogIndex,parseGenerationMetadata,validateCatalog,commitGeneratedFiles,recoverInterruptedGeneration,withGenerationLock,copyFileExclusive} from "../scripts/generate-background-catalog.mjs";
 
 const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
 const loaded=await loadCatalogSources(root);
@@ -36,6 +36,19 @@ function catalogDefaults() {
         removedCategoryIds:[]
     };
 }
+
+test("exclusive backup copies refuse a pre-existing symlink destination",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-exclusive-copy-"));
+    const source=join(root,"source.bin"), destination=join(root,"destination.bin"), outside=join(root,"outside.bin");
+    try{
+        await writeFile(source,"trusted bytes");
+        await writeFile(outside,"must remain unchanged");
+        await symlink(outside,destination);
+        await assert.rejects(copyFileExclusive(source,destination),error=>error?.code==="EEXIST");
+        assert.equal(await readFile(outside,"utf8"),"must remain unchanged");
+        assert.equal(await readFile(destination,"utf8"),"must remain unchanged");
+    }finally{await rm(root,{recursive:true,force:true});}
+});
 
 test("four source files contain exactly 695 unique recipes",()=>{
     assert.deepEqual(loaded.perFile,[174,174,174,173]);

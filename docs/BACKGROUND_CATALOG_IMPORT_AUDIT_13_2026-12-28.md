@@ -42,3 +42,8 @@ The changes above are source-level corrections and regression tests. They are no
 - Obsidian plugin guidelines: https://docs.obsidian.md/plugins/releasing/guidelines
 - OWASP Path Traversal Prevention: https://cheatsheetseries.owasp.org/cheatsheets/Path_Traversal_Prevention_Cheat_Sheet.html
 - GitHub Actions secure use: https://docs.github.com/en/actions/reference/security/secure-use
+
+### 13-04 — copyFile could follow a pre-created destination symlink
+Node.js documents that `copyFile` follows a destination symlink and overwrites its target unless `COPYFILE_EXCL` is used. Both backup creation and rollback staging used default overwrite behavior with unpredictable temporary names. A local process able to race file creation could redirect a copy outside the generated directory.
+**Fix:** both copies now use an exclusive destination-create helper backed by `constants.COPYFILE_EXCL`. A pre-existing path, including a symlink, causes a safe failure rather than being followed.
+**Regression:** `exclusive backup copies refuse a pre-existing symlink destination` verifies that the outside target remains unchanged.
