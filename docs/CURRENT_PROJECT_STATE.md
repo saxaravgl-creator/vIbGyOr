@@ -184,3 +184,18 @@ Final CI for importer integration: [workflow #52323635200](https://github.com/sa
 - Test-only fix commit: `7ce331ece35f1ef12d0775e8d3773e12f645fcd5`.
 - Earlier CI checkpoint `d37658f` passed Node 20/22 build, tests and lint; Node 22 ZIP packaging also passed. CI status for the new test commit has not yet been returned, so do not mark the post-audit commit green.
 - No merge performed. Desktop/Android visual and performance acceptance remain pending.
+
+
+## Second deep importer audit — 2026-12-28
+
+- Report: [BACKGROUND_CATALOG_IMPORT_AUDIT_2_2026-12-28.md](./BACKGROUND_CATALOG_IMPORT_AUDIT_2_2026-12-28.md).
+- Rechecked all 695 source recipes, four file boundaries, recipe ID uniqueness/order, per-category numbering, category-prefix consistency, normalized name uniqueness, 695 layer descriptor lines, 2,465 layer IDs and type distribution.
+- Rechecked strict generator validation, existing runtime composition normalizer, 46 pattern IDs, blend modes, generated shards/index/metadata and settings merge.
+- Found a false-positive possibility in the first audit's individual deletion test: the selected theme and category tombstone referred to the same category. Replaced with independent tests for individual theme deletion and category deletion.
+- Added regression coverage for built-in user edits taking precedence over generated defaults, legacy themes surviving background category tombstones, and similarly named user categories coexisting with built-in categories.
+- Added category-prefix/ID continuity validation.
+- Latest test commits: `bf3a1a991708f6cf637fb618eb01c361c65a3066` and `c6b4823898675404283bf0a53f4ac897942b860a`.
+- CI run #913 is required for the latest test commit; do not mark it green until completed.
+- Prior CI run #911 passed Node.js 20/22 build, tests and lint; Node.js 22 ZIP packaging/upload passed (artifact 84,125 bytes).
+- No production renderer, pattern registry, CSS, legacy 280 recipes, or primary branch changes.
+- Desktop/Android visual acceptance and real-device startup/performance measurements remain outstanding.
