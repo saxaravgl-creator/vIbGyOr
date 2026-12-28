@@ -7,6 +7,9 @@ on:
         branches: ["**"]
     workflow_dispatch:
 
+permissions:
+    contents: read
+
 jobs:
     build:
         runs-on: ubuntu-latest
@@ -17,36 +20,13 @@ jobs:
                 # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
             - name: Use Node.js ${{ matrix.node-version }}
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
               with:
                   node-version: ${{ matrix.node-version }}
                   cache: "npm"
             - run: npm ci
-            - name: Temporary exact lockfile advisory report
-              if: matrix.node-version == '22.x'
-              shell: bash
-              run: |
-                  npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
-                  node --input-type=commonjs -e '
-                    const fs = require("node:fs");
-                    const report = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/npm-audit.json", "utf8"));
-                    console.log("ADVISORY_TOTALS " + JSON.stringify(report.metadata?.vulnerabilities ?? null));
-                    for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
-                      console.log("ADVISORY " + JSON.stringify({
-                        name,
-                        severity: item.severity,
-                        isDirect: item.isDirect,
-                        range: item.range,
-                        nodes: item.nodes,
-                        fixAvailable: item.fixAvailable,
-                        via: (item.via ?? []).map(v => typeof v === "string" ? v : {
-                          name: v.name, title: v.title, url: v.url, range: v.range
-                        })
-                      }));
-                    }
-                  '
             - run: npm run build --if-present
             - run: npm test
             - run: npm run lint
@@ -58,7 +38,7 @@ jobs:
                   (cd package && zip -r ../vibgyor-plugin.zip vibgyor)
             - name: Upload install bundle
               if: matrix.node-version == '22.x'
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
               with:
                   name: vibgyor-plugin
                   path: vibgyor-plugin.zip
