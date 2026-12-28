@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {readFile, mkdir, mkdtemp, writeFile, readdir, rm} from "node:fs/promises";
+import {readFile, mkdir, mkdtemp, writeFile, readdir, rm, symlink} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {randomUUID, createHash} from "node:crypto";
 import {join} from "node:path";
@@ -542,6 +542,23 @@ test("committed transaction is not cleaned when any final target hash differs",a
         const {dir}=await writePreparedJournal(root,{state:"committed"});
         await assert.rejects(recoverInterruptedGeneration(root),/mismatched target/);
         assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("committed recovery refuses a symlink target even when it points to matching staged bytes",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-committed-symlink-"));
+    try{
+        const {dir,names}=await writePreparedJournal(root,{state:"committed"});
+        const staged=(await readdir(dir)).find(name=>name.endsWith("-"+names[0]+".new"));
+        assert.ok(staged);
+        await rm(join(dir,names[0]));
+        await symlink(staged,join(dir,names[0]));
+        await assert.rejects(
+            recoverInterruptedGeneration(root),
+            /not a regular file/
+        );
+        assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
+        assert.ok((await readdir(dir)).includes(staged));
     }finally{await rm(root,{recursive:true,force:true});}
 });
 
