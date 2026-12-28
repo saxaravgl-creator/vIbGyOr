@@ -631,3 +631,20 @@ test("prepared transaction recovery preserves external writes and refuses unsafe
         assert.equal(artifacts.filter(name=>name.startsWith(".backgroundCatalog-txn-")&&name.endsWith(".bak")).length,3);
     }finally{await rm(root,{recursive:true,force:true});}
 });
+
+
+test("recovery rejects a symlink journal before reading or mutating targets",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-journal-symlink-"));
+    const dir=join(root,"src/generated"), journal=join(dir,".backgroundCatalog.transaction.json");
+    const external=join(root,"external-journal.json");
+    try{
+        await mkdir(dir,{recursive:true});
+        await writeFile(join(dir,"backgroundCatalog.ts"),"stable index");
+        await writeFile(external,"not a journal");
+        await symlink(external,journal);
+        await assert.rejects(recoverInterruptedGeneration(root),/not a regular file/);
+        assert.equal(await readFile(join(dir,"backgroundCatalog.ts"),"utf8"),"stable index");
+        assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
+        assert.equal(await readFile(external,"utf8"),"not a journal");
+    }finally{await rm(root,{recursive:true,force:true});}
+});
