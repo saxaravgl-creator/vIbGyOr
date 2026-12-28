@@ -213,10 +213,15 @@ const GENERATED_TARGETS = new Set(["backgroundCatalog.meta.json","backgroundCata
 function isGeneratedTarget(name) {
   return GENERATED_TARGETS.has(name) || /^backgroundCatalog\\.batch-\\d{3}\\.ts$/.test(name);
 }
+function isTransactionArtifact(name) {
+  return name.startsWith(TRANSACTION_PREFIX) ||
+    name === TRANSACTION_JOURNAL + ".tmp" ||
+    name.startsWith(TRANSACTION_JOURNAL + ".tmp-") ||
+    /^backgroundCatalog\\.batch-\\d{3}\\.ts\\.restore-/.test(name) ||
+    /^backgroundCatalog\\.(meta\\.json|ts)\\.restore-/.test(name);
+}
 async function cleanupTransactionArtifacts(dir) {
-  for (const name of await readdir(dir)) {
-    if (name.startsWith(TRANSACTION_PREFIX) || name === TRANSACTION_JOURNAL + ".tmp") await rm(join(dir,name),{force:true});
-  }
+  for (const name of await readdir(dir)) if(isTransactionArtifact(name)) await rm(join(dir,name),{force:true});
 }
 export async function recoverInterruptedGeneration(root=ROOT) {
   const dir=join(root,"src/generated"), journalPath=join(dir,TRANSACTION_JOURNAL);
@@ -233,10 +238,15 @@ export async function recoverInterruptedGeneration(root=ROOT) {
   if(!journal||journal.version!==1||!["prepared","committed"].includes(journal.state)||!Array.isArray(journal.entries)||journal.entries.length!==3) {
     throw new Error("Generation transaction journal has an unsupported structure");
   }
+  const targets=journal.entries.map(entry=>entry?.target);
+  if(new Set(targets).size!==3||!targets.includes("backgroundCatalog.meta.json")||
+    !targets.includes("backgroundCatalog.ts")||targets.filter(name=>typeof name==="string"&&/^backgroundCatalog\\.batch-\\d{3}\\.ts$/.test(name)).length!==1) {
+    throw new Error("Generation transaction journal must contain one shard, metadata and index exactly once");
+  }
   for(const entry of journal.entries) {
     if(!entry||!isGeneratedTarget(entry.target)||typeof entry.existed!=="boolean"||
-      typeof entry.staged!=="string"||!entry.staged.startsWith(TRANSACTION_PREFIX)||!entry.staged.endsWith(".new")||
-      typeof entry.backup!=="string"||!entry.backup.startsWith(TRANSACTION_PREFIX)||!entry.backup.endsWith(".bak")) {
+      typeof entry.staged!=="string"||!/^\\.backgroundCatalog-txn-[0-9a-f-]{36}-[A-Za-z0-9.-]+\\.new$/.test(entry.staged)||
+      typeof entry.backup!=="string"||!/^\\.backgroundCatalog-txn-[0-9a-f-]{36}-[A-Za-z0-9.-]+\\.bak$/.test(entry.backup)) {
       throw new Error("Generation transaction journal contains an unsafe entry");
     }
   }
@@ -259,7 +269,9 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
   await mkdir(dir,{recursive:true});
   await recoverInterruptedGeneration(root);
   const names=Object.keys(outputs);
-  if(names.length!==3||new Set(names).size!==3||names.some(name=>!isGeneratedTarget(name))) {
+  if(names.length!==3||new Set(names).size!==3||names.some(name=>!isGeneratedTarget(name))||
+    !names.includes("backgroundCatalog.meta.json")||!names.includes("backgroundCatalog.ts")||
+    names.filter(name=>/^backgroundCatalog\\.batch-\\d{3}\\.ts$/.test(name)).length!==1) {
     throw new Error("A catalog transaction must replace exactly one shard, metadata and index");
   }
   const token=randomUUID(), entries=[];
@@ -334,7 +346,7 @@ async function main(args) {
   const {recipes,summary}=await loadCatalogSources();
   if(args.includes("--check")){
     const generatedDir=join(ROOT,"src/generated");
-    const pending=(await readdir(generatedDir)).filter(name=>name===TRANSACTION_JOURNAL||name===TRANSACTION_JOURNAL+".tmp"||name.startsWith(TRANSACTION_PREFIX));
+    const pending=(await readdir(generatedDir)).filter(name=>name===TRANSACTION_JOURNAL||isTransactionArtifact(name));
     if(pending.length) throw new Error("Incomplete catalog transaction artifacts detected; rerun the generator to recover before --check");
     const meta=JSON.parse(await readFile(join(ROOT,"src/generated/backgroundCatalog.meta.json"),"utf8"));
     await verifyGenerated(ROOT,recipes,meta);
