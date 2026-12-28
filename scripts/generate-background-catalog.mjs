@@ -360,15 +360,20 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
     const backup=TRANSACTION_PREFIX+token+"-"+target+".bak";
     const targetPath=join(dir,target), stagedPath=join(dir,staged), backupPath=join(dir,backup);
     await writeFile(stagedPath,outputs[target],{encoding:"utf8",flag:"wx"});
-    let existed=true, backupSha256=null;
-    try {
-      const info=await lstat(targetPath);
-      if(!info.isFile()||info.isSymbolicLink()) throw new Error("Refusing to replace non-regular generated target: "+target);
-      await copyFile(targetPath,backupPath);
-      backupSha256=await hashFile(backupPath);
-    } catch(error) {
+    let existed=true, backupSha256=null, targetInfo;
+    try { targetInfo=await lstat(targetPath); }
+    catch(error) {
       if(error?.code==="ENOENT") existed=false;
       else throw error;
+    }
+    if(existed) {
+      if(!targetInfo.isFile()||targetInfo.isSymbolicLink()) {
+        throw new Error("Refusing to replace non-regular generated target: "+target);
+      }
+      // A failure while copying an existing target is never equivalent to
+      // an initially absent target. Propagate it and leave recovery artifacts.
+      await copyFile(targetPath,backupPath);
+      backupSha256=await hashFile(backupPath);
     }
     entries.push({target,staged,backup,existed,stagedSha256:sha256(outputs[target]),backupSha256});
   }
