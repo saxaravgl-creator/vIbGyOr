@@ -597,6 +597,22 @@ test("generation lock excludes concurrent writers and releases after errors",asy
     }finally{await rm(root,{recursive:true,force:true});}
 });
 
+test("existing symlinked lock paths are not read for diagnostic output",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-lock-symlink-"));
+    const dir=join(root,"src/generated"), lock=join(dir,".backgroundCatalog.generation.lock");
+    const external=join(root,"external-secret.txt");
+    try{
+        await mkdir(dir,{recursive:true});
+        await writeFile(external,"DO-NOT-LEAK-THIS-CONTENT");
+        await symlink(external,lock);
+        await assert.rejects(withGenerationLock(root,async()=>{}),error=>{
+            assert.equal(String(error).includes("DO-NOT-LEAK-THIS-CONTENT"),false);
+            return /already locked/.test(String(error));
+        });
+        assert.equal(await readFile(external,"utf8"),"DO-NOT-LEAK-THIS-CONTENT");
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
 test("orphaned transaction artifacts without a journal are preserved for manual recovery",async()=>{
     const root=await mkdtemp(join(tmpdir(),"vibgyor-orphaned-stage-"));
     const dir=join(root,"src/generated");
