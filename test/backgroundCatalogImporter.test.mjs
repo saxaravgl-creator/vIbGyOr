@@ -461,7 +461,6 @@ test("generated catalog transaction rolls back every file after a mid-commit fai
     try{
         await mkdir(dir,{recursive:true});
         const before=Object.fromEntries(names.map(name=>[name,"before:"+name]));
-        const after=Object.fromEntries(names.map(name=>[name,"after:"+name]));
         for(const name of names) await writeFile(join(dir,name),before[name]);
         await assert.rejects(
             commitGeneratedFiles(root,after,{afterReplace(index){if(index===0)throw new Error("simulated interruption");}}),
@@ -620,7 +619,7 @@ test("abrupt process exit after each target replacement leaves recoverable journ
                 "const names="+JSON.stringify(names)+";",
                 "const outputs=Object.fromEntries(names.map(name=>[name,\"after:\"+name]));",
                 "await commitGeneratedFiles(root,outputs,{afterReplace(index){if(index==="+failedIndex+")process.exit(86);}});"
-            ].join("\\n");
+            ].join("\n");
             const child=spawnSync(process.execPath,["--input-type=module","-e",childScript,root,moduleUrl],{encoding:"utf8"});
             assert.equal(child.status,86,"child process should terminate without running transaction cleanup: "+child.stderr);
             // A hard-killed process cannot release its lock. Remove only the test-owned stale lock.
