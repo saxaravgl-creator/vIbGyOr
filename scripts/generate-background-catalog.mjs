@@ -393,7 +393,7 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
   let journal;
   try { journal=JSON.parse(raw); }
   catch { throw new Error("Generation transaction journal is corrupt; refusing to modify generated files"); }
-  if(!journal||![1,2].includes(journal.version)||!["prepared","committed"].includes(journal.state)||
+  if(!journal||![1,2].includes(journal.version)||!["prepared","committed","rolledback"].includes(journal.state)||
     !Array.isArray(journal.entries)||journal.entries.length!==3||
     Object.keys(journal).sort().join("|")!=="entries|state|version") {
     throw new Error("Generation transaction journal has an unsupported structure");
@@ -513,6 +513,43 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
         await syncDirectory(dir);
       }
     }
+    // Persist the completed rollback before deleting any recovery material.
+    // If cleanup is interrupted, the next run can validate the restored targets
+    // and continue cleanup without requiring backups that may already be gone.
+    for(const entry of journal.entries) {
+      const targetPath=join(dir,entry.target);
+      if(entry.existed) {
+        if(await hashFile(targetPath)!==entry.backupSha256) {
+          throw new Error("Rolled-back catalog target does not match its backup: "+entry.target);
+        }
+      } else {
+        try {
+          await lstat(targetPath);
+          throw new Error("Rolled-back catalog target should be absent: "+entry.target);
+        } catch(error) {
+          if(error?.code!=="ENOENT") throw error;
+        }
+      }
+    }
+    journal.state="rolledback";
+    await writeAtomically(journalPath,JSON.stringify(journal,null,2)+"\n");
+    if(options.afterRollbackMarked) await options.afterRollbackMarked();
+  } else if(journal.state==="rolledback") {
+    for(const entry of journal.entries) {
+      const targetPath=join(dir,entry.target);
+      if(entry.existed) {
+        if(await hashFile(targetPath)!==entry.backupSha256) {
+          throw new Error("Rolled-back catalog target does not match its backup: "+entry.target);
+        }
+      } else {
+        try {
+          await lstat(targetPath);
+          throw new Error("Rolled-back catalog target should be absent: "+entry.target);
+        } catch(error) {
+          if(error?.code!=="ENOENT") throw error;
+        }
+      }
+    }
   } else if(journal.state==="committed") {
     for(const entry of journal.entries) {
       const targetPath=join(dir,entry.target);
@@ -615,7 +652,7 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
   const journalTempPath=journalPath+".tmp";
   let journalHandle;
   try {
-    journalHandle=await open(journalTempPath,"wx");
+    journalHandle=await open(journalTempPath,"wx",0o600);
     await journalHandle.writeFile(JSON.stringify(journal,null,2)+"\n",{encoding:"utf8"});
     await journalHandle.sync();
     await journalHandle.close();
