@@ -278,14 +278,18 @@ async function cleanupTransactionArtifacts(dir, journal) {
 export async function recoverInterruptedGeneration(root=ROOT, options={}) {
   if(!options.lockHeld) return withGenerationLock(root,()=>recoverInterruptedGeneration(root,{lockHeld:true}));
   const dir=join(root,"src/generated"), journalPath=join(dir,TRANSACTION_JOURNAL);
-  let raw;
-  try { raw=await readFile(journalPath,"utf8"); }
+  let raw, journalInfo;
+  try { journalInfo=await lstat(journalPath); }
   catch(error) {
     if(error?.code!=="ENOENT") throw error;
     const orphaned=(await readdir(dir)).filter(isTransactionArtifact);
     if(orphaned.length) throw new Error("Transaction artifacts exist without a journal; refusing to delete possible recovery data: "+orphaned.join(", "));
     return false;
   }
+  if(!journalInfo.isFile()||journalInfo.isSymbolicLink()) {
+    throw new Error("Generation transaction journal is not a regular file; refusing recovery");
+  }
+  raw=await readFile(journalPath,"utf8");
   let journal;
   try { journal=JSON.parse(raw); }
   catch { throw new Error("Generation transaction journal is corrupt; refusing to modify generated files"); }
