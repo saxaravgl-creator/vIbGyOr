@@ -297,3 +297,16 @@ GitHub Actions run [#913](https://github.com/saxaravgl-creator/vIbGyOr/actions/r
 - `main`, `Vlogen`, четыре исходных файла 695 рецептов, 280 исторических рецептов, renderer, Pattern registry, CSS и UI каталога не изменялись.
 - Ограничения: транзакция не является одной атомарной файловой операцией и не гарантирует сохранность при аппаратном power loss; stale lock требует ручной проверки перед удалением.
 - Ручная визуальная/производительная приёмка Obsidian Desktop/Android, Reading View и Live Preview остаётся незавершённой.
+
+
+## Ninth independent importer audit — 2026-12-28
+
+- Отчёт: [BACKGROUND_CATALOG_IMPORT_AUDIT_9_2026-12-28.md](./BACKGROUND_CATALOG_IMPORT_AUDIT_9_2026-12-28.md).
+- Рабочая ветка: `audit/importer-total-9-2026-12-28`; Draft PR [#11](https://github.com/saxaravgl-creator/vIbGyOr/pull/11), base `Vlogen`, без merge.
+- Исправлено: предварительная проверка полного набора backup для journal v1; строгая схема верхнего уровня journal; точные границы Markdown recipe section, включая пустые/повреждённые level-3 headings; раздельная обработка ENOENT при lstat и copy backup; тест на symlink target.
+- Добавлено 7 регрессионных тестов для malformed headings, документационных секций, legacy journal v1 и symlink target.
+- CI run [#52351053016](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52351053016) passed на code HEAD `247f2cb4059f35cb316e8ec3d72e4dba3614efe7`: Node.js 20/22 install, build, 100/100 tests и lint; Node.js 22 ZIP packaging/upload.
+- Install artifact: 84,125 bytes; SHA-256 `98e9b145895e01fed7d8f8b30caed8b8e006d3b3522215a8945f73d530da1dbd`.
+- Diff относительно восьмого аудита затрагивает только importer generator, новый regression-test файл и документацию аудита/state. Четыре исходных файла 695, legacy 280, generated recipe shards, renderer, Pattern registry, CSS, UI, `Vlogen` и `main` не менялись.
+- Ограничения: journal v1 не имеет digest-подлинности; три файла не заменяются одной физически атомарной операцией; power-loss durability не заявляется; Obsidian Desktop/Android visual/performance acceptance ещё не проведена.
+- `npm ci` выводит сводку об уязвимостях дерева зависимостей; детали требуют отдельного dependency-advisory аудита, зависимости не менялись в рамках importer audit.
