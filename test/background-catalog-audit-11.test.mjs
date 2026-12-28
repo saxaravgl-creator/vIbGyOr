@@ -4,7 +4,7 @@ import {mkdtemp, mkdir, writeFile, readFile, readdir, rm} from "node:fs/promises
 import {randomUUID} from "node:crypto";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {commitGeneratedFiles} from "../scripts/generate-background-catalog.mjs";
+import {commitGeneratedFiles, recoverInterruptedGeneration} from "../scripts/generate-background-catalog.mjs";
 
 const outputs = {
   "backgroundCatalog.batch-001.ts": "new shard",
@@ -60,7 +60,7 @@ test("committed journal v1 retains backups when a final target is missing", asyn
       entries
     }));
     await assert.rejects(
-      import("../scripts/generate-background-catalog.mjs").then(({recoverInterruptedGeneration}) => recoverInterruptedGeneration(root)),
+      recoverInterruptedGeneration(root),
       /Committed catalog target is missing/
     );
     const names = await readdir(dir);
