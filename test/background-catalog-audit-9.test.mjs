@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mkdtemp, mkdir, writeFile, readFile, rm, symlink} from "node:fs/promises";
+import {mkdtemp, mkdir, writeFile, readFile, readdir, rm, symlink} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {parseRecipeFile, commitGeneratedFiles, recoverInterruptedGeneration} from "../scripts/generate-background-catalog.mjs";
