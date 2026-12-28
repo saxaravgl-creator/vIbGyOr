@@ -219,7 +219,7 @@ export async function withGenerationLock(root, operation) {
   catch(error) {
     if(error?.code==="EEXIST") {
       let owner="owner metadata unavailable";
-      try { owner=await readFile(lockPath,"utf8"); } catch {}
+      try { owner=await readFile(lockPath,"utf8"); } catch { owner="owner metadata unavailable"; }
       throw new Error("Background catalog generation is already locked ("+owner.trim()+"). Confirm no generator is running before manually removing "+GENERATION_LOCK);
     }
     throw error;
