@@ -220,12 +220,16 @@ async function writeAtomically(target,content) {
     handle=undefined;
     await rename(temporary,target);
   } catch(error) {
+    const cleanupErrors=[];
     if(handle) {
       try { await handle.close(); }
-      catch(closeError) { throw new Error("Atomic journal write failed and file close failed: "+String(closeError)+"; original error: "+String(error)); }
+      catch(closeError) { cleanupErrors.push(closeError); }
     }
     try { await rm(temporary,{force:true}); }
-    catch(cleanupError) { throw new Error("Atomic journal write failed and temporary cleanup failed: "+String(cleanupError)+"; original error: "+String(error)); }
+    catch(cleanupError) { cleanupErrors.push(cleanupError); }
+    if(cleanupErrors.length) {
+      throw new AggregateError([error,...cleanupErrors],"Atomic journal write failed and temporary cleanup was incomplete");
+    }
     throw error;
   }
 }
