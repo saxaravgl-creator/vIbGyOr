@@ -6,7 +6,7 @@
 - Working branch: `feat/background-catalog-importer-2026-12-28`.
 - Base: `Vlogen`; merge base `8920bf0802045116f8c591ecad53fad4800b95dc`.
 - Final code/test commit: `3403f7c11dded88d48f6c0056f41d29b474729b9`.
-- Branch comparison after audit: 51 commits ahead, 0 behind.
+- Branch comparison after audit: **53 commits ahead, 0 behind** (corrected during the fifth audit against the live GitHub compare endpoint; the original 51 count was stale).
 - No merge or update to `Vlogen` or `main`.
 
 ## Audit plan executed
