@@ -451,6 +451,13 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
         catch(cleanupError) { cleanupErrors.push(String(cleanupError)); }
       }
     }
+    if(journalPathExists) {
+      throw new Error("Catalog journal publication failed; journal path already exists, recovery artifacts were preserved: "+String(error));
+    }
+    if(!journalPathStateKnown) {
+      throw new Error("Catalog journal publication failed; journal state is unknown, recovery artifacts were preserved: "+
+        cleanupErrors.join("; ")+"; original error: "+String(error));
+    }
     if(cleanupErrors.length) {
       throw new Error("Catalog journal preparation failed; cleanup was incomplete: "+
         cleanupErrors.join("; ")+"; original error: "+String(error));
