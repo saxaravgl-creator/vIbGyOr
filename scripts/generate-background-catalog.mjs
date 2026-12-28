@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import {readFile, readdir, mkdir, writeFile} from "node:fs/promises";
+import {readFile, readdir, mkdir, writeFile, rename} from "node:fs/promises";
 import {resolve, dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
 
@@ -145,8 +145,16 @@ export function renderCatalogIndex(batchFiles,importedCount) {
     "export const BUILT_IN_BACKGROUND_CATEGORIES: ThemeCategory[] = [\n  ...new Map([\n"+categories+"\n  ].map(category=>[category.id,category])).values()\n];\n\n"+
     "export const BUILT_IN_BACKGROUND_CATALOG_COUNT = "+importedCount+";\n";
 }
+async function writeAtomically(target,content) {
+  const temporary=target+".tmp";
+  await writeFile(temporary,content,"utf8");
+  await rename(temporary,target);
+}
+
 async function verifyGenerated(root,recipes,meta) {
   if (!meta||![100,200].includes(meta.batchSize)||!Number.isInteger(meta.importedCount)||meta.importedCount<0||meta.importedCount>recipes.length||!Array.isArray(meta.batchFiles)) throw new Error("Invalid backgroundCatalog.meta.json");
+  const expectedCount=Math.min(meta.batchFiles.length*meta.batchSize,recipes.length);
+  if(meta.importedCount!==expectedCount) throw new Error("Imported count does not match the number and size of completed batches");
   const expectedFiles=[];
   for(let start=0,batch=1;start<meta.importedCount;start+=meta.batchSize,batch++) expectedFiles.push("backgroundCatalog.batch-"+String(batch).padStart(3,"0")+".ts");
   if(JSON.stringify(meta.batchFiles)!==JSON.stringify(expectedFiles)) throw new Error("Batch index has gaps or wrong order");
@@ -176,16 +184,18 @@ async function main(args) {
   try{meta=JSON.parse(await readFile(join(dir,"backgroundCatalog.meta.json"),"utf8"));}
   catch{meta={sourceVersion:"2026-12-28",batchSize:size,importedCount:0,batchFiles:[]};}
   if(meta.batchSize!==size) throw new Error("Batch size cannot change after first batch");
-  if(batch!==meta.batchFiles.length+1) throw new Error("Batches must be generated sequentially");
-  const start=meta.importedCount, selected=recipes.slice(start,start+size);
+  const isAppend=batch===meta.batchFiles.length+1;
+  const isRewrite=force&&batch>=1&&batch<=meta.batchFiles.length;
+  if(!isAppend&&!isRewrite) throw new Error("Batches must be generated sequentially; --force may only rewrite an existing batch");
+  const start=(batch-1)*size, selected=recipes.slice(start,start+size);
   if(!selected.length) throw new Error("No recipes remain");
   const file="backgroundCatalog.batch-"+String(batch).padStart(3,"0")+".ts", target=join(dir,file);
   try{await readFile(target,"utf8");if(!force)throw new Error(file+" already exists; use --force after reviewing diff");}
   catch(error){if(error?.code!=="ENOENT")throw error;}
-  await writeFile(target,renderBatchModule(selected,batch),"utf8");
-  meta={...meta,importedCount:start+selected.length,batchFiles:[...meta.batchFiles,file]};
-  await writeFile(join(dir,"backgroundCatalog.meta.json"),JSON.stringify(meta,null,2)+"\n","utf8");
-  await writeFile(join(dir,"backgroundCatalog.ts"),renderCatalogIndex(meta.batchFiles,meta.importedCount),"utf8");
+  await writeAtomically(target,renderBatchModule(selected,batch));
+  if(isAppend) meta={...meta,importedCount:start+selected.length,batchFiles:[...meta.batchFiles,file]};
+  await writeAtomically(join(dir,"backgroundCatalog.meta.json"),JSON.stringify(meta,null,2)+"\n");
+  await writeAtomically(join(dir,"backgroundCatalog.ts"),renderCatalogIndex(meta.batchFiles,meta.importedCount));
   process.stdout.write("Generated batch "+batch+": recipes "+(start+1)+"-"+(start+selected.length)+" of "+recipes.length+".\n");
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
