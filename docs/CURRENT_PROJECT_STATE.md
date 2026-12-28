@@ -315,8 +315,8 @@ GitHub Actions run [#913](https://github.com/saxaravgl-creator/vIbGyOr/actions/r
 - Separate branch: `audit/importer-total-11-2026-12-28`; base `Vlogen` SHA `8920bf0802045116f8c591ecad53fad4800b95dc`; no merge.
 - Fixed committed journal v2 symlink acceptance, committed journal v1 cleanup with missing/non-regular targets, and pre-journal staging/backup orphaning when journal publication fails.
 - Added four regression scenarios across `test/backgroundCatalogImporter.test.mjs` and `test/background-catalog-audit-11.test.mjs`.
-- Final CI run [#52355767074](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52355767074): Node.js 20/22 build/tests/lint — success; **106/106 tests**; 695 recipes / 2,465 layers / 695 embedded.
-- ZIP: 84,125 bytes; SHA-256 `a582a00ea569027c1f3448380237fb97106b103d9b48f15a9349fe9ecd01e62d`.
+- Final CI run [#52356304711](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52356304711): Node.js 20/22 build/tests/lint — success; **106/106 tests**; 695 recipes / 2,465 layers / 695 embedded.
+- ZIP: 84,125 bytes; SHA-256 `9f21fdd7aac162bca715f797a06b73c1dea59ff8b7496c8661dcca80e5760fe1`.
 - Dependency remediation experiments: non-forced update removed critical/high advisories but left 13 moderate and caused 10 lint errors; forced major update left 5 advisories (4 moderate, 1 high) and caused 6 lint errors/12 warnings. Neither dependency update was committed; original package manifests/lockfile retained.
 - The temporary workflow diagnostics were fully reverted; `.github/workflows/lint.yml` restored to the original `Vlogen` version.
 - Four source parts/695 recipes, historical 280 backgrounds, renderer, engine, Pattern registry, CSS and UI were not changed by audit 11.
