@@ -24,6 +24,29 @@ jobs:
                   node-version: ${{ matrix.node-version }}
                   cache: "npm"
             - run: npm ci
+            - name: Temporary exact lockfile advisory report
+              if: matrix.node-version == '22.x'
+              shell: bash
+              run: |
+                  npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
+                  node --input-type=commonjs -e '
+                    const fs = require("node:fs");
+                    const report = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/npm-audit.json", "utf8"));
+                    console.log("ADVISORY_TOTALS " + JSON.stringify(report.metadata?.vulnerabilities ?? null));
+                    for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+                      console.log("ADVISORY " + JSON.stringify({
+                        name,
+                        severity: item.severity,
+                        isDirect: item.isDirect,
+                        range: item.range,
+                        nodes: item.nodes,
+                        fixAvailable: item.fixAvailable,
+                        via: (item.via ?? []).map(v => typeof v === "string" ? v : {
+                          name: v.name, title: v.title, url: v.url, range: v.range
+                        })
+                      }));
+                    }
+                  '
             - run: npm run build --if-present
             - run: npm test
             - run: npm run lint
