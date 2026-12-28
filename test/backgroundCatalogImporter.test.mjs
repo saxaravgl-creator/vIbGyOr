@@ -233,7 +233,7 @@ test("generated catalog is wired into settings and the existing background brows
     assert.match(main,/themeCategories:\s*\[\.\.\.DEFAULT_SETTINGS\.themeCategories,\s*\.\.\.BUILT_IN_BACKGROUND_CATEGORIES\]/);
     assert.match(main,/normalizePaletteCatalogSettings\(loadedData,\s*catalogDefaults\)/);
     assert.match(modal,/theme\.category === category\.id && isBackgroundCatalogEntry\(theme\)/);
-    assert.match(modal,/theme\.category === category\.id && isBackgroundCatalogEntry\(theme\)\)\.length/);
+    assert.match(modal,/theme\.category === category\.id && isBackgroundCatalogEntry\(theme\)\s*\)\.length/);
 });
 
 test("all 695 built-in entries are recognized by the catalog UI classifier",async()=>{
