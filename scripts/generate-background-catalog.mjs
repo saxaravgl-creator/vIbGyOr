@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import {constants} from "node:fs";
 import {readFile, readdir, mkdir, writeFile, rename, copyFile, rm, open, lstat} from "node:fs/promises";
 import {randomUUID, createHash} from "node:crypto";
 import {resolve, dirname, join} from "node:path";
@@ -282,9 +281,6 @@ export async function withGenerationLock(root, operation) {
 }
 function sha256(value) { return createHash("sha256").update(value).digest("hex"); }
 async function hashFile(path) { return sha256(await readFile(path)); }
-export async function copyFileExclusive(source,destination) {
-  return copyFile(source,destination,constants.COPYFILE_EXCL);
-}
 
 const TRANSACTION_PREFIX = ".backgroundCatalog-txn-";
 const GENERATED_TARGETS = new Set(["backgroundCatalog.meta.json","backgroundCatalog.ts"]);
@@ -459,7 +455,7 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
           }
         }
         const restore=target+".restore-"+randomUUID();
-        await copyFileExclusive(backup,restore);
+        await copyFile(backup,restore);
         await rename(restore,target);
       } else {
         let targetInfo;
@@ -531,7 +527,7 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
         }
         // A failure while copying an existing target is never equivalent to
         // an initially absent target. Propagate it and leave targets untouched.
-        await copyFileExclusive(targetPath,backupPath);
+        await copyFile(targetPath,backupPath);
         backupSha256=await hashFile(backupPath);
       }
       await writeFile(stagedPath,outputs[target],{encoding:"utf8",flag:"wx"});

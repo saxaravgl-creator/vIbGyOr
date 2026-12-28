@@ -44,6 +44,7 @@ async function makeLegacyJournalFixture({missingBackup = false} = {}) {
     const staged = ".backgroundCatalog-txn-" + token + "-" + target + ".new";
     const backup = ".backgroundCatalog-txn-" + token + "-" + target + ".bak";
     await writeFile(join(dir, target), "new-" + i);
+    await writeFile(join(dir, staged), "new-" + i);
     if (!(missingBackup && i === 2)) await writeFile(join(dir, backup), "old-" + i);
     entries.push({target, staged, backup, existed: true});
   }
