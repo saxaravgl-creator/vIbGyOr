@@ -59,8 +59,17 @@ export function parseRecipeFile(markdown, sourceFile = "<memory>") {
   const allHeadings = [...markdown.matchAll(/^### (.+)$/gm)];
   const headings = [...markdown.matchAll(/^### ([A-Z0-9]+-[0-9]{3}) · (.+)$/gm)];
   const lastRecipeHeading = headings.at(-1)?.index ?? -1;
+  // Recipe files may append audit notes after the catalog. Only headings before
+  // the first level-2 section following the final recipe belong to the recipe area.
+  const afterLastRecipe = markdown.slice(lastRecipeHeading < 0 ? 0 : lastRecipeHeading);
+  const nextTopLevelSection = afterLastRecipe.search(/^## /m);
+  const recipeSectionEnd = lastRecipeHeading < 0
+    ? -1
+    : nextTopLevelSection < 0 ? markdown.length : lastRecipeHeading + nextTopLevelSection;
+  const firstRecipeHeading = headings[0]?.index ?? -1;
   const malformedInRecipeSection = allHeadings.find(match =>
-    match.index < lastRecipeHeading && !/^[A-Z0-9]+-[0-9]{3} · .+$/.test(match[1])
+    match.index >= firstRecipeHeading && match.index < recipeSectionEnd &&
+    !/^[A-Z0-9]+-[0-9]{3} · .+$/.test(match[1])
   );
   if (malformedInRecipeSection) {
     throw new Error(sourceFile + ": malformed heading before the end of recipe section: " + malformedInRecipeSection[1]);
@@ -265,7 +274,9 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
   let journal;
   try { journal=JSON.parse(raw); }
   catch { throw new Error("Generation transaction journal is corrupt; refusing to modify generated files"); }
-  if(!journal||![1,2].includes(journal.version)||!["prepared","committed"].includes(journal.state)||!Array.isArray(journal.entries)||journal.entries.length!==3) {
+  if(!journal||![1,2].includes(journal.version)||!["prepared","committed"].includes(journal.state)||
+    !Array.isArray(journal.entries)||journal.entries.length!==3||
+    Object.keys(journal).sort().join("|")!=="entries|state|version") {
     throw new Error("Generation transaction journal has an unsupported structure");
   }
   const targets=journal.entries.map(entry=>entry?.target);
@@ -297,11 +308,20 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
   if(tokens.size!==1) throw new Error("Generation transaction journal mixes transaction identifiers");
   if(journal.state==="prepared") {
     // Verify every backup before touching any target, preventing partial rollback.
-    if(journal.version===2) {
-      for(const entry of journal.entries) {
-        if(entry.existed&&await hashFile(join(dir,entry.backup))!==entry.backupSha256) {
-          throw new Error("Generation rollback backup is missing or corrupt for "+entry.target+"; refusing partial restore");
-        }
+    // Validate the complete backup set before the first target is touched.
+    // Journal v1 has no digests, but every required backup must still exist as
+    // a regular file. Journal v2 additionally verifies its SHA-256 digest.
+    for(const entry of journal.entries) {
+      if(!entry.existed) continue;
+      const backupPath=join(dir,entry.backup);
+      let backupInfo;
+      try { backupInfo=await lstat(backupPath); }
+      catch { throw new Error("Generation rollback backup is missing for "+entry.target+"; refusing partial restore"); }
+      if(!backupInfo.isFile()||backupInfo.isSymbolicLink()) {
+        throw new Error("Generation rollback backup is not a regular file for "+entry.target+"; refusing partial restore");
+      }
+      if(journal.version===2&&await hashFile(backupPath)!==entry.backupSha256) {
+        throw new Error("Generation rollback backup is corrupt for "+entry.target+"; refusing partial restore");
       }
     }
     for(const entry of [...journal.entries].reverse()) {
