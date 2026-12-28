@@ -61,7 +61,7 @@ test("committed journal v1 retains backups when a final target is missing", asyn
     }));
     await assert.rejects(
       recoverInterruptedGeneration(root),
-      /Committed catalog target is missing/
+      /Legacy Journal v1 lacks integrity hashes/
     );
     const names = await readdir(dir);
     assert.ok(names.includes(".backgroundCatalog.transaction.json"));
