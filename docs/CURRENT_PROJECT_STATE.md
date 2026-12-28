@@ -1,6 +1,6 @@
 # VIBGYOR — актуальное состояние проекта
 
-**Актуализация:** 2026-12-27  
+**Актуализация:** 2026-12-28  
 **Базовая ветка:** `feat/palette-browser`  
 **Рабочая ветка движка:** `feat/extensible-background-engine`  
 **PR:** [#3 — extensible background engine](https://github.com/saxaravgl-creator/vIbGyOr/pull/3), Draft
@@ -97,6 +97,23 @@ vibgyor-background:
 - Они остаются библиотекой идей/рецептов, а не утверждением, что каждая из 280 композиций уже добавлена в runtime.
 - Реальные доступные узоры — 46 ID реестра.
 - Новые композиции можно создавать в редакторе из слоёв; рецепт из каталога можно реализовать, добавляя нужные слои.
+
+## 5.1 Отдельная библиотека из 695 новых фоновых рецептов — источник данных
+
+Для дальнейшей работы с новыми фонами использовать **четыре исходных файла каталога** в корне репозитория `saxaravgl-creator/vIbGyOr`, ветка `Vlogen`. Это четыре части одной библиотеки, охватывающие рецепты № 1–695:
+
+1. [PALETTE_CATALOG_NEW_PART1_1-174.md — рецепты 1–174](https://github.com/saxaravgl-creator/vIbGyOr/blob/Vlogen/PALETTE_CATALOG_NEW_PART1_1-174.md)
+2. [PALETTE_CATALOG_NEW_PART2_175-348.md — рецепты 175–348](https://github.com/saxaravgl-creator/vIbGyOr/blob/Vlogen/PALETTE_CATALOG_NEW_PART2_175-348.md)
+3. [PALETTE_CATALOG_NEW_PART3_349-522.md — рецепты 349–522](https://github.com/saxaravgl-creator/vIbGyOr/blob/Vlogen/PALETTE_CATALOG_NEW_PART3_349-522.md)
+4. [PALETTE_CATALOG_NEW_PART4_523-695.md — рецепты 523–695](https://github.com/saxaravgl-creator/vIbGyOr/blob/Vlogen/PALETTE_CATALOG_NEW_PART4_523-695.md)
+
+**Как использовать эти источники:**
+- Это четыре части именно библиотеки из 695 новых фоновых рецептов; читать их как единый набор, учитывая диапазон номеров каждой части.
+- Ветка расположения файлов — `Vlogen`; все четыре файла находятся в корне репозитория, не в `docs/`.
+- Не подменять эти файлы старым сводным каталогом из 695 фонов и не редактировать старый файл в рамках работы с четырьмя частями.
+- Для требований к обработке палитр/фонов использовать отдельную спецификацию [BACKGROUND_AWARE_COLOR_SYSTEM_SPEC.md](https://github.com/saxaravgl-creator/vIbGyOr/blob/docs/background-aware-color-system-spec/docs/BACKGROUND_AWARE_COLOR_SYSTEM_SPEC.md), ветка `docs/background-aware-color-system-spec`.
+- Для архитектуры плагина и проверки реально поддерживаемых движком возможностей использовать [PALETTE_BROWSER_AI_HANDOFF.md](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/palette-browser/docs/PALETTE_BROWSER_AI_HANDOFF.md), ветка `feat/palette-browser`.
+- Не считать наличие рецепта доказательством его визуальной приёмки или наличия в runtime: при реализации соблюдать ограничения renderer, зафиксированные в handoff и технической спецификации.
 
 ## 6. Проверки и ограничения
 
