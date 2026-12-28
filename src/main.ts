@@ -465,7 +465,7 @@ export default class VibgyorPlugin extends Plugin {
             themes: [...DEFAULT_SETTINGS.themes, ...BUILT_IN_BACKGROUND_CATALOG],
             themeCategories: [...DEFAULT_SETTINGS.themeCategories, ...BUILT_IN_BACKGROUND_CATEGORIES]
         };
-        this.settings = Object.assign({}, catalogDefaults, loadedData) as VibgyorSettings;
+        this.settings = Object.assign({}, catalogDefaults, loadedData);
 		Object.assign(
 			this.settings,
 			normalizePaletteCatalogSettings(loadedData, catalogDefaults)
