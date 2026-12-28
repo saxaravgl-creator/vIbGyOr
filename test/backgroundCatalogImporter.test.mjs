@@ -5,11 +5,182 @@ import {fileURLToPath} from "node:url";
 import test from "node:test";
 import ts from "typescript";
 import {loadCatalogSources,renderBatchModule,renderCatalogIndex} from "../scripts/generate-background-catalog.mjs";
+
 const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
 const loaded=await loadCatalogSources(root);
-test("four source files contain exactly 695 unique recipes",()=>{assert.deepEqual(loaded.perFile,[174,174,174,173]);assert.equal(loaded.recipes.length,695);assert.equal(new Set(loaded.recipes.map(x=>x.id)).size,695);assert.equal(new Set(loaded.recipes.map(x=>x.name)).size,695);});
-test("all 2,465 layers match current engine allowlists and ranges",()=>{assert.deepEqual(loaded.summary,{recipes:695,layers:2465,kinds:{pattern:929,"linear-gradient":876,"radial-gradient":660}});assert.equal(new Set(loaded.recipes.flatMap(x=>x.backgroundComposition.layers.map(l=>l.id))).size,2465);});
-test("every source composition is accepted by the existing runtime normalizer",async()=>{const source=await readFile(join(root,"src/backgroundComposition.ts"),"utf8"),registry=await readFile(join(root,"src/backgroundPatterns.ts"),"utf8");const ids=[...registry.matchAll(/\{id:"([^"]+)"/g)].map(m=>m[1]);const replaced=source.replace('import {isBackgroundPatternId, BackgroundPatternId} from "./backgroundPatterns";',"const BACKGROUND_PATTERN_IDS = "+JSON.stringify(ids)+";\nconst isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);");const compiled=ts.transpileModule(replaced,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;const runtime=await import("data:text/javascript;base64,"+Buffer.from(compiled).toString("base64"));for(const recipe of loaded.recipes)assert.ok(runtime.normalizeBackgroundComposition(recipe.backgroundComposition),recipe.id);});
-test("embedded batches and index are deterministic and contiguous",async()=>{const dir=join(root,"src/generated"),meta=JSON.parse(await readFile(join(dir,"backgroundCatalog.meta.json"),"utf8"));assert.ok([100,200].includes(meta.batchSize));assert.ok(meta.importedCount>0&&meta.importedCount<=695);const expectedFiles=[];for(let start=0,batch=1;start<meta.importedCount;start+=meta.batchSize,batch++)expectedFiles.push("backgroundCatalog.batch-"+String(batch).padStart(3,"0")+".ts");assert.deepEqual(meta.batchFiles,expectedFiles);assert.equal(meta.importedCount,Math.min(expectedFiles.length*meta.batchSize,695));for(let i=0;i<expectedFiles.length;i++){assert.equal(await readFile(join(dir,expectedFiles[i]),"utf8"),renderBatchModule(loaded.recipes.slice(i*meta.batchSize,(i+1)*meta.batchSize),i+1));}assert.equal(await readFile(join(dir,"backgroundCatalog.ts"),"utf8"),renderCatalogIndex(meta.batchFiles,meta.importedCount));});
-test("runtime records contain background fields only",()=>{for(const recipe of loaded.recipes){assert.equal(recipe.isBackgroundOnly,true);assert.deepEqual(Object.keys(recipe).sort(),["backgroundComposition","category","id","isBackgroundOnly","name","pageColor"].sort());assert.equal(recipe.backgroundComposition.version,1);}});
-test("catalog defaults, user entries and removal tombstones survive runtime normalization",async()=>{const source=await readFile(join(root,"src/paletteCatalog.ts"),"utf8");const replaced=source.replace('import {isBackgroundPatternId} from "./backgroundPatterns";',"const isBackgroundPatternId = () => true;");assert.notEqual(replaced,source,"paletteCatalog import adapter must be updated if its dependency changes");const compiled=ts.transpileModule(replaced,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;const runtime=await import("data:text/javascript;base64,"+Buffer.from(compiled).toString("base64"));const categories=[...new Map(loaded.recipes.map(recipe=>[recipe.category,{id:recipe.category,name:recipe.category}])).values()];const defaults={themes:loaded.recipes,archivedThemes:[],themeCategories:categories,removedThemeIds:[],removedCategoryIds:[]};const fresh=runtime.normalizePaletteCatalogSettings(null,defaults);assert.equal(fresh.themes.length,695);assert.equal(new Set(fresh.themes.map(theme=>theme.id)).size,695);assert.equal(fresh.themeCategories.length,42);const hiddenId=loaded.recipes[0].id,hiddenCategory=loaded.recipes[1].category;const userTheme={id:"user-custom-001",name:"User palette",category:"custom",pageColor:"#123456",linkColor:"#ffffff",accentColor:"#abcdef",penColor:"#111111"};const updated=runtime.normalizePaletteCatalogSettings({themes:[userTheme],removedThemeIds:[hiddenId],removedCategoryIds:[hiddenCategory],themeCategories:[]},defaults);assert.ok(!updated.themes.some(theme=>theme.id===hiddenId));assert.ok(!updated.themes.some(theme=>theme.category===hiddenCategory));assert.ok(updated.themes.some(theme=>theme.id===userTheme.id));const expected=loaded.recipes.filter(recipe=>recipe.id!==hiddenId&&recipe.category!==hiddenCategory).length+1;assert.equal(updated.themes.length,expected);});
+
+async function loadPaletteCatalogRuntime() {
+    const source=await readFile(join(root,"src/paletteCatalog.ts"),"utf8");
+    const replaced=source.replace(
+        'import {isBackgroundPatternId} from "./backgroundPatterns";',
+        "const isBackgroundPatternId = () => true;"
+    );
+    assert.notEqual(replaced,source,"paletteCatalog import adapter must be updated if its dependency changes");
+    const compiled=ts.transpileModule(replaced,{
+        compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}
+    }).outputText;
+    return import("data:text/javascript;base64,"+Buffer.from(compiled).toString("base64"));
+}
+
+function catalogDefaults() {
+    const categories=[...new Map(loaded.recipes.map(recipe=>[
+        recipe.category,{id:recipe.category,name:recipe.category}
+    ])).values()];
+    return {
+        themes:loaded.recipes,
+        archivedThemes:[],
+        themeCategories:categories,
+        removedThemeIds:[],
+        removedCategoryIds:[]
+    };
+}
+
+test("four source files contain exactly 695 unique recipes",()=>{
+    assert.deepEqual(loaded.perFile,[174,174,174,173]);
+    assert.equal(loaded.recipes.length,695);
+    assert.equal(new Set(loaded.recipes.map(recipe=>recipe.id)).size,695);
+    assert.equal(new Set(loaded.recipes.map(recipe=>recipe.name)).size,695);
+});
+
+test("recipe numbering is continuous within every category and matches category IDs",()=>{
+    const byPrefix=new Map();
+    for(const recipe of loaded.recipes){
+        const [prefix,number]=recipe.id.split("-");
+        assert.equal(recipe.category,"background-"+prefix.toLowerCase(),recipe.id);
+        const numbers=byPrefix.get(prefix)??[];
+        numbers.push(Number(number));
+        byPrefix.set(prefix,numbers);
+    }
+    for(const [prefix,numbers] of byPrefix){
+        assert.deepEqual(numbers,Array.from({length:numbers.length},(_,index)=>index+1),prefix);
+    }
+    assert.equal(byPrefix.size,42);
+});
+
+test("all 2,465 layers match current engine allowlists and ranges",()=>{
+    assert.deepEqual(loaded.summary,{
+        recipes:695,
+        layers:2465,
+        kinds:{pattern:929,"linear-gradient":876,"radial-gradient":660}
+    });
+    assert.equal(new Set(loaded.recipes.flatMap(recipe=>
+        recipe.backgroundComposition.layers.map(layer=>layer.id)
+    )).size,2465);
+});
+
+test("every source composition is accepted by the existing runtime normalizer",async()=>{
+    const source=await readFile(join(root,"src/backgroundComposition.ts"),"utf8");
+    const registry=await readFile(join(root,"src/backgroundPatterns.ts"),"utf8");
+    const ids=[...registry.matchAll(/\{id:"([^"]+)"/g)].map(match=>match[1]);
+    const replaced=source.replace(
+        'import {isBackgroundPatternId, BackgroundPatternId} from "./backgroundPatterns";',
+        "const BACKGROUND_PATTERN_IDS = "+JSON.stringify(ids)+";\n"+
+        "const isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);"
+    );
+    assert.notEqual(replaced,source,"background pattern registry adapter must be updated if its dependency changes");
+    const compiled=ts.transpileModule(replaced,{
+        compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}
+    }).outputText;
+    const runtime=await import("data:text/javascript;base64,"+Buffer.from(compiled).toString("base64"));
+    for(const recipe of loaded.recipes){
+        assert.ok(runtime.normalizeBackgroundComposition(recipe.backgroundComposition),recipe.id);
+    }
+});
+
+test("embedded batches and index are deterministic and contiguous",async()=>{
+    const dir=join(root,"src/generated");
+    const meta=JSON.parse(await readFile(join(dir,"backgroundCatalog.meta.json"),"utf8"));
+    assert.ok([100,200].includes(meta.batchSize));
+    assert.equal(meta.importedCount,695);
+    const expectedFiles=[];
+    for(let start=0,batch=1;start<meta.importedCount;start+=meta.batchSize,batch++){
+        expectedFiles.push("backgroundCatalog.batch-"+String(batch).padStart(3,"0")+".ts");
+    }
+    assert.deepEqual(meta.batchFiles,expectedFiles);
+    assert.equal(meta.importedCount,Math.min(expectedFiles.length*meta.batchSize,695));
+    for(let index=0;index<expectedFiles.length;index++){
+        assert.equal(
+            await readFile(join(dir,expectedFiles[index]),"utf8"),
+            renderBatchModule(
+                loaded.recipes.slice(index*meta.batchSize,(index+1)*meta.batchSize),
+                index+1
+            )
+        );
+    }
+    assert.equal(
+        await readFile(join(dir,"backgroundCatalog.ts"),"utf8"),
+        renderCatalogIndex(meta.batchFiles,meta.importedCount)
+    );
+});
+
+test("runtime records contain background fields only",()=>{
+    for(const recipe of loaded.recipes){
+        assert.equal(recipe.isBackgroundOnly,true);
+        assert.deepEqual(
+            Object.keys(recipe).sort(),
+            ["backgroundComposition","category","id","isBackgroundOnly","name","pageColor"].sort()
+        );
+        assert.equal(recipe.backgroundComposition.version,1);
+    }
+});
+
+test("catalog defaults expose all built-in backgrounds and categories",async()=>{
+    const runtime=await loadPaletteCatalogRuntime();
+    const fresh=runtime.normalizePaletteCatalogSettings(null,catalogDefaults());
+    assert.equal(fresh.themes.length,695);
+    assert.equal(new Set(fresh.themes.map(theme=>theme.id)).size,695);
+    assert.equal(fresh.themeCategories.length,42);
+});
+
+test("a single-theme tombstone hides only that built-in background",async()=>{
+    const runtime=await loadPaletteCatalogRuntime();
+    const defaults=catalogDefaults();
+    const hiddenId=loaded.recipes[0].id;
+    const result=runtime.normalizePaletteCatalogSettings({
+        removedThemeIds:[hiddenId],
+        removedCategoryIds:[]
+    },defaults);
+    assert.equal(result.themes.length,694);
+    assert.ok(!result.themes.some(theme=>theme.id===hiddenId));
+    assert.equal(result.themeCategories.length,42);
+});
+
+test("a category tombstone hides all backgrounds in that category",async()=>{
+    const runtime=await loadPaletteCatalogRuntime();
+    const defaults=catalogDefaults();
+    const hiddenCategory=loaded.recipes[0].category;
+    const hiddenCount=loaded.recipes.filter(theme=>theme.category===hiddenCategory).length;
+    const result=runtime.normalizePaletteCatalogSettings({
+        removedThemeIds:[],
+        removedCategoryIds:[hiddenCategory]
+    },defaults);
+    assert.equal(result.themes.length,695-hiddenCount);
+    assert.ok(!result.themes.some(theme=>theme.category===hiddenCategory));
+    assert.ok(!result.themeCategories.some(category=>category.id===hiddenCategory));
+});
+
+test("user-created and legacy themes survive background catalog tombstones",async()=>{
+    const runtime=await loadPaletteCatalogRuntime();
+    const defaults=catalogDefaults();
+    const category=loaded.recipes[0].category;
+    const userTheme={
+        id:"user-custom-001",name:"User palette",category:"custom",
+        pageColor:"#123456",linkColor:"#ffffff",accentColor:"#abcdef",penColor:"#111111"
+    };
+    const legacyTheme={
+        id:"legacy-theme-001",name:"Legacy theme",category,
+        pageColor:"#222222",linkColor:"#ffffff",accentColor:"#abcdef",penColor:"#eeeeee"
+    };
+    const result=runtime.normalizePaletteCatalogSettings({
+        themes:[userTheme,legacyTheme],
+        removedThemeIds:[],
+        removedCategoryIds:[category],
+        themeCategories:[]
+    },defaults);
+    assert.ok(result.themes.some(theme=>theme.id===userTheme.id));
+    assert.ok(result.themes.some(theme=>theme.id===legacyTheme.id));
+    assert.ok(!result.themes.some(theme=>
+        theme.isBackgroundOnly===true&&theme.category===category
+    ));
+    assert.ok(result.themeCategories.some(item=>item.id===category));
+});
