@@ -62,12 +62,14 @@ export function parseRecipeFile(markdown, sourceFile = "<memory>") {
     const remainder = markdown.slice(start);
     const boundary = remainder.search(/^#{1,3} /m);
     const block = remainder.slice(0, boundary < 0 ? remainder.length : boundary);
-    const pageColors = [...block.matchAll(/^- \*\*Основа:\*\* (#[0-9a-f]{6})\./gim)];
+    const baseLines = [...block.matchAll(/^- \*\*Основа:\*\* (.+)$/gm)];
     const layerLines = [...block.matchAll(/^- \*\*Слои для переноса \(сверху вниз\):\*\* (.+)$/gm)];
-    if (pageColors.length !== 1 || layerLines.length !== 1) {
+    if (baseLines.length !== 1 || layerLines.length !== 1) {
       throw new Error(sourceFile + ": " + heading[1] + ": expected exactly one base-color line and one layer-descriptor line");
     }
-    const pageColor = pageColors[0][1];
+    const baseColorMatch = baseLines[0][1].match(/^(#[0-9a-f]{6})\.$/i);
+    if (!baseColorMatch) throw new Error(sourceFile + ": " + heading[1] + ": invalid base-color line");
+    const pageColor = baseColorMatch[1];
     const layerLine = layerLines[0][1];
     const layerPattern = new RegExp("^\\x60([^\\x60]+)\\x60:\\s*\\x60([^\\x60]+)\\x60(?:\\s*\\/\\s*patternId\\s*\\x60([^\\x60]+)\\x60)?\\s*,\\s*color\\s+(#[0-9a-f]{6})\\s*,\\s*opacity\\s+([\\d.]+)\\s*,\\s*scale\\s+([\\d.]+)\\s*,\\s*angle\\s+([\\d.]+)°\\s*,\\s*positionX\\s+([\\d.]+)\\s*,\\s*positionY\\s+([\\d.]+)\\s*,\\s*blendMode\\s+\\x60([^\\x60]+)\\x60\\s*,\\s*enabled\\s+(true|false)$","i");
     const layers = layerLine.split(/;\s*(?=\x60)/).map((segment, layerIndex) => {
