@@ -490,7 +490,6 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
       const staged=TRANSACTION_PREFIX+token+"-"+target+".new";
       const backup=TRANSACTION_PREFIX+token+"-"+target+".bak";
       const targetPath=join(dir,target), stagedPath=join(dir,staged), backupPath=join(dir,backup);
-      preparedArtifacts.push(stagedPath,backupPath);
       let existed=true, backupSha256=null, targetInfo;
       try { targetInfo=await lstat(targetPath); }
       catch(error) {
@@ -506,8 +505,10 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
         const originalBytes=await readRegularFile(targetPath,"Generated target "+target);
         await writeFile(backupPath,originalBytes,{flag:"wx",mode:0o600});
         backupSha256=sha256(originalBytes);
+        preparedArtifacts.push({path:backupPath,sha256:backupSha256});
       }
       await writeFile(stagedPath,outputs[target],{encoding:"utf8",flag:"wx"});
+      preparedArtifacts.push({path:stagedPath,sha256:sha256(outputs[target])});
       entries.push({target,staged,backup,existed,stagedSha256:sha256(outputs[target]),backupSha256});
       if(options.afterBackup) await options.afterBackup(entries.length-1,target);
     }
@@ -529,9 +530,17 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
     }
   } catch(error) {
     const cleanupErrors=[];
-    for(const artifactPath of preparedArtifacts) {
-      try { await rm(artifactPath,{force:true}); }
-      catch(cleanupError) { cleanupErrors.push(String(cleanupError)); }
+    for(const artifact of preparedArtifacts) {
+      try {
+        const info=await lstat(artifact.path);
+        if(!info.isFile()||info.isSymbolicLink()||await hashFile(artifact.path)!==artifact.sha256) {
+          cleanupErrors.push("refusing to remove changed transaction artifact: "+artifact.path);
+          continue;
+        }
+        await rm(artifact.path);
+      } catch(cleanupError) {
+        if(cleanupError?.code!=="ENOENT") cleanupErrors.push(String(cleanupError));
+      }
     }
     if(cleanupErrors.length) {
       throw new Error("Catalog transaction preparation failed; temporary artifact cleanup was incomplete: "+
