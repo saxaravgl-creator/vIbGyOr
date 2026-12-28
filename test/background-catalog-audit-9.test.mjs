@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mkdtemp, mkdir, writeFile, readFile, rm} from "node:fs/promises";
+import {mkdtemp, mkdir, writeFile, readFile, rm, symlink} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {parseRecipeFile, recoverInterruptedGeneration} from "../scripts/generate-background-catalog.mjs";
@@ -45,6 +45,30 @@ async function makeLegacyJournalFixture({missingBackup = false} = {}) {
   await writeFile(join(dir, ".backgroundCatalog.transaction.json"), JSON.stringify({version: 1, state: "prepared", entries}));
   return {root, dir, targets};
 }
+
+test("transaction refuses a symlink target without changing its external destination", async () => {
+  const root = await mkdtemp(join(tmpdir(), "vibgyor-audit9-symlink-"));
+  const dir = join(root, "src", "generated");
+  const outside = join(root, "outside.txt");
+  const target = join(dir, "backgroundCatalog.batch-001.ts");
+  try {
+    await mkdir(dir, {recursive: true});
+    await writeFile(outside, "external original");
+    await symlink(outside, target);
+    await assert.rejects(
+      commitGeneratedFiles(root, {
+        "backgroundCatalog.batch-001.ts": "replacement",
+        "backgroundCatalog.meta.json": "{}",
+        "backgroundCatalog.ts": "index"
+      }),
+      /non-regular generated target/
+    );
+    assert.equal(await readFile(outside, "utf8"), "external original");
+    assert.equal(await readFile(target, "utf8"), "external original");
+  } finally {
+    await rm(root, {recursive: true, force: true});
+  }
+});
 
 test("legacy v1 recovery validates every backup before restoring any target", async () => {
   const fixture = await makeLegacyJournalFixture({missingBackup: true});
