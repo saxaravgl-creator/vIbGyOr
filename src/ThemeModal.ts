@@ -65,7 +65,7 @@ export class ThemeModal extends Modal {
 
                 // Preload current frontmatter values if they exist
                 const cache = this.app.metadataCache.getFileCache(activeFile);
-                const frontmatter = cache?.frontmatter as Record<string, unknown> | undefined;
+                const frontmatter = cache?.frontmatter;
                 if (frontmatter) {
                     const gs = (key: string): string | undefined => {
                         const val: unknown = frontmatter[key];
@@ -263,7 +263,6 @@ export class ThemeModal extends Modal {
                                 .setLimits(0.1, 5, 0.1)
                                 .setValue(this.customPatternScale)
                                 // eslint-disable-next-line @typescript-eslint/no-deprecated -- retain compatibility with minAppVersion 1.4.4
-
                                 .setDynamicTooltip()
                                 .onChange(v => {
                                     this.customPatternScale = v;
