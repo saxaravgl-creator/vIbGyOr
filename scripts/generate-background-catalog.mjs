@@ -211,8 +211,23 @@ export function renderCatalogIndex(batchFiles,importedCount) {
 }
 async function writeAtomically(target,content) {
   const temporary=target+".tmp-"+randomUUID();
-  await writeFile(temporary,content,{encoding:"utf8",flag:"wx"});
-  await rename(temporary,target);
+  let handle;
+  try {
+    handle=await open(temporary,"wx",0o600);
+    await handle.writeFile(content,{encoding:"utf8"});
+    await handle.sync();
+    await handle.close();
+    handle=undefined;
+    await rename(temporary,target);
+  } catch(error) {
+    if(handle) {
+      try { await handle.close(); }
+      catch(closeError) { throw new Error("Atomic journal write failed and file close failed: "+String(closeError)+"; original error: "+String(error)); }
+    }
+    try { await rm(temporary,{force:true}); }
+    catch(cleanupError) { throw new Error("Atomic journal write failed and temporary cleanup failed: "+String(cleanupError)+"; original error: "+String(error)); }
+    throw error;
+  }
 }
 
 const TRANSACTION_JOURNAL = ".backgroundCatalog.transaction.json";
@@ -233,7 +248,7 @@ export async function withGenerationLock(root, operation) {
     throw error;
   }
   try {
-    await handle.writeFile(JSON.stringify({version:1,pid:process.pid,startedAt:new Date().toISOString()})+"\\n");
+    await handle.writeFile(JSON.stringify({version:1,pid:process.pid,startedAt:new Date().toISOString()})+"\n");
     await handle.sync();
     return await operation();
   } finally {
