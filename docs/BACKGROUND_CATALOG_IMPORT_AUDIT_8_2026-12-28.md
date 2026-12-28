@@ -113,11 +113,11 @@ GitHub Actions run [#52336238205](https://github.com/saxaravgl-creator/vIbGyOr/a
 
 ## Итоговый статус
 
-<badge color="success">Кодовый аудит завершён</badge>
+**Кодовый аудит завершён.**
 
 - Все найденные в восьмом аудите риски исправлены или переведены в безопасный fail-closed режим.
 - 93/93 теста пройдены; Node.js 20/22 build и lint пройдены; ZIP собран и опубликован.
-- Сравнение `Vlogen...audit/importer-resilience-8-2026-12-28`: **84 ahead / 0 behind**, merge-base `8920bf0802045116f8c591ecad53fad4800b95dc`.
+- Сравнение на финальном кодовом HEAD `ef4d77f`: **84 ahead / 0 behind**. После добавления итоговой документации текущая ветка — **87 ahead / 0 behind**; merge-base `8920bf0802045116f8c591ecad53fad4800b95dc`.
 - Draft PR [#10](https://github.com/saxaravgl-creator/vIbGyOr/pull/10) открыт для проверки; merge не выполнялся и автоматически не выполнять.
 - `main`, `Vlogen`, четыре исходных файла 695 рецептов, исторические 280 рецептов и существующий renderer не менялись.
 - Ручная визуальная/производительная приёмка Obsidian Desktop и Android остаётся открытой.
