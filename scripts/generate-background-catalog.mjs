@@ -66,9 +66,8 @@ export function parseRecipeFile(markdown, sourceFile = "<memory>") {
   const recipeSectionEnd = lastRecipeHeading < 0
     ? -1
     : nextTopLevelSection < 0 ? markdown.length : lastRecipeHeading + nextTopLevelSection;
-  const firstRecipeHeading = headings[0]?.index ?? -1;
   const malformedInRecipeSection = allHeadings.find(match =>
-    match.index >= firstRecipeHeading && match.index < recipeSectionEnd &&
+    match.index < recipeSectionEnd &&
     !/^[A-Z0-9]+-[0-9]{3} · .+$/.test(match[1])
   );
   if (malformedInRecipeSection) {
