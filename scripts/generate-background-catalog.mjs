@@ -342,6 +342,7 @@ function isTransactionArtifact(name) {
   return name.startsWith(TRANSACTION_PREFIX) ||
     name === TRANSACTION_JOURNAL + ".tmp" ||
     name.startsWith(TRANSACTION_JOURNAL + ".tmp-") ||
+    /^\.backgroundCatalog-txn-[0-9a-f-]{36}-backgroundCatalog\.(batch-\d{3}\.ts|meta\.json|ts)\.bak\.restore$/.test(name) ||
     /^backgroundCatalog\.batch-\d{3}\.ts\.restore-/.test(name) ||
     /^backgroundCatalog\.(meta\.json|ts)\.restore-/.test(name);
 }
@@ -349,7 +350,7 @@ async function cleanupTransactionArtifacts(dir, journal) {
   // A journal owns only the staging and backup paths named in its entries.
   // Never sweep every filename matching the transaction prefix: an unrelated
   // orphan may be the only remaining recovery copy from another interrupted run.
-  const ownedNames=new Set(journal.entries.flatMap(entry=>[entry.staged,entry.backup]));
+  const ownedNames=new Set(journal.entries.flatMap(entry=>[entry.staged,entry.backup,entry.backup+".restore"]));
   for(const name of ownedNames) {
     const path=join(dir,name);
     let info;
@@ -362,7 +363,7 @@ async function cleanupTransactionArtifacts(dir, journal) {
       throw new Error("Refusing to remove non-regular transaction artifact: "+name);
     }
     if(journal.version===2) {
-      const entry=journal.entries.find(item=>item.staged===name||item.backup===name);
+      const entry=journal.entries.find(item=>item.staged===name||item.backup===name||item.backup+".restore"===name);
       const expected=entry?(entry.staged===name?entry.stagedSha256:entry.backupSha256):null;
       if(!expected||await hashFile(path)!==expected) {
         throw new Error("Refusing to remove transaction artifact with an unexpected digest: "+name);
@@ -482,10 +483,18 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
             if(error?.code!=="ENOENT") throw error;
           }
         }
-        const restore=target+".restore-"+randomUUID();
+        const restore=backup+".restore";
         const backupBytes=await readRegularFile(backup,"Generation rollback backup for "+entry.target);
-        if(journal.version===2&&sha256(backupBytes)!==entry.backupSha256) throw new Error("Generation rollback backup changed during restore for "+entry.target);
-        await writeDurableFile(restore,backupBytes);
+        if(sha256(backupBytes)!==entry.backupSha256) throw new Error("Generation rollback backup changed during restore for "+entry.target);
+        try {
+          const restoreInfo=await lstat(restore);
+          if(!restoreInfo.isFile()||restoreInfo.isSymbolicLink()||await hashFile(restore)!==entry.backupSha256) {
+            throw new Error("Generation restore staging file is unsafe or corrupt for "+entry.target);
+          }
+        } catch(error) {
+          if(error?.code!=="ENOENT") throw error;
+          await writeDurableFile(restore,backupBytes);
+        }
         await rename(restore,target);
         await syncDirectory(dir);
       } else {
