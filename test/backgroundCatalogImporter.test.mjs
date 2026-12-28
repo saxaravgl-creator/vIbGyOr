@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {spawnSync} from "node:child_process";
 import {readFile, mkdir, mkdtemp, writeFile, readdir, rm, symlink} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {randomUUID, createHash} from "node:crypto";
@@ -6,7 +7,7 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import test from "node:test";
 import ts from "typescript";
-import {loadCatalogSources,parseRecipeFile,renderBatchModule,renderCatalogIndex,parseGenerationMetadata,validateCatalog,commitGeneratedFiles,recoverInterruptedGeneration,withGenerationLock} from "../scripts/generate-background-catalog.mjs";
+import {loadCatalogSources,parseRecipeFile,renderBatchModule,renderCatalogIndex,renderGenerationMetadata,parseGenerationMetadata,validateCatalog,verifyPartialGenerated,commitGeneratedFiles,recoverInterruptedGeneration,withGenerationLock} from "../scripts/generate-background-catalog.mjs";
 
 const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
 const loaded=await loadCatalogSources(root);
@@ -86,6 +87,16 @@ test("recipe parser rejects malformed headings inside the recipe section",()=>{
     );
 });
 
+test("recipe parser preserves uppercase boolean values accepted by its grammar",()=>{
+    const heading="### BRI-001 · Test recipe";
+    const base="- **Основа:** #123456.";
+    const layers="- **Слои для переноса (сверху вниз):** `BRI-001-pattern-1`: `pattern` / patternId `lined`, color #123456, opacity 10, scale 1, angle 0°, positionX 50, positionY 50, blendMode `normal`, enabled true";
+    const enabledTrue=parseRecipeFile([heading,base,layers.replace("enabled true","enabled TRUE")].join("\n"));
+    const enabledFalse=parseRecipeFile([heading,base,layers.replace("enabled true","enabled FALSE")].join("\n"));
+    assert.equal(enabledTrue[0].backgroundComposition.layers[0].enabled,true);
+    assert.equal(enabledFalse[0].backgroundComposition.layers[0].enabled,false);
+});
+
 test("generation metadata parser refuses corruption and inconsistent batch state",()=>{
     const files=Array.from({length:7},(_,index)=>"backgroundCatalog.batch-"+String(index+1).padStart(3,"0")+".ts");
     const valid={sourceVersion:"2026-12-28",batchSize:100,importedCount:695,batchFiles:files};
@@ -96,6 +107,36 @@ test("generation metadata parser refuses corruption and inconsistent batch state
     assert.throws(()=>parseGenerationMetadata(JSON.stringify({...valid,unexpected:true}),100),/Unexpected metadata field/);
     assert.throws(()=>parseGenerationMetadata(JSON.stringify(valid),200),/Batch size cannot change/);
     assert.throws(()=>parseGenerationMetadata(JSON.stringify({...valid,importedCount:600}),100),/do not match importedCount/);
+});
+
+test("generated metadata is valid JSON with a real trailing newline",()=>{
+    const metadata={sourceVersion:"2026-12-28",batchSize:100,importedCount:100,batchFiles:["backgroundCatalog.batch-001.ts"]};
+    const rendered=renderGenerationMetadata(metadata);
+    assert.ok(rendered.endsWith("\n"));
+    assert.equal(rendered.endsWith("\\n"),false);
+    assert.deepEqual(JSON.parse(rendered),metadata);
+});
+
+test("partial verification checks persisted metadata and rejects symlinked metadata",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-verify-metadata-"));
+    const dir=join(root,"src/generated");
+    const meta={sourceVersion:"2026-12-28",batchSize:100,importedCount:100,batchFiles:["backgroundCatalog.batch-001.ts"]};
+    const metadataPath=join(dir,"backgroundCatalog.meta.json");
+    const external=join(root,"external-meta.json");
+    try{
+        await mkdir(dir,{recursive:true});
+        await writeFile(metadataPath,renderGenerationMetadata(meta));
+        await writeFile(join(dir,meta.batchFiles[0]),renderBatchModule(loaded.recipes.slice(0,100),1));
+        await writeFile(join(dir,"backgroundCatalog.ts"),renderCatalogIndex(meta.batchFiles,meta.importedCount));
+        await verifyPartialGenerated(root,loaded.recipes,meta);
+        const stale={...meta,importedCount:200,batchFiles:[...meta.batchFiles,"backgroundCatalog.batch-002.ts"]};
+        await writeFile(metadataPath,renderGenerationMetadata(stale));
+        await assert.rejects(verifyPartialGenerated(root,loaded.recipes,meta),/does not match the requested batch state/);
+        await writeFile(external,renderGenerationMetadata(meta));
+        await rm(metadataPath);
+        await symlink(external,metadataPath);
+        await assert.rejects(verifyPartialGenerated(root,loaded.recipes,meta),/not a regular file/);
+    }finally{await rm(root,{recursive:true,force:true});}
 });
 
 test("source validation rejects category mismatches and numbering gaps",()=>{
@@ -417,10 +458,10 @@ test("generated catalog transaction rolls back every file after a mid-commit fai
     const root=await mkdtemp(join(tmpdir(),"vibgyor-catalog-"));
     const dir=join(root,"src/generated");
     const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    const after=Object.fromEntries(names.map(name=>[name,"after:"+name]));
     try{
         await mkdir(dir,{recursive:true});
         const before=Object.fromEntries(names.map(name=>[name,"before:"+name]));
-        const after=Object.fromEntries(names.map(name=>[name,"after:"+name]));
         for(const name of names) await writeFile(join(dir,name),before[name]);
         await assert.rejects(
             commitGeneratedFiles(root,after,{afterReplace(index){if(index===0)throw new Error("simulated interruption");}}),
@@ -453,6 +494,31 @@ test("interrupted transaction recovery is repeat-safe and restores prior files",
         for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
         assert.equal(await recoverInterruptedGeneration(root),false);
         assert.deepEqual((await readdir(dir)).sort(),names.sort());
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("preparation cleanup preserves a transaction artifact replaced by an external writer",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-artifact-replacement-"));
+    const dir=join(root,"src/generated");
+    const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    const outputs=Object.fromEntries(names.map(name=>[name,"new:"+name]));
+    const foreignContent="foreign recovery material";
+    let foreignArtifact;
+    try{
+        await mkdir(dir,{recursive:true});
+        for(const name of names) await writeFile(join(dir,name),"old:"+name);
+        await assert.rejects(commitGeneratedFiles(root,outputs,{afterBackup:async(_index,target)=>{
+            const artifact=(await readdir(dir)).find(name=>name.startsWith(".backgroundCatalog-txn-")&&name.endsWith("-"+target+".new"));
+            assert.ok(artifact);
+            foreignArtifact=artifact;
+            await rm(join(dir,artifact));
+            await writeFile(join(dir,artifact),foreignContent);
+            throw new Error("simulated external artifact replacement");
+        }}),/temporary artifact cleanup was incomplete/);
+        assert.equal(await readFile(join(dir,names[0]),"utf8"),"old:"+names[0]);
+        assert.equal(await readFile(join(dir,foreignArtifact),"utf8"),foreignContent);
+        assert.ok((await readdir(dir)).includes(foreignArtifact));
+        await assert.rejects(recoverInterruptedGeneration(root),/artifacts exist without a journal/);
     }finally{await rm(root,{recursive:true,force:true});}
 });
 
@@ -562,6 +628,34 @@ test("committed recovery refuses a symlink target even when it points to matchin
     }finally{await rm(root,{recursive:true,force:true});}
 });
 
+test("abrupt process exit after each target replacement leaves recoverable journal state",async()=>{
+    for(const failedIndex of [0,1,2]){
+        const root=await mkdtemp(join(tmpdir(),"vibgyor-process-crash-"));
+        const dir=join(root,"src/generated");
+        const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+        const before=Object.fromEntries(names.map(name=>[name,"before:"+name]));
+        try{
+            await mkdir(dir,{recursive:true});
+            for(const name of names) await writeFile(join(dir,name),before[name]);
+            const moduleUrl=new URL("../scripts/generate-background-catalog.mjs",import.meta.url).href;
+            const childScript=[
+                "const {commitGeneratedFiles}=await import(process.argv[2]);",
+                "const root=process.argv[1];",
+                "const names="+JSON.stringify(names)+";",
+                "const outputs=Object.fromEntries(names.map(name=>[name,\"after:\"+name]));",
+                "await commitGeneratedFiles(root,outputs,{afterReplace(index){if(index==="+failedIndex+")process.exit(86);}});"
+            ].join("\n");
+            const child=spawnSync(process.execPath,["--input-type=module","-e",childScript,root,moduleUrl],{encoding:"utf8"});
+            assert.equal(child.status,86,"child process should terminate without running transaction cleanup: "+child.stderr);
+            // A hard-killed process cannot release its lock. Remove only the test-owned stale lock.
+            await rm(join(dir,".backgroundCatalog.generation.lock"),{force:true});
+            assert.equal(await recoverInterruptedGeneration(root),true);
+            for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),before[name]);
+            assert.equal((await readdir(dir)).some(name=>name.startsWith(".backgroundCatalog-txn-")),false);
+        }finally{await rm(root,{recursive:true,force:true});}
+    }
+});
+
 test("generation lock excludes concurrent writers and releases after errors",async()=>{
     const root=await mkdtemp(join(tmpdir(),"vibgyor-lock-"));
     const dir=join(root,"src/generated");
@@ -576,6 +670,22 @@ test("generation lock excludes concurrent writers and releases after errors",asy
         assert.ok(!(await readdir(dir)).includes(".backgroundCatalog.generation.lock"));
         await withGenerationLock(root,async()=>{});
         assert.ok(!(await readdir(dir)).includes(".backgroundCatalog.generation.lock"));
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("existing symlinked lock paths are not read for diagnostic output",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-lock-symlink-"));
+    const dir=join(root,"src/generated"), lock=join(dir,".backgroundCatalog.generation.lock");
+    const external=join(root,"external-secret.txt");
+    try{
+        await mkdir(dir,{recursive:true});
+        await writeFile(external,"DO-NOT-LEAK-THIS-CONTENT");
+        await symlink(external,lock);
+        await assert.rejects(withGenerationLock(root,async()=>{}),error=>{
+            assert.equal(String(error).includes("DO-NOT-LEAK-THIS-CONTENT"),false);
+            return /already locked/.test(String(error));
+        });
+        assert.equal(await readFile(external,"utf8"),"DO-NOT-LEAK-THIS-CONTENT");
     }finally{await rm(root,{recursive:true,force:true});}
 });
 
