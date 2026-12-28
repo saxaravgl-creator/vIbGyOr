@@ -331,7 +331,7 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
         await rename(restore,target);
       } else await rm(target,{force:true});
     }
-  } else if(journal.version===2) {
+  } else if(journal.state==="committed") {
     for(const entry of journal.entries) {
       const targetPath=join(dir,entry.target);
       let targetInfo;
@@ -340,7 +340,7 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
       if(!targetInfo.isFile()||targetInfo.isSymbolicLink()) {
         throw new Error("Committed catalog target is not a regular file: "+entry.target+"; refusing cleanup");
       }
-      if(await hashFile(targetPath)!==entry.stagedSha256) {
+      if(journal.version===2&&await hashFile(targetPath)!==entry.stagedSha256) {
         throw new Error("Committed catalog transaction has a mismatched target: "+entry.target+"; refusing cleanup");
       }
     }
