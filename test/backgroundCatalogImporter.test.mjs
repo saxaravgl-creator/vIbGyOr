@@ -4,7 +4,7 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import test from "node:test";
 import ts from "typescript";
-import {loadCatalogSources,renderBatchModule,renderCatalogIndex} from "../scripts/generate-background-catalog.mjs";
+import {loadCatalogSources,renderBatchModule,renderCatalogIndex,validateCatalog} from "../scripts/generate-background-catalog.mjs";
 
 const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
 const loaded=await loadCatalogSources(root);
@@ -40,6 +40,31 @@ test("four source files contain exactly 695 unique recipes",()=>{
     assert.equal(loaded.recipes.length,695);
     assert.equal(new Set(loaded.recipes.map(recipe=>recipe.id)).size,695);
     assert.equal(new Set(loaded.recipes.map(recipe=>recipe.name)).size,695);
+});
+
+test("source validation rejects Unicode-equivalent and case-insensitive duplicate names",()=>{
+    const recipes=loaded.recipes.map(recipe=>({...recipe}));
+    recipes[1].name="  "+recipes[0].name.normalize("NFD").toUpperCase()+"  ";
+    assert.throws(
+        ()=>validateCatalog(recipes,loaded.patternIds),
+        /duplicate\/empty normalized name/
+    );
+});
+
+test("source validation rejects category mismatches and numbering gaps",()=>{
+    const wrongCategory=loaded.recipes.map(recipe=>({...recipe}));
+    wrongCategory[0].category="background-wrong";
+    assert.throws(
+        ()=>validateCatalog(wrongCategory,loaded.patternIds),
+        /category does not match recipe ID/
+    );
+
+    const skippedNumber=loaded.recipes.map(recipe=>({...recipe}));
+    skippedNumber[1].id="BRI-003";
+    assert.throws(
+        ()=>validateCatalog(skippedNumber,loaded.patternIds),
+        /expected sequential number 002/
+    );
 });
 
 test("recipe numbering is continuous within every category and matches category IDs",()=>{
