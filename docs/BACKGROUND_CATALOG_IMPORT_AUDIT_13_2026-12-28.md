@@ -27,7 +27,7 @@ Journal v1 contains no digests. Its previous recovery path unconditionally copie
 **Regression:** legacy recovery with an unrecognized external target is rejected and all recovery material is retained. The successful legacy fixture now models a target whose bytes exactly match its still-present staged file.
 
 ## Validation boundary
-The final branch HEAD `9c664fabce93ffbef4cfa91c2a069b4a7e10d0b8` passed GitHub Actions run [52364414445](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52364414445):
+The importer implementation and regression tests at commit `9c664fabce93ffbef4cfa91c2a069b4a7e10d0b8` passed GitHub Actions run [52364414445](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52364414445). The subsequent report-only commit `6b9e3534dc71b361e30ef71c14c6421c8c2b3321` also passed [run 52364593188](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52364593188):
 - Node.js 20.x: build, generator consistency, 113/113 tests, lint — success.
 - Node.js 22.x: build, generator consistency, 113/113 tests, lint — success.
 - npm package signature/provenance verification — success.
