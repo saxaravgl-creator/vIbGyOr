@@ -42,6 +42,11 @@ jobs:
                   mkdir -p package/vibgyor
                   cp main.js manifest.json styles.css README.md package/vibgyor/
                   (cd package && zip -r ../vibgyor-plugin.zip vibgyor)
+            - name: Verify install ZIP and print SHA-256
+              if: matrix.node-version == '22.x'
+              run: |
+                  unzip -t vibgyor-plugin.zip
+                  sha256sum vibgyor-plugin.zip
             - name: Upload install bundle
               if: matrix.node-version == '22.x'
               uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
