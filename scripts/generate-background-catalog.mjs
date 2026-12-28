@@ -339,13 +339,55 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
         throw new Error("Generation rollback backup is corrupt for "+entry.target+"; refusing partial restore");
       }
     }
+    // A prepared v2 journal can only legitimately leave a target in one of
+    // three states: original backup bytes, staged bytes, or absent when the
+    // target did not previously exist. Any other content is an external write.
+    // Preflight every target before restoring any of them so recovery never
+    // overwrites a third-party change or performs a partial rollback.
+    if(journal.version===2) {
+      for(const entry of journal.entries) {
+        const target=join(dir,entry.target);
+        let targetInfo;
+        try { targetInfo=await lstat(target); }
+        catch(error) {
+          if(error?.code==="ENOENT") continue;
+          throw error;
+        }
+        if(!targetInfo.isFile()||targetInfo.isSymbolicLink()) {
+          throw new Error("Prepared catalog target is not a regular file; refusing external overwrite: "+entry.target);
+        }
+        const targetDigest=await hashFile(target);
+        if(targetDigest!==entry.stagedSha256&&(!entry.existed||targetDigest!==entry.backupSha256)) {
+          throw new Error("Prepared catalog target was modified outside this transaction; preserving recovery data: "+entry.target);
+        }
+      }
+    }
     for(const entry of [...journal.entries].reverse()) {
       const target=join(dir,entry.target), backup=join(dir,entry.backup);
       if(entry.existed) {
+        if(journal.version===2) {
+          try {
+            if(await hashFile(target)===entry.backupSha256) continue;
+          } catch(error) {
+            if(error?.code!=="ENOENT") throw error;
+          }
+        }
         const restore=target+".restore-"+randomUUID();
         await copyFile(backup,restore);
         await rename(restore,target);
-      } else await rm(target,{force:true});
+      } else {
+        if(journal.version===2) {
+          try {
+            if(await hashFile(target)!==entry.stagedSha256) {
+              throw new Error("Prepared catalog target changed during rollback: "+entry.target);
+            }
+          } catch(error) {
+            if(error?.code==="ENOENT") continue;
+            throw error;
+          }
+        }
+        await rm(target,{force:true});
+      }
     }
   } else if(journal.state==="committed") {
     for(const entry of journal.entries) {
@@ -481,14 +523,33 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
     throw error;
   }
   try {
+    if(options.afterJournalPublished) await options.afterJournalPublished();
     for(let index=0;index<entries.length;index++) {
-      const entry=entries[index];
+      const entry=entries[index], targetPath=join(dir,entry.target);
       if(await hashFile(join(dir,entry.staged))!==entry.stagedSha256) throw new Error("Staged generated file is missing or corrupt: "+entry.target);
-      await rename(join(dir,entry.staged),join(dir,entry.target));
+      let targetInfo;
+      try { targetInfo=await lstat(targetPath); }
+      catch(error) {
+        if(error?.code!=="ENOENT") throw error;
+      }
+      if(entry.existed) {
+        if(!targetInfo||!targetInfo.isFile()||targetInfo.isSymbolicLink()||
+          await hashFile(targetPath)!==entry.backupSha256) {
+          throw new Error("Generated target changed after journal publication: "+entry.target);
+        }
+      } else if(targetInfo) {
+        throw new Error("Generated target appeared after journal publication: "+entry.target);
+      }
+      await rename(join(dir,entry.staged),targetPath);
       if(options.afterReplace) await options.afterReplace(index,entry.target);
     }
+    for(const entry of entries) {
+      if(await hashFile(join(dir,entry.target))!==entry.stagedSha256) {
+        throw new Error("Generated target changed before transaction commit: "+entry.target);
+      }
+    }
     journal.state="committed";
-    await writeAtomically(journalPath,JSON.stringify(journal,null,2)+"\n");
+    await writeAtomically(journalPath,JSON.stringify(journal,null,2)+"\\n");
   } catch(error) {
     try { await recoverInterruptedGeneration(root,{lockHeld:true}); }
     catch(rollbackError) { throw new Error("Catalog transaction failed and rollback is incomplete: "+String(rollbackError)+"; original error: "+String(error)); }
