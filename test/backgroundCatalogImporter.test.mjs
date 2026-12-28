@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import {readFile, mkdir, mkdtemp, writeFile, readdir, rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
-import {randomUUID} from "node:crypto";
+import {randomUUID, createHash} from "node:crypto";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import test from "node:test";
 import ts from "typescript";
-import {loadCatalogSources,parseRecipeFile,renderBatchModule,renderCatalogIndex,parseGenerationMetadata,validateCatalog,commitGeneratedFiles,recoverInterruptedGeneration} from "../scripts/generate-background-catalog.mjs";
+import {loadCatalogSources,parseRecipeFile,renderBatchModule,renderCatalogIndex,parseGenerationMetadata,validateCatalog,commitGeneratedFiles,recoverInterruptedGeneration,withGenerationLock} from "../scripts/generate-background-catalog.mjs";
 
 const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
 const loaded=await loadCatalogSources(root);
@@ -465,5 +465,111 @@ test("generated catalog transaction commits the shard, metadata and index togeth
         const dir=join(root,"src/generated");
         for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),values[name]);
         assert.ok(!(await readdir(dir)).some(name=>name.includes("transaction")));
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+
+const digest=value=>createHash("sha256").update(value).digest("hex");
+async function writePreparedJournal(root,{state="prepared",missingBackup=false,corruptBackup=false,mixedToken=false}={}) {
+    const dir=join(root,"src/generated"), token=randomUUID();
+    const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    const entries=[];
+    for(let index=0;index<names.length;index++){
+        const name=names[index], current="old:"+name, next="new:"+name;
+        const entryToken=mixedToken&&index===2?randomUUID():token;
+        const backup=".backgroundCatalog-txn-"+entryToken+"-"+name+".bak";
+        const staged=".backgroundCatalog-txn-"+entryToken+"-"+name+".new";
+        await writeFile(join(dir,name),state==="committed"?"unexpected:"+name:current);
+        await writeFile(join(dir,staged),next);
+        if(!(missingBackup&&index===2)) await writeFile(join(dir,backup),corruptBackup&&index===2?"corrupt":current);
+        entries.push({
+            target:name,backup,staged,existed:true,
+            stagedSha256:digest(next),
+            backupSha256:digest(current)
+        });
+    }
+    if(state==="prepared") await writeFile(join(dir,names[0]),"partially replaced");
+    await writeFile(join(dir,".backgroundCatalog.transaction.json"),JSON.stringify({version:2,state,entries}));
+    return {dir,names};
+}
+
+test("rollback is correct after failure at each of the three target replacements",async()=>{
+    for(const failedIndex of [0,1,2]){
+        const root=await mkdtemp(join(tmpdir(),"vibgyor-fault-point-"));
+        const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+        try{
+            const before=Object.fromEntries(names.map(name=>[name,"before:"+name]));
+            const after=Object.fromEntries(names.map(name=>[name,"after:"+name]));
+            await mkdir(join(root,"src/generated"),{recursive:true});
+            for(const name of names) await writeFile(join(root,"src/generated",name),before[name]);
+            await assert.rejects(
+                commitGeneratedFiles(root,after,{afterReplace(index){if(index===failedIndex)throw new Error("fault-"+failedIndex);}}),
+                new RegExp("fault-"+failedIndex)
+            );
+            for(const name of names) assert.equal(await readFile(join(root,"src/generated",name),"utf8"),before[name]);
+            assert.deepEqual((await readdir(join(root,"src/generated"))).sort(),names.sort());
+        }finally{await rm(root,{recursive:true,force:true});}
+    }
+});
+
+test("recovery preflights every backup and never partially restores on a missing backup",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-missing-backup-"));
+    try{
+        const {dir,names}=await writePreparedJournal(root,{missingBackup:true});
+        await assert.rejects(recoverInterruptedGeneration(root),/ENOENT|missing|corrupt/i);
+        assert.equal(await readFile(join(dir,names[0]),"utf8"),"partially replaced");
+        assert.equal(await readFile(join(dir,names[1]),"utf8"),"old:"+names[1]);
+        assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("recovery rejects corrupted backups and mixed transaction identifiers",async()=>{
+    for(const options of [{corruptBackup:true},{mixedToken:true}]){
+        const root=await mkdtemp(join(tmpdir(),"vibgyor-invalid-journal-"));
+        try{
+            const {dir,names}=await writePreparedJournal(root,options);
+            await assert.rejects(recoverInterruptedGeneration(root),/corrupt|mixes transaction identifiers/i);
+            assert.equal(await readFile(join(dir,names[0]),"utf8"),"partially replaced");
+            assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
+        }finally{await rm(root,{recursive:true,force:true});}
+    }
+});
+
+test("committed transaction is not cleaned when any final target hash differs",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-committed-corrupt-"));
+    try{
+        const {dir,names}=await writePreparedJournal(root,{state:"committed"});
+        await assert.rejects(recoverInterruptedGeneration(root),/mismatched target/);
+        assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("generation lock excludes concurrent writers and releases after errors",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-lock-"));
+    const dir=join(root,"src/generated");
+    try{
+        await assert.rejects(
+            withGenerationLock(root,async()=>{
+                await assert.rejects(withGenerationLock(root,async()=>{}),/already locked/);
+                throw new Error("operation failed");
+            }),
+            /operation failed/
+        );
+        assert.ok(!(await readdir(dir)).includes(".backgroundCatalog.generation.lock"));
+        await withGenerationLock(root,async()=>{});
+        assert.ok(!(await readdir(dir)).includes(".backgroundCatalog.generation.lock"));
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("orphaned staging files without a journal are cleaned without changing targets",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-orphaned-stage-"));
+    const dir=join(root,"src/generated");
+    try{
+        await mkdir(dir,{recursive:true});
+        await writeFile(join(dir,"backgroundCatalog.ts"),"stable index");
+        await writeFile(join(dir,".backgroundCatalog-txn-"+randomUUID()+"-backgroundCatalog.ts.new"),"orphan");
+        assert.equal(await recoverInterruptedGeneration(root),false);
+        assert.deepEqual(await readdir(dir),["backgroundCatalog.ts"]);
+        assert.equal(await readFile(join(dir,"backgroundCatalog.ts"),"utf8"),"stable index");
     }finally{await rm(root,{recursive:true,force:true});}
 });
