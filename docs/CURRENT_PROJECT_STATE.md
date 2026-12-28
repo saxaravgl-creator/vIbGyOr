@@ -280,3 +280,20 @@ GitHub Actions run [#913](https://github.com/saxaravgl-creator/vIbGyOr/actions/r
 - Четыре исходных Markdown-файла и сводный каталог не менялись. Старые 280 рецептов, renderer, Pattern registry, CSS, snippet и UI каталога не менялись. `main` и `Vlogen` не менялись.
 - Транзакция обеспечивает recovery/rollback после ошибки процесса, но не является единственной атомарной файловой операцией для трёх файлов и не заявляет power-loss durability.
 - Слияния нет. Ручная визуальная и производительная приёмка Obsidian Desktop/Android остаётся обязательной и не выполнена.
+
+
+## Eighth importer resilience audit — 2026-12-28
+
+- Отчёт: [BACKGROUND_CATALOG_IMPORT_AUDIT_8_2026-12-28.md](./BACKGROUND_CATALOG_IMPORT_AUDIT_8_2026-12-28.md).
+- Рабочая ветка: `audit/importer-resilience-8-2026-12-28`; Draft PR [#10](https://github.com/saxaravgl-creator/vIbGyOr/pull/10) в `Vlogen`, без merge.
+- Исправлена конкурентная генерация: эксклюзивный lock сериализует чтение metadata, проверку партий и запись.
+- Journal v2 содержит SHA-256 подготовленных файлов и резервных копий. До rollback проверяются все backup-файлы; перед очисткой committed-журнала сверяются все три конечных файла.
+- Recovery проверяет единый UUID и строгую структуру журнала; поддерживается восстановление старого journal v1.
+- При orphaned transaction artifacts без журнала данные сохраняются и генерация прекращается, а не удаляет возможные резервные копии.
+- Добавлены fault-injection тесты для всех трёх точек замены, отсутствующих/повреждённых backup, mixed UUID, committed mismatch, конкурентного lock и orphaned artifacts.
+- Итог: **93/93 теста**, Node.js 20/22 build/tests/lint — success; Node.js 22 ZIP packaging/upload — success.
+- Финальный кодовый CI: [run #52336238205](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52336238205). ZIP: 84 125 bytes; SHA-256 `c9fa43b35d87a954e82e0504c9e7d91522dcc70a00eb7c83faf046405051403e`.
+- Сравнение на финальном кодовом HEAD: 84 ahead / 0 behind `Vlogen`, merge-base `8920bf0802045116f8c591ecad53fad4800b95dc`.
+- `main`, `Vlogen`, четыре исходных файла 695 рецептов, 280 исторических рецептов, renderer, Pattern registry, CSS и UI каталога не изменялись.
+- Ограничения: транзакция не является одной атомарной файловой операцией и не гарантирует сохранность при аппаратном power loss; stale lock требует ручной проверки перед удалением.
+- Ручная визуальная/производительная приёмка Obsidian Desktop/Android, Reading View и Live Preview остаётся незавершённой.
