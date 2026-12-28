@@ -376,7 +376,7 @@ async function cleanupTransactionArtifacts(dir, journal) {
   await syncDirectory(dir);
 }
 export async function recoverInterruptedGeneration(root=ROOT, options={}) {
-  if(!options.lockHeld) return withGenerationLock(root,()=>recoverInterruptedGeneration(root,{lockHeld:true}));
+  if(!options.lockHeld) return withGenerationLock(root,()=>recoverInterruptedGeneration(root,{...options,lockHeld:true}));
   const dir=join(root,"src/generated"), journalPath=join(dir,TRANSACTION_JOURNAL);
   let raw, journalInfo;
   try { journalInfo=await lstat(journalPath); }
@@ -494,6 +494,7 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
         } catch(error) {
           if(error?.code!=="ENOENT") throw error;
           await writeDurableFile(restore,backupBytes);
+          if(options.afterRestoreStaged) await options.afterRestoreStaged(entry.target,restore);
         }
         await rename(restore,target);
         await syncDirectory(dir);
