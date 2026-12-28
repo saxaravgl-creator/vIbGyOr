@@ -395,7 +395,7 @@ async function removeRecognizedJournalTemp(dir,journalPath,journal) {
   const allowedStates=journal.state==="prepared"?["committed","rolledback"]:
     journal.state==="rolledback"?["rolledback"]:["committed"];
   const recognized=allowedStates.some(state=>
-    raw===JSON.stringify({...journal,state},null,2)+"\\n"
+    raw===JSON.stringify({...journal,state},null,2)+"\n"
   );
   if(!recognized) {
     throw new Error("Interrupted journal temporary does not match a valid next transaction state; preserving recovery data");
