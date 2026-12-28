@@ -184,3 +184,35 @@ test("user-created and legacy themes survive background catalog tombstones",asyn
     ));
     assert.ok(result.themeCategories.some(item=>item.id===category));
 });
+
+test("user edits to a built-in background take precedence over generated defaults",async()=>{
+    const runtime=await loadPaletteCatalogRuntime();
+    const defaults=catalogDefaults();
+    const original=defaults.themes[0];
+    const customized={...original,name:"My renamed background",pageColor:"#123456"};
+    const result=runtime.normalizePaletteCatalogSettings({
+        themes:[customized],
+        removedThemeIds:[],
+        removedCategoryIds:[]
+    },defaults);
+    const resolved=result.themes.find(theme=>theme.id===original.id);
+    assert.equal(resolved?.name,"My renamed background");
+    assert.equal(resolved?.pageColor,"#123456");
+    assert.equal(result.themes.filter(theme=>theme.id===original.id).length,1);
+});
+
+test("user categories with similar names are not overwritten by built-in categories",async()=>{
+    const runtime=await loadPaletteCatalogRuntime();
+    const defaults=catalogDefaults();
+    const builtIn=defaults.themeCategories[0];
+    const userCategory={id:"user-background-category",name:builtIn.name};
+    const result=runtime.normalizePaletteCatalogSettings({
+        themes:[],
+        themeCategories:[userCategory],
+        removedThemeIds:[],
+        removedCategoryIds:[]
+    },defaults);
+    assert.ok(result.themeCategories.some(category=>category.id===builtIn.id));
+    assert.ok(result.themeCategories.some(category=>category.id===userCategory.id));
+    assert.equal(result.themeCategories.filter(category=>category.name===builtIn.name).length,2);
+});
