@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mkdtemp, mkdir, writeFile, readFile, rm} from "node:fs/promises";
+import {mkdtemp, mkdir, writeFile, readFile, readdir, rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {commitGeneratedFiles} from "../scripts/generate-background-catalog.mjs";
@@ -31,6 +31,7 @@ test("transaction refuses to overwrite a target changed while backups are prepar
       }
     }), /changed during transaction preparation/);
     assert.equal(await readFile(join(dir, targets[0]), "utf8"), "external concurrent update");
+    assert.deepEqual((await readdir(dir)).filter(name => name.startsWith(".backgroundCatalog-txn-")), []);
     for (const name of targets.slice(1)) {
       assert.equal(await readFile(join(dir, name), "utf8"), "original:" + name);
     }
@@ -48,6 +49,7 @@ test("transaction refuses a target that appears after it was observed as absent"
       }
     }), /changed during transaction preparation/);
     assert.equal(await readFile(join(dir, targets[0]), "utf8"), "external new file");
+    assert.deepEqual((await readdir(dir)).filter(name => name.startsWith(".backgroundCatalog-txn-")), []);
     for (const name of targets.slice(1)) {
       await assert.rejects(readFile(join(dir, name), "utf8"), {code: "ENOENT"});
     }
