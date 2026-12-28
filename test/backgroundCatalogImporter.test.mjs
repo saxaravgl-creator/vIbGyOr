@@ -447,12 +447,47 @@ test("interrupted transaction recovery is repeat-safe and restores prior files",
             await writeFile(join(dir,staged),"new:"+name);
             entries.push({target:name,backup,staged,existed:true});
         }
-        await writeFile(join(dir,names[0]),"partially-committed");
+        await writeFile(join(dir,names[0]),"new:"+names[0]);
         await writeFile(join(dir,".backgroundCatalog.transaction.json"),JSON.stringify({version:1,state:"prepared",entries}));
         assert.equal(await recoverInterruptedGeneration(root),true);
         for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
         assert.equal(await recoverInterruptedGeneration(root),false);
         assert.deepEqual((await readdir(dir)).sort(),names.sort());
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("legacy v1 recovery refuses to overwrite an unrecognized external target",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-v1-external-write-"));
+    const dir=join(root,"src/generated"), token=randomUUID();
+    const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    try{
+        await mkdir(dir,{recursive:true});
+        const entries=[];
+        for(const name of names){
+            const backup=".backgroundCatalog-txn-"+token+"-"+name+".bak";
+            const staged=".backgroundCatalog-txn-"+token+"-"+name+".new";
+            await writeFile(join(dir,name),name===names[0]?"external writer data":"old:"+name);
+            await writeFile(join(dir,backup),"old:"+name);
+            await writeFile(join(dir,staged),"new:"+name);
+            entries.push({target:name,backup,staged,existed:true});
+        }
+        await writeFile(join(dir,".backgroundCatalog.transaction.json"),JSON.stringify({version:1,state:"prepared",entries}));
+        await assert.rejects(recoverInterruptedGeneration(root),/cannot be distinguished from an external write/);
+        assert.equal(await readFile(join(dir,names[0]),"utf8"),"external writer data");
+        assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
+        assert.equal((await readFile(join(dir,entries[0].backup),"utf8")),"old:"+names[0]);
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("v2 recovery refuses to recreate an existing target deleted by an external process",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-v2-deleted-target-"));
+    try{
+        const {dir,names}=await writePreparedJournal(root);
+        await rm(join(dir,names[1]));
+        await assert.rejects(recoverInterruptedGeneration(root),/target disappeared outside this transaction/);
+        assert.equal(await readFile(join(dir,names[0]),"utf8"),"new:"+names[0]);
+        await assert.rejects(readFile(join(dir,names[1])));
+        assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
     }finally{await rm(root,{recursive:true,force:true});}
 });
 

@@ -392,7 +392,10 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
         let targetInfo;
         try { targetInfo=await lstat(target); }
         catch(error) {
-          if(error?.code==="ENOENT") continue;
+          if(error?.code==="ENOENT") {
+            if(entry.existed) throw new Error("Prepared catalog target disappeared outside this transaction; preserving recovery data: "+entry.target);
+            continue;
+          }
           throw error;
         }
         if(!targetInfo.isFile()||targetInfo.isSymbolicLink()) {
@@ -403,32 +406,76 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
           throw new Error("Prepared catalog target was modified outside this transaction; preserving recovery data: "+entry.target);
         }
       }
+    } else {
+      // Legacy v1 journals have no digests. Only roll back a target when its
+      // bytes can still be identified as either the original backup or the
+      // staged file. If the staged file has already been moved away and the
+      // target differs from the backup, ownership is ambiguous: fail closed.
+      for(const entry of journal.entries) {
+        const target=join(dir,entry.target), backup=join(dir,entry.backup), staged=join(dir,entry.staged);
+        let targetInfo;
+        try { targetInfo=await lstat(target); }
+        catch(error) {
+          if(error?.code==="ENOENT"&&!entry.existed) continue;
+          if(error?.code==="ENOENT") throw new Error("Legacy journal target disappeared; refusing ambiguous rollback: "+entry.target);
+          throw error;
+        }
+        if(!targetInfo.isFile()||targetInfo.isSymbolicLink()) {
+          throw new Error("Legacy journal target is not a regular file; refusing rollback: "+entry.target);
+        }
+        const current=await readFile(target);
+        if(entry.existed&&current.equals(await readFile(backup))) continue;
+        let stagedInfo;
+        try { stagedInfo=await lstat(staged); }
+        catch(error) {
+          if(error?.code!=="ENOENT") throw error;
+        }
+        if(!stagedInfo||!stagedInfo.isFile()||stagedInfo.isSymbolicLink()||!current.equals(await readFile(staged))) {
+          throw new Error("Legacy journal target cannot be distinguished from an external write; preserving recovery data: "+entry.target);
+        }
+      }
     }
     for(const entry of [...journal.entries].reverse()) {
-      const target=join(dir,entry.target), backup=join(dir,entry.backup);
+      const target=join(dir,entry.target), backup=join(dir,entry.backup), staged=join(dir,entry.staged);
       if(entry.existed) {
         if(journal.version===2) {
-          try {
-            if(await hashFile(target)===entry.backupSha256) continue;
-          } catch(error) {
-            if(error?.code!=="ENOENT") throw error;
+          let targetInfo;
+          try { targetInfo=await lstat(target); }
+          catch(error) { if(error?.code==="ENOENT") throw new Error("Prepared catalog target disappeared during rollback: "+entry.target); throw error; }
+          if(!targetInfo.isFile()||targetInfo.isSymbolicLink()) throw new Error("Prepared catalog target changed type during rollback: "+entry.target);
+          const currentDigest=await hashFile(target);
+          if(currentDigest===entry.backupSha256) continue;
+          if(currentDigest!==entry.stagedSha256) throw new Error("Prepared catalog target changed during rollback: "+entry.target);
+        } else {
+          const current=await readFile(target);
+          if(current.equals(await readFile(backup))) continue;
+          const stagedInfo=await lstat(staged);
+          if(!stagedInfo.isFile()||stagedInfo.isSymbolicLink()||!current.equals(await readFile(staged))) {
+            throw new Error("Legacy journal target changed during rollback; preserving recovery data: "+entry.target);
           }
         }
         const restore=target+".restore-"+randomUUID();
         await copyFile(backup,restore);
         await rename(restore,target);
       } else {
+        let targetInfo;
+        try { targetInfo=await lstat(target); }
+        catch(error) { if(error?.code==="ENOENT") continue; throw error; }
+        if(!targetInfo.isFile()||targetInfo.isSymbolicLink()) throw new Error("Prepared catalog target changed type during rollback: "+entry.target);
         if(journal.version===2) {
-          try {
-            if(await hashFile(target)!==entry.stagedSha256) {
-              throw new Error("Prepared catalog target changed during rollback: "+entry.target);
-            }
-          } catch(error) {
-            if(error?.code==="ENOENT") continue;
-            throw error;
+          if(await hashFile(target)!==entry.stagedSha256) {
+            throw new Error("Prepared catalog target changed during rollback: "+entry.target);
+          }
+        } else {
+          let stagedInfo;
+          try { stagedInfo=await lstat(staged); }
+          catch(error) { if(error?.code!=="ENOENT") throw error; }
+          if(!stagedInfo||!stagedInfo.isFile()||stagedInfo.isSymbolicLink()||
+            !(await readFile(target)).equals(await readFile(staged))) {
+            throw new Error("Legacy journal target cannot be distinguished from an external write; preserving recovery data: "+entry.target);
           }
         }
-        await rm(target,{force:true});
+        await rm(target);
       }
     }
   } else if(journal.state==="committed") {
