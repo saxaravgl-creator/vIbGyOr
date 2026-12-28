@@ -211,14 +211,14 @@ const TRANSACTION_JOURNAL = ".backgroundCatalog.transaction.json";
 const TRANSACTION_PREFIX = ".backgroundCatalog-txn-";
 const GENERATED_TARGETS = new Set(["backgroundCatalog.meta.json","backgroundCatalog.ts"]);
 function isGeneratedTarget(name) {
-  return GENERATED_TARGETS.has(name) || /^backgroundCatalog\\.batch-\\d{3}\\.ts$/.test(name);
+  return GENERATED_TARGETS.has(name) || /^backgroundCatalog\.batch-\d{3}\.ts$/.test(name);
 }
 function isTransactionArtifact(name) {
   return name.startsWith(TRANSACTION_PREFIX) ||
     name === TRANSACTION_JOURNAL + ".tmp" ||
     name.startsWith(TRANSACTION_JOURNAL + ".tmp-") ||
-    /^backgroundCatalog\\.batch-\\d{3}\\.ts\\.restore-/.test(name) ||
-    /^backgroundCatalog\\.(meta\\.json|ts)\\.restore-/.test(name);
+    /^backgroundCatalog\.batch-\d{3}\.ts\.restore-/.test(name) ||
+    /^backgroundCatalog\.(meta\.json|ts)\.restore-/.test(name);
 }
 async function cleanupTransactionArtifacts(dir) {
   for (const name of await readdir(dir)) if(isTransactionArtifact(name)) await rm(join(dir,name),{force:true});
@@ -240,13 +240,13 @@ export async function recoverInterruptedGeneration(root=ROOT) {
   }
   const targets=journal.entries.map(entry=>entry?.target);
   if(new Set(targets).size!==3||!targets.includes("backgroundCatalog.meta.json")||
-    !targets.includes("backgroundCatalog.ts")||targets.filter(name=>typeof name==="string"&&/^backgroundCatalog\\.batch-\\d{3}\\.ts$/.test(name)).length!==1) {
+    !targets.includes("backgroundCatalog.ts")||targets.filter(name=>typeof name==="string"&&/^backgroundCatalog\.batch-\d{3}\.ts$/.test(name)).length!==1) {
     throw new Error("Generation transaction journal must contain one shard, metadata and index exactly once");
   }
   for(const entry of journal.entries) {
     if(!entry||!isGeneratedTarget(entry.target)||typeof entry.existed!=="boolean"||
-      typeof entry.staged!=="string"||!/^\\.backgroundCatalog-txn-[0-9a-f-]{36}-[A-Za-z0-9.-]+\\.new$/.test(entry.staged)||
-      typeof entry.backup!=="string"||!/^\\.backgroundCatalog-txn-[0-9a-f-]{36}-[A-Za-z0-9.-]+\\.bak$/.test(entry.backup)) {
+      typeof entry.staged!=="string"||!/^\.backgroundCatalog-txn-[0-9a-f-]{36}-[A-Za-z0-9.-]+\.new$/.test(entry.staged)||
+      typeof entry.backup!=="string"||!/^\.backgroundCatalog-txn-[0-9a-f-]{36}-[A-Za-z0-9.-]+\.bak$/.test(entry.backup)) {
       throw new Error("Generation transaction journal contains an unsafe entry");
     }
   }
@@ -271,7 +271,7 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
   const names=Object.keys(outputs);
   if(names.length!==3||new Set(names).size!==3||names.some(name=>!isGeneratedTarget(name))||
     !names.includes("backgroundCatalog.meta.json")||!names.includes("backgroundCatalog.ts")||
-    names.filter(name=>/^backgroundCatalog\\.batch-\\d{3}\\.ts$/.test(name)).length!==1) {
+    names.filter(name=>/^backgroundCatalog\.batch-\d{3}\.ts$/.test(name)).length!==1) {
     throw new Error("A catalog transaction must replace exactly one shard, metadata and index");
   }
   const token=randomUUID(), entries=[];
@@ -286,7 +286,7 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
     entries.push({target,staged,backup,existed});
   }
   const journal={version:1,state:"prepared",entries}, journalPath=join(dir,TRANSACTION_JOURNAL);
-  await writeFile(journalPath+".tmp",JSON.stringify(journal,null,2)+"\\n",{encoding:"utf8",flag:"wx"});
+  await writeFile(journalPath+".tmp",JSON.stringify(journal,null,2)+"\n",{encoding:"utf8",flag:"wx"});
   await rename(journalPath+".tmp",journalPath);
   try {
     for(let index=0;index<entries.length;index++) {
@@ -295,7 +295,7 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
       if(options.afterReplace) await options.afterReplace(index,entry.target);
     }
     journal.state="committed";
-    await writeAtomically(journalPath,JSON.stringify(journal,null,2)+"\\n");
+    await writeAtomically(journalPath,JSON.stringify(journal,null,2)+"\n");
   } catch(error) {
     try { await recoverInterruptedGeneration(root); }
     catch(rollbackError) { throw new Error("Catalog transaction failed and rollback is incomplete: "+String(rollbackError)+"; original error: "+String(error)); }
@@ -333,7 +333,7 @@ async function verifyPartialGenerated(root,recipes,meta,skipShardIndex=-1) {
     const expected=renderBatchModule(recipes.slice(i*parsed.batchSize,(i+1)*parsed.batchSize),i+1);
     if(await readFile(join(dir,expectedFiles[i]),"utf8")!==expected) throw new Error(expectedFiles[i]+" is missing or stale");
   }
-  const actual=(await readdir(dir)).filter(file=>/^backgroundCatalog\\.batch-\\d{3}\\.ts$/.test(file)).sort();
+  const actual=(await readdir(dir)).filter(file=>/^backgroundCatalog\.batch-\d{3}\.ts$/.test(file)).sort();
   if(JSON.stringify(actual)!==JSON.stringify([...expectedFiles].sort())) throw new Error("Unexpected or missing generated shard(s)");
   if(expectedFiles.length>0&&await readFile(join(dir,"backgroundCatalog.ts"),"utf8")!==renderCatalogIndex(expectedFiles,parsed.importedCount)) throw new Error("Generated index is stale");
 }
