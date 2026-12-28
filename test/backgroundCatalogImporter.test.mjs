@@ -490,10 +490,150 @@ test("interrupted transaction recovery is repeat-safe and restores prior files",
         }
         await writeFile(join(dir,names[0]),"partially-committed");
         await writeFile(join(dir,".backgroundCatalog.transaction.json"),JSON.stringify({version:1,state:"prepared",entries}));
+        await assert.rejects(recoverInterruptedGeneration(root),/Legacy Journal v1 lacks integrity hashes/);
+        assert.equal(await readFile(join(dir,names[0]),"utf8"),"partially-committed");
+        for(const name of names.slice(1)) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
+        const preserved=await readdir(dir);
+        assert.ok(preserved.includes(".backgroundCatalog.transaction.json"));
+        assert.ok(preserved.some(name=>name.endsWith(".bak")));
+        assert.ok(preserved.some(name=>name.endsWith(".new")));
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("journal temporary replacement by an external writer is preserved",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-journal-temp-replacement-"));
+    const dir=join(root,"src/generated");
+    const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    const outputs=Object.fromEntries(names.map(name=>[name,"new:"+name]));
+    const foreignContent="foreign journal staging data";
+    let foreignPath;
+    try{
+        await mkdir(dir,{recursive:true});
+        for(const name of names) await writeFile(join(dir,name),"old:"+name);
+        await assert.rejects(commitGeneratedFiles(root,outputs,{afterJournalTempClosed:async path=>{
+            foreignPath=path;
+            await rm(path);
+            await writeFile(path,foreignContent);
+        }}),/Initial transaction journal temporary changed before publication/);
+        assert.equal(await readFile(foreignPath,"utf8"),foreignContent);
+        assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json.tmp"));
+        await assert.rejects(recoverInterruptedGeneration(root),/artifacts exist without a journal/);
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("foreign replacement of committed journal temp is never published or deleted",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-commit-journal-temp-replacement-"));
+    const dir=join(root,"src/generated");
+    const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    const outputs=Object.fromEntries(names.map(name=>[name,"new:"+name]));
+    const foreignContent="foreign commit journal staging data";
+    const tempPath=join(dir,".backgroundCatalog.transaction.json.tmp");
+    try{
+        await mkdir(dir,{recursive:true});
+        for(const name of names) await writeFile(join(dir,name),"old:"+name);
+        await assert.rejects(commitGeneratedFiles(root,outputs,{afterCommitJournalTempClosed:async path=>{
+            assert.equal(path,tempPath);
+            await rm(path);
+            await writeFile(path,foreignContent);
+        }}),/rollback is incomplete/);
+        assert.equal(await readFile(tempPath,"utf8"),foreignContent);
+        const journal=JSON.parse(await readFile(join(dir,".backgroundCatalog.transaction.json"),"utf8"));
+        assert.equal(journal.state,"prepared");
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"new:"+name);
+        assert.equal((await readdir(dir)).filter(name=>name.endsWith(".bak")).length,3);
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("recovery resumes safely after interruption while staging a restore file",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-restore-interruption-"));
+    try{
+        const {dir,names}=await writePreparedJournal(root);
+        await assert.rejects(
+            recoverInterruptedGeneration(root,{afterRestoreStaged(){throw new Error("restore staging interrupted");}}),
+            /restore staging interrupted/
+        );
+        const restore=(await readdir(dir)).find(name=>name.endsWith(".bak.restore"));
+        assert.ok(restore,"durable restore staging file should remain for retry");
+        assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
         assert.equal(await recoverInterruptedGeneration(root),true);
         for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
-        assert.equal(await recoverInterruptedGeneration(root),false);
-        assert.deepEqual((await readdir(dir)).sort(),names.sort());
+        assert.equal((await readdir(dir)).some(name=>name.endsWith(".bak.restore")),false);
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("abrupt process exit after restore staging resumes without partial data loss",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-restore-process-crash-"));
+    try{
+        const {dir,names}=await writePreparedJournal(root);
+        const moduleUrl=new URL("../scripts/generate-background-catalog.mjs",import.meta.url).href;
+        const childScript=[
+            "const {recoverInterruptedGeneration}=await import(process.argv[2]);",
+            "await recoverInterruptedGeneration(process.argv[1],{afterRestoreStaged(){process.exit(89);}});"
+        ].join("\n");
+        const child=spawnSync(process.execPath,["--input-type=module","-e",childScript,root,moduleUrl],{encoding:"utf8"});
+        assert.equal(child.status,89,"child process should exit immediately after durable restore staging: "+child.stderr);
+        await rm(join(dir,".backgroundCatalog.generation.lock"),{force:true});
+        assert.equal(await recoverInterruptedGeneration(root),true);
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
+        assert.deepEqual((await readdir(dir)).sort(),[...names].sort());
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("abrupt process exit after durable rollback marker resumes cleanup",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-rollback-process-crash-"));
+    try{
+        const {dir,names}=await writePreparedJournal(root);
+        const moduleUrl=new URL("../scripts/generate-background-catalog.mjs",import.meta.url).href;
+        const childScript=[
+            "const {recoverInterruptedGeneration}=await import(process.argv[2]);",
+            "await recoverInterruptedGeneration(process.argv[1],{afterRollbackMarked(){process.exit(90);}});"
+        ].join("\n");
+        const child=spawnSync(process.execPath,["--input-type=module","-e",childScript,root,moduleUrl],{encoding:"utf8"});
+        assert.equal(child.status,90,"child process should exit after durable rollback marker: "+child.stderr);
+        await rm(join(dir,".backgroundCatalog.generation.lock"),{force:true});
+        assert.equal(await recoverInterruptedGeneration(root),true);
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
+        assert.deepEqual((await readdir(dir)).sort(),[...names].sort());
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("recovery resumes cleanup after a crash immediately following rollback completion",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-rollback-marked-"));
+    try{
+        const {dir,names}=await writePreparedJournal(root);
+        await assert.rejects(
+            recoverInterruptedGeneration(root,{afterRollbackMarked(){throw new Error("crash after rollback marker");}}),
+            /crash after rollback marker/
+        );
+        const journal=JSON.parse(await readFile(join(dir,".backgroundCatalog.transaction.json"),"utf8"));
+        assert.equal(journal.state,"rolledback");
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
+        assert.equal(await recoverInterruptedGeneration(root),true);
+        assert.equal((await readdir(dir)).includes(".backgroundCatalog.transaction.json"),false);
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("committed recovery preserves a backup whose digest changed after commit",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-committed-backup-replaced-"));
+    const dir=join(root,"src/generated"), token=randomUUID();
+    const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    try{
+        await mkdir(dir,{recursive:true});
+        const entries=[];
+        for(const name of names){
+            const backup=".backgroundCatalog-txn-"+token+"-"+name+".bak";
+            const staged=".backgroundCatalog-txn-"+token+"-"+name+".new";
+            await writeFile(join(dir,name),"new:"+name);
+            await writeFile(join(dir,backup),"foreign replacement");
+            entries.push({target:name,backup,staged,existed:true,
+                stagedSha256:digest("new:"+name),backupSha256:digest("old:"+name)});
+        }
+        await writeFile(join(dir,".backgroundCatalog.transaction.json"),JSON.stringify({version:2,state:"committed",entries}));
+        await assert.rejects(recoverInterruptedGeneration(root),/unexpected digest/);
+        assert.equal(await readFile(join(dir,entries[0].backup),"utf8"),"foreign replacement");
+        assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
     }finally{await rm(root,{recursive:true,force:true});}
 });
 
@@ -654,6 +794,56 @@ test("abrupt process exit after each target replacement leaves recoverable journ
             assert.equal((await readdir(dir)).some(name=>name.startsWith(".backgroundCatalog-txn-")),false);
         }finally{await rm(root,{recursive:true,force:true});}
     }
+});
+
+test("abrupt process exit after journal publication is recovered without data loss",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-journal-published-crash-"));
+    const dir=join(root,"src/generated");
+    const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    const before=Object.fromEntries(names.map(name=>[name,"before:"+name]));
+    try{
+        await mkdir(dir,{recursive:true});
+        for(const name of names) await writeFile(join(dir,name),before[name]);
+        const moduleUrl=new URL("../scripts/generate-background-catalog.mjs",import.meta.url).href;
+        const childScript=[
+            "const {commitGeneratedFiles}=await import(process.argv[2]);",
+            "const root=process.argv[1];",
+            "const names="+JSON.stringify(names)+";",
+            "const outputs=Object.fromEntries(names.map(name=>[name,\"after:\"+name]));",
+            "await commitGeneratedFiles(root,outputs,{afterJournalPublished(){process.exit(87);}});"
+        ].join("\n");
+        const child=spawnSync(process.execPath,["--input-type=module","-e",childScript,root,moduleUrl],{encoding:"utf8"});
+        assert.equal(child.status,87,"child process should exit immediately after journal publication: "+child.stderr);
+        await rm(join(dir,".backgroundCatalog.generation.lock"),{force:true});
+        assert.equal(await recoverInterruptedGeneration(root),true);
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),before[name]);
+        assert.deepEqual((await readdir(dir)).sort(),[...names].sort());
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("abrupt process exit after committed journal staging is fully recoverable",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-commit-journal-staging-crash-"));
+    const dir=join(root,"src/generated");
+    const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    const before=Object.fromEntries(names.map(name=>[name,"before:"+name]));
+    try{
+        await mkdir(dir,{recursive:true});
+        for(const name of names) await writeFile(join(dir,name),before[name]);
+        const moduleUrl=new URL("../scripts/generate-background-catalog.mjs",import.meta.url).href;
+        const childScript=[
+            "const {commitGeneratedFiles}=await import(process.argv[2]);",
+            "const root=process.argv[1];",
+            "const names="+JSON.stringify(names)+";",
+            "const outputs=Object.fromEntries(names.map(name=>[name,\"after:\"+name]));",
+            "await commitGeneratedFiles(root,outputs,{afterCommitJournalTempClosed(){process.exit(88);}});"
+        ].join("\n");
+        const child=spawnSync(process.execPath,["--input-type=module","-e",childScript,root,moduleUrl],{encoding:"utf8"});
+        assert.equal(child.status,88,"child process should exit after syncing the committed journal temp: "+child.stderr);
+        await rm(join(dir,".backgroundCatalog.generation.lock"),{force:true});
+        assert.equal(await recoverInterruptedGeneration(root),true);
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),before[name]);
+        assert.deepEqual((await readdir(dir)).sort(),[...names].sort());
+    }finally{await rm(root,{recursive:true,force:true});}
 });
 
 test("generation lock excludes concurrent writers and releases after errors",async()=>{

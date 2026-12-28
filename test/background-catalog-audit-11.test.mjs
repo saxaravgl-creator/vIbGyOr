@@ -61,7 +61,7 @@ test("committed journal v1 retains backups when a final target is missing", asyn
     }));
     await assert.rejects(
       recoverInterruptedGeneration(root),
-      /Committed catalog target is missing/
+      /Legacy Journal v1 lacks integrity hashes/
     );
     const names = await readdir(dir);
     assert.ok(names.includes(".backgroundCatalog.transaction.json"));
@@ -86,7 +86,7 @@ test("journal publication conflict preserves all recovery artifacts when journal
       afterBackup: async (index) => {
         if (index === targets.length - 1) await mkdir(journalPath);
       }
-    }), /EISDIR|ENOTEMPTY|EEXIST|directory/i);
+    }), /EISDIR|ENOTEMPTY|EEXIST|EPERM|directory/i);
     for (const name of targets) {
       assert.equal(await readFile(join(dir, name), "utf8"), "original:" + name);
     }

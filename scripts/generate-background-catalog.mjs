@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import {readFile, readdir, mkdir, writeFile, rename, rm, open, lstat} from "node:fs/promises";
+import {readFile, readdir, mkdir, rename, rm, open, lstat} from "node:fs/promises";
+import {constants as fsConstants} from "node:fs";
 import {randomUUID, createHash} from "node:crypto";
 import {resolve, dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -212,27 +213,64 @@ export function renderCatalogIndex(batchFiles,importedCount) {
     "export const BUILT_IN_BACKGROUND_CATEGORIES: ThemeCategory[] = [\n  ...new Map([\n"+categories+"\n  ].map(category=>[category.id,category])).values()\n];\n\n"+
     "export const BUILT_IN_BACKGROUND_CATALOG_COUNT = "+importedCount+";\n";
 }
-async function writeAtomically(target,content) {
-  const temporary=target+".tmp-"+randomUUID();
+async function syncDirectory(dir) {
+  // Directory fsync is available on POSIX filesystems. Node/Windows does not
+  // expose a portable directory FlushFileBuffers equivalent; do not pretend
+  // that a successful file sync proves directory-entry durability there.
+  if(process.platform==="win32") return false;
+  const handle=await open(dir,"r");
+  try { await handle.sync(); }
+  finally { await handle.close(); }
+  return true;
+}
+async function writeDurableFile(path,content) {
   let handle;
+  try {
+    handle=await open(path,"wx",0o600);
+    await handle.writeFile(content);
+    await handle.sync();
+    await handle.close();
+    handle=undefined;
+  } catch(error) {
+    if(handle) {
+      try { await handle.close(); }
+      catch(closeError) {
+        throw new AggregateError([error,closeError],"Durable file write failed and its descriptor could not be closed; artifact preserved");
+      }
+    }
+    // Preserve an uncertain partial artifact. Deleting by pathname after an
+    // I/O failure could remove a replacement created by another process.
+    throw error;
+  }
+}
+async function writeAtomically(target,content,options={}) {
+  const temporary=target+".tmp", expectedDigest=sha256(content);
+  let handle, temporaryIdentity;
   try {
     handle=await open(temporary,"wx",0o600);
     await handle.writeFile(content,{encoding:"utf8"});
     await handle.sync();
+    temporaryIdentity=await handle.stat();
     await handle.close();
     handle=undefined;
+    if(options.afterTempClosed) await options.afterTempClosed(temporary);
+    const current=await lstat(temporary);
+    if(!current.isFile()||current.isSymbolicLink()||
+      current.dev!==temporaryIdentity.dev||current.ino!==temporaryIdentity.ino||
+      await hashFile(temporary)!==expectedDigest) {
+      throw new Error("Atomic journal temporary changed before publication; preserving the replacement");
+    }
     await rename(temporary,target);
+    await syncDirectory(dirname(target));
   } catch(error) {
-    const cleanupErrors=[];
     if(handle) {
       try { await handle.close(); }
-      catch(closeError) { cleanupErrors.push(closeError); }
+      catch(closeError) {
+        throw new AggregateError([error,closeError],"Atomic journal write failed; temporary artifact preserved because descriptor close was not confirmed");
+      }
     }
-    try { await rm(temporary,{force:true}); }
-    catch(cleanupError) { cleanupErrors.push(cleanupError); }
-    if(cleanupErrors.length) {
-      throw new AggregateError([error,...cleanupErrors],"Atomic journal write failed and temporary cleanup was incomplete");
-    }
+    // Never unlink an uncertain pathname here. A failed operation may have
+    // left a foreign replacement at that name; preserve it for inspection.
     throw error;
   }
 }
@@ -292,7 +330,11 @@ function sha256(value) { return createHash("sha256").update(value).digest("hex")
 async function readRegularFile(path,label="Transaction file") {
   const pathInfo=await lstat(path);
   if(!pathInfo.isFile()||pathInfo.isSymbolicLink()) throw new Error(label+" is not a regular file");
-  const handle=await open(path,"r");
+  // O_NOFOLLOW closes the lstat/open symlink-swap window on platforms that
+  // expose it. Windows does not provide this POSIX flag; identity checks remain
+  // useful there but cannot claim equivalent protection from hostile writers.
+  const flags=fsConstants.O_RDONLY|(fsConstants.O_NOFOLLOW??0);
+  const handle=await open(path,flags);
   try {
     const openedInfo=await handle.stat();
     if(!openedInfo.isFile()||openedInfo.dev!==pathInfo.dev||openedInfo.ino!==pathInfo.ino) {
@@ -312,6 +354,7 @@ function isTransactionArtifact(name) {
   return name.startsWith(TRANSACTION_PREFIX) ||
     name === TRANSACTION_JOURNAL + ".tmp" ||
     name.startsWith(TRANSACTION_JOURNAL + ".tmp-") ||
+    /^\.backgroundCatalog-txn-[0-9a-f-]{36}-backgroundCatalog\.(batch-\d{3}\.ts|meta\.json|ts)\.bak\.restore$/.test(name) ||
     /^backgroundCatalog\.batch-\d{3}\.ts\.restore-/.test(name) ||
     /^backgroundCatalog\.(meta\.json|ts)\.restore-/.test(name);
 }
@@ -319,7 +362,7 @@ async function cleanupTransactionArtifacts(dir, journal) {
   // A journal owns only the staging and backup paths named in its entries.
   // Never sweep every filename matching the transaction prefix: an unrelated
   // orphan may be the only remaining recovery copy from another interrupted run.
-  const ownedNames=new Set(journal.entries.flatMap(entry=>[entry.staged,entry.backup]));
+  const ownedNames=new Set(journal.entries.flatMap(entry=>[entry.staged,entry.backup,entry.backup+".restore"]));
   for(const name of ownedNames) {
     const path=join(dir,name);
     let info;
@@ -331,11 +374,45 @@ async function cleanupTransactionArtifacts(dir, journal) {
     if(!info.isFile()||info.isSymbolicLink()) {
       throw new Error("Refusing to remove non-regular transaction artifact: "+name);
     }
+    if(journal.version===2) {
+      const entry=journal.entries.find(item=>item.staged===name||item.backup===name||item.backup+".restore"===name);
+      const expected=entry?(entry.staged===name?entry.stagedSha256:entry.backupSha256):null;
+      if(!expected||await hashFile(path)!==expected) {
+        throw new Error("Refusing to remove transaction artifact with an unexpected digest: "+name);
+      }
+    } else {
+      throw new Error("Refusing to clean legacy transaction artifacts without integrity hashes: "+name);
+    }
     await rm(path);
   }
+  await syncDirectory(dir);
+}
+async function removeRecognizedJournalTemp(dir,journalPath,journal) {
+  const tempPath=journalPath+".tmp";
+  let info;
+  try { info=await lstat(tempPath); }
+  catch(error) {
+    if(error?.code==="ENOENT") return false;
+    throw error;
+  }
+  if(!info.isFile()||info.isSymbolicLink()) {
+    throw new Error("Interrupted journal temporary is not a regular file; preserving recovery data");
+  }
+  const raw=(await readRegularFile(tempPath,"Interrupted journal temporary")).toString("utf8");
+  const allowedStates=journal.state==="prepared"?["committed","rolledback"]:
+    journal.state==="rolledback"?["rolledback"]:["committed"];
+  const recognized=allowedStates.some(state=>
+    raw===JSON.stringify({...journal,state},null,2)+"\n"
+  );
+  if(!recognized) {
+    throw new Error("Interrupted journal temporary does not match a valid next transaction state; preserving recovery data");
+  }
+  await rm(tempPath);
+  await syncDirectory(dir);
+  return true;
 }
 export async function recoverInterruptedGeneration(root=ROOT, options={}) {
-  if(!options.lockHeld) return withGenerationLock(root,()=>recoverInterruptedGeneration(root,{lockHeld:true}));
+  if(!options.lockHeld) return withGenerationLock(root,()=>recoverInterruptedGeneration(root,{...options,lockHeld:true}));
   const dir=join(root,"src/generated"), journalPath=join(dir,TRANSACTION_JOURNAL);
   let raw, journalInfo;
   try { journalInfo=await lstat(journalPath); }
@@ -352,10 +429,17 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
   let journal;
   try { journal=JSON.parse(raw); }
   catch { throw new Error("Generation transaction journal is corrupt; refusing to modify generated files"); }
-  if(!journal||![1,2].includes(journal.version)||!["prepared","committed"].includes(journal.state)||
+  if(!journal||![1,2].includes(journal.version)||!["prepared","committed","rolledback"].includes(journal.state)||
     !Array.isArray(journal.entries)||journal.entries.length!==3||
     Object.keys(journal).sort().join("|")!=="entries|state|version") {
     throw new Error("Generation transaction journal has an unsupported structure");
+  }
+  // Journal v1 has no content digests. It cannot distinguish an interrupted
+  // transaction write from a non-cooperating external writer. Automatic
+  // rollback/cleanup would therefore risk overwriting or deleting user data.
+  // Preserve the journal and all artifacts for explicit manual recovery.
+  if(journal.version===1) {
+    throw new Error("Legacy Journal v1 lacks integrity hashes; automatic recovery is unsafe and all recovery data has been preserved for manual recovery");
   }
   const targets=journal.entries.map(entry=>entry?.target);
   if(new Set(targets).size!==3||!targets.includes("backgroundCatalog.meta.json")||
@@ -384,6 +468,7 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
     backupNames.add(entry.backup);
   }
   if(tokens.size!==1) throw new Error("Generation transaction journal mixes transaction identifiers");
+  await removeRecognizedJournalTemp(dir,journalPath,journal);
   if(journal.state==="prepared") {
     // Verify every backup before touching any target, preventing partial rollback.
     // Validate the complete backup set before the first target is touched.
@@ -435,11 +520,21 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
             if(error?.code!=="ENOENT") throw error;
           }
         }
-        const restore=target+".restore-"+randomUUID();
+        const restore=backup+".restore";
         const backupBytes=await readRegularFile(backup,"Generation rollback backup for "+entry.target);
-        if(journal.version===2&&sha256(backupBytes)!==entry.backupSha256) throw new Error("Generation rollback backup changed during restore for "+entry.target);
-        await writeFile(restore,backupBytes,{flag:"wx",mode:0o600});
+        if(sha256(backupBytes)!==entry.backupSha256) throw new Error("Generation rollback backup changed during restore for "+entry.target);
+        try {
+          const restoreInfo=await lstat(restore);
+          if(!restoreInfo.isFile()||restoreInfo.isSymbolicLink()||await hashFile(restore)!==entry.backupSha256) {
+            throw new Error("Generation restore staging file is unsafe or corrupt for "+entry.target);
+          }
+        } catch(error) {
+          if(error?.code!=="ENOENT") throw error;
+          await writeDurableFile(restore,backupBytes);
+          if(options.afterRestoreStaged) await options.afterRestoreStaged(entry.target,restore);
+        }
         await rename(restore,target);
+        await syncDirectory(dir);
       } else {
         if(journal.version===2) {
           try {
@@ -452,6 +547,44 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
           }
         }
         await rm(target,{force:true});
+        await syncDirectory(dir);
+      }
+    }
+    // Persist the completed rollback before deleting any recovery material.
+    // If cleanup is interrupted, the next run can validate the restored targets
+    // and continue cleanup without requiring backups that may already be gone.
+    for(const entry of journal.entries) {
+      const targetPath=join(dir,entry.target);
+      if(entry.existed) {
+        if(await hashFile(targetPath)!==entry.backupSha256) {
+          throw new Error("Rolled-back catalog target does not match its backup: "+entry.target);
+        }
+      } else {
+        try {
+          await lstat(targetPath);
+          throw new Error("Rolled-back catalog target should be absent: "+entry.target);
+        } catch(error) {
+          if(error?.code!=="ENOENT") throw error;
+        }
+      }
+    }
+    journal.state="rolledback";
+    await writeAtomically(journalPath,JSON.stringify(journal,null,2)+"\n");
+    if(options.afterRollbackMarked) await options.afterRollbackMarked();
+  } else if(journal.state==="rolledback") {
+    for(const entry of journal.entries) {
+      const targetPath=join(dir,entry.target);
+      if(entry.existed) {
+        if(await hashFile(targetPath)!==entry.backupSha256) {
+          throw new Error("Rolled-back catalog target does not match its backup: "+entry.target);
+        }
+      } else {
+        try {
+          await lstat(targetPath);
+          throw new Error("Rolled-back catalog target should be absent: "+entry.target);
+        } catch(error) {
+          if(error?.code!=="ENOENT") throw error;
+        }
       }
     }
   } else if(journal.state==="committed") {
@@ -468,8 +601,9 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
       }
     }
   }
-  await rm(journalPath,{force:true});
   await cleanupTransactionArtifacts(dir,journal);
+  await rm(journalPath,{force:true});
+  await syncDirectory(dir);
   return true;
 }
 export async function commitGeneratedFiles(root, outputs, options={}) {
@@ -503,15 +637,18 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
         // A failure while copying an existing target is never equivalent to
         // an initially absent target. Propagate it and leave targets untouched.
         const originalBytes=await readRegularFile(targetPath,"Generated target "+target);
-        await writeFile(backupPath,originalBytes,{flag:"wx",mode:0o600});
+        await writeDurableFile(backupPath,originalBytes);
         backupSha256=sha256(originalBytes);
         preparedArtifacts.push({path:backupPath,sha256:backupSha256});
       }
-      await writeFile(stagedPath,outputs[target],{encoding:"utf8",flag:"wx"});
+      await writeDurableFile(stagedPath,outputs[target]);
       preparedArtifacts.push({path:stagedPath,sha256:sha256(outputs[target])});
       entries.push({target,staged,backup,existed,stagedSha256:sha256(outputs[target]),backupSha256});
       if(options.afterBackup) await options.afterBackup(entries.length-1,target);
     }
+    // Persist staged and backup directory entries before publishing a journal
+    // that makes those files authoritative recovery material.
+    await syncDirectory(dir);
     // Revalidate the complete target set after backups are prepared and before
     // writing the journal. This prevents a concurrent external change during
     // backup preparation from being silently overwritten by the transaction.
@@ -550,15 +687,25 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
   }
   const journal={version:2,state:"prepared",entries}, journalPath=join(dir,TRANSACTION_JOURNAL);
   const journalTempPath=journalPath+".tmp";
-  let journalHandle, journalTempOwned=false;
+  let journalHandle, journalTempIdentity;
+  const journalBytes=JSON.stringify(journal,null,2)+"\n";
+  const journalDigest=sha256(journalBytes);
   try {
-    journalHandle=await open(journalTempPath,"wx");
-    journalTempOwned=true;
-    await journalHandle.writeFile(JSON.stringify(journal,null,2)+"\n",{encoding:"utf8"});
+    journalHandle=await open(journalTempPath,"wx",0o600);
+    await journalHandle.writeFile(journalBytes,{encoding:"utf8"});
     await journalHandle.sync();
+    journalTempIdentity=await journalHandle.stat();
     await journalHandle.close();
     journalHandle=undefined;
+    if(options.afterJournalTempClosed) await options.afterJournalTempClosed(journalTempPath);
+    const currentJournalTemp=await lstat(journalTempPath);
+    if(!currentJournalTemp.isFile()||currentJournalTemp.isSymbolicLink()||
+      currentJournalTemp.dev!==journalTempIdentity.dev||currentJournalTemp.ino!==journalTempIdentity.ino||
+      await hashFile(journalTempPath)!==journalDigest) {
+      throw new Error("Initial transaction journal temporary changed before publication; preserving the replacement");
+    }
     await rename(journalTempPath,journalPath);
+    await syncDirectory(dir);
   } catch(error) {
     const cleanupErrors=[];
     if(journalHandle) {
@@ -575,10 +722,8 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
       else cleanupErrors.push("could not determine journal publication state: "+String(stateError));
     }
     if(journalPathStateKnown&&!journalPathExists) {
-      if(journalTempOwned) {
-        try { await rm(journalTempPath,{force:true}); }
-        catch(cleanupError) { cleanupErrors.push(String(cleanupError)); }
-      }
+      // Preserve the journal temp path after any uncertain publication error.
+      // It may have been replaced by an external writer after our descriptor closed.
       for(const artifact of preparedArtifacts) {
         try {
           const info=await lstat(artifact.path);
@@ -624,6 +769,7 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
         throw new Error("Generated target appeared after journal publication: "+entry.target);
       }
       await rename(join(dir,entry.staged),targetPath);
+      await syncDirectory(dir);
       if(options.afterReplace) await options.afterReplace(index,entry.target);
     }
     for(const entry of entries) {
@@ -632,7 +778,9 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
       }
     }
     journal.state="committed";
-    await writeAtomically(journalPath,JSON.stringify(journal,null,2)+"\n");
+    await writeAtomically(journalPath,JSON.stringify(journal,null,2)+"\n",{
+      afterTempClosed:options.afterCommitJournalTempClosed
+    });
   } catch(error) {
     try { await recoverInterruptedGeneration(root,{lockHeld:true}); }
     catch(rollbackError) { throw new Error("Catalog transaction failed and rollback is incomplete: "+String(rollbackError)+"; original error: "+String(error)); }

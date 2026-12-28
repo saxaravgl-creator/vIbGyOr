@@ -3,6 +3,7 @@ on:
   push:
     tags:
       - "*"
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,30 +12,34 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Use Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: "18.x"
+          node-version: "22.x"
+          cache: "npm"
+      - name: Install locked dependencies
+        run: npm ci
       - name: Build plugin
-        run: |
-          npm install
-          npm run build
+        run: npm run build
       - name: Attest build artifacts
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be
         with:
           subject-path: |
+            manifest.json
             main.js
             styles.css
-      - name: Create Release
-        id: create_release
+      - name: Create or update release assets without deleting the release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ github.ref_name }}
         run: |
-          gh release delete "$VERSION" --yes || true
-          gh release create "$VERSION" \
-            --title="$VERSION" \
-            --draft=false \
-            --prerelease=false \
-            manifest.json main.js styles.css
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            gh release upload "$VERSION" manifest.json main.js styles.css --clobber
+          else
+            gh release create "$VERSION" \
+              --title="$VERSION" \
+              --draft=false \
+              --prerelease=false \
+              manifest.json main.js styles.css
+          fi
