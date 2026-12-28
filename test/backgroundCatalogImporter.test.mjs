@@ -523,6 +523,29 @@ test("journal temporary replacement by an external writer is preserved",async()=
     }finally{await rm(root,{recursive:true,force:true});}
 });
 
+test("foreign replacement of committed journal temp is never published or deleted",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-commit-journal-temp-replacement-"));
+    const dir=join(root,"src/generated");
+    const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    const outputs=Object.fromEntries(names.map(name=>[name,"new:"+name]));
+    const foreignContent="foreign commit journal staging data";
+    const tempPath=join(dir,".backgroundCatalog.transaction.json.tmp");
+    try{
+        await mkdir(dir,{recursive:true});
+        for(const name of names) await writeFile(join(dir,name),"old:"+name);
+        await assert.rejects(commitGeneratedFiles(root,outputs,{afterCommitJournalTempClosed:async path=>{
+            assert.equal(path,tempPath);
+            await rm(path);
+            await writeFile(path,foreignContent);
+        }}),/rollback is incomplete/);
+        assert.equal(await readFile(tempPath,"utf8"),foreignContent);
+        const journal=JSON.parse(await readFile(join(dir,".backgroundCatalog.transaction.json"),"utf8"));
+        assert.equal(journal.state,"prepared");
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"new:"+name);
+        assert.equal((await readdir(dir)).filter(name=>name.endsWith(".bak")).length,3);
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
 test("recovery resumes safely after interruption while staging a restore file",async()=>{
     const root=await mkdtemp(join(tmpdir(),"vibgyor-restore-interruption-"));
     try{
