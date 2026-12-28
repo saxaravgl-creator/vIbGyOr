@@ -6,7 +6,7 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import test from "node:test";
 import ts from "typescript";
-import {loadCatalogSources,parseRecipeFile,renderBatchModule,renderCatalogIndex,parseGenerationMetadata,validateCatalog,commitGeneratedFiles,recoverInterruptedGeneration,withGenerationLock} from "../scripts/generate-background-catalog.mjs";
+import {loadCatalogSources,parseRecipeFile,renderBatchModule,renderCatalogIndex,renderGenerationMetadata,parseGenerationMetadata,validateCatalog,commitGeneratedFiles,recoverInterruptedGeneration,withGenerationLock} from "../scripts/generate-background-catalog.mjs";
 
 const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
 const loaded=await loadCatalogSources(root);
@@ -96,6 +96,14 @@ test("generation metadata parser refuses corruption and inconsistent batch state
     assert.throws(()=>parseGenerationMetadata(JSON.stringify({...valid,unexpected:true}),100),/Unexpected metadata field/);
     assert.throws(()=>parseGenerationMetadata(JSON.stringify(valid),200),/Batch size cannot change/);
     assert.throws(()=>parseGenerationMetadata(JSON.stringify({...valid,importedCount:600}),100),/do not match importedCount/);
+});
+
+test("generated metadata is valid JSON with a real trailing newline",()=>{
+    const metadata={sourceVersion:"2026-12-28",batchSize:100,importedCount:100,batchFiles:["backgroundCatalog.batch-001.ts"]};
+    const rendered=renderGenerationMetadata(metadata);
+    assert.ok(rendered.endsWith("\n"));
+    assert.equal(rendered.endsWith("\\n"),false);
+    assert.deepEqual(JSON.parse(rendered),metadata);
 });
 
 test("source validation rejects category mismatches and numbering gaps",()=>{
