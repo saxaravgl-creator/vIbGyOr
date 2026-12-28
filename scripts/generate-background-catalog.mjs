@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import {readFile, readdir, mkdir, writeFile, rename} from "node:fs/promises";
+import {readFile, readdir, mkdir, writeFile, rename, copyFile, rm} from "node:fs/promises";
+import {randomUUID} from "node:crypto";
 import {resolve, dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
 
@@ -201,9 +202,94 @@ export function renderCatalogIndex(batchFiles,importedCount) {
     "export const BUILT_IN_BACKGROUND_CATALOG_COUNT = "+importedCount+";\n";
 }
 async function writeAtomically(target,content) {
-  const temporary=target+".tmp";
-  await writeFile(temporary,content,"utf8");
+  const temporary=target+".tmp-"+randomUUID();
+  await writeFile(temporary,content,{encoding:"utf8",flag:"wx"});
   await rename(temporary,target);
+}
+
+const TRANSACTION_JOURNAL = ".backgroundCatalog.transaction.json";
+const TRANSACTION_PREFIX = ".backgroundCatalog-txn-";
+const GENERATED_TARGETS = new Set(["backgroundCatalog.meta.json","backgroundCatalog.ts"]);
+function isGeneratedTarget(name) {
+  return GENERATED_TARGETS.has(name) || /^backgroundCatalog\\.batch-\\d{3}\\.ts$/.test(name);
+}
+async function cleanupTransactionArtifacts(dir) {
+  for (const name of await readdir(dir)) {
+    if (name.startsWith(TRANSACTION_PREFIX) || name === TRANSACTION_JOURNAL + ".tmp") await rm(join(dir,name),{force:true});
+  }
+}
+export async function recoverInterruptedGeneration(root=ROOT) {
+  const dir=join(root,"src/generated"), journalPath=join(dir,TRANSACTION_JOURNAL);
+  let raw;
+  try { raw=await readFile(journalPath,"utf8"); }
+  catch(error) {
+    if(error?.code!=="ENOENT") throw error;
+    await cleanupTransactionArtifacts(dir);
+    return false;
+  }
+  let journal;
+  try { journal=JSON.parse(raw); }
+  catch { throw new Error("Generation transaction journal is corrupt; refusing to modify generated files"); }
+  if(!journal||journal.version!==1||!["prepared","committed"].includes(journal.state)||!Array.isArray(journal.entries)||journal.entries.length!==3) {
+    throw new Error("Generation transaction journal has an unsupported structure");
+  }
+  for(const entry of journal.entries) {
+    if(!entry||!isGeneratedTarget(entry.target)||typeof entry.existed!=="boolean"||
+      typeof entry.staged!=="string"||!entry.staged.startsWith(TRANSACTION_PREFIX)||!entry.staged.endsWith(".new")||
+      typeof entry.backup!=="string"||!entry.backup.startsWith(TRANSACTION_PREFIX)||!entry.backup.endsWith(".bak")) {
+      throw new Error("Generation transaction journal contains an unsafe entry");
+    }
+  }
+  if(journal.state==="prepared") {
+    for(const entry of [...journal.entries].reverse()) {
+      const target=join(dir,entry.target), backup=join(dir,entry.backup);
+      if(entry.existed) {
+        const restore=target+".restore-"+randomUUID();
+        await copyFile(backup,restore);
+        await rename(restore,target);
+      } else await rm(target,{force:true});
+    }
+  }
+  await rm(journalPath,{force:true});
+  await cleanupTransactionArtifacts(dir);
+  return true;
+}
+export async function commitGeneratedFiles(root, outputs, options={}) {
+  const dir=join(root,"src/generated");
+  await mkdir(dir,{recursive:true});
+  await recoverInterruptedGeneration(root);
+  const names=Object.keys(outputs);
+  if(names.length!==3||new Set(names).size!==3||names.some(name=>!isGeneratedTarget(name))) {
+    throw new Error("A catalog transaction must replace exactly one shard, metadata and index");
+  }
+  const token=randomUUID(), entries=[];
+  for(const target of names) {
+    const staged=TRANSACTION_PREFIX+token+"-"+target+".new";
+    const backup=TRANSACTION_PREFIX+token+"-"+target+".bak";
+    const targetPath=join(dir,target), stagedPath=join(dir,staged), backupPath=join(dir,backup);
+    await writeFile(stagedPath,outputs[target],{encoding:"utf8",flag:"wx"});
+    let existed=true;
+    try { await copyFile(targetPath,backupPath); }
+    catch(error) { if(error?.code!=="ENOENT") throw error; existed=false; }
+    entries.push({target,staged,backup,existed});
+  }
+  const journal={version:1,state:"prepared",entries}, journalPath=join(dir,TRANSACTION_JOURNAL);
+  await writeFile(journalPath+".tmp",JSON.stringify(journal,null,2)+"\\n",{encoding:"utf8",flag:"wx"});
+  await rename(journalPath+".tmp",journalPath);
+  try {
+    for(let index=0;index<entries.length;index++) {
+      const entry=entries[index];
+      await rename(join(dir,entry.staged),join(dir,entry.target));
+      if(options.afterReplace) await options.afterReplace(index,entry.target);
+    }
+    journal.state="committed";
+    await writeAtomically(journalPath,JSON.stringify(journal,null,2)+"\\n");
+  } catch(error) {
+    try { await recoverInterruptedGeneration(root); }
+    catch(rollbackError) { throw new Error("Catalog transaction failed and rollback is incomplete: "+String(rollbackError)+"; original error: "+String(error)); }
+    throw error;
+  }
+  await recoverInterruptedGeneration(root);
 }
 
 export function parseGenerationMetadata(raw, batchSize, recipeCount = EXPECTED_RECIPE_COUNT) {
@@ -227,25 +313,27 @@ export function parseGenerationMetadata(raw, batchSize, recipeCount = EXPECTED_R
   return meta;
 }
 
-async function verifyGenerated(root,recipes,meta) {
-  if (!meta||meta.sourceVersion!=="2026-12-28"||![100,200].includes(meta.batchSize)||!Number.isInteger(meta.importedCount)||meta.importedCount!==recipes.length||!Array.isArray(meta.batchFiles)) throw new Error("Invalid or incomplete backgroundCatalog.meta.json: expected sourceVersion 2026-12-28 and all "+recipes.length+" recipes imported");
-  const expectedCount=Math.min(meta.batchFiles.length*meta.batchSize,recipes.length);
-  if(meta.importedCount!==expectedCount) throw new Error("Imported count does not match the number and size of completed batches");
-  const expectedFiles=[];
-  for(let start=0,batch=1;start<meta.importedCount;start+=meta.batchSize,batch++) expectedFiles.push("backgroundCatalog.batch-"+String(batch).padStart(3,"0")+".ts");
-  if(JSON.stringify(meta.batchFiles)!==JSON.stringify(expectedFiles)) throw new Error("Batch index has gaps or wrong order");
-  const dir=join(root,"src/generated");
-  for(let i=0;i<expectedFiles.length;i++){
-    const expected=renderBatchModule(recipes.slice(i*meta.batchSize,(i+1)*meta.batchSize),i+1);
-    if(await readFile(join(dir,expectedFiles[i]),"utf8")!==expected) throw new Error(expectedFiles[i]+" is stale");
+async function verifyPartialGenerated(root,recipes,meta,skipShardIndex=-1) {
+  const parsed=parseGenerationMetadata(JSON.stringify(meta),meta.batchSize,recipes.length);
+  const expectedFiles=parsed.batchFiles, dir=join(root,"src/generated");
+  for(let i=0;i<expectedFiles.length;i++) {
+    if(i===skipShardIndex) continue;
+    const expected=renderBatchModule(recipes.slice(i*parsed.batchSize,(i+1)*parsed.batchSize),i+1);
+    if(await readFile(join(dir,expectedFiles[i]),"utf8")!==expected) throw new Error(expectedFiles[i]+" is missing or stale");
   }
-  const actual=(await readdir(dir)).filter(file=>/^backgroundCatalog\.batch-\d{3}\.ts$/.test(file)).sort();
-  if(JSON.stringify(actual)!==JSON.stringify([...expectedFiles].sort())) throw new Error("Unexpected generated shard(s)");
-  if(await readFile(join(dir,"backgroundCatalog.ts"),"utf8")!==renderCatalogIndex(expectedFiles,meta.importedCount)) throw new Error("Generated index is stale");
+  const actual=(await readdir(dir)).filter(file=>/^backgroundCatalog\\.batch-\\d{3}\\.ts$/.test(file)).sort();
+  if(JSON.stringify(actual)!==JSON.stringify([...expectedFiles].sort())) throw new Error("Unexpected or missing generated shard(s)");
+  if(expectedFiles.length>0&&await readFile(join(dir,"backgroundCatalog.ts"),"utf8")!==renderCatalogIndex(expectedFiles,parsed.importedCount)) throw new Error("Generated index is stale");
+}
+async function verifyGenerated(root,recipes,meta) {
+  const parsed=parseGenerationMetadata(JSON.stringify(meta),meta?.batchSize,recipes.length);
+  if(parsed.importedCount!==recipes.length) throw new Error("Catalog is incomplete: expected "+recipes.length+" imported recipes");
+  await verifyPartialGenerated(root,recipes,parsed);
 }
 async function main(args) {
   const {recipes,summary}=await loadCatalogSources();
   if(args.includes("--check")){
+    await recoverInterruptedGeneration(ROOT);
     const meta=JSON.parse(await readFile(join(ROOT,"src/generated/backgroundCatalog.meta.json"),"utf8"));
     await verifyGenerated(ROOT,recipes,meta);
     process.stdout.write("Catalog check passed: "+summary.recipes+" source recipes, "+summary.layers+" layers; "+meta.importedCount+" embedded.\n");
@@ -264,19 +352,24 @@ async function main(args) {
     meta = {sourceVersion:"2026-12-28",batchSize:size,importedCount:0,batchFiles:[]};
   }
   if (rawMeta !== undefined) meta = parseGenerationMetadata(rawMeta,size,recipes.length);
+  await recoverInterruptedGeneration(ROOT);
   const isAppend=batch===meta.batchFiles.length+1;
   const isRewrite=force&&batch>=1&&batch<=meta.batchFiles.length;
   if(!isAppend&&!isRewrite) throw new Error("Batches must be generated sequentially; --force may only rewrite an existing batch");
   const start=(batch-1)*size, selected=recipes.slice(start,start+size);
   if(!selected.length) throw new Error("No recipes remain");
-  const file="backgroundCatalog.batch-"+String(batch).padStart(3,"0")+".ts", target=join(dir,file);
-  try{await readFile(target,"utf8");if(!force)throw new Error(file+" already exists; use --force after reviewing diff");}
-  catch(error){if(error?.code!=="ENOENT")throw error;}
-  await writeAtomically(target,renderBatchModule(selected,batch));
+  const file="backgroundCatalog.batch-"+String(batch).padStart(3,"0")+".ts";
+  if(meta.batchFiles.length>0) await verifyPartialGenerated(ROOT,recipes,meta,isRewrite?batch-1:-1);
+  try { await readFile(join(dir,file),"utf8"); if(!force) throw new Error(file+" already exists; use --force after reviewing diff"); }
+  catch(error) { if(error?.code!=="ENOENT") throw error; }
   if(isAppend) meta={...meta,importedCount:start+selected.length,batchFiles:[...meta.batchFiles,file]};
-  await writeAtomically(join(dir,"backgroundCatalog.meta.json"),JSON.stringify(meta,null,2)+"\n");
-  await writeAtomically(join(dir,"backgroundCatalog.ts"),renderCatalogIndex(meta.batchFiles,meta.importedCount));
-  process.stdout.write("Generated batch "+batch+": recipes "+(start+1)+"-"+(start+selected.length)+" of "+recipes.length+".\n");
+  await commitGeneratedFiles(ROOT,{
+    [file]:renderBatchModule(selected,batch),
+    "backgroundCatalog.meta.json":JSON.stringify(meta,null,2)+"\\n",
+    "backgroundCatalog.ts":renderCatalogIndex(meta.batchFiles,meta.importedCount)
+  });
+  await verifyPartialGenerated(ROOT,recipes,meta);
+  process.stdout.write("Generated batch "+batch+": recipes "+(start+1)+"-"+(start+selected.length)+" of "+recipes.length+".\\n");
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   main(process.argv.slice(2)).catch(error=>{process.stderr.write("Background catalog generation failed: "+(error instanceof Error?error.message:String(error))+"\n");process.exitCode=1;});
