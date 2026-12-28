@@ -297,3 +297,13 @@ GitHub Actions run [#913](https://github.com/saxaravgl-creator/vIbGyOr/actions/r
 - `main`, `Vlogen`, четыре исходных файла 695 рецептов, 280 исторических рецептов, renderer, Pattern registry, CSS и UI каталога не изменялись.
 - Ограничения: транзакция не является одной атомарной файловой операцией и не гарантирует сохранность при аппаратном power loss; stale lock требует ручной проверки перед удалением.
 - Ручная визуальная/производительная приёмка Obsidian Desktop/Android, Reading View и Live Preview остаётся незавершённой.
+
+
+## Десятый аудит VIBGYOR Importer — 2026-12-28
+
+- Ветка: `audit/importer-total-10-2026-12-28`; Draft PR [#12](https://github.com/saxaravgl-creator/vIbGyOr/pull/12), merge не выполнять.
+- Исправлена проверка внешнего изменения generated targets между подготовкой backup и записью journal; при ошибке подготовки удаляются только временные артефакты этой неподготовленной транзакции.
+- Добавлены 2 регрессионных теста. Кодовый CI run [#52353532106](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52353532106): Node 20/22, 102/102 tests, build/lint и ZIP packaging — success.
+- 695 рецептов / 2 465 слоёв проверены; четыре исходные части, старые 280 фонов, renderer и движок не изменялись.
+- Отдельно выявлено 19 npm audit vulnerability records (15 moderate, 3 high, 1 critical); dependency remediation не включён, см. `BACKGROUND_CATALOG_IMPORT_AUDIT_10_2026-12-28.md`.
+- Obsidian Desktop/Android и power-loss durability остаются непроверенными.
