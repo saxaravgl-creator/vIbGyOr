@@ -251,35 +251,33 @@ export async function withGenerationLock(root, operation) {
     }
     throw error;
   }
-  let lockIdentity, operationError;
+  let lockIdentity, operationError, result;
   try {
     lockIdentity=await handle.stat();
     await handle.writeFile(JSON.stringify({version:1,pid:process.pid,startedAt:new Date().toISOString()})+"\n");
     await handle.sync();
-    return await operation();
+    result=await operation();
   } catch(error) {
     operationError=error;
-    throw error;
-  } finally {
-    let cleanupError, closeError;
-    try { await handle.close(); }
-    catch(error) { closeError=error; }
-    try {
-      const current=await lstat(lockPath);
-      if(!lockIdentity||!current.isFile()||current.isSymbolicLink()||
-        current.dev!==lockIdentity.dev||current.ino!==lockIdentity.ino) {
-        throw new Error("Generation lock ownership changed; refusing to remove replacement lock");
-      }
-      await rm(lockPath,{force:true});
-    } catch(error) {
-      if(error?.code!=="ENOENT") cleanupError=error;
-    }
-    const cleanupErrors=[closeError,cleanupError].filter(Boolean);
-    if(cleanupErrors.length) {
-      if(operationError) throw new AggregateError([operationError,...cleanupErrors],"Generation operation failed and lock cleanup was incomplete");
-      throw new AggregateError(cleanupErrors,"Generation lock cleanup failed");
-    }
   }
+  const cleanupErrors=[];
+  try { await handle.close(); }
+  catch(error) { cleanupErrors.push(error); }
+  try {
+    const current=await lstat(lockPath);
+    if(!lockIdentity||!current.isFile()||current.isSymbolicLink()||
+      current.dev!==lockIdentity.dev||current.ino!==lockIdentity.ino) {
+      cleanupErrors.push(new Error("Generation lock ownership changed; refusing to remove replacement lock"));
+    } else await rm(lockPath,{force:true});
+  } catch(error) {
+    if(error?.code!=="ENOENT") cleanupErrors.push(error);
+  }
+  if(cleanupErrors.length) {
+    if(operationError) throw new AggregateError([operationError,...cleanupErrors],"Generation operation failed and lock cleanup was incomplete");
+    throw new AggregateError(cleanupErrors,"Generation lock cleanup failed");
+  }
+  if(operationError) throw operationError;
+  return result;
 }
 function sha256(value) { return createHash("sha256").update(value).digest("hex"); }
 async function hashFile(path) { return sha256(await readFile(path)); }
