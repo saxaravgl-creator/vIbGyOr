@@ -132,3 +132,41 @@ vibgyor-background:
 ### Приёмка
 Проверить все рецепты и слои строгим парсером, реальным нормализатором, ID/Pattern registry, диапазонами, порядок слоёв, повторы, tombstones, пользовательские записи, повторную загрузку и размер runtime bundle. CI на Node 20/22. Фактический визуальный тест Desktop/Android не заменяется CI.
 
+---
+
+## 8. Реализация импортёра и подключение 695 новых палитр — 2026-12-28
+
+**ТЗ:** [BACKGROUND_CATALOG_IMPORTER_SPEC_2026-12-28.md](./BACKGROUND_CATALOG_IMPORTER_SPEC_2026-12-28.md).  
+**Отчёт:** [BACKGROUND_CATALOG_IMPORT_REPORT_2026-12-28.md](./BACKGROUND_CATALOG_IMPORT_REPORT_2026-12-28.md).  
+**Рабочая ветка:** `feat/background-catalog-importer-2026-12-28`, создана от `Vlogen`.
+
+### Текущий результат
+- 695 новых палитр подключены в built-in runtime-каталог.
+- Импорт выполнен семью партиями: 100 + 100 + 100 + 100 + 100 + 100 + 95.
+- 2 465 слоёв проверены и преобразованы: 929 pattern, 876 linear-gradient, 660 radial-gradient.
+- 42 категории встроены в существующую модель `themeCategories`.
+- `backgroundCatalog.meta.json`: `importedCount = 695`.
+- Все композиции тестируются через существующий `normalizeBackgroundComposition()`.
+- Build/dev/test выполняют read-only сверку generated shards с исходными Markdown.
+
+### Реализация
+- `scripts/generate-background-catalog.mjs` — build-time importer; runtime Markdown parsing отсутствует.
+- `src/generated/backgroundCatalog.batch-001.ts` … `batch-007.ts` — generated data.
+- `src/generated/backgroundCatalog.ts` — агрегатор.
+- `src/main.ts` — минимальное расширение только `loadSettings()`, добавляющее built-in entries/categories к существующим defaults перед `normalizePaletteCatalogSettings()`.
+- Тесты проверяют структуру всех 695, уникальность IDs, allowlists, диапазоны, runtime normalizer и generated shards.
+
+### Не затронуто
+- Первоначальные 280 рецептов не импортировались и не изменялись.
+- Renderer, Pattern registry, PaletteBrowser UI, `styles.css` и `snippets/vibgyor-universal-notes.css` не менялись.
+- Frontmatter заметок массово не мигрировался.
+- `main` не изменялась и merge не выполнялся.
+
+### Что ещё не завершено
+- Визуальная приёмка в Obsidian Desktop и Android.
+- Reading View и Live Preview.
+- Измерение времени загрузки каталога и переключения палитр на реальных Desktop/Android устройствах.
+- Проверка длинных заметок, Callouts, таблиц, цитат, кода и вложенных поверхностей.
+
+После завершения CI на последнем HEAD обновить здесь ссылку и статус последнего workflow run. Визуальные проверки не объявлять выполненными по одному лишь CI.
+
