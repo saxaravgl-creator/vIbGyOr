@@ -561,15 +561,16 @@ test("generation lock excludes concurrent writers and releases after errors",asy
     }finally{await rm(root,{recursive:true,force:true});}
 });
 
-test("orphaned staging files without a journal are cleaned without changing targets",async()=>{
+test("orphaned transaction artifacts without a journal are preserved for manual recovery",async()=>{
     const root=await mkdtemp(join(tmpdir(),"vibgyor-orphaned-stage-"));
     const dir=join(root,"src/generated");
+    const artifact=".backgroundCatalog-txn-"+randomUUID()+"-backgroundCatalog.ts.new";
     try{
         await mkdir(dir,{recursive:true});
         await writeFile(join(dir,"backgroundCatalog.ts"),"stable index");
-        await writeFile(join(dir,".backgroundCatalog-txn-"+randomUUID()+"-backgroundCatalog.ts.new"),"orphan");
-        assert.equal(await recoverInterruptedGeneration(root),false);
-        assert.deepEqual(await readdir(dir),["backgroundCatalog.ts"]);
+        await writeFile(join(dir,artifact),"orphan");
+        await assert.rejects(recoverInterruptedGeneration(root),/without a journal/);
+        assert.ok((await readdir(dir)).includes(artifact));
         assert.equal(await readFile(join(dir,"backgroundCatalog.ts"),"utf8"),"stable index");
     }finally{await rm(root,{recursive:true,force:true});}
 });
