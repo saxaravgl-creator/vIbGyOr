@@ -472,6 +472,7 @@ test("generated catalog transaction commits the shard, metadata and index togeth
 const digest=value=>createHash("sha256").update(value).digest("hex");
 async function writePreparedJournal(root,{state="prepared",missingBackup=false,corruptBackup=false,mixedToken=false}={}) {
     const dir=join(root,"src/generated"), token=randomUUID();
+    await mkdir(dir,{recursive:true});
     const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
     const entries=[];
     for(let index=0;index<names.length;index++){
