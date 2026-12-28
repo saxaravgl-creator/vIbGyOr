@@ -648,3 +648,19 @@ test("recovery rejects a symlink journal before reading or mutating targets",asy
         assert.equal(await readFile(external,"utf8"),"not a journal");
     }finally{await rm(root,{recursive:true,force:true});}
 });
+
+
+test("generation lock cleanup never removes a replacement lock owned by another process",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-replaced-lock-"));
+    const lockPath=join(root,"src/generated/.backgroundCatalog.generation.lock");
+    try{
+        await assert.rejects(
+            withGenerationLock(root,async()=>{
+                await rm(lockPath);
+                await writeFile(lockPath,"replacement lock owner");
+            }),
+            /ownership changed/
+        );
+        assert.equal(await readFile(lockPath,"utf8"),"replacement lock owner");
+    }finally{await rm(root,{recursive:true,force:true});}
+});
