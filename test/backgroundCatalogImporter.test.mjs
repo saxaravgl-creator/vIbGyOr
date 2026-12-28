@@ -530,7 +530,7 @@ test("recovery rejects corrupted backups and mixed transaction identifiers",asyn
         try{
             const {dir,names}=await writePreparedJournal(root,options);
             await assert.rejects(recoverInterruptedGeneration(root),/corrupt|mixes transaction identifiers/i);
-            assert.equal(await readFile(join(dir,names[0]),"utf8"),"partially replaced");
+            assert.equal(await readFile(join(dir,names[0]),"utf8"),"new:"+names[0]);
             assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
         }finally{await rm(root,{recursive:true,force:true});}
     }
