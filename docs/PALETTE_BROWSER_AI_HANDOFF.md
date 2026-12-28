@@ -386,3 +386,21 @@ Markdown → build-time strict parser/validator → generated TypeScript shards 
 
 Final implementation verification: workflow [#52323635200](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52323635200) passed on Node.js 20/22, including build, tests, lint and ZIP packaging. The branch is not merged; visual acceptance remains pending.
 
+
+
+---
+
+## Importer resilience audit 8 — 2026-12-28
+
+- Отчёт: [BACKGROUND_CATALOG_IMPORT_AUDIT_8_2026-12-28.md](./BACKGROUND_CATALOG_IMPORT_AUDIT_8_2026-12-28.md).
+- Отдельная ветка: `audit/importer-resilience-8-2026-12-28`; Draft PR #10, не сливать автоматически.
+- Генератор сериализует запись эксклюзивным lock-файлом. Второй writer завершается fail-closed.
+- Transaction journal v2 хранит SHA-256 staging и backup; rollback сначала проверяет все backup-копии, committed cleanup сначала сверяет все конечные targets.
+- Проверяется общий UUID и строгая схема journal; v1 остаётся восстанавливаемым.
+- Если transaction artifacts остались без journal, генератор сохраняет их и отказывается продолжать — не удалять резервные данные автоматически.
+- 93/93 теста; Node 20/22 build/tests/lint прошли; ZIP packaging/upload на Node 22 прошли.
+- CI: [#52336238205](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52336238205). ZIP 84 125 bytes; SHA-256 `c9fa43b35d87a954e82e0504c9e7d91522dcc70a00eb7c83faf046405051403e`.
+- Кодовая ветка на checkpoint: 84 ahead / 0 behind `Vlogen`; merge-base `8920bf0802045116f8c591ecad53fad4800b95dc`.
+- Не затронуты: `main`, `Vlogen`, 280 старых рецептов, четыре исходных файла 695, renderer, Pattern registry, CSS и UI.
+- Остаточные ограничения: не заявляется атомарность трёх файлов одной операцией или power-loss durability. Stale lock и orphaned transaction data требуют ручной проверки.
+- Обязательная ручная приёмка Obsidian Desktop/Android, Reading View/Live Preview и производительности остаётся открытой.
