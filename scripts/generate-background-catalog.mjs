@@ -79,15 +79,27 @@ export function parseRecipeFile(markdown, sourceFile = "<memory>") {
 }
 
 export function validateCatalog(recipes, patternIds) {
-  const errors=[], recipeIds=new Set(), names=new Set(), layerIds=new Set();
+  const errors=[], recipeIds=new Set(), names=new Set(), layerIds=new Set(), nextNumberByPrefix=new Map(), seenPrefixes=new Set();
   const kinds={pattern:0,"linear-gradient":0,"radial-gradient":0};
   for (const recipe of recipes) {
-    if (!/^[A-Z0-9]+-[0-9]{3}$/.test(recipe.id)||recipeIds.has(recipe.id)) errors.push("duplicate/invalid recipe ID: "+recipe.id);
+    const idMatch=typeof recipe.id==="string"?recipe.id.match(/^([A-Z0-9]+)-([0-9]{3})$/):null;
+    if (!idMatch||recipeIds.has(recipe.id)) errors.push("duplicate/invalid recipe ID: "+recipe.id);
     recipeIds.add(recipe.id);
-    if (!recipe.name||names.has(recipe.name)) errors.push("duplicate/empty name: "+recipe.name);
-    names.add(recipe.name);
+    const prefix=idMatch?.[1];
+    if (prefix) {
+      seenPrefixes.add(prefix);
+      const expectedNumber=(nextNumberByPrefix.get(prefix)??0)+1;
+      if (Number(idMatch[2])!==expectedNumber) errors.push(recipe.id+": expected sequential number "+String(expectedNumber).padStart(3,"0"));
+      nextNumberByPrefix.set(prefix,expectedNumber);
+      if (!CATEGORY_LABELS[prefix]) errors.push(recipe.id+": unknown category");
+      if (recipe.category!=="background-"+prefix.toLowerCase()) errors.push(recipe.id+": category does not match recipe ID");
+    }
+    const normalizedName=typeof recipe.name==="string"
+      ? recipe.name.normalize("NFKC").replace(/\\s+/g," ").trim().toLowerCase()
+      : "";
+    if (!normalizedName||names.has(normalizedName)) errors.push("duplicate/empty normalized name: "+recipe.name);
+    names.add(normalizedName);
     if (!/^#[0-9a-f]{6}$/i.test(recipe.pageColor)) errors.push(recipe.id+": invalid base HEX");
-    if (!CATEGORY_LABELS[recipe.id.split("-")[0]]) errors.push(recipe.id+": unknown category");
     for (const layer of recipe.backgroundComposition.layers) {
       if (!/^[A-Za-z0-9_-]{1,80}$/.test(layer.id)||layerIds.has(layer.id)) errors.push(recipe.id+": duplicate/invalid layer ID "+layer.id);
       layerIds.add(layer.id);
@@ -105,6 +117,7 @@ export function validateCatalog(recipes, patternIds) {
   }
   const layerCount=recipes.reduce((sum,recipe)=>sum+recipe.backgroundComposition.layers.length,0);
   if (recipes.length!==EXPECTED_RECIPE_COUNT) errors.push("expected 695 recipes, got "+recipes.length);
+  if (seenPrefixes.size!==Object.keys(CATEGORY_LABELS).length) errors.push("expected "+Object.keys(CATEGORY_LABELS).length+" categories, got "+seenPrefixes.size);
   if (layerCount!==EXPECTED_LAYER_COUNT) errors.push("expected 2465 layers, got "+layerCount);
   for (const [kind,expected] of Object.entries(EXPECTED_LAYER_KINDS)) if (kinds[kind]!==expected) errors.push("unexpected "+kind+" count: "+kinds[kind]);
   if (errors.length) throw new Error(errors.slice(0,30).join("\n")+(errors.length>30?"\n... and "+(errors.length-30)+" more":""));
