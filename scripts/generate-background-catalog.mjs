@@ -549,7 +549,7 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
       }
     }
     journal.state="committed";
-    await writeAtomically(journalPath,JSON.stringify(journal,null,2)+"\\n");
+    await writeAtomically(journalPath,JSON.stringify(journal,null,2)+"\n");
   } catch(error) {
     try { await recoverInterruptedGeneration(root,{lockHeld:true}); }
     catch(rollbackError) { throw new Error("Catalog transaction failed and rollback is incomplete: "+String(rollbackError)+"; original error: "+String(error)); }
