@@ -195,7 +195,7 @@ Final CI for importer integration: [workflow #52323635200](https://github.com/sa
 - Added regression coverage for built-in user edits taking precedence over generated defaults, legacy themes surviving background category tombstones, and similarly named user categories coexisting with built-in categories.
 - Added category-prefix/ID continuity validation.
 - Latest test commits: `bf3a1a991708f6cf637fb618eb01c361c65a3066` and `c6b4823898675404283bf0a53f4ac897942b860a`.
-- CI run #913 is required for the latest test commit; do not mark it green until completed.
+- CI run #913 completed successfully for the latest test commit: Node.js 20/22 build, tests and lint passed; Node.js 22 ZIP packaging/upload passed.
 - Prior CI run #911 passed Node.js 20/22 build, tests and lint; Node.js 22 ZIP packaging/upload passed (artifact 84,125 bytes).
 - No production renderer, pattern registry, CSS, legacy 280 recipes, or primary branch changes.
 - Desktop/Android visual acceptance and real-device startup/performance measurements remain outstanding.
