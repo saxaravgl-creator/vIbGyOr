@@ -245,3 +245,16 @@ GitHub Actions run [#913](https://github.com/saxaravgl-creator/vIbGyOr/actions/r
 - Документация четвёртого аудита исправлена; добавлен пятый отчёт.
 - CI для новых коммитов ожидает подтверждения; предыдущий успешный CI не засчитывается как проверка нового HEAD.
 - Слияния нет. Desktop/Android visual and performance acceptance remains pending.
+
+
+## Sixth importer resilience audit — 2026-12-28
+
+- Report: [BACKGROUND_CATALOG_IMPORT_AUDIT_6_2026-12-28.md](./BACKGROUND_CATALOG_IMPORT_AUDIT_6_2026-12-28.md).
+- Исправлена обработка повреждённого metadata: только ENOENT считается первой генерацией; invalid JSON, неизвестные поля, некорректная последовательность партий и mismatch importedCount завершаются ошибкой.
+- Парсер теперь отклоняет malformed `###` headings внутри секции рецептов, но разрешает реальные заключительные audit-разделы исходников.
+- Добавлены regression tests для malformed headings и metadata corruption.
+- Кодовые коммиты: `8390872ff6526a4c4310247e0ff10a125fccd2e8`, `87914a4ea2df9a7b2f3ec45f03d78956228810c3`, `952bc49a096663874c361344d333139cd779b411`.
+- CI #52332113948 для пятого аудита подтверждён: Node 20/22 tests/build/lint passed; Node 22 ZIP 84,125 bytes, SHA-256 `e82f46fefaafb9a2ef719de8bfc845127a6310167ab6dc09024e4629feb5e7db`.
+- CI #52332617924 для шестого аудита ожидает завершения; не считать успешным до фактического результата.
+- На момент шестого аудита: 61 commit ahead of `Vlogen`, 0 behind; merge-base `8920bf0802045116f8c591ecad53fad4800b95dc`.
+- Слияния нет. Desktop/Android visual and performance acceptance remains pending.
