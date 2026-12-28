@@ -4,7 +4,7 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import test from "node:test";
 import ts from "typescript";
-import {loadCatalogSources,renderBatchModule,renderCatalogIndex,validateCatalog} from "../scripts/generate-background-catalog.mjs";
+import {loadCatalogSources,parseRecipeFile,renderBatchModule,renderCatalogIndex,validateCatalog} from "../scripts/generate-background-catalog.mjs";
 
 const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
 const loaded=await loadCatalogSources(root);
@@ -51,6 +51,20 @@ test("source validation rejects Unicode-equivalent and case-insensitive duplicat
     );
 });
 
+test("recipe parser rejects duplicate base-color and layer-descriptor lines",()=>{
+    const heading="### BRI-001 · Test recipe";
+    const base="- **Основа:** #123456.";
+    const layers="- **Слои для переноса (сверху вниз):** \`BRI-001-pattern-1\`: \`pattern\` / patternId \`lined\`, color #123456, opacity 10, scale 1, angle 0°, positionX 50, positionY 50, blendMode \`normal\`, enabled true";
+    assert.throws(
+        ()=>parseRecipeFile([heading,base,base,layers].join("\n")),
+        /expected exactly one base-color line and one layer-descriptor line/
+    );
+    assert.throws(
+        ()=>parseRecipeFile([heading,base,layers,layers].join("\n")),
+        /expected exactly one base-color line and one layer-descriptor line/
+    );
+});
+
 test("source validation rejects category mismatches and numbering gaps",()=>{
     const wrongCategory=loaded.recipes.map(recipe=>({...recipe}));
     wrongCategory[0].category="background-wrong";
@@ -65,6 +79,44 @@ test("source validation rejects category mismatches and numbering gaps",()=>{
         ()=>validateCatalog(skippedNumber,loaded.patternIds),
         /expected sequential number 002/
     );
+});
+
+test("source validation enforces recipe schema and non-empty compositions",()=>{
+    const clone=()=>loaded.recipes.map(recipe=>({
+        ...recipe,
+        backgroundComposition:{
+            ...recipe.backgroundComposition,
+            layers:recipe.backgroundComposition.layers.map(layer=>({...layer}))
+        }
+    }));
+    const wrongMarker=clone();
+    wrongMarker[0].isBackgroundOnly=false;
+    assert.throws(()=>validateCatalog(wrongMarker,loaded.patternIds),/isBackgroundOnly must be true/);
+
+    const wrongVersion=clone();
+    wrongVersion[0].backgroundComposition.version=2;
+    assert.throws(()=>validateCatalog(wrongVersion,loaded.patternIds),/unsupported composition version/);
+
+    const noLayers=clone();
+    noLayers[0].backgroundComposition.layers=[];
+    assert.throws(()=>validateCatalog(noLayers,loaded.patternIds),/composition must contain at least one layer/);
+});
+
+test("source validation binds every layer ID to its owning recipe and layer kind",()=>{
+    const clone=()=>loaded.recipes.map(recipe=>({
+        ...recipe,
+        backgroundComposition:{
+            ...recipe.backgroundComposition,
+            layers:recipe.backgroundComposition.layers.map(layer=>({...layer}))
+        }
+    }));
+    const wrongOwner=clone();
+    wrongOwner[0].backgroundComposition.layers[0].id="NEO-001-pattern-999";
+    assert.throws(()=>validateCatalog(wrongOwner,loaded.patternIds),/layer ID belongs to another recipe/);
+
+    const wrongKind=clone();
+    wrongKind[0].backgroundComposition.layers[0].id="BRI-001-gradient-999";
+    assert.throws(()=>validateCatalog(wrongKind,loaded.patternIds),/layer ID prefix does not match kind/);
 });
 
 test("recipe numbering is continuous within every category and matches category IDs",()=>{
@@ -165,6 +217,15 @@ test("runtime records contain background fields only",()=>{
     }
 });
 
+test("all 695 built-in entries are recognized by the catalog UI classifier",async()=>{
+    const runtime=await loadPaletteCatalogRuntime();
+    assert.ok(loaded.recipes.every(recipe=>runtime.isBackgroundCatalogEntry(recipe)));
+    const counts=new Map();
+    for(const recipe of loaded.recipes) counts.set(recipe.category,(counts.get(recipe.category)??0)+1);
+    assert.equal(counts.size,42);
+    assert.ok([...counts.values()].every(count=>count>0));
+});
+
 test("catalog defaults expose all built-in backgrounds and categories",async()=>{
     const runtime=await loadPaletteCatalogRuntime();
     const fresh=runtime.normalizePaletteCatalogSettings(null,catalogDefaults());
@@ -240,6 +301,33 @@ test("user edits to a built-in background take precedence over generated default
     assert.equal(resolved?.name,"My renamed background");
     assert.equal(resolved?.pageColor,"#123456");
     assert.equal(result.themes.filter(theme=>theme.id===original.id).length,1);
+});
+
+test("settings reload preserves edits, custom themes and catalog tombstones",async()=>{
+    const runtime=await loadPaletteCatalogRuntime();
+    const defaults=catalogDefaults();
+    const hiddenThemeId=loaded.recipes[0].id;
+    const hiddenCategoryId=loaded.recipes.find(recipe=>recipe.category!==loaded.recipes[0].category).category;
+    const edited={...defaults.themes[2],name:"Persisted custom name",pageColor:"#123456"};
+    const userTheme={
+        id:"user-roundtrip-001",name:"User roundtrip",category:"custom",
+        pageColor:"#654321",linkColor:"#ffffff",accentColor:"#abcdef",penColor:"#111111"
+    };
+    const first=runtime.normalizePaletteCatalogSettings({
+        themes:[edited,userTheme],
+        removedThemeIds:[hiddenThemeId],
+        removedCategoryIds:[hiddenCategoryId]
+    },defaults);
+    const second=runtime.normalizePaletteCatalogSettings(first,defaults);
+
+    assert.ok(!second.themes.some(theme=>theme.id===hiddenThemeId));
+    assert.ok(!second.themes.some(theme=>theme.category===hiddenCategoryId&&theme.isBackgroundOnly===true));
+    assert.equal(second.themes.find(theme=>theme.id===edited.id)?.name,"Persisted custom name");
+    assert.equal(second.themes.find(theme=>theme.id===edited.id)?.pageColor,"#123456");
+    assert.ok(second.themes.some(theme=>theme.id===userTheme.id));
+    assert.equal(second.themes.filter(theme=>theme.id===edited.id).length,1);
+    assert.deepEqual(second.removedThemeIds,[hiddenThemeId]);
+    assert.deepEqual(second.removedCategoryIds,[hiddenCategoryId]);
 });
 
 test("user categories with similar names are not overwritten by built-in categories",async()=>{
