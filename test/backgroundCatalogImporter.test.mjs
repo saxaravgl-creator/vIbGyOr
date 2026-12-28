@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import {readFile} from "node:fs/promises";
+import {readFile, mkdir, mkdtemp, writeFile, readdir, rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {randomUUID} from "node:crypto";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import test from "node:test";
 import ts from "typescript";
-import {loadCatalogSources,parseRecipeFile,renderBatchModule,renderCatalogIndex,parseGenerationMetadata,validateCatalog} from "../scripts/generate-background-catalog.mjs";
+import {loadCatalogSources,parseRecipeFile,renderBatchModule,renderCatalogIndex,parseGenerationMetadata,validateCatalog,commitGeneratedFiles,recoverInterruptedGeneration} from "../scripts/generate-background-catalog.mjs";
 
 const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
 const loaded=await loadCatalogSources(root);
@@ -408,4 +410,60 @@ test("user categories with similar names are not overwritten by built-in categor
     assert.ok(result.themeCategories.some(category=>category.id===builtIn.id));
     assert.ok(result.themeCategories.some(category=>category.id===userCategory.id));
     assert.equal(result.themeCategories.filter(category=>category.name===builtIn.name).length,2);
+});
+
+
+test("generated catalog transaction rolls back every file after a mid-commit failure",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-catalog-"));
+    const dir=join(root,"src/generated");
+    const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    try{
+        await mkdir(dir,{recursive:true});
+        const before=Object.fromEntries(names.map(name=>[name,"before:"+name]));
+        const after=Object.fromEntries(names.map(name=>[name,"after:"+name]));
+        for(const name of names) await writeFile(join(dir,name),before[name]);
+        await assert.rejects(
+            commitGeneratedFiles(root,after,{afterReplace(index){if(index===0)throw new Error("simulated interruption");}}),
+            /simulated interruption/
+        );
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),before[name]);
+        assert.ok(!(await readdir(dir)).some(name=>name.startsWith(".backgroundCatalog-txn-")));
+        assert.ok(!(await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("interrupted transaction recovery is repeat-safe and restores prior files",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-recovery-"));
+    const dir=join(root,"src/generated"), token=randomUUID();
+    const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    try{
+        await mkdir(dir,{recursive:true});
+        const entries=[];
+        for(const name of names){
+            const backup=".backgroundCatalog-txn-"+token+"-"+name+".bak";
+            const staged=".backgroundCatalog-txn-"+token+"-"+name+".new";
+            await writeFile(join(dir,name),"old:"+name);
+            await writeFile(join(dir,backup),"old:"+name);
+            await writeFile(join(dir,staged),"new:"+name);
+            entries.push({target:name,backup,staged,existed:true});
+        }
+        await writeFile(join(dir,names[0]),"partially-committed");
+        await writeFile(join(dir,".backgroundCatalog.transaction.json"),JSON.stringify({version:1,state:"prepared",entries}));
+        assert.equal(await recoverInterruptedGeneration(root),true);
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
+        assert.equal(await recoverInterruptedGeneration(root),false);
+        assert.deepEqual((await readdir(dir)).sort(),names.sort());
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("generated catalog transaction commits the shard, metadata and index together",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-commit-"));
+    const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    const values=Object.fromEntries(names.map(name=>[name,"committed:"+name]));
+    try{
+        await commitGeneratedFiles(root,values);
+        const dir=join(root,"src/generated");
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),values[name]);
+        assert.ok(!(await readdir(dir)).some(name=>name.includes("transaction")));
+    }finally{await rm(root,{recursive:true,force:true});}
 });
