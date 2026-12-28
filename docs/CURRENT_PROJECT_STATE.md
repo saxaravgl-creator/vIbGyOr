@@ -217,3 +217,17 @@ GitHub Actions run [#913](https://github.com/saxaravgl-creator/vIbGyOr/actions/r
 - CI run [#52328761321](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52328761321) passed Node.js 20/22 build, tests and lint; Node.js 22 packaging/upload passed. Artifact size: 84,133 bytes.
 - No production renderer, pattern registry, CSS, UI or legacy 280-background changes. No merge performed.
 - Visual and performance acceptance in Obsidian Desktop/Android remains outstanding.
+
+
+## Fourth deep importer audit — 2026-12-28
+
+- Report: [BACKGROUND_CATALOG_IMPORT_AUDIT_4_2026-12-28.md](./BACKGROUND_CATALOG_IMPORT_AUDIT_4_2026-12-28.md).
+- Independently parsed all four canonical source files and compared all 695 records and all 2,465 layer descriptors with the generated shards; exact match, no missing/extra records or layers.
+- Rechecked 42 categories, continuous IDs, unique normalized names, exact base colors, unique layer IDs and category/kind ownership.
+- Hardened source parser to reject duplicate/malformed base and layer descriptor lines.
+- Hardened generator validation for background-only marker, composition version, non-empty layer arrays and layer ID ownership/kind.
+- Added parser, schema, ownership, UI classifier, settings reload/tombstone round-trip and generated-catalog wiring tests.
+- Final code/test commit: `3403f7c11dded88d48f6c0056f41d29b474729b9`.
+- CI [#52330826464](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52330826464) passed: 81 tests, build and lint on Node.js 20/22; Node.js 22 ZIP packaging/upload passed. Artifact size 84,124 bytes.
+- Verified identical Git blob hashes against `Vlogen` for the four source files, legacy `docs/PALETTE_CATALOG.md`, settings/catalog helpers, composition engine, pattern registry, both palette UIs and `styles.css`.
+- No merge performed. Real Obsidian Desktop/Android visual and performance acceptance remains outstanding.
