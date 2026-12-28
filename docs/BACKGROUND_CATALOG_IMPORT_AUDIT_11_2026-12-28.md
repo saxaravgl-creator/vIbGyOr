@@ -6,8 +6,8 @@
 - База: `Vlogen`, SHA `8920bf0802045116f8c591ecad53fad4800b95dc`.
 - Исходная контрольная точка после аудита 10: `20a0d445884e742aa5d5bf856b64a7d73c01e535`.
 - Ветка аудита 11: `audit/importer-total-11-2026-12-28`.
-- Финальный кодовый HEAD до публикации этого отчёта: `836a3ce6a28de41b8dcbbd9cc26bab4701379aed`.
-- PR #12 остался открытым Draft, не объединён.
+- Финальный проверенный HEAD: `20b72bde75ab9f7ff47ef45e90b79df689662147` (129 commits ahead of `Vlogen`, 0 behind).
+- PR #12 остался открытым Draft, не объединён; новый PR #13 также открыт в Draft, mergeable, не объединён.
 - Аудит 11 выполнялся отдельно; `Vlogen` и `main` не изменялись.
 
 Не изменялись четыре исходные части каталога 695 рецептов, историческая библиотека 280 фонов, `src/backgroundComposition.ts`, `src/backgroundPatterns.ts`, renderer, CSS и UI каталога. Исправления этого аудита ограничены генератором импортёра и тестами. Временные диагностические изменения workflow использовались только для экспериментов с зависимостями и затем полностью отменены; исходный workflow восстановлен.
@@ -73,14 +73,14 @@
 
 Финальный workflow восстановлен до исходного `.github/workflows/lint.yml`; диагностические dependency steps не оставлены в проекте.
 
-Финальный run: [GitHub Actions #52355767074](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52355767074).
+Финальный run: [GitHub Actions #52356304711](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52356304711).
 
 - Node.js 20: `npm ci`, build, tests, lint — success.
 - Node.js 22: `npm ci`, build, tests, lint — success.
-- **105/105 тестов**, 0 failures.
+- **106/106 тестов**, 0 failures.
 - Build-time catalog check: 695 recipes / 2 465 layers / 695 embedded.
 - ZIP собран и загружен: **84 125 bytes**.
-- ZIP SHA-256: `a582a00ea569027c1f3448380237fb97106b103d9b48f15a9349fe9ecd01e62d`.
+- ZIP SHA-256: `9f21fdd7aac162bca715f797a06b73c1dea59ff8b7496c8661dcca80e5760fe1`.
 
 ## 6. Отдельный аудит зависимостей
 
