@@ -95,7 +95,7 @@ export function validateCatalog(recipes, patternIds) {
       if (recipe.category!=="background-"+prefix.toLowerCase()) errors.push(recipe.id+": category does not match recipe ID");
     }
     const normalizedName=typeof recipe.name==="string"
-      ? recipe.name.normalize("NFKC").replace(/\\s+/g," ").trim().toLowerCase()
+      ? recipe.name.normalize("NFKC").replace(/\s+/g," ").trim().toLowerCase()
       : "";
     if (!normalizedName||names.has(normalizedName)) errors.push("duplicate/empty normalized name: "+recipe.name);
     names.add(normalizedName);
