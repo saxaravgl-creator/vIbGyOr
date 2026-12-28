@@ -366,11 +366,11 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
     journal.state="committed";
     await writeAtomically(journalPath,JSON.stringify(journal,null,2)+"\n");
   } catch(error) {
-    try { await recoverInterruptedGeneration(root); }
+    try { await recoverInterruptedGeneration(root,{lockHeld:true}); }
     catch(rollbackError) { throw new Error("Catalog transaction failed and rollback is incomplete: "+String(rollbackError)+"; original error: "+String(error)); }
     throw error;
   }
-  await recoverInterruptedGeneration(root);
+  await recoverInterruptedGeneration(root,{lockHeld:true});
 }
 
 export function parseGenerationMetadata(raw, batchSize, recipeCount = EXPECTED_RECIPE_COUNT) {
@@ -437,7 +437,7 @@ async function main(args) {
     meta = {sourceVersion:"2026-12-28",batchSize:size,importedCount:0,batchFiles:[]};
   }
   if (rawMeta !== undefined) meta = parseGenerationMetadata(rawMeta,size,recipes.length);
-  await recoverInterruptedGeneration(ROOT);
+  await recoverInterruptedGeneration(ROOT,{lockHeld:true});
   const isAppend=batch===meta.batchFiles.length+1;
   const isRewrite=force&&batch>=1&&batch<=meta.batchFiles.length;
   if(!isAppend&&!isRewrite) throw new Error("Batches must be generated sequentially; --force may only rewrite an existing batch");
