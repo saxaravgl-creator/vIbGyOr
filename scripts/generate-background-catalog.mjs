@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import {readFile, readdir, mkdir, writeFile, rename, copyFile, rm, open, lstat} from "node:fs/promises";
+import {readFile, readdir, mkdir, writeFile, rename, rm, open, lstat} from "node:fs/promises";
 import {randomUUID, createHash} from "node:crypto";
 import {resolve, dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -288,7 +288,19 @@ export async function withGenerationLock(root, operation) {
   return result;
 }
 function sha256(value) { return createHash("sha256").update(value).digest("hex"); }
-async function hashFile(path) { return sha256(await readFile(path)); }
+async function readRegularFile(path,label="Transaction file") {
+  const pathInfo=await lstat(path);
+  if(!pathInfo.isFile()||pathInfo.isSymbolicLink()) throw new Error(label+" is not a regular file");
+  const handle=await open(path,"r");
+  try {
+    const openedInfo=await handle.stat();
+    if(!openedInfo.isFile()||openedInfo.dev!==pathInfo.dev||openedInfo.ino!==pathInfo.ino) {
+      throw new Error(label+" changed while opening; refusing to read");
+    }
+    return await handle.readFile();
+  } finally { await handle.close(); }
+}
+async function hashFile(path) { return sha256(await readRegularFile(path)); }
 
 const TRANSACTION_PREFIX = ".backgroundCatalog-txn-";
 const GENERATED_TARGETS = new Set(["backgroundCatalog.meta.json","backgroundCatalog.ts"]);
@@ -335,7 +347,7 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
   if(!journalInfo.isFile()||journalInfo.isSymbolicLink()) {
     throw new Error("Generation transaction journal is not a regular file; refusing recovery");
   }
-  raw=await readFile(journalPath,"utf8");
+  raw=(await readRegularFile(journalPath,"Generation transaction journal")).toString("utf8");
   let journal;
   try { journal=JSON.parse(raw); }
   catch { throw new Error("Generation transaction journal is corrupt; refusing to modify generated files"); }
@@ -423,7 +435,9 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
           }
         }
         const restore=target+".restore-"+randomUUID();
-        await copyFile(backup,restore);
+        const backupBytes=await readRegularFile(backup,"Generation rollback backup for "+entry.target);
+        if(journal.version===2&&sha256(backupBytes)!==entry.backupSha256) throw new Error("Generation rollback backup changed during restore for "+entry.target);
+        await writeFile(restore,backupBytes,{flag:"wx",mode:0o600});
         await rename(restore,target);
       } else {
         if(journal.version===2) {
@@ -488,8 +502,9 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
         }
         // A failure while copying an existing target is never equivalent to
         // an initially absent target. Propagate it and leave targets untouched.
-        await copyFile(targetPath,backupPath);
-        backupSha256=await hashFile(backupPath);
+        const originalBytes=await readRegularFile(targetPath,"Generated target "+target);
+        await writeFile(backupPath,originalBytes,{flag:"wx",mode:0o600});
+        backupSha256=sha256(originalBytes);
       }
       await writeFile(stagedPath,outputs[target],{encoding:"utf8",flag:"wx"});
       entries.push({target,staged,backup,existed,stagedSha256:sha256(outputs[target]),backupSha256});
@@ -630,9 +645,7 @@ export function parseGenerationMetadata(raw, batchSize, recipeCount = EXPECTED_R
 }
 
 async function readRegularGeneratedFile(path,label) {
-  const info=await lstat(path);
-  if(!info.isFile()||info.isSymbolicLink()) throw new Error(label+" is not a regular file");
-  return readFile(path,"utf8");
+  return (await readRegularFile(path,label)).toString("utf8");
 }
 async function verifyPartialGenerated(root,recipes,meta,skipShardIndex=-1) {
   const parsed=parseGenerationMetadata(JSON.stringify(meta),meta.batchSize,recipes.length);
