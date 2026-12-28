@@ -79,7 +79,7 @@ test("recipe parser rejects malformed headings inside the recipe section",()=>{
     const base="- **Основа:** #123456.";
     const layers="- **Слои для переноса (сверху вниз):** `BRI-001-pattern-1`: `pattern` / patternId `lined`, color #123456, opacity 10, scale 1, angle 0°, positionX 50, positionY 50, blendMode `normal`, enabled true";
     assert.throws(
-        ()=>parseRecipeFile([valid,base,layers,malformed,valid,base,layers].join("\\n")),
+        ()=>parseRecipeFile([valid,base,layers,malformed,valid,base,layers].join("\n")),
         /malformed heading before the end of recipe section/
     );
 });
