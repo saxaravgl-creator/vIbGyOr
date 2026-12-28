@@ -256,8 +256,24 @@ function isTransactionArtifact(name) {
     /^backgroundCatalog\.batch-\d{3}\.ts\.restore-/.test(name) ||
     /^backgroundCatalog\.(meta\.json|ts)\.restore-/.test(name);
 }
-async function cleanupTransactionArtifacts(dir) {
-  for (const name of await readdir(dir)) if(isTransactionArtifact(name)) await rm(join(dir,name),{force:true});
+async function cleanupTransactionArtifacts(dir, journal) {
+  // A journal owns only the staging and backup paths named in its entries.
+  // Never sweep every filename matching the transaction prefix: an unrelated
+  // orphan may be the only remaining recovery copy from another interrupted run.
+  const ownedNames=new Set(journal.entries.flatMap(entry=>[entry.staged,entry.backup]));
+  for(const name of ownedNames) {
+    const path=join(dir,name);
+    let info;
+    try { info=await lstat(path); }
+    catch(error) {
+      if(error?.code==="ENOENT") continue;
+      throw error;
+    }
+    if(!info.isFile()||info.isSymbolicLink()) {
+      throw new Error("Refusing to remove non-regular transaction artifact: "+name);
+    }
+    await rm(path);
+  }
 }
 export async function recoverInterruptedGeneration(root=ROOT, options={}) {
   if(!options.lockHeld) return withGenerationLock(root,()=>recoverInterruptedGeneration(root,{lockHeld:true}));
@@ -346,7 +362,7 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
     }
   }
   await rm(journalPath,{force:true});
-  await cleanupTransactionArtifacts(dir);
+  await cleanupTransactionArtifacts(dir,journal);
   return true;
 }
 export async function commitGeneratedFiles(root, outputs, options={}) {
