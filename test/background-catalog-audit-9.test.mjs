@@ -75,7 +75,7 @@ test("transaction refuses a symlink target without changing its external destina
   }
 });
 
-test("legacy v1 recovery validates every backup before restoring any target", async () => {
+test("legacy v1 recovery is preserved for manual recovery without integrity hashes", async () => {
   const fixture = await makeLegacyJournalFixture({missingBackup: true});
   try {
     await assert.rejects(recoverInterruptedGeneration(fixture.root), /Legacy Journal v1 lacks integrity hashes/);
