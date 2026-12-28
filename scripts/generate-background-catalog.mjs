@@ -432,12 +432,16 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
       try { await journalHandle.close(); }
       catch(closeError) { cleanupErrors.push(String(closeError)); }
     }
-    let journalPublished=false;
+    let journalPathExists=false, journalPathStateKnown=false;
     try {
-      const journalInfo=await lstat(journalPath);
-      journalPublished=journalInfo.isFile()&&!journalInfo.isSymbolicLink();
-    } catch { /* No published journal: the targets have not been touched. */ }
-    if(!journalPublished) {
+      await lstat(journalPath);
+      journalPathExists=true;
+      journalPathStateKnown=true;
+    } catch(stateError) {
+      if(stateError?.code==="ENOENT") journalPathStateKnown=true;
+      else cleanupErrors.push("could not determine journal publication state: "+String(stateError));
+    }
+    if(journalPathStateKnown&&!journalPathExists) {
       if(journalTempOwned) {
         try { await rm(journalTempPath,{force:true}); }
         catch(cleanupError) { cleanupErrors.push(String(cleanupError)); }
