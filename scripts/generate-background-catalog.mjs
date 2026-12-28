@@ -199,6 +199,9 @@ export function renderBatchModule(recipes,batchNumber) {
     "export const BACKGROUND_CATALOG_BATCH_"+suffix+" = "+JSON.stringify(recipes,null,2)+" as unknown as ThemeEntry[];\n\n"+
     "export const BACKGROUND_CATALOG_BATCH_"+suffix+"_CATEGORIES = "+JSON.stringify(categoriesFor(recipes),null,2)+";\n";
 }
+export function renderGenerationMetadata(meta) {
+  return JSON.stringify(meta,null,2)+"\n";
+}
 export function renderCatalogIndex(batchFiles,importedCount) {
   const imports=batchFiles.map((file,index)=>{const s=String(index+1).padStart(3,"0");return "import { BACKGROUND_CATALOG_BATCH_"+s+", BACKGROUND_CATALOG_BATCH_"+s+"_CATEGORIES } from \"./"+file.replace(/\.ts$/,"")+"\";";}).join("\n");
   const batches=batchFiles.map((_,index)=>"  ...BACKGROUND_CATALOG_BATCH_"+String(index+1).padStart(3,"0")).join(",\n");
@@ -677,7 +680,7 @@ async function main(args) {
   if(isAppend) meta={...meta,importedCount:start+selected.length,batchFiles:[...meta.batchFiles,file]};
   await commitGeneratedFiles(ROOT,{
     [file]:renderBatchModule(selected,batch),
-    "backgroundCatalog.meta.json":JSON.stringify(meta,null,2)+"\\n",
+    "backgroundCatalog.meta.json":renderGenerationMetadata(meta),
     "backgroundCatalog.ts":renderCatalogIndex(meta.batchFiles,meta.importedCount)
   },{lockHeld:true});
   await verifyPartialGenerated(ROOT,recipes,meta);
