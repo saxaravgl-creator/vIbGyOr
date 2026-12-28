@@ -514,8 +514,7 @@ test("journal temporary replacement by an external writer is preserved",async()=
             foreignPath=path;
             await rm(path);
             await writeFile(path,foreignContent);
-            throw new Error("simulated journal staging replacement");
-        }}),/simulated journal staging replacement/);
+        }}),/Initial transaction journal temporary changed before publication/);
         assert.equal(await readFile(foreignPath,"utf8"),foreignContent);
         assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json.tmp"));
         await assert.rejects(recoverInterruptedGeneration(root),/artifacts exist without a journal/);
