@@ -225,6 +225,17 @@ test("runtime records contain background fields only",()=>{
     }
 });
 
+test("generated catalog is wired into settings and the existing background browser",async()=>{
+    const main=await readFile(join(root,"src/main.ts"),"utf8");
+    const modal=await readFile(join(root,"src/PaletteBrowserModal.ts"),"utf8");
+    assert.match(main,/import \{BUILT_IN_BACKGROUND_CATALOG, BUILT_IN_BACKGROUND_CATEGORIES\} from "\.\/generated\/backgroundCatalog"/);
+    assert.match(main,/themes:\s*\[\.\.\.DEFAULT_SETTINGS\.themes,\s*\.\.\.BUILT_IN_BACKGROUND_CATALOG\]/);
+    assert.match(main,/themeCategories:\s*\[\.\.\.DEFAULT_SETTINGS\.themeCategories,\s*\.\.\.BUILT_IN_BACKGROUND_CATEGORIES\]/);
+    assert.match(main,/normalizePaletteCatalogSettings\(loadedData,\s*catalogDefaults\)/);
+    assert.match(modal,/theme\.category === category\.id && isBackgroundCatalogEntry\(theme\)/);
+    assert.match(modal,/theme\.category === category\.id && isBackgroundCatalogEntry\(theme\)\)\.length/);
+});
+
 test("all 695 built-in entries are recognized by the catalog UI classifier",async()=>{
     const runtime=await loadPaletteCatalogRuntime();
     assert.ok(loaded.recipes.every(recipe=>runtime.isBackgroundCatalogEntry(recipe)));
