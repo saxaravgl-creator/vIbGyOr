@@ -108,7 +108,23 @@ test("every source composition is accepted by the existing runtime normalizer",a
     }).outputText;
     const runtime=await import("data:text/javascript;base64,"+Buffer.from(compiled).toString("base64"));
     for(const recipe of loaded.recipes){
-        assert.ok(runtime.normalizeBackgroundComposition(recipe.backgroundComposition),recipe.id);
+        const normalized=runtime.normalizeBackgroundComposition(recipe.backgroundComposition);
+        assert.ok(normalized,recipe.id);
+        assert.deepEqual(normalized,recipe.backgroundComposition,recipe.id);
+
+        const hasVisibleLayer=recipe.backgroundComposition.layers.some(layer=>
+            layer.enabled&&layer.opacity>0
+        );
+        const rendered=runtime.renderBackgroundComposition(normalized);
+        if(hasVisibleLayer){
+            assert.ok(rendered,recipe.id+": expected rendered CSS layers");
+            for(const property of ["image","size","position","repeat","blendMode"]){
+                assert.equal(typeof rendered[property],"string",recipe.id+": "+property);
+                assert.ok(rendered[property].length>0,recipe.id+": empty "+property);
+            }
+        }else{
+            assert.equal(rendered,undefined,recipe.id+": disabled composition should not render");
+        }
     }
 });
 
