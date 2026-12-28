@@ -416,8 +416,43 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
     throw error;
   }
   const journal={version:2,state:"prepared",entries}, journalPath=join(dir,TRANSACTION_JOURNAL);
-  await writeFile(journalPath+".tmp",JSON.stringify(journal,null,2)+"\n",{encoding:"utf8",flag:"wx"});
-  await rename(journalPath+".tmp",journalPath);
+  const journalTempPath=journalPath+".tmp";
+  let journalHandle, journalTempOwned=false;
+  try {
+    journalHandle=await open(journalTempPath,"wx");
+    journalTempOwned=true;
+    await journalHandle.writeFile(JSON.stringify(journal,null,2)+"\n",{encoding:"utf8"});
+    await journalHandle.sync();
+    await journalHandle.close();
+    journalHandle=undefined;
+    await rename(journalTempPath,journalPath);
+  } catch(error) {
+    const cleanupErrors=[];
+    if(journalHandle) {
+      try { await journalHandle.close(); }
+      catch(closeError) { cleanupErrors.push(String(closeError)); }
+    }
+    let journalPublished=false;
+    try {
+      const journalInfo=await lstat(journalPath);
+      journalPublished=journalInfo.isFile()&&!journalInfo.isSymbolicLink();
+    } catch { /* No published journal: the targets have not been touched. */ }
+    if(!journalPublished) {
+      if(journalTempOwned) {
+        try { await rm(journalTempPath,{force:true}); }
+        catch(cleanupError) { cleanupErrors.push(String(cleanupError)); }
+      }
+      for(const artifactPath of preparedArtifacts) {
+        try { await rm(artifactPath,{force:true}); }
+        catch(cleanupError) { cleanupErrors.push(String(cleanupError)); }
+      }
+    }
+    if(cleanupErrors.length) {
+      throw new Error("Catalog journal preparation failed; cleanup was incomplete: "+
+        cleanupErrors.join("; ")+"; original error: "+String(error));
+    }
+    throw error;
+  }
   try {
     for(let index=0;index<entries.length;index++) {
       const entry=entries[index];
