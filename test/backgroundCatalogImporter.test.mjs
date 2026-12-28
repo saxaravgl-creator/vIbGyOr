@@ -4,7 +4,7 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import test from "node:test";
 import ts from "typescript";
-import {loadCatalogSources,parseRecipeFile,renderBatchModule,renderCatalogIndex,validateCatalog} from "../scripts/generate-background-catalog.mjs";
+import {loadCatalogSources,parseRecipeFile,renderBatchModule,renderCatalogIndex,parseGenerationMetadata,validateCatalog} from "../scripts/generate-background-catalog.mjs";
 
 const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
 const loaded=await loadCatalogSources(root);
@@ -71,6 +71,29 @@ test("recipe parser rejects duplicate base-color and layer-descriptor lines",()=
         ()=>parseRecipeFile([heading,base,"- **Основа:** red.",layers].join("\n")),
         /expected exactly one base-color line and one layer-descriptor line/
     );
+});
+
+test("recipe parser rejects malformed headings inside the recipe section",()=>{
+    const valid="### BRI-001 · Test recipe";
+    const malformed="### Broken recipe heading";
+    const base="- **Основа:** #123456.";
+    const layers="- **Слои для переноса (сверху вниз):** `BRI-001-pattern-1`: `pattern` / patternId `lined`, color #123456, opacity 10, scale 1, angle 0°, positionX 50, positionY 50, blendMode `normal`, enabled true";
+    assert.throws(
+        ()=>parseRecipeFile([valid,base,layers,malformed,valid,base,layers].join("\\n")),
+        /malformed heading before the end of recipe section/
+    );
+});
+
+test("generation metadata parser refuses corruption and inconsistent batch state",()=>{
+    const files=Array.from({length:7},(_,index)=>"backgroundCatalog.batch-"+String(index+1).padStart(3,"0")+".ts");
+    const valid={sourceVersion:"2026-12-28",batchSize:100,importedCount:695,batchFiles:files};
+    assert.deepEqual(parseGenerationMetadata(JSON.stringify(valid),100),valid);
+    assert.throws(()=>parseGenerationMetadata("{broken",100),/invalid JSON/);
+    assert.throws(()=>parseGenerationMetadata("[]",100),/Invalid backgroundCatalog.meta.json object/);
+    assert.throws(()=>parseGenerationMetadata(JSON.stringify({...valid,batchFiles:files.slice(1)}),100),/not continuous/);
+    assert.throws(()=>parseGenerationMetadata(JSON.stringify({...valid,unexpected:true}),100),/Unexpected metadata field/);
+    assert.throws(()=>parseGenerationMetadata(JSON.stringify(valid),200),/Batch size cannot change/);
+    assert.throws(()=>parseGenerationMetadata(JSON.stringify({...valid,importedCount:600}),100),/do not match importedCount/);
 });
 
 test("source validation rejects category mismatches and numbering gaps",()=>{
