@@ -93,6 +93,12 @@ export function validateCatalog(recipes, patternIds) {
       errors.push("invalid recipe record");
       continue;
     }
+    const allowedRecipeKeys=new Set(["id","name","category","pageColor","backgroundComposition","isBackgroundOnly"]);
+    for(const key of Object.keys(recipe)) if(!allowedRecipeKeys.has(key)) errors.push((recipe.id??"<unknown>")+": unexpected recipe field "+key);
+    const composition=recipe.backgroundComposition;
+    if(composition&&typeof composition==="object"){
+      for(const key of Object.keys(composition)) if(!["version","layers"].includes(key)) errors.push((recipe.id??"<unknown>")+": unexpected composition field "+key);
+    }
     const idMatch=typeof recipe.id==="string"?recipe.id.match(/^([A-Z0-9]+)-([0-9]{3})$/):null;
     if (!idMatch||recipeIds.has(recipe.id)) errors.push("duplicate/invalid recipe ID: "+recipe.id);
     recipeIds.add(recipe.id);
@@ -120,6 +126,10 @@ export function validateCatalog(recipes, patternIds) {
         errors.push(recipe.id+": invalid layer record");
         continue;
       }
+      const allowedLayerKeys=layer.kind==="pattern"
+        ? new Set(["id","kind","patternId","color","opacity","scale","angle","positionX","positionY","blendMode","enabled"])
+        : new Set(["id","kind","color","opacity","scale","angle","positionX","positionY","blendMode","enabled"]);
+      for(const key of Object.keys(layer)) if(!allowedLayerKeys.has(key)) errors.push(recipe.id+": unexpected layer field "+key);
       const layerId=typeof layer.id==="string"?layer.id:"";
       if (!/^[A-Za-z0-9_-]{1,80}$/.test(layerId)||layerIds.has(layerId)) errors.push(recipe.id+": duplicate/invalid layer ID "+layer.id);
       if (typeof recipe.id==="string"&&!layerId.startsWith(recipe.id+"-")) errors.push(recipe.id+"/"+layerId+": layer ID belongs to another recipe");
@@ -188,7 +198,7 @@ async function writeAtomically(target,content) {
 }
 
 async function verifyGenerated(root,recipes,meta) {
-  if (!meta||![100,200].includes(meta.batchSize)||!Number.isInteger(meta.importedCount)||meta.importedCount<0||meta.importedCount>recipes.length||!Array.isArray(meta.batchFiles)) throw new Error("Invalid backgroundCatalog.meta.json");
+  if (!meta||meta.sourceVersion!=="2026-12-28"||![100,200].includes(meta.batchSize)||!Number.isInteger(meta.importedCount)||meta.importedCount!==recipes.length||!Array.isArray(meta.batchFiles)) throw new Error("Invalid or incomplete backgroundCatalog.meta.json: expected sourceVersion 2026-12-28 and all "+recipes.length+" recipes imported");
   const expectedCount=Math.min(meta.batchFiles.length*meta.batchSize,recipes.length);
   if(meta.importedCount!==expectedCount) throw new Error("Imported count does not match the number and size of completed batches");
   const expectedFiles=[];
