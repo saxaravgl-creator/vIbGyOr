@@ -56,7 +56,7 @@ const CATEGORY_LABELS = {
 };
 
 export function parseRecipeFile(markdown, sourceFile = "<memory>") {
-  const allHeadings = [...markdown.matchAll(/^### (.+)$/gm)];
+  const allHeadings = [...markdown.matchAll(/^###(?:[ \\t]+(.*))?$/gm)];
   const headings = [...markdown.matchAll(/^### ([A-Z0-9]+-[0-9]{3}) · (.+)$/gm)];
   const lastRecipeHeading = headings.at(-1)?.index ?? -1;
   // Recipe files may append audit notes after the catalog. Only headings before
@@ -71,7 +71,7 @@ export function parseRecipeFile(markdown, sourceFile = "<memory>") {
     !/^[A-Z0-9]+-[0-9]{3} · .+$/.test(match[1])
   );
   if (malformedInRecipeSection) {
-    throw new Error(sourceFile + ": malformed heading before the end of recipe section: " + malformedInRecipeSection[1]);
+    throw new Error(sourceFile + ": malformed heading before the end of recipe section: " + (malformedInRecipeSection[1]||"<empty>"));
   }
   if (headings.length === 0) throw new Error(sourceFile + ": no valid recipe headings found");
   const recipes = [];
