@@ -63,6 +63,14 @@ test("recipe parser rejects duplicate base-color and layer-descriptor lines",()=
         ()=>parseRecipeFile([heading,base,layers,layers].join("\n")),
         /expected exactly one base-color line and one layer-descriptor line/
     );
+    assert.throws(
+        ()=>parseRecipeFile([heading,"- **Основа:** red.",layers].join("\n")),
+        /invalid base-color line/
+    );
+    assert.throws(
+        ()=>parseRecipeFile([heading,base,"- **Основа:** red.",layers].join("\n")),
+        /expected exactly one base-color line and one layer-descriptor line/
+    );
 });
 
 test("source validation rejects category mismatches and numbering gaps",()=>{
