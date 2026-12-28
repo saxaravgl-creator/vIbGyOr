@@ -69,3 +69,6 @@
 **Не выполнено:** фактическая визуальная приёмка в Obsidian Desktop и Android, Reading View и Live Preview; измерение производительности на реальных устройствах. CI и нормализация данных не заменяют эти проверки.
 
 **Следующая отдельная задача:** визуальная и производительная приёмка 695 палитр. Исторические 280 рецептов — отдельный будущий поток, не смешивать с текущей библиотекой.
+
+**Final CI:** [workflow run #52323635200](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52323635200) — success on Node.js 20 and 22; build, tests, lint, ZIP packaging and artifact upload all passed. Visual Obsidian acceptance remains pending.
+
