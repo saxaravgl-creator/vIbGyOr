@@ -244,7 +244,7 @@ async function writeDurableFile(path,content) {
   }
 }
 async function writeAtomically(target,content,options={}) {
-  const temporary=target+".tmp-"+randomUUID();
+  const temporary=target+".tmp";
   let handle;
   try {
     handle=await open(temporary,"wx",0o600);
@@ -380,6 +380,30 @@ async function cleanupTransactionArtifacts(dir, journal) {
   }
   await syncDirectory(dir);
 }
+async function removeRecognizedJournalTemp(dir,journalPath,journal) {
+  const tempPath=journalPath+".tmp";
+  let info;
+  try { info=await lstat(tempPath); }
+  catch(error) {
+    if(error?.code==="ENOENT") return false;
+    throw error;
+  }
+  if(!info.isFile()||info.isSymbolicLink()) {
+    throw new Error("Interrupted journal temporary is not a regular file; preserving recovery data");
+  }
+  const raw=(await readRegularFile(tempPath,"Interrupted journal temporary")).toString("utf8");
+  const allowedStates=journal.state==="prepared"?["committed","rolledback"]:
+    journal.state==="rolledback"?["rolledback"]:["committed"];
+  const recognized=allowedStates.some(state=>
+    raw===JSON.stringify({...journal,state},null,2)+"\\n"
+  );
+  if(!recognized) {
+    throw new Error("Interrupted journal temporary does not match a valid next transaction state; preserving recovery data");
+  }
+  await rm(tempPath);
+  await syncDirectory(dir);
+  return true;
+}
 export async function recoverInterruptedGeneration(root=ROOT, options={}) {
   if(!options.lockHeld) return withGenerationLock(root,()=>recoverInterruptedGeneration(root,{...options,lockHeld:true}));
   const dir=join(root,"src/generated"), journalPath=join(dir,TRANSACTION_JOURNAL);
@@ -437,6 +461,7 @@ export async function recoverInterruptedGeneration(root=ROOT, options={}) {
     backupNames.add(entry.backup);
   }
   if(tokens.size!==1) throw new Error("Generation transaction journal mixes transaction identifiers");
+  await removeRecognizedJournalTemp(dir,journalPath,journal);
   if(journal.state==="prepared") {
     // Verify every backup before touching any target, preventing partial rollback.
     // Validate the complete backup set before the first target is touched.
