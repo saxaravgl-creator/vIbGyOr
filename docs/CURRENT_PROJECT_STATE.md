@@ -170,3 +170,5 @@ vibgyor-background:
 
 После завершения CI на последнем HEAD обновить здесь ссылку и статус последнего workflow run. Визуальные проверки не объявлять выполненными по одному лишь CI.
 
+Final CI for importer integration: [workflow #52323635200](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52323635200) passed on Node.js 20 and 22 (build, tests, lint, packaging). Do not mark visual Obsidian acceptance complete until Desktop/Android tests are performed.
+
