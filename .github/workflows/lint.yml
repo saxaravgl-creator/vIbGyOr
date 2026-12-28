@@ -30,6 +30,9 @@ jobs:
             - name: Verify npm package signatures and provenance
               if: matrix.node-version == '22.x'
               run: npm audit signatures
+            - name: Audit production dependency tree
+              if: matrix.node-version == '22.x'
+              run: npm audit --omit=dev --audit-level=moderate
             - run: npm run build --if-present
             - run: npm test
             - run: npm run lint
