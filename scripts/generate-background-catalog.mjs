@@ -243,12 +243,18 @@ export async function recoverInterruptedGeneration(root=ROOT) {
     !targets.includes("backgroundCatalog.ts")||targets.filter(name=>typeof name==="string"&&/^backgroundCatalog\.batch-\d{3}\.ts$/.test(name)).length!==1) {
     throw new Error("Generation transaction journal must contain one shard, metadata and index exactly once");
   }
+  const stagedNames=new Set(), backupNames=new Set();
   for(const entry of journal.entries) {
     if(!entry||!isGeneratedTarget(entry.target)||typeof entry.existed!=="boolean"||
-      typeof entry.staged!=="string"||!/^\.backgroundCatalog-txn-[0-9a-f-]{36}-[A-Za-z0-9.-]+\.new$/.test(entry.staged)||
-      typeof entry.backup!=="string"||!/^\.backgroundCatalog-txn-[0-9a-f-]{36}-[A-Za-z0-9.-]+\.bak$/.test(entry.backup)) {
+      typeof entry.staged!=="string"||!/^\\.backgroundCatalog-txn-[0-9a-f-]{36}-[A-Za-z0-9.-]+\\.new$/.test(entry.staged)||
+      !entry.staged.endsWith("-"+entry.target+".new")||
+      typeof entry.backup!=="string"||!/^\\.backgroundCatalog-txn-[0-9a-f-]{36}-[A-Za-z0-9.-]+\\.bak$/.test(entry.backup)||
+      !entry.backup.endsWith("-"+entry.target+".bak")||
+      stagedNames.has(entry.staged)||backupNames.has(entry.backup)) {
       throw new Error("Generation transaction journal contains an unsafe entry");
     }
+    stagedNames.add(entry.staged);
+    backupNames.add(entry.backup);
   }
   if(journal.state==="prepared") {
     for(const entry of [...journal.entries].reverse()) {
