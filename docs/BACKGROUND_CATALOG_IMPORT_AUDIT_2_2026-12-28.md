@@ -84,3 +84,12 @@
 **CI:** ожидать результат run #913 на commit `c6b4823`; при ошибке исправить и повторить.
 
 **Merge:** не выполнять автоматически. До merge остаются фактическая визуальная и производительная приёмка Desktop/Android.
+
+
+## CI result after audit fixes
+
+GitHub Actions run [#913](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52327361385) completed successfully for test commit `c6b4823898675404283bf0a53f4ac897942b860a`:
+- Node.js 20: install, build, tests and lint — success.
+- Node.js 22: install, build, tests and lint — success.
+- Node.js 22: Obsidian install ZIP packaging and artifact upload — success.
+- Node.js 20 packaging steps are intentionally skipped by the workflow.
