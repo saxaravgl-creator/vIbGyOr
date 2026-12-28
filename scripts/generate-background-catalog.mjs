@@ -244,15 +244,22 @@ async function writeDurableFile(path,content) {
   }
 }
 async function writeAtomically(target,content,options={}) {
-  const temporary=target+".tmp";
-  let handle;
+  const temporary=target+".tmp", expectedDigest=sha256(content);
+  let handle, temporaryIdentity;
   try {
     handle=await open(temporary,"wx",0o600);
     await handle.writeFile(content,{encoding:"utf8"});
     await handle.sync();
+    temporaryIdentity=await handle.stat();
     await handle.close();
     handle=undefined;
     if(options.afterTempClosed) await options.afterTempClosed(temporary);
+    const current=await lstat(temporary);
+    if(!current.isFile()||current.isSymbolicLink()||
+      current.dev!==temporaryIdentity.dev||current.ino!==temporaryIdentity.ino||
+      await hashFile(temporary)!==expectedDigest) {
+      throw new Error("Atomic journal temporary changed before publication; preserving the replacement");
+    }
     await rename(temporary,target);
     await syncDirectory(dirname(target));
   } catch(error) {
