@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {join} from "node:path";
+import {fileURLToPath} from "node:url";
+import test from "node:test";
+import ts from "typescript";
+import {loadCatalogSources,renderBatchModule,renderCatalogIndex} from "../scripts/generate-background-catalog.mjs";
+const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
+const loaded=await loadCatalogSources(root);
+test("four source files contain exactly 695 unique recipes",()=>{assert.deepEqual(loaded.perFile,[174,174,174,173]);assert.equal(loaded.recipes.length,695);assert.equal(new Set(loaded.recipes.map(x=>x.id)).size,695);assert.equal(new Set(loaded.recipes.map(x=>x.name)).size,695);});
+test("all 2,465 layers match current engine allowlists and ranges",()=>{assert.deepEqual(loaded.summary,{recipes:695,layers:2465,kinds:{pattern:929,"linear-gradient":876,"radial-gradient":660}});assert.equal(new Set(loaded.recipes.flatMap(x=>x.backgroundComposition.layers.map(l=>l.id))).size,2465);});
+test("every source composition is accepted by the existing runtime normalizer",async()=>{const source=await readFile(join(root,"src/backgroundComposition.ts"),"utf8"),registry=await readFile(join(root,"src/backgroundPatterns.ts"),"utf8");const ids=[...registry.matchAll(/\{id:"([^"]+)"/g)].map(m=>m[1]);const replaced=source.replace('import {isBackgroundPatternId, BackgroundPatternId} from "./backgroundPatterns";',"const BACKGROUND_PATTERN_IDS = "+JSON.stringify(ids)+";\nconst isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);");const compiled=ts.transpileModule(replaced,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;const runtime=await import("data:text/javascript;base64,"+Buffer.from(compiled).toString("base64"));for(const recipe of loaded.recipes)assert.ok(runtime.normalizeBackgroundComposition(recipe.backgroundComposition),recipe.id);});
+test("first embedded batch and index are deterministic",async()=>{const dir=join(root,"src/generated"),meta=JSON.parse(await readFile(join(dir,"backgroundCatalog.meta.json"),"utf8"));assert.equal(meta.batchSize,100);assert.equal(meta.importedCount,100);assert.deepEqual(meta.batchFiles,["backgroundCatalog.batch-001.ts"]);assert.equal(await readFile(join(dir,meta.batchFiles[0]),"utf8"),renderBatchModule(loaded.recipes.slice(0,100),1));assert.equal(await readFile(join(dir,"backgroundCatalog.ts"),"utf8"),renderCatalogIndex(meta.batchFiles,meta.importedCount));});
+test("runtime records contain background fields only",()=>{for(const recipe of loaded.recipes){assert.equal(recipe.isBackgroundOnly,true);assert.deepEqual(Object.keys(recipe).sort(),["backgroundComposition","category","id","isBackgroundOnly","name","pageColor"].sort());assert.equal(recipe.backgroundComposition.version,1);}});
