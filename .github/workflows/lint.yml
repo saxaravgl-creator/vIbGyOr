@@ -24,8 +24,8 @@ jobs:
                   node-version: ${{ matrix.node-version }}
                   cache: "npm"
             - run: npm ci
-            - name: Apply compatible dependency security updates (audit branch only)
-              run: npm audit fix || true
+            - name: Apply major dependency remediation (isolated experiment)
+              run: npm audit fix --force || true
             - name: Report remaining dependency advisories
               run: |
                   npm audit --json > /tmp/npm-audit-after-fix.json || true
@@ -34,20 +34,14 @@ jobs:
             - run: npm test
             - run: npm run lint
               continue-on-error: true # Diagnostic only: capture the non-forced lockfile while recording lint separately.
-            - name: Upload tested dependency lockfile (audit only)
+            - name: Upload major-upgrade experiment package manifests
               if: matrix.node-version == '22.x'
               uses: actions/upload-artifact@v4
               with:
-                  name: audit-11-package-lock
-                  path: package-lock.json
-                  if-no-files-found: error
-                  retention-days: 7
-            - name: Upload non-forced dependency lockfile (audit diagnostic)
-              if: matrix.node-version == '22.x'
-              uses: actions/upload-artifact@v4
-              with:
-                  name: audit-11-nonforce-lock
-                  path: package-lock.json
+                  name: audit-11-major-experiment
+                  path: |
+                      package.json
+                      package-lock.json
                   if-no-files-found: error
                   retention-days: 7
             - name: Package Obsidian plugin
