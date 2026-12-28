@@ -592,3 +592,17 @@ test("orphaned transaction artifacts without a journal are preserved for manual 
         assert.equal(await readFile(join(dir,"backgroundCatalog.ts"),"utf8"),"stable index");
     }finally{await rm(root,{recursive:true,force:true});}
 });
+
+
+test("recovery cleanup preserves unrelated transaction artifacts not owned by its journal",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-unrelated-artifact-"));
+    try{
+        const {dir}=await writePreparedJournal(root);
+        const unrelated=".backgroundCatalog-txn-"+randomUUID()+"-backgroundCatalog.meta.json.bak";
+        await writeFile(join(dir,unrelated),"independent recovery copy");
+        assert.equal(await recoverInterruptedGeneration(root),true);
+        assert.equal(await readFile(join(dir,unrelated),"utf8"),"independent recovery copy");
+        assert.ok((await readdir(dir)).includes(unrelated));
+        assert.equal((await readdir(dir)).some(name=>name.startsWith(".backgroundCatalog-txn-")&&name!==unrelated),false);
+    }finally{await rm(root,{recursive:true,force:true});}
+});
