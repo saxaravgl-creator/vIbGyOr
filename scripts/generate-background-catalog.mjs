@@ -648,7 +648,7 @@ export function parseGenerationMetadata(raw, batchSize, recipeCount = EXPECTED_R
 async function readRegularGeneratedFile(path,label) {
   return (await readRegularFile(path,label)).toString("utf8");
 }
-async function verifyPartialGenerated(root,recipes,meta,skipShardIndex=-1) {
+export async function verifyPartialGenerated(root,recipes,meta,skipShardIndex=-1) {
   const parsed=parseGenerationMetadata(JSON.stringify(meta),meta.batchSize,recipes.length);
   const expectedFiles=parsed.batchFiles, dir=join(root,"src/generated");
   const persistedMeta=parseGenerationMetadata(await readRegularGeneratedFile(join(dir,"backgroundCatalog.meta.json"),"Catalog metadata"),parsed.batchSize,recipes.length);
