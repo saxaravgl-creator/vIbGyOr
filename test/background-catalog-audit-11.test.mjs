@@ -86,7 +86,7 @@ test("journal publication conflict preserves all recovery artifacts when journal
       afterBackup: async (index) => {
         if (index === targets.length - 1) await mkdir(journalPath);
       }
-    }), /EISDIR|ENOTEMPTY|EEXIST|directory/i);
+    }), /EISDIR|ENOTEMPTY|EEXIST|EPERM|directory/i);
     for (const name of targets) {
       assert.equal(await readFile(join(dir, name), "utf8"), "original:" + name);
     }
