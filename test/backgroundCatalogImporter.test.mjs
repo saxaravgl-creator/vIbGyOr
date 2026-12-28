@@ -489,7 +489,7 @@ async function writePreparedJournal(root,{state="prepared",missingBackup=false,c
             backupSha256:digest(current)
         });
     }
-    if(state==="prepared") await writeFile(join(dir,names[0]),"partially replaced");
+    if(state==="prepared") await writeFile(join(dir,names[0]),"new:"+names[0]);
     await writeFile(join(dir,".backgroundCatalog.transaction.json"),JSON.stringify({version:2,state,entries}));
     return {dir,names};
 }
@@ -518,7 +518,7 @@ test("recovery preflights every backup and never partially restores on a missing
     try{
         const {dir,names}=await writePreparedJournal(root,{missingBackup:true});
         await assert.rejects(recoverInterruptedGeneration(root),/ENOENT|missing|corrupt/i);
-        assert.equal(await readFile(join(dir,names[0]),"utf8"),"partially replaced");
+        assert.equal(await readFile(join(dir,names[0]),"utf8"),"new:"+names[0]);
         assert.equal(await readFile(join(dir,names[1]),"utf8"),"old:"+names[1]);
         assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
     }finally{await rm(root,{recursive:true,force:true});}
@@ -604,5 +604,30 @@ test("recovery cleanup preserves unrelated transaction artifacts not owned by it
         assert.equal(await readFile(join(dir,unrelated),"utf8"),"independent recovery copy");
         assert.ok((await readdir(dir)).includes(unrelated));
         assert.equal((await readdir(dir)).some(name=>name.startsWith(".backgroundCatalog-txn-")&&name!==unrelated),false);
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+
+test("prepared transaction recovery preserves external writes and refuses unsafe rollback",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-external-write-"));
+    const dir=join(root,"src/generated");
+    const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    const before=Object.fromEntries(names.map(name=>[name,"before:"+name]));
+    const after=Object.fromEntries(names.map(name=>[name,"after:"+name]));
+    try{
+        await mkdir(dir,{recursive:true});
+        for(const name of names) await writeFile(join(dir,name),before[name]);
+        await assert.rejects(
+            commitGeneratedFiles(root,after,{
+                afterJournalPublished:async()=>writeFile(join(dir,names[1]),"external writer data")
+            }),
+            /modified outside this transaction/
+        );
+        assert.equal(await readFile(join(dir,names[0]),"utf8"),after[names[0]]);
+        assert.equal(await readFile(join(dir,names[1]),"utf8"),"external writer data");
+        assert.equal(await readFile(join(dir,names[2]),"utf8"),before[names[2]]);
+        const artifacts=await readdir(dir);
+        assert.ok(artifacts.includes(".backgroundCatalog.transaction.json"));
+        assert.equal(artifacts.filter(name=>name.startsWith(".backgroundCatalog-txn-")&&name.endsWith(".bak")).length,3);
     }finally{await rm(root,{recursive:true,force:true});}
 });
