@@ -130,6 +130,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
                         penColor: '#000000'
                     });
                     await this.plugin.saveSettings();
+                    // eslint-disable-next-line @typescript-eslint/no-deprecated -- retain compatibility with minAppVersion 1.4.4
                     this.display();
                 }));
 
@@ -207,6 +208,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
                 .onChange(async (value) => {
                     if (this.plugin.settings.themes[index]) this.plugin.settings.themes[index].pageColor = value;
                     await this.plugin.saveSettings();
+                    // eslint-disable-next-line @typescript-eslint/no-deprecated -- retain compatibility with minAppVersion 1.4.4
                     this.display();
                 }))
             .addColorPicker(color => color
@@ -215,6 +217,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
                 .onChange(async (value) => {
                     if (this.plugin.settings.themes[index]) this.plugin.settings.themes[index].linkColor = value;
                     await this.plugin.saveSettings();
+                    // eslint-disable-next-line @typescript-eslint/no-deprecated -- retain compatibility with minAppVersion 1.4.4
                     this.display();
                 }))
             .addColorPicker(color => color
@@ -223,6 +226,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
                 .onChange(async (value) => {
                     if (this.plugin.settings.themes[index]) this.plugin.settings.themes[index].accentColor = value;
                     await this.plugin.saveSettings();
+                    // eslint-disable-next-line @typescript-eslint/no-deprecated -- retain compatibility with minAppVersion 1.4.4
                     this.display();
                 }))
             .addColorPicker(color => color
@@ -231,16 +235,19 @@ export class VibgyorSettingTab extends PluginSettingTab {
                 .onChange(async (value) => {
                     if (this.plugin.settings.themes[index]) this.plugin.settings.themes[index].penColor = value;
                     await this.plugin.saveSettings();
+                    // eslint-disable-next-line @typescript-eslint/no-deprecated -- retain compatibility with minAppVersion 1.4.4
                     this.display();
                 }))
             .then(setting => {
                 if (!isPreset) {
                     setting.addButton(btn => btn
                         .setButtonText('Remove')
+                        // eslint-disable-next-line @typescript-eslint/no-deprecated -- retain compatibility with minAppVersion 1.4.4
                         .setWarning()
                         .onClick(async () => {
                             this.plugin.settings.themes.splice(index, 1);
                             await this.plugin.saveSettings();
+                            // eslint-disable-next-line @typescript-eslint/no-deprecated -- retain compatibility with minAppVersion 1.4.4
                             this.display();
                         }));
                 }

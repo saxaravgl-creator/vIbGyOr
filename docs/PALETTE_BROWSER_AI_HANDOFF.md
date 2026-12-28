@@ -335,3 +335,72 @@ Read `docs/FINAL_BACKGROUND_ENGINE_REMEDIATION_AUDIT_2026-12-27.md` before furth
 - Проверка CI на предыдущем HEAD `d5db5e4`: Node.js 20/22 build, tests и lint — PASS; упаковка ZIP и загрузка артефакта на Node.js 22 — PASS. Новый CI после этой правки должен подтвердиться отдельно.
 - Ручная проверка в Obsidian Desktop/Android не выполнялась и остаётся обязательной.
 
+---
+
+## Importer implementation — 2026-12-28
+
+Нормативное ТЗ: [BACKGROUND_CATALOG_IMPORTER_SPEC_2026-12-28.md](./BACKGROUND_CATALOG_IMPORTER_SPEC_2026-12-28.md).
+
+Рабочая ветка: `feat/background-catalog-importer-2026-12-28`, создана от проверенного HEAD `Vlogen` (`8920bf0802045116f8c591ecad53fad4800b95dc`). Не переносить изменения в `main`, не сливать stacked PR и не менять базовую ветку автоматически.
+
+### Разделение библиотек
+- Исторические 280 рецептов остаются отдельной библиотекой и не входят в импорт 695.
+- Новые 695 — только четыре исходных файла `PALETTE_CATALOG_NEW_PART1_1-174.md`, `PART2_175-348.md`, `PART3_349-522.md`, `PART4_523-695.md`.
+- Сводный `docs/PALETTE_CATALOG.md` содержит и 280, и 695, и справочные цветовые системы. Не использовать его как прямой источник runtime-импорта.
+- Структурный разбор четырёх исходников на HEAD Vlogen подтвердил 695 рецептов, 2 465 слоёв, 929 pattern, 876 linear-gradient, 660 radial-gradient; 46 pattern IDs зарегистрированы; все значения соответствуют текущей схеме. Это документальная/структурная проверка, не визуальная приёмка.
+
+### Выбранная архитектура импортёра
+Markdown → build-time strict parser/validator → generated TypeScript shards → built-in defaults существующего каталога → существующий normalizer → существующий UI и renderer.
+
+Парсер работает только в Node.js во время разработки/CI. Runtime не читает Markdown, не использует сеть, не использует файловую систему для импорта и не добавляет отдельный движок. Цветовые системы содержимого не импортируются. В runtime попадают только ID, имя, категория, базовый HEX, versioned layers и `isBackgroundOnly: true`.
+
+### Порционное внедрение
+Обязательные партии: 100 записей; допускается до 200; последняя партия — остаток. Для 695 новых палитр планируется 7 партий: 100 + 100 + 100 + 100 + 100 + 100 + 95. Каждая партия должна иметь отдельный commit, сверку данных и CI. Следующая партия — только после успешной проверки предыдущей. Старые 280 не включать в эти партии.
+
+### Защита данных
+Использовать существующий `normalizePaletteCatalogSettings()`, ID и tombstone-механизм. Проверять повторный запуск, отсутствие дублей, сохранение пользовательских/legacy-записей и удалённых пользователем built-in записей. Не выполнять массовую миграцию Frontmatter. Не менять CSS-snippet или renderer без отдельного доказательства необходимости.
+
+### Контрольные точки
+- Спецификация импортёра записана в отдельный документ.
+- Импортёр должен иметь read-only `--check`, детерминированную генерацию партий и запрет молчаливой перезаписи shard.
+- CI: Node 20/22 build/tests/lint, packaging на Node 22.
+- Desktop/Android Reading View и Live Preview остаются отдельной ручной приёмкой.
+
+---
+
+## Importer execution completed — 2026-12-28
+
+ТЗ: [BACKGROUND_CATALOG_IMPORTER_SPEC_2026-12-28.md](./BACKGROUND_CATALOG_IMPORTER_SPEC_2026-12-28.md).  
+Отчёт семи партий: [BACKGROUND_CATALOG_IMPORT_REPORT_2026-12-28.md](./BACKGROUND_CATALOG_IMPORT_REPORT_2026-12-28.md).
+
+- Все **695/695** новых палитр включены в generated runtime-каталог.
+- 2 465 слоёв: 929 pattern, 876 linear-gradient, 660 radial-gradient.
+- Семь последовательных партий: 100 + 100 + 100 + 100 + 100 + 100 + 95.
+- Generated shards сверяются с четырьмя исходными Markdown-файлами через read-only `--check`.
+- Все 695 композиций проверяются существующим runtime normalizer в тестах.
+- Каталог добавлен через defaults существующего каталога и `normalizePaletteCatalogSettings()`.
+- Исторические 280 не импортировались и не менялись.
+- Renderer, registry, PaletteBrowser UI, styles.css и universal snippet не менялись.
+- Автоматический CI проверяет Node 20/22 build/tests/lint и ZIP packaging на Node 22.
+- Визуальная приёмка Obsidian Desktop/Android, Reading View/Live Preview остаётся отдельной незавершённой задачей.
+
+Final implementation verification: workflow [#52323635200](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52323635200) passed on Node.js 20/22, including build, tests, lint and ZIP packaging. The branch is not merged; visual acceptance remains pending.
+
+
+
+---
+
+## Importer resilience audit 8 — 2026-12-28
+
+- Отчёт: [BACKGROUND_CATALOG_IMPORT_AUDIT_8_2026-12-28.md](./BACKGROUND_CATALOG_IMPORT_AUDIT_8_2026-12-28.md).
+- Отдельная ветка: `audit/importer-resilience-8-2026-12-28`; Draft PR #10, не сливать автоматически.
+- Генератор сериализует запись эксклюзивным lock-файлом. Второй writer завершается fail-closed.
+- Transaction journal v2 хранит SHA-256 staging и backup; rollback сначала проверяет все backup-копии, committed cleanup сначала сверяет все конечные targets.
+- Проверяется общий UUID и строгая схема journal; v1 остаётся восстанавливаемым.
+- Если transaction artifacts остались без journal, генератор сохраняет их и отказывается продолжать — не удалять резервные данные автоматически.
+- 93/93 теста; Node 20/22 build/tests/lint прошли; ZIP packaging/upload на Node 22 прошли.
+- CI: [#52336238205](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52336238205). ZIP 84 125 bytes; SHA-256 `c9fa43b35d87a954e82e0504c9e7d91522dcc70a00eb7c83faf046405051403e`.
+- Кодовая ветка на checkpoint: 84 ahead / 0 behind `Vlogen`; merge-base `8920bf0802045116f8c591ecad53fad4800b95dc`.
+- Не затронуты: `main`, `Vlogen`, 280 старых рецептов, четыре исходных файла 695, renderer, Pattern registry, CSS и UI.
+- Остаточные ограничения: не заявляется атомарность трёх файлов одной операцией или power-loss durability. Stale lock и orphaned transaction data требуют ручной проверки.
+- Обязательная ручная приёмка Obsidian Desktop/Android, Reading View/Live Preview и производительности остаётся открытой.

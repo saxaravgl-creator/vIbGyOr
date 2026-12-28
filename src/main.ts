@@ -6,6 +6,7 @@ import {ReleaseNotesModal} from "./ReleaseNotesModal";
 import {findThemeForNote, getPatternInkColor, normalizeHexColor, normalizePaletteCatalogSettings} from "./paletteCatalog";
 import {BACKGROUND_PATTERN_IDS, isBackgroundPatternId} from "./backgroundPatterns";
 import {applyBackgroundCompositionStyles, normalizeBackgroundComposition} from "./backgroundComposition";
+import {BUILT_IN_BACKGROUND_CATALOG, BUILT_IN_BACKGROUND_CATEGORIES} from "./generated/backgroundCatalog";
 
 export default class VibgyorPlugin extends Plugin {
 	settings: VibgyorSettings;
@@ -459,10 +460,15 @@ export default class VibgyorPlugin extends Plugin {
 		const loadedData = await this.loadData() as (Partial<VibgyorSettings> & {noteCssBridgeEnabled?: boolean}) | null;
         // Drop the obsolete opt-in seven-color bridge setting during migration.
         if (loadedData) delete loadedData.noteCssBridgeEnabled;
-        this.settings = Object.assign({}, DEFAULT_SETTINGS, loadedData) as VibgyorSettings;
+        const catalogDefaults: VibgyorSettings = {
+            ...DEFAULT_SETTINGS,
+            themes: [...DEFAULT_SETTINGS.themes, ...BUILT_IN_BACKGROUND_CATALOG],
+            themeCategories: [...DEFAULT_SETTINGS.themeCategories, ...BUILT_IN_BACKGROUND_CATEGORIES]
+        };
+        this.settings = Object.assign({}, catalogDefaults, loadedData);
 		Object.assign(
 			this.settings,
-			normalizePaletteCatalogSettings(loadedData, DEFAULT_SETTINGS)
+			normalizePaletteCatalogSettings(loadedData, catalogDefaults)
 		);
 	}
 	async saveSettings() {
