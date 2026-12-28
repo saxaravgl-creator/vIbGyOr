@@ -54,7 +54,7 @@ test("source validation rejects Unicode-equivalent and case-insensitive duplicat
 test("recipe parser rejects duplicate base-color and layer-descriptor lines",()=>{
     const heading="### BRI-001 · Test recipe";
     const base="- **Основа:** #123456.";
-    const layers="- **Слои для переноса (сверху вниз):** \`BRI-001-pattern-1\`: \`pattern\` / patternId \`lined\`, color #123456, opacity 10, scale 1, angle 0°, positionX 50, positionY 50, blendMode \`normal\`, enabled true";
+    const layers="- **Слои для переноса (сверху вниз):** `BRI-001-pattern-1`: `pattern` / patternId `lined`, color #123456, opacity 10, scale 1, angle 0°, positionX 50, positionY 50, blendMode `normal`, enabled true";
     assert.throws(
         ()=>parseRecipeFile([heading,base,base,layers].join("\n")),
         /expected exactly one base-color line and one layer-descriptor line/
