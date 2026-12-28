@@ -624,17 +624,24 @@ export function parseGenerationMetadata(raw, batchSize, recipeCount = EXPECTED_R
   return meta;
 }
 
+async function readRegularGeneratedFile(path,label) {
+  const info=await lstat(path);
+  if(!info.isFile()||info.isSymbolicLink()) throw new Error(label+" is not a regular file");
+  return readFile(path,"utf8");
+}
 async function verifyPartialGenerated(root,recipes,meta,skipShardIndex=-1) {
   const parsed=parseGenerationMetadata(JSON.stringify(meta),meta.batchSize,recipes.length);
   const expectedFiles=parsed.batchFiles, dir=join(root,"src/generated");
+  const persistedMeta=parseGenerationMetadata(await readRegularGeneratedFile(join(dir,"backgroundCatalog.meta.json"),"Catalog metadata"),parsed.batchSize,recipes.length);
+  if(JSON.stringify(persistedMeta)!==JSON.stringify(parsed)) throw new Error("Generated catalog metadata is stale or does not match the requested batch state");
   for(let i=0;i<expectedFiles.length;i++) {
     if(i===skipShardIndex) continue;
     const expected=renderBatchModule(recipes.slice(i*parsed.batchSize,(i+1)*parsed.batchSize),i+1);
-    if(await readFile(join(dir,expectedFiles[i]),"utf8")!==expected) throw new Error(expectedFiles[i]+" is missing or stale");
+    if(await readRegularGeneratedFile(join(dir,expectedFiles[i]),expectedFiles[i])!==expected) throw new Error(expectedFiles[i]+" is missing or stale");
   }
   const actual=(await readdir(dir)).filter(file=>/^backgroundCatalog\.batch-\d{3}\.ts$/.test(file)).sort();
   if(JSON.stringify(actual)!==JSON.stringify([...expectedFiles].sort())) throw new Error("Unexpected or missing generated shard(s)");
-  if(expectedFiles.length>0&&await readFile(join(dir,"backgroundCatalog.ts"),"utf8")!==renderCatalogIndex(expectedFiles,parsed.importedCount)) throw new Error("Generated index is stale");
+  if(expectedFiles.length>0&&await readRegularGeneratedFile(join(dir,"backgroundCatalog.ts"),"Generated catalog index")!==renderCatalogIndex(expectedFiles,parsed.importedCount)) throw new Error("Generated index is stale");
 }
 async function verifyGenerated(root,recipes,meta) {
   const parsed=parseGenerationMetadata(JSON.stringify(meta),meta?.batchSize,recipes.length);
