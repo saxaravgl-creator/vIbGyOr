@@ -490,10 +490,75 @@ test("interrupted transaction recovery is repeat-safe and restores prior files",
         }
         await writeFile(join(dir,names[0]),"partially-committed");
         await writeFile(join(dir,".backgroundCatalog.transaction.json"),JSON.stringify({version:1,state:"prepared",entries}));
+        await assert.rejects(recoverInterruptedGeneration(root),/Legacy Journal v1 lacks integrity hashes/);
+        assert.equal(await readFile(join(dir,names[0]),"utf8"),"partially-committed");
+        for(const name of names.slice(1)) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
+        const preserved=await readdir(dir);
+        assert.ok(preserved.includes(".backgroundCatalog.transaction.json"));
+        assert.ok(preserved.some(name=>name.endsWith(".bak")));
+        assert.ok(preserved.some(name=>name.endsWith(".new")));
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("journal temporary replacement by an external writer is preserved",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-journal-temp-replacement-"));
+    const dir=join(root,"src/generated");
+    const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    const outputs=Object.fromEntries(names.map(name=>[name,"new:"+name]));
+    const foreignContent="foreign journal staging data";
+    let foreignPath;
+    try{
+        await mkdir(dir,{recursive:true});
+        for(const name of names) await writeFile(join(dir,name),"old:"+name);
+        await assert.rejects(commitGeneratedFiles(root,outputs,{afterJournalTempClosed:async path=>{
+            foreignPath=path;
+            await rm(path);
+            await writeFile(path,foreignContent);
+            throw new Error("simulated journal staging replacement");
+        }}),/simulated journal staging replacement/);
+        assert.equal(await readFile(foreignPath,"utf8"),foreignContent);
+        assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json.tmp"));
+        await assert.rejects(recoverInterruptedGeneration(root),/artifacts exist without a journal/);
+        for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("recovery resumes safely after interruption while staging a restore file",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-restore-interruption-"));
+    try{
+        const {dir,names}=await writePreparedJournal(root);
+        await assert.rejects(
+            recoverInterruptedGeneration(root,{afterRestoreStaged(){throw new Error("restore staging interrupted");}}),
+            /restore staging interrupted/
+        );
+        const restore=(await readdir(dir)).find(name=>name.endsWith(".bak.restore"));
+        assert.ok(restore,"durable restore staging file should remain for retry");
+        assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
         assert.equal(await recoverInterruptedGeneration(root),true);
         for(const name of names) assert.equal(await readFile(join(dir,name),"utf8"),"old:"+name);
-        assert.equal(await recoverInterruptedGeneration(root),false);
-        assert.deepEqual((await readdir(dir)).sort(),names.sort());
+        assert.equal((await readdir(dir)).some(name=>name.endsWith(".bak.restore")),false);
+    }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("committed recovery preserves a backup whose digest changed after commit",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-committed-backup-replaced-"));
+    const dir=join(root,"src/generated"), token=randomUUID();
+    const names=["backgroundCatalog.batch-001.ts","backgroundCatalog.meta.json","backgroundCatalog.ts"];
+    try{
+        await mkdir(dir,{recursive:true});
+        const entries=[];
+        for(const name of names){
+            const backup=".backgroundCatalog-txn-"+token+"-"+name+".bak";
+            const staged=".backgroundCatalog-txn-"+token+"-"+name+".new";
+            await writeFile(join(dir,name),"new:"+name);
+            await writeFile(join(dir,backup),"foreign replacement");
+            entries.push({target:name,backup,staged,existed:true,
+                stagedSha256:digest("new:"+name),backupSha256:digest("old:"+name)});
+        }
+        await writeFile(join(dir,".backgroundCatalog.transaction.json"),JSON.stringify({version:2,state:"committed",entries}));
+        await assert.rejects(recoverInterruptedGeneration(root),/unexpected digest/);
+        assert.equal(await readFile(join(dir,entries[0].backup),"utf8"),"foreign replacement");
+        assert.ok((await readdir(dir)).includes(".backgroundCatalog.transaction.json"));
     }finally{await rm(root,{recursive:true,force:true});}
 });
 
