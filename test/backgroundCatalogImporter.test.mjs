@@ -7,7 +7,7 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import test from "node:test";
 import ts from "typescript";
-import {loadCatalogSources,parseRecipeFile,renderBatchModule,renderCatalogIndex,renderGenerationMetadata,parseGenerationMetadata,validateCatalog,commitGeneratedFiles,recoverInterruptedGeneration,withGenerationLock} from "../scripts/generate-background-catalog.mjs";
+import {loadCatalogSources,parseRecipeFile,renderBatchModule,renderCatalogIndex,renderGenerationMetadata,parseGenerationMetadata,validateCatalog,verifyPartialGenerated,commitGeneratedFiles,recoverInterruptedGeneration,withGenerationLock} from "../scripts/generate-background-catalog.mjs";
 
 const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
 const loaded=await loadCatalogSources(root);
@@ -115,6 +115,28 @@ test("generated metadata is valid JSON with a real trailing newline",()=>{
     assert.ok(rendered.endsWith("\n"));
     assert.equal(rendered.endsWith("\\n"),false);
     assert.deepEqual(JSON.parse(rendered),metadata);
+});
+
+test("partial verification checks persisted metadata and rejects symlinked metadata",async()=>{
+    const root=await mkdtemp(join(tmpdir(),"vibgyor-verify-metadata-"));
+    const dir=join(root,"src/generated");
+    const meta={sourceVersion:"2026-12-28",batchSize:100,importedCount:100,batchFiles:["backgroundCatalog.batch-001.ts"]};
+    const metadataPath=join(dir,"backgroundCatalog.meta.json");
+    const external=join(root,"external-meta.json");
+    try{
+        await mkdir(dir,{recursive:true});
+        await writeFile(metadataPath,renderGenerationMetadata(meta));
+        await writeFile(join(dir,meta.batchFiles[0]),renderBatchModule(loaded.recipes.slice(0,100),1));
+        await writeFile(join(dir,"backgroundCatalog.ts"),renderCatalogIndex(meta.batchFiles,meta.importedCount));
+        await verifyPartialGenerated(root,loaded.recipes,meta);
+        const stale={...meta,importedCount:200,batchFiles:[...meta.batchFiles,"backgroundCatalog.batch-002.ts"]};
+        await writeFile(metadataPath,renderGenerationMetadata(stale));
+        await assert.rejects(verifyPartialGenerated(root,loaded.recipes,meta),/does not match the requested batch state/);
+        await writeFile(external,renderGenerationMetadata(meta));
+        await rm(metadataPath);
+        await symlink(external,metadataPath);
+        await assert.rejects(verifyPartialGenerated(root,loaded.recipes,meta),/not a regular file/);
+    }finally{await rm(root,{recursive:true,force:true});}
 });
 
 test("source validation rejects category mismatches and numbering gaps",()=>{
