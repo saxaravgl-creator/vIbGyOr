@@ -247,13 +247,34 @@ export async function withGenerationLock(root, operation) {
     }
     throw error;
   }
+  let lockIdentity, operationError;
   try {
+    lockIdentity=await handle.stat();
     await handle.writeFile(JSON.stringify({version:1,pid:process.pid,startedAt:new Date().toISOString()})+"\n");
     await handle.sync();
     return await operation();
+  } catch(error) {
+    operationError=error;
+    throw error;
   } finally {
-    await handle.close();
-    await rm(lockPath,{force:true});
+    let cleanupError, closeError;
+    try { await handle.close(); }
+    catch(error) { closeError=error; }
+    try {
+      const current=await lstat(lockPath);
+      if(!lockIdentity||!current.isFile()||current.isSymbolicLink()||
+        current.dev!==lockIdentity.dev||current.ino!==lockIdentity.ino) {
+        throw new Error("Generation lock ownership changed; refusing to remove replacement lock");
+      }
+      await rm(lockPath,{force:true});
+    } catch(error) {
+      if(error?.code!=="ENOENT") cleanupError=error;
+    }
+    const cleanupErrors=[closeError,cleanupError].filter(Boolean);
+    if(cleanupErrors.length) {
+      if(operationError) throw new AggregateError([operationError,...cleanupErrors],"Generation operation failed and lock cleanup was incomplete");
+      throw new AggregateError(cleanupErrors,"Generation lock cleanup failed");
+    }
   }
 }
 function sha256(value) { return createHash("sha256").update(value).digest("hex"); }
