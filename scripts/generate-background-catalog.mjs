@@ -613,10 +613,9 @@ export async function commitGeneratedFiles(root, outputs, options={}) {
   }
   const journal={version:2,state:"prepared",entries}, journalPath=join(dir,TRANSACTION_JOURNAL);
   const journalTempPath=journalPath+".tmp";
-  let journalHandle, journalTempOwned=false;
+  let journalHandle;
   try {
     journalHandle=await open(journalTempPath,"wx");
-    journalTempOwned=true;
     await journalHandle.writeFile(JSON.stringify(journal,null,2)+"\n",{encoding:"utf8"});
     await journalHandle.sync();
     await journalHandle.close();
