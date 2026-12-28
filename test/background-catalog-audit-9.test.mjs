@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {mkdtemp, mkdir, writeFile, readFile, rm, symlink} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {parseRecipeFile, recoverInterruptedGeneration} from "../scripts/generate-background-catalog.mjs";
+import {parseRecipeFile, commitGeneratedFiles, recoverInterruptedGeneration} from "../scripts/generate-background-catalog.mjs";
 
 const recipe = (tail = "") => [
   "### BRI-001 · Test recipe",
