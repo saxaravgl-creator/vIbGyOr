@@ -258,3 +258,10 @@ GitHub Actions run [#913](https://github.com/saxaravgl-creator/vIbGyOr/actions/r
 - CI #52332617924 для шестого аудита ожидает завершения; не считать успешным до фактического результата.
 - На момент шестого аудита: 61 commit ahead of `Vlogen`, 0 behind; merge-base `8920bf0802045116f8c591ecad53fad4800b95dc`.
 - Слияния нет. Desktop/Android visual and performance acceptance remains pending.
+
+
+### Latest branch snapshot after audit documentation
+
+- GitHub compare at `2026-12-28`: **63 commits ahead of Vlogen / 0 behind**; merge-base remains `8920bf0802045116f8c591ecad53fad4800b95dc`.
+- Latest documentation commit: `7cdcbd8d7d3c6f987ccf32d102468175b239d0ba`.
+- Sixth-audit code CI run: [#52332617924](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52332617924). It has started but is still in progress; no result or artifact is claimed yet.
