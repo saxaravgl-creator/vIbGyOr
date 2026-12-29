@@ -26,6 +26,6 @@
 		"eslint": "9.39.1"
 	},
 	"dependencies": {
-		"obsidian": "1.13.2"
+		"obsidian": "1.14.4"
 	}
 }
