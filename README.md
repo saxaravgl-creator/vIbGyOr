@@ -184,6 +184,8 @@ The old optional seven-color `vibgyor_note` CSS Bridge is not part of the curren
 
 ## Development
 
+Requires Node.js 22.22.2+, 24.15.0+, or 26.0.0+; this is the runtime range supported by the pinned npm 12.2.3 toolchain.
+
 ```bash
 git clone https://github.com/ZeroDark-0/vIbGyOr.git
 cd vIbGyOr
