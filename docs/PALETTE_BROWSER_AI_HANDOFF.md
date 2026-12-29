@@ -1109,7 +1109,8 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
    - setup-node v6.3.0: `53b83947a5a98c8d113130e565377fae1a50d02f`;
    - upload-artifact v4.6.2: `ea165f8d65b6e75b540449e92b4886f43607fa02`;
    - attest-build-provenance v4.2.2: `4d101475d8b20a2381f78447822ac1eab6504dd8`.
-6. **Права и устойчивость CI.** Для обычного build workflow явно заданы только `contents: read`, отключено сохранение checkout credentials, добавлены timeout и concurrency. Release workflow использует отдельные необходимые права `contents: write`, `id-token: write`, `attestations: write`; credentials checkout не сохраняются.
+6. **Контроль install-скриптов npm.** В Node 26/npm 12 лог установки показал неодобренный lifecycle script пакета esbuild@0.25.5. Проверена документация esbuild: script только проверяет бинарник и оптимизирует CLI shim; JS API, который использует VIBGYOR, работает с платформенным optional binary и без этого script. В package.json добавлен явный отказ allowScripts.esbuild: false — сторонний install script не запускается без необходимости.
+7. **Права и устойчивость CI.** Для обычного build workflow явно заданы только `contents: read`, отключено сохранение checkout credentials, добавлены timeout и concurrency. Release workflow использует отдельные необходимые права `contents: write`, `id-token: write`, `attestations: write`; credentials checkout не сохраняются.
 
 ### Проверка после исправлений
 
