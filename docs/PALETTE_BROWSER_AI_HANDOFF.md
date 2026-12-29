@@ -1151,6 +1151,16 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 - Подписи registry проверены успешно на каждой версии Node; audit — 0 vulnerabilities.
 - Release workflow остаётся статически проверенным: не запускался по тегу, поскольку это опубликовало бы настоящий релиз. Attestation реального release run поэтому пока не подтверждена.
 
+### Дополнительное обновление GitHub Actions
+
+После проверки официальных релизов actions обновлены до актуальных подтверждённых версий и снова закреплены полными commit SHA:
+- checkout v7.0.1 — `3d3c42e5aac5ba805825da76410c181273ba90b1`;
+- setup-node v7.2.0 — `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`;
+- upload-artifact v7.0.2 — `cf430e030ddbb5b0abf93d22962f4752f3646cd9`;
+- attest v4.2.2 — `1e69f48acb82d1966a394da916b4c1698aa569d6`.
+
+Для новых workflow используется современный `actions/attest`, а не wrapper `attest-build-provenance`. Job имеет минимально необходимые `id-token: write`, `attestations: write`, `artifact-metadata: write`; все release assets (main.js, styles.css, manifest.json) включены в provenance subjects.
+
 ### Дополнительная проверка установки
 
 - Найдено несоответствие в README: ручная установка предлагала папку `vIbGyOr`, хотя manifest ID и папка в CI ZIP — `vibgyor`. Исправлено на точный ID плагина; добавлен тест, связывающий инструкцию с `manifest.json`.
