@@ -1,21 +1,74 @@
-# VIBGYOR — AI handoff: расширяемый каталог и многослойный движок фонов
+# VIBGYOR — единый постоянный AI handoff
 
-> **Документ обновлён:** 2026-12-28  
-> **Ветка документа:** [feat/palette-browser](https://github.com/saxaravgl-creator/vIbGyOr/tree/feat/palette-browser)  
-> **Актуальная ветка финальных исправлений:** [fix/background-engine-final-hardening](https://github.com/saxaravgl-creator/vIbGyOr/tree/fix/background-engine-final-hardening)  
-> **PR финальных исправлений:** [#7 — final background engine hardening](https://github.com/saxaravgl-creator/vIbGyOr/pull/7) — Draft, не слит; основан на ветке PR #6.  
-> **Предыдущие этапы:** PR [#3](https://github.com/saxaravgl-creator/vIbGyOr/pull/3), [#4](https://github.com/saxaravgl-creator/vIbGyOr/pull/4), [#5](https://github.com/saxaravgl-creator/vIbGyOr/pull/5), [#6](https://github.com/saxaravgl-creator/vIbGyOr/pull/6). Не считать их автоматически слитыми.  
-> **Текущий HEAD PR #7 (проверен 2026-12-28):** `0eb07056263c73cf8a4c4bc5433751a07b272b99`  
-> **Статус PR #7:** Open, Draft, не слит; base — `fix/background-engine-hardening-audit`.  
-> **CI текущего HEAD:** [Run #766](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/52151597454) — SUCCESS. Commit `992033650b3fabda64b26bff873164482eac2ed2` — более ранний commit этой линии, а не текущий HEAD.  
-> **ТЗ:** [EXTENSIBLE_BACKGROUND_ENGINE_SPEC.md](./EXTENSIBLE_BACKGROUND_ENGINE_SPEC.md)  
-> **Отчёт о реализации:** [BACKGROUND_ENGINE_IMPLEMENTATION_STATUS.md](./BACKGROUND_ENGINE_IMPLEMENTATION_STATUS.md)  
-> **Финальный отчёт исправлений и аудита:** [FINAL_BACKGROUND_ENGINE_REMEDIATION_AUDIT_2026-12-27.md](https://github.com/saxaravgl-creator/vIbGyOr/blob/fix/background-engine-final-hardening/docs/FINAL_BACKGROUND_ENGINE_REMEDIATION_AUDIT_2026-12-27.md)  
-> **Состояние проекта:** [CURRENT_PROJECT_STATE.md](./CURRENT_PROJECT_STATE.md)  
-> **Каталог рецептов:** [PALETTE_CATALOG.md](./PALETTE_CATALOG.md)  
-> **Единый CSS-snippet:** [vibgyor-universal-notes.css](../snippets/vibgyor-universal-notes.css)
+> **Единственный канонический документ проекта.** Поддерживать этот файл как главный источник текущего состояния, архитектурных решений, ограничений и истории работ. Не создавать параллельные версии handoff в других ветках/файлах.
+> **Последнее обновление:** 2026-12-29.
+> **Канонический путь:** `docs/PALETTE_BROWSER_AI_HANDOFF.md`.
+> **Каноническая рабочая линия документа:** `feat/palette-browser` (базовая ветка PR #18); актуальная копия также синхронизируется в `fix/dependency-security-2026-12-29`.
+> **Актуальный PR:** [#18 — Resolve dependency vulnerabilities without weakening ESLint or Obsidian compatibility](https://github.com/saxaravgl-creator/vIbGyOr/pull/18).
+> **Состояние PR #18 на 2026-12-29:** Open, Draft, не слит; base `feat/palette-browser`; head `fix/dependency-security-2026-12-29`; HEAD `4ae145a995f950cab7c260eae4d32bbef71be840`; 64 коммита впереди, 12 изменённых файлов. Merge и публикация релиза не выполнялись.
+> **Главное правило:** текущие решения и статус ниже имеют приоритет над любыми более ранними датированными записями в исторических разделах. Исторические результаты сохраняются как журнал происхождения, но не являются текущими задачами.
 
+## Текущая контрольная точка — 2026-12-29
 
+### 1. PR #18 — зависимости, совместимость и CI/CD
+
+- PR #18 остаётся Draft и не объединён. Не выполнять merge, не переводить в Ready for review и не публиковать релиз без отдельного прямого указания пользователя.
+- Последний зафиксированный HEAD: `4ae145a995f950cab7c260eae4d32bbef71be840`.
+- Основной build workflow: события push и pull_request, Node.js 22/24/26 — все матрицы успешны; сборка, тесты, ESLint, ZIP-пакет, проверка содержимого и загрузка артефакта прошли.
+- Dependency security workflow: push и pull_request, Node.js 22/24/26 — все матрицы успешны; npm audit сообщает 0 уязвимостей, проверка подписей npm registry проходит.
+- Release workflow усилен: формат версии x.y.z и совпадение package.json/manifest.json/versions.json; удалённый тег должен указывать на GITHUB_SHA; используется --verify-tag; перед публикацией запускаются security audit, ESLint, тесты и production build.
+- Настоящий tag-релиз не запускался, поскольку это опубликовало бы релиз. Фактическая публикация и проверка attestation на реальном релизе не подтверждены.
+- Мобильная защита включает статический тест запрета прямых Node.js/Electron imports при isDesktopOnly=false. Это не заменяет ручную проверку в Obsidian Android/iOS.
+- Зафиксировано: manifest version 1.2.0, minAppVersion 1.4.4, isDesktopOnly false.
+- PR #18 не меняет renderer, composition engine, CSS-архитектуру, runtime-поведение палитр или исходные каталоги 280/695.
+
+### 2. Зависимости и безопасность
+
+- Устранены исходные 19 advisories; последний полный npm audit — 0 vulnerabilities.
+- Lockfile содержит 352 записи вместе с корневым проектом; единственный пакет с install script — esbuild@0.25.5, скрипт явно запрещён политикой npm.
+- Нет сторонних Git dependency sources; архивы зависимостей имеют integrity hashes.
+- Установка выполняется через npm 12.2.3 и npm ci --strict-allow-scripts.
+- GitHub Actions закреплены SHA, права минимизированы, persist-credentials отключён, добавлены timeout/concurrency ограничения.
+- ESLint остаётся строгим; его конфигурация не ослаблялась ради прохождения CI.
+
+### 3. Источники данных и каталоги
+
+- Две библиотеки остаются раздельными: 280 первоначальных фоновых рецептов и 695 новых палитр.
+- Четыре части 695 палитр в ветке Vlogen: PART1 1–174, PART2 175–348, PART3 349–522, PART4 523–695.
+- Документальный и расчётный аудит всех 695 записей завершён. Это не подтверждает визуальную приёмку в Obsidian.
+- Не считать 975 рецептов автоматически импортированными в runtime. Массовая доступность всех 975 записей в UI не подтверждена.
+- Не перезаписывать, не удалять и не смешивать исходные каталоги 280/695 без отдельного прямого поручения.
+- Исторические отчёты и результаты аудитов сохраняются ниже; не повторять их без конкретного воспроизводимого дефекта или отдельного запроса пользователя.
+
+### 4. Архитектурные решения — обязательные
+
+- Существующий VIBGYOR Background Composition Engine остаётся единственным механизмом создания, хранения, предпросмотра и применения фоновых композиций.
+- Использовать только реализованные типы слоёв pattern, linear-gradient и radial-gradient, зарегистрированные pattern ID, поля и blend modes текущей схемы. Не добавлять новые типы эффектов, CSS/SVG/JS-механизмы или второй renderer ради художественных рецептов.
+- VIBGYOR управляет только фоном заметки. Цвета текста, заголовков, ссылок, акцентов, Callouts, таблиц и локальных выделений подбираются ИИ при создании/обработке заметки; не превращать их в обязательные runtime-настройки фонового плагина.
+- Не создавать отдельные сущности или кнопки «Темы», «Узоры», «Эффекты» и второй каталог. Всё управление остаётся внутри существующего каталога «Фоны».
+- Существующие категории сохраняются; пользователь может добавлять собственные категории без новых уровней меню.
+- Не устанавливать искусственный лимит числа слоёв. Использовать все поддерживаемые движком типы и параметры, не меняя движок ради увеличения художественной сложности.
+- Сохранять совместимость со старыми заметками, YAML, legacy-полями и стабильными ID. Повреждённые или неизвестные данные не должны молча перезаписываться.
+
+### 5. Статус визуальной приёмки
+
+- Документальные проверки структуры, HEX, WCAG, слоёв и pattern ID не доказывают фактическое отображение каждого фона.
+- Массовая визуальная приёмка Reading View, Live Preview/Source mode, Desktop и Android не подтверждена.
+- Не выдавать статический mobile compatibility test за реальный запуск на мобильном устройстве.
+- Не начинать новые тотальные аудиты по собственной инициативе. Если пользователь укажет на конкретную неисправность, выполнять адресную работу по ней.
+
+### 6. Правила ведения этого документа
+
+1. Этот файл — единственный канонический handoff; новые сведения вносить сюда, а не создавать параллельные документы с тем же назначением.
+2. При каждом существенном обновлении сначала менять текущую контрольную точку вверху, затем при необходимости добавлять датированный исторический раздел.
+3. Старые статусы PR/веток/CI не удалять без необходимости, но помечать как исторические и не использовать как текущую истину.
+4. Не считать Draft PR слитым; не выполнять merge, rebase, cherry-pick или публикацию релиза без прямого указания пользователя.
+5. Не запускать повторные аудиты, запрещённые пользователем; ограничения фиксировать честно, не превращая их автоматически в задачи.
+6. При противоречии между этим верхним разделом и любым нижним историческим разделом руководствоваться верхним разделом с самой поздней датой.
+
+---
+
+> **Ниже сохранён объединённый исторический журнал предыдущих handoff.** Его разделы содержат контекст, решения, результаты и ссылки прежних этапов. Датированные статусы веток/PR/CI в этом журнале являются историческими и не должны переопределять контрольную точку 2026-12-29 выше.
 
 ## Актуальный статус аудита 695 новых палитр — 2026-12-28 (обновлено)
 
@@ -1049,3 +1102,198 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 5. Если пользователь сообщает о конкретной неисправности, работать адресно с этим дефектом; не возобновлять полную аудитную серию автоматически.
 6. В будущих handoff обновлять именно этот контрольный раздел, сохраняя исторические отчёты и не представляя старые планы как текущие задачи.
 
+
+
+## Контрольная точка зависимостей — 2026-12-29 (итог)
+
+### Результат
+
+- Изолированная ветка: `fix/dependency-security-2026-12-29`.
+- Draft PR #18: https://github.com/saxaravgl-creator/vIbGyOr/pull/18. База: `feat/palette-browser`, исходный base SHA `10c108df45a0dd3b288d1bda8a06581167d750fd`.
+- PR оставлен Draft и **не слит**.
+- Первый реальный `npm audit` обнаружил 19 уязвимостей: 15 Moderate, 3 High, 1 Critical. Затронутые цепочки включали `@humanfs/node`, `brace-expansion`, `cross-spawn`, `fast-uri`, `js-yaml`, `minimatch`, `moment` и `semver`.
+- После адресных обновлений и пересборки lockfile итоговый `npm audit --audit-level=low` показывает **0 vulnerabilities**.
+
+### Изменения зависимостей
+
+- `obsidian` закреплён на опубликованной версии `1.14.4` (не на несуществующей промежуточной версии и не на плавающем `latest`). `manifest.json` сохранён: версия плагина `1.2.0`, `minAppVersion: 1.4.4`, `isDesktopOnly: false`.
+- ESLint toolchain обновлён согласованно: `eslint-plugin-obsidianmd@0.6.0`, `typescript-eslint@8.74.0`, `eslint@9.39.1`, `@eslint/js@9.39.1`.
+- Для зависимости архивированного `@microsoft/eslint-plugin-sdl` задан точечный override `eslint-plugin-n@18.6.0`, чтобы убрать уязвимую старую цепочку minimatch без перехода всего проекта на новый major ESLint.
+- Для legacy `minimatch@3.1.5` задан scoped override `brace-expansion@1.1.22`; ветки brace-expansion 2.x не подменяются версией 1.x.
+- Остальные совместимые исправления применены через `npm audit fix --package-lock-only`. `package-lock.json` обновлён и сохранён в ветке; root metadata и зависимости сверены с `package.json`.
+- В CI больше нет автоматического изменения lockfile: workflow read-only, использует `npm ci` и проверяет именно закоммиченный lockfile.
+
+### ESLint и код
+
+- ESLint-конфигурация и набор правил не ослаблялись; конфигурационные файлы ESLint не изменялись.
+- Новая версия Obsidian ESLint plugin выявила несколько ранее не блокировавших сборку типовых замечаний. Устранены блокирующие ошибки типов в `src/ThemeModal.ts` и `src/main.ts`.
+- Для теста `test/paletteCatalog.test.mjs` добавлено локальное документированное исключение только для динамического импорта data URL, который строится из локального исходника репозитория. Глобальные правила не отключались.
+- ESLint завершается успешно. Остаются 10 неблокирующих предупреждений о deprecated API и предпочтительных Obsidian helper-методах (включая `setWarning`, `setDynamicTooltip`, `createEl`, таймеры и declarative settings). Они не маскировались отключением правил и не входят в блокирующие ошибки текущей задачи.
+
+### Проверки CI — подтверждены
+
+- Новый workflow `.github/workflows/dependency-security.yml`: Node 22 и 24; `npm ci`, полный аудит всех уровней, ESLint, тесты, production build. Оба matrix job завершились **success**.
+- На обоих Node 22/24: `npm audit` — 0 vulnerabilities; ESLint — success; тесты — success; production build — success.
+- Существующий workflow `Node.js build` также завершился успешно: Node 22 — install/build/tests/lint/package/upload success; Node 20 — install/build/tests/lint success, packaging шаги пропущены штатным условием workflow.
+- GitHub Actions закреплены неизменяемыми полными SHA: `actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8` (v5.0.0) и `actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f` (v6.3.0). У checkout отключено сохранение credentials; права workflow — только `contents: read`, concurrency и timeout включены.
+- Матрица security workflow намеренно не коммитит файлы из параллельных jobs; проверка воспроизводима и read-only.
+
+### Границы изменений
+
+- Не менялись renderer, движок композиций, CSS-архитектура, runtime-функциональность палитр и каталогов 280/695.
+- Изменения исходников ограничены типобезопасностью для прохождения актуального ESLint; бизнес-логика не переписывалась.
+- PR #18 остаётся Draft и не объединён с `feat/palette-browser`. Никакие автоматические merge не выполнялись.
+- Эта работа закрывает аудит и исправление зависимостей в указанной ветке. Не запускать новые независимые аудиты проекта без отдельного поручения пользователя.
+
+## Контрольная точка аудита CI/CD и релизов — 2026-12-29 (дополнение)
+
+### Область аудита
+
+Проведён независимый повторный аудит PR #18 и непосредственно связанных с ним workflows: dependency security, основной build/test/package CI и release pipeline. Проверены текущие официальные рекомендации Obsidian, npm, GitHub Actions и график поддержки Node.js. Это аудит dependency/security и CI/CD-контуров; он не является визуальной приёмкой плагина в Obsidian.
+
+### Найденные проблемы и исправления
+
+1. **Устаревшая матрица Node.js.** В прежнем security workflow проверялись только Node 22/24, а основной CI включал Node 20 (EOL с 2026-04-30). Оба workflow переведены на поддерживаемые LTS-линии Node 22, 24 и 26. Release workflow переведён с Node 18 на Node 26.
+2. **Опасное удаление опубликованного релиза.** В прежнем `.github/workflows/release.yml` перед созданием релиза выполнялось `gh release delete "$VERSION" --yes || true`. Эта команда могла удалить уже опубликованный релиз при повторном запуске. Удаление полностью убрано: повторная попытка создания существующего релиза завершается отказом GitHub CLI, существующий релиз и его assets не удаляются.
+3. **Невоспроизводимая установка в release pipeline.** `npm install` заменён на `npm ci`, добавлен обязательный полный `npm run audit:dependencies` перед сборкой.
+4. **Контроль версии релиза.** Добавлена проверка, что Git tag совпадает одновременно с `manifest.json.version` и `package.json.version`; ошибочный тег не может опубликовать несовпадающий набор файлов.
+5. **Закрепление GitHub Actions.** Плавающие теги в build/release workflows заменены полными SHA. Проверены соответствия SHA официальным тегам:
+   - checkout v5.0.0: `08c6903cd8c0fde910a37f88322edcfb5dd907a8`;
+   - setup-node v6.3.0: `53b83947a5a98c8d113130e565377fae1a50d02f`;
+   - upload-artifact v4.6.2: `ea165f8d65b6e75b540449e92b4886f43607fa02`;
+   - attest-build-provenance v4.2.2: `4d101475d8b20a2381f78447822ac1eab6504dd8`.
+6. **Контроль install-скриптов npm.** В Node 26/npm 12 лог установки показал неодобренный lifecycle script пакета esbuild@0.25.5. Проверена документация esbuild: script только проверяет бинарник и оптимизирует CLI shim; JS API, который использует VIBGYOR, работает с платформенным optional binary и без этого script. В package.json добавлен явный отказ allowScripts.esbuild: false — сторонний install script не запускается без необходимости.
+7. **Права и устойчивость CI.** Для обычного build workflow явно заданы только `contents: read`, отключено сохранение checkout credentials, добавлены timeout и concurrency. Release workflow использует отдельные необходимые права `contents: write`, `id-token: write`, `attestations: write`; credentials checkout не сохраняются.
+
+### Проверка после исправлений
+
+- Основной workflow `Node.js build` на итоговом commit `3dbac736415076bf84b4ddd11ca6b9f5ebc877a8`: Node 22, 24 и 26 — **success**; build, tests и ESLint прошли на всех трёх версиях. Установка ZIP и upload выполняются один раз на Node 22 и завершились success.
+- Security workflow на том же commit: Node 22, 24 и 26 — **success**, включая `npm ci`, полный `npm audit --audit-level=low`, ESLint, tests и production build на всех трёх версиях.
+- Security workflow запускается при push во все ветки и при pull request; он не ограничен только временной веткой исправлений, поэтому продолжит проверять зависимости после интеграции.
+- После добавления явного deny для esbuild install script финальный security workflow на commit `9feb3ca286cce89aa1bbea7e5753366350b97ff4`: Node 22/24/26 — **success**; clean install, audit, ESLint, tests и production build завершены на всех трёх. На Node 26 предупреждение о неодобренном install script исчезло; npm audit — 0 vulnerabilities.
+- Предыдущий подтверждённый результат аудита зависимостей — 0 vulnerabilities; lockfile в этом дополнительном аудите не менялся.
+- Release workflow не запускался на настоящем tag event: такой запуск мог бы опубликовать релиз. Его YAML и команды проверены статически, но реальная публикация/attestation в рамках этой проверки не выполнялась.
+
+### Итоговые границы
+
+- Исправлены только workflows CI/security/release; runtime-код плагина в этом дополнении не менялся.
+- `manifest.json` сохранён: plugin version `1.2.0`, `minAppVersion: 1.4.4`, `isDesktopOnly: false`.
+- Не изменялись 280 первоначальных фонов, 695 новых палитр, composition engine, renderer, CSS-архитектура и runtime-логика палитр.
+- PR #18 остаётся Draft и не объединён. Автоматический merge не выполнялся.
+- Дальнейшие полные аудиты не запускать без нового прямого поручения пользователя.
+
+## Контрольная точка третьего аудита — 2026-12-29 (npm policy и release provenance)
+
+### Существенное уточнение предыдущего аудита
+
+При проверке реальных CI-логов обнаружено, что Node 22.24.0 поставлялся с npm 10.9.9. Эта версия не обеспечивает enforcement поля package.json allowScripts; поэтому прежнее утверждение, что deny для esbuild гарантированно блокировал install script на всех Node 22/24/26, было некорректным. Поле allowScripts оставлено как декларация политики, но enforcement теперь обеспечивается одинаковым закреплённым npm CLI.
+
+### Исправления
+
+1. Во всех трёх workflows (.github/workflows/lint.yml, dependency-security.yml и release.yml) перед установкой зависимостей добавлено обновление до npm@12.2.3 с отключёнными install scripts самого bootstrap-пакета и обязательной проверкой точной версии.
+2. Установка проекта теперь выполняется командой npm ci --strict-allow-scripts. npm 12 применяет allowScripts из package.json; esbuild явно запрещён (false), а strict-allow-scripts делает неизвестные будущие install scripts блокирующей ошибкой.
+3. Проверено содержимое package-lock.json: 352 package entries; единственный пакет с install script — esbuild@0.25.5; все resolved URL ведут на registry.npmjs.org, git/remote зависимости отсутствуют.
+4. Security workflow дополнен npm audit signatures для проверки ECDSA registry signatures и provenance метаданных установленных npm-пакетов.
+5. Release provenance усилена: workflow получил artifact-metadata: write; в набор attested subjects добавлен manifest.json наряду с main.js и styles.css.
+6. Основной CI теперь проверяет реальное содержимое установочного ZIP: обязательны vibgyor/main.js, manifest.json, styles.css и README.md; ID внутри manifest должен совпадать с именем каталога архива.
+
+### Подтверждение CI на commit afcec700025c1ce30de2c06af0b745b0fd89a1c5
+
+- Основной Node.js build: Node 22, 24 и 26 — **success**. Build, tests, ESLint прошли на всех; ZIP package validation и upload прошли на Node 22.
+- Dependency security: Node 22, 24 и 26 — **success**. На всех трёх выполнены npm 12.2.3, npm ci --strict-allow-scripts, npm audit --audit-level=low, npm audit signatures, ESLint, tests и production build.
+- Подписи registry проверены успешно на каждой версии Node; audit — 0 vulnerabilities.
+- Release workflow остаётся статически проверенным: не запускался по тегу, поскольку это опубликовало бы настоящий релиз. Attestation реального release run поэтому пока не подтверждена.
+
+### Дополнительное обновление GitHub Actions
+
+После проверки официальных релизов actions обновлены до актуальных подтверждённых версий и снова закреплены полными commit SHA:
+- checkout v7.0.1 — `3d3c42e5aac5ba805825da76410c181273ba90b1`;
+- setup-node v7.2.0 — `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`;
+- upload-artifact v7.0.2 — `cf430e030ddbb5b0abf93d22962f4752f3646cd9`;
+- attest v4.2.2 — `1e69f48acb82d1966a394da916b4c1698aa569d6`.
+
+Для новых workflow используется современный `actions/attest`, а не wrapper `attest-build-provenance`. Job имеет минимально необходимые `id-token: write`, `attestations: write`, `artifact-metadata: write`; все release assets (main.js, styles.css, manifest.json) включены в provenance subjects.
+
+### Дополнительная проверка установки
+
+- Найдено несоответствие в README: ручная установка предлагала папку `vIbGyOr`, хотя manifest ID и папка в CI ZIP — `vibgyor`. Исправлено на точный ID плагина; добавлен тест, связывающий инструкцию с `manifest.json`.
+- Инструкция разработки приведена к CI: установка npm 12.2.3 и `npm ci --strict-allow-scripts`.
+
+### Границы и статус
+
+- Runtime-код и поведение палитр в этом цикле не менялись.
+- Каталоги 280/695, composition engine, renderer и CSS-архитектура не затронуты.
+- PR #18 по-прежнему Draft и не слит.
+
+
+## Контрольная точка дополнительного аудита — 2026-12-29 (release guard и валидация данных)
+
+### Область проверки
+- Повторно проверен актуальный diff PR #18 относительно `feat/palette-browser`: 11 изменённых файлов, 51 коммит впереди, базовая ветка не отстаёт.
+- Проверены dependency/security workflow, основной build/package workflow, release workflow, lockfile, package metadata, manifest, TypeScript-изменения и связанные тесты.
+- Сверены актуальные официальные требования Obsidian, npm, GitHub Actions, GitHub CLI и поддерживаемые Node.js LTS-линии.
+
+### Найденные дополнительные риски и исправления
+1. **Release workflow мог автоматически создать отсутствующий Git tag.** Документация GitHub CLI подтверждает, что `gh release create` без `--verify-tag` может создать тег от текущего состояния default branch, если тег отсутствует. Это нежелательно для релиза, который должен точно соответствовать проверенному tag-trigger commit. Добавлен обязательный `--verify-tag`; теперь workflow не должен синтезировать отсутствующий тег.
+2. **Добавлена регрессионная проверка release workflow.** Новый `test/releaseWorkflow.test.mjs` проверяет совпадение версии tag с manifest/package, наличие `--verify-tag` и отсутствие деструктивного `gh release delete`.
+3. **Уточнены требования к локальной среде разработки.** README теперь явно указывает минимальные Node.js версии для npm 12.2.3: 22.22.2+, 24.15.0+ или 26.0.0+; тест проверяет, что это требование не исчезнет из документации.
+4. **Усилен release gate.** Release workflow теперь повторно получает удалённый тег и сравнивает его commit с `GITHUB_SHA`, проверяет формат `x.y.z` и запись текущей версии в `versions.json`, а также выполняет ESLint и весь тестовый набор до сборки и attestation. Регрессионный тест проверяет наличие этих защит.
+5. **Уточнена проверка структуры загружаемых данных.** TypeScript type guards в `src/main.ts` и `src/ThemeModal.ts` теперь исключают массивы наряду с null и примитивами до трактовки значения как объекта настроек/frontmatter. Это не меняет валидный формат данных, но корректнее обрабатывает повреждённый или неожиданно сериализованный массив.
+
+### Подтверждённое состояние до этих последних исправлений
+- На commit `3b18d5ea8467d1e666c35d128887bb157ee0ba6f` основной workflow на push: Node 22/24/26 — success; ZIP packaging, проверка содержимого и upload — success на Node 22.
+- Dependency security workflow на push и pull_request: Node 22/24/26 — success; установка npm 12.2.3, `npm ci --strict-allow-scripts`, полный npm audit, registry signatures, ESLint, tests и production build завершились успешно.
+- Основной build workflow для pull_request на момент проверки был pending; push-run не считается заменой PR-run.
+- Release workflow не запускался по тегу, поскольку это публикует настоящий релиз. Его реальная публикация и attestation остаются неисполненными проверками.
+
+### Источники и критерии
+- Obsidian: plugin guidelines (mobile/Node/Electron), submission requirements и manifest schema.
+- npm: npm ci, `allowScripts`, `strict-allow-scripts`, `npm audit signatures`.
+- GitHub: secure use of Actions и artifact attestations.
+- GitHub CLI: `gh release create` и поведение автоматического создания отсутствующего тега.
+- Node.js Release schedule: поддерживаемые LTS-линии 22, 24 и 26.
+
+### Границы
+- Не менялись композиционный движок, renderer, CSS-архитектура, runtime-поведение каталога, каталоги 280/695 и данные палитр.
+- PR #18 остаётся Draft; merge и публикация релиза не выполнялись.
+
+
+### Дополнительный mobile compatibility guard
+- По официальным требованиям Obsidian Node.js и Electron API недоступны на мобильных устройствах, поэтому для manifest с `isDesktopOnly: false` добавлен CI-тест `test/mobileCompatibility.test.mjs`.
+- Тест рекурсивно сканирует runtime-файлы в `src/` и блокирует прямые static/dynamic imports и CommonJS require для Node built-ins и Electron.
+- Ручная проверка исходников на текущей ветке не обнаружила таких импортов. Это автоматическая статическая гарантия от будущей регрессии, но не замена реальному запуску Obsidian Android/iOS.
+
+
+## Итоговая фиксация полного аудита — 2026-12-29
+
+### Дополнительные проверки по актуальным требованиям
+- Runtime-каталог `src/` проверен на Node.js/Electron imports: прямых static imports, dynamic imports и CommonJS require для Node built-ins/Electron не найдено.
+- Добавлен `test/mobileCompatibility.test.mjs`: при `manifest.isDesktopOnly === false` тест рекурсивно сканирует runtime-файлы и блокирует такие импорты в будущем.
+- README теперь сообщает минимальные версии Node.js, необходимые для закреплённого npm 12.2.3: 22.22.2+, 24.15.0+ или 26.0.0+.
+- Release pipeline теперь выполняет dependency audit, signature verification, ESLint, тесты и production build до attestation и публикации.
+- Перед публикацией проверяются формат версии `x.y.z`, совпадение tag/package/manifest, соответствие `versions.json[tag]` значению `manifest.minAppVersion`, наличие удалённого тега и совпадение его commit с `GITHUB_SHA`.
+- Добавлен `--verify-tag`; release workflow не должен создавать отсутствующий тег с default branch. Деструктивное удаление release удалено и покрыто тестом.
+
+### Актуальная граница доказательств
+- CI на Node 22/24/26 проверяет сборку, тесты, ESLint, npm audit, registry signatures и ZIP-пакет.
+- Релизный workflow намеренно не запускался на настоящем tag event: он публикует релиз. Его реальные GitHub attestation и публикация assets не подтверждены запуском.
+- Статический mobile guard не заменяет ручную проверку интерфейса и runtime в Obsidian Android/iOS. Фактическая Android-приёмка остаётся отдельной задачей.
+- `minAppVersion: 1.4.4` сохранён; данный аудит не проводил отдельную матричную runtime-приёмку каждой старой версии Obsidian.
+
+### Официальные источники, применённые к проекту
+- [Obsidian plugin guidelines — mobile и запрет Node/Electron API на mobile](https://docs.obsidian.md/plugins/releasing/guidelines)
+- [Obsidian submission requirements](https://docs.obsidian.md/community-directory/submission-requirements-for-plugins)
+- [Obsidian manifest schema](https://docs.obsidian.md/manifest)
+- [npm 12 changelog — поддерживаемые Node.js версии и install-script policy](https://docs.npmjs.com/cli/v12/using-npm/changelog/)
+- [npm ci — allowScripts и strict-allow-scripts](https://docs.npmjs.com/cli/v12/commands/npm-ci/)
+- [npm audit — audit signatures](https://docs.npmjs.com/cli/v12/commands/npm-audit/)
+- [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use)
+- [GitHub artifact attestations](https://github.com/actions/attest)
+- [GitHub CLI gh release create — verify-tag](https://cli.github.com/manual/gh_release_create)
+- [Node.js release schedule](https://github.com/nodejs/Release)
+
+### Статус
+- Рабочая ветка: `fix/dependency-security-2026-12-29`.
+- PR #18: Draft, открыт, не объединён.
+- Никакой релиз не опубликован.
+- Каталоги 280/695, движок композиций, renderer и CSS-архитектура не изменялись.
