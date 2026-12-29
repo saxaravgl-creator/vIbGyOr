@@ -1171,3 +1171,33 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 - Runtime-код и поведение палитр в этом цикле не менялись.
 - Каталоги 280/695, composition engine, renderer и CSS-архитектура не затронуты.
 - PR #18 по-прежнему Draft и не слит.
+
+
+## Контрольная точка дополнительного аудита — 2026-12-29 (release guard и валидация данных)
+
+### Область проверки
+- Повторно проверен актуальный diff PR #18 относительно `feat/palette-browser`: 10 изменённых файлов, 46 коммитов впереди, базовая ветка не отстаёт.
+- Проверены dependency/security workflow, основной build/package workflow, release workflow, lockfile, package metadata, manifest, TypeScript-изменения и связанные тесты.
+- Сверены актуальные официальные требования Obsidian, npm, GitHub Actions, GitHub CLI и поддерживаемые Node.js LTS-линии.
+
+### Найденные дополнительные риски и исправления
+1. **Release workflow мог автоматически создать отсутствующий Git tag.** Документация GitHub CLI подтверждает, что `gh release create` без `--verify-tag` может создать тег от текущего состояния default branch, если тег отсутствует. Это нежелательно для релиза, который должен точно соответствовать проверенному tag-trigger commit. Добавлен обязательный `--verify-tag`; теперь workflow не должен синтезировать отсутствующий тег.
+2. **Добавлена регрессионная проверка release workflow.** Новый `test/releaseWorkflow.test.mjs` проверяет совпадение версии tag с manifest/package, наличие `--verify-tag` и отсутствие деструктивного `gh release delete`.
+3. **Уточнена проверка структуры загружаемых данных.** TypeScript type guards в `src/main.ts` и `src/ThemeModal.ts` теперь исключают массивы наряду с null и примитивами до трактовки значения как объекта настроек/frontmatter. Это не меняет валидный формат данных, но корректнее обрабатывает повреждённый или неожиданно сериализованный массив.
+
+### Подтверждённое состояние до этих последних исправлений
+- На commit `3b18d5ea8467d1e666c35d128887bb157ee0ba6f` основной workflow на push: Node 22/24/26 — success; ZIP packaging, проверка содержимого и upload — success на Node 22.
+- Dependency security workflow на push и pull_request: Node 22/24/26 — success; установка npm 12.2.3, `npm ci --strict-allow-scripts`, полный npm audit, registry signatures, ESLint, tests и production build завершились успешно.
+- Основной build workflow для pull_request на момент проверки был pending; push-run не считается заменой PR-run.
+- Release workflow не запускался по тегу, поскольку это публикует настоящий релиз. Его реальная публикация и attestation остаются неисполненными проверками.
+
+### Источники и критерии
+- Obsidian: plugin guidelines (mobile/Node/Electron), submission requirements и manifest schema.
+- npm: npm ci, `allowScripts`, `strict-allow-scripts`, `npm audit signatures`.
+- GitHub: secure use of Actions и artifact attestations.
+- GitHub CLI: `gh release create` и поведение автоматического создания отсутствующего тега.
+- Node.js Release schedule: поддерживаемые LTS-линии 22, 24 и 26.
+
+### Границы
+- Не менялись композиционный движок, renderer, CSS-архитектура, runtime-поведение каталога, каталоги 280/695 и данные палитр.
+- PR #18 остаётся Draft; merge и публикация релиза не выполнялись.
