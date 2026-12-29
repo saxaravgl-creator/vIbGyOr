@@ -27,5 +27,10 @@
 	},
 	"dependencies": {
 		"obsidian": "1.14.4"
+	},
+	"overrides": {
+		"@microsoft/eslint-plugin-sdl": {
+			"eslint-plugin-n": "18.6.0"
+		}
 	}
 }
