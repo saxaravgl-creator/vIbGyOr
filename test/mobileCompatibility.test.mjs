@@ -6,18 +6,18 @@ import test from "node:test";
 const manifest = JSON.parse(await readFile(new URL("../manifest.json", import.meta.url), "utf8"));
 const nodeBuiltins = new Set(builtinModules.map(name => name.replace(/^node:/, "")));
 const importPatterns = [
-    /\\bfrom\\s*["']([^"']+)["']/g,
-    /\\bimport\\s*["']([^"']+)["']/g,
-    /\\bimport\\s*\\(\\s*["']([^"']+)["']\\s*\\)/g,
-    /\\brequire\\s*\\(\\s*["']([^"']+)["']\\s*\\)/g
+    /from *["']([^"']+)["']/g,
+    /import *["']([^"']+)["']/g,
+    /import *[(] *["']([^"']+)["'] *[)]/g,
+    /require *[(] *["']([^"']+)["'] *[)]/g
 ];
 
 async function listSourceFiles(directory) {
     const files = [];
     for (const entry of await readdir(directory, {withFileTypes: true})) {
-        const path = new URL(entry.name, directory);
+        const path = new URL(entry.name + (entry.isDirectory() ? "/" : ""), directory);
         if (entry.isDirectory()) files.push(...await listSourceFiles(path));
-        else if (/\\.(?:ts|js|mjs)$/.test(entry.name)) files.push(path);
+        else if (entry.name.endsWith(".ts") || entry.name.endsWith(".js") || entry.name.endsWith(".mjs")) files.push(path);
     }
     return files;
 }
