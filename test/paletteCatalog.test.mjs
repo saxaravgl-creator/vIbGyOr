@@ -11,6 +11,7 @@ const modalSource = await readFile(new URL("../src/PaletteBrowserModal.ts", impo
 const mainSource = await readFile(new URL("../src/main.ts", import.meta.url), "utf8");
 const settingsSource = await readFile(new URL("../src/settings.ts", import.meta.url), "utf8");
 const readmeSource = await readFile(new URL("../README.md", import.meta.url), "utf8");
+const manifest = JSON.parse(await readFile(new URL("../manifest.json", import.meta.url), "utf8"));
 const workflowSource = await readFile(new URL("../.github/workflows/lint.yml", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
@@ -432,4 +433,10 @@ test("VIBGYOR no longer exposes or packages the obsolete seven-color note bridge
     assert.doesNotMatch(workflowSource, /vibgyor-note-bridge/);
     assert.match(mainSource, /delete loadedData\.noteCssBridgeEnabled/);
     assert.match(workflowSource, /vibgyor-plugin\.zip/);
+});
+
+
+test("manual installation folder matches the manifest plugin ID", () => {
+    assert.match(readmeSource, new RegExp(`folder named \`\${manifest.id}\``));
+    assert.match(readmeSource, /npm ci --strict-allow-scripts/);
 });
