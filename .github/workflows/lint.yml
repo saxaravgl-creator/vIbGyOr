@@ -34,8 +34,12 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
+      - name: Pin npm CLI and enforce dependency script policy
+        run: |
+          npm install --global --ignore-scripts npm@12.2.3
+          test "$(npm --version)" = "12.2.3"
       - name: Install locked dependencies
-        run: npm ci
+        run: npm ci --strict-allow-scripts
       - name: Build
         run: npm run build --if-present
       - name: Tests
@@ -48,6 +52,22 @@ jobs:
           mkdir -p package/vibgyor
           cp main.js manifest.json styles.css README.md package/vibgyor/
           (cd package && zip -r ../vibgyor-plugin.zip vibgyor)
+      - name: Verify install bundle contents
+        if: matrix.node-version == '22.x'
+        run: |
+          python3 - <<'PY'
+          import json
+          from zipfile import ZipFile
+          required = {"vibgyor/main.js", "vibgyor/manifest.json", "vibgyor/styles.css", "vibgyor/README.md"}
+          with ZipFile("vibgyor-plugin.zip") as archive:
+              names = set(archive.namelist())
+              missing = required - names
+              if missing:
+                  raise SystemExit(f"Install ZIP is missing required files: {sorted(missing)}")
+              manifest = json.loads(archive.read("vibgyor/manifest.json"))
+              if manifest.get("id") != "vibgyor":
+                  raise SystemExit("Install ZIP folder does not match manifest plugin id")
+          PY
       - name: Upload install bundle
         if: matrix.node-version == '22.x'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
