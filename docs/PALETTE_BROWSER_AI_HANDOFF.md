@@ -1176,7 +1176,7 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 ## Контрольная точка дополнительного аудита — 2026-12-29 (release guard и валидация данных)
 
 ### Область проверки
-- Повторно проверен актуальный diff PR #18 относительно `feat/palette-browser`: 10 изменённых файлов, 46 коммитов впереди, базовая ветка не отстаёт.
+- Повторно проверен актуальный diff PR #18 относительно `feat/palette-browser`: 11 изменённых файлов, 51 коммит впереди, базовая ветка не отстаёт.
 - Проверены dependency/security workflow, основной build/package workflow, release workflow, lockfile, package metadata, manifest, TypeScript-изменения и связанные тесты.
 - Сверены актуальные официальные требования Obsidian, npm, GitHub Actions, GitHub CLI и поддерживаемые Node.js LTS-линии.
 
