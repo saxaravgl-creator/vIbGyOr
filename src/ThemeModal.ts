@@ -46,7 +46,7 @@ export class ThemeModal extends Modal {
 
                 // Preload current frontmatter values if they exist
                 const cache = this.app.metadataCache.getFileCache(activeFile);
-                const frontmatter = cache?.frontmatter as Record<string, unknown> | undefined;
+                const frontmatter = cache?.frontmatter;
                 if (frontmatter) {
                     const gs = (key: string): string | undefined => {
                         const val: unknown = frontmatter[key];
