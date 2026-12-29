@@ -1128,3 +1128,31 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 - Не изменялись 280 первоначальных фонов, 695 новых палитр, composition engine, renderer, CSS-архитектура и runtime-логика палитр.
 - PR #18 остаётся Draft и не объединён. Автоматический merge не выполнялся.
 - Дальнейшие полные аудиты не запускать без нового прямого поручения пользователя.
+
+## Контрольная точка третьего аудита — 2026-12-29 (npm policy и release provenance)
+
+### Существенное уточнение предыдущего аудита
+
+При проверке реальных CI-логов обнаружено, что Node 22.24.0 поставлялся с npm 10.9.9. Эта версия не обеспечивает enforcement поля package.json allowScripts; поэтому прежнее утверждение, что deny для esbuild гарантированно блокировал install script на всех Node 22/24/26, было некорректным. Поле allowScripts оставлено как декларация политики, но enforcement теперь обеспечивается одинаковым закреплённым npm CLI.
+
+### Исправления
+
+1. Во всех трёх workflows (.github/workflows/lint.yml, dependency-security.yml и release.yml) перед установкой зависимостей добавлено обновление до npm@12.2.3 с отключёнными install scripts самого bootstrap-пакета и обязательной проверкой точной версии.
+2. Установка проекта теперь выполняется командой npm ci --strict-allow-scripts. npm 12 применяет allowScripts из package.json; esbuild явно запрещён (false), а strict-allow-scripts делает неизвестные будущие install scripts блокирующей ошибкой.
+3. Проверено содержимое package-lock.json: 352 package entries; единственный пакет с install script — esbuild@0.25.5; все resolved URL ведут на registry.npmjs.org, git/remote зависимости отсутствуют.
+4. Security workflow дополнен npm audit signatures для проверки ECDSA registry signatures и provenance метаданных установленных npm-пакетов.
+5. Release provenance усилена: workflow получил artifact-metadata: write; в набор attested subjects добавлен manifest.json наряду с main.js и styles.css.
+6. Основной CI теперь проверяет реальное содержимое установочного ZIP: обязательны vibgyor/main.js, manifest.json, styles.css и README.md; ID внутри manifest должен совпадать с именем каталога архива.
+
+### Подтверждение CI на commit afcec700025c1ce30de2c06af0b745b0fd89a1c5
+
+- Основной Node.js build: Node 22, 24 и 26 — **success**. Build, tests, ESLint прошли на всех; ZIP package validation и upload прошли на Node 22.
+- Dependency security: Node 22, 24 и 26 — **success**. На всех трёх выполнены npm 12.2.3, npm ci --strict-allow-scripts, npm audit --audit-level=low, npm audit signatures, ESLint, tests и production build.
+- Подписи registry проверены успешно на каждой версии Node; audit — 0 vulnerabilities.
+- Release workflow остаётся статически проверенным: не запускался по тегу, поскольку это опубликовало бы настоящий релиз. Attestation реального release run поэтому пока не подтверждена.
+
+### Границы и статус
+
+- Runtime-код и поведение палитр в этом цикле не менялись.
+- Каталоги 280/695, composition engine, renderer и CSS-архитектура не затронуты.
+- PR #18 по-прежнему Draft и не слит.
