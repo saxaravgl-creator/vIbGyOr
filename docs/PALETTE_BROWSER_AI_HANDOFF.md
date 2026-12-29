@@ -1051,14 +1051,43 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 
 
 
-## Контрольная точка зависимостей — 2026-12-29
+## Контрольная точка зависимостей — 2026-12-29 (итог)
 
-- Работа ведётся изолированно в ветке `fix/dependency-security-2026-12-29`; Draft PR #18: https://github.com/saxaravgl-creator/vIbGyOr/pull/18. Базовая ветка `feat/palette-browser`, исходный base SHA: `10c108df45a0dd3b288d1bda8a06581167d750fd`.
-- В `package.json` диапазон `obsidian: latest` заменён на точную версию `1.10.3`, уже присутствовавшую в lockfile. Это делает установку воспроизводимой и не подменяет API неожиданным обновлением.
-- `package-lock.json` синхронизирован с именем/версией проекта и точной зависимостью Obsidian. Транзитивные версии библиотек без подтверждённой необходимости не менялись.
-- Добавлена команда `npm run audit:dependencies` (`npm audit --audit-level=moderate`).
-- Добавлен workflow `.github/workflows/dependency-security.yml`: Node 22 и 24; `npm ci`, полный `npm audit --audit-level=low`, ESLint, тесты и production build. Node 20 исключён из матрицы как устаревшая линия на дату этой контрольной точки.
-- GitHub Actions закреплены неизменяемыми полными SHA: `actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8` (v5.0.0) и `actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f` (v6.3.0). У checkout отключено сохранение credentials; workflow имеет только `contents: read`, concurrency и timeout.
-- Ранее просмотренные версии `brace-expansion`, `minimatch` и `js-yaml` — лишь выборочная инвентаризация lockfile, а не полный анализ advisory. Не заявлять, что они или весь граф полностью безопасны без реального отчёта `npm audit`.
-- На момент записи GitHub Actions не вернул запусков для нового workflow/commit; следовательно, ESLint, тесты, build и npm audit в CI пока **не подтверждены**. `workflow_dispatch` появится в интерфейсе GitHub только после появления workflow в default branch; до этого для ветки предназначен push-trigger. Не считать задачу полностью завершённой до появления реальных результатов.
-- Исходники плагина, renderer, CSS, каталоги палитр и ESLint-конфигурация не изменялись. Правила ESLint не ослаблялись. PR не слит.
+### Результат
+
+- Изолированная ветка: `fix/dependency-security-2026-12-29`.
+- Draft PR #18: https://github.com/saxaravgl-creator/vIbGyOr/pull/18. База: `feat/palette-browser`, исходный base SHA `10c108df45a0dd3b288d1bda8a06581167d750fd`.
+- PR оставлен Draft и **не слит**.
+- Первый реальный `npm audit` обнаружил 19 уязвимостей: 15 Moderate, 3 High, 1 Critical. Затронутые цепочки включали `@humanfs/node`, `brace-expansion`, `cross-spawn`, `fast-uri`, `js-yaml`, `minimatch`, `moment` и `semver`.
+- После адресных обновлений и пересборки lockfile итоговый `npm audit --audit-level=low` показывает **0 vulnerabilities**.
+
+### Изменения зависимостей
+
+- `obsidian` закреплён на опубликованной версии `1.14.4` (не на несуществующей промежуточной версии и не на плавающем `latest`). `manifest.json` сохранён: версия плагина `1.2.0`, `minAppVersion: 1.4.4`, `isDesktopOnly: false`.
+- ESLint toolchain обновлён согласованно: `eslint-plugin-obsidianmd@0.6.0`, `typescript-eslint@8.74.0`, `eslint@9.39.1`, `@eslint/js@9.39.1`.
+- Для зависимости архивированного `@microsoft/eslint-plugin-sdl` задан точечный override `eslint-plugin-n@18.6.0`, чтобы убрать уязвимую старую цепочку minimatch без перехода всего проекта на новый major ESLint.
+- Для legacy `minimatch@3.1.5` задан scoped override `brace-expansion@1.1.22`; ветки brace-expansion 2.x не подменяются версией 1.x.
+- Остальные совместимые исправления применены через `npm audit fix --package-lock-only`. `package-lock.json` обновлён и сохранён в ветке; root metadata и зависимости сверены с `package.json`.
+- В CI больше нет автоматического изменения lockfile: workflow read-only, использует `npm ci` и проверяет именно закоммиченный lockfile.
+
+### ESLint и код
+
+- ESLint-конфигурация и набор правил не ослаблялись; конфигурационные файлы ESLint не изменялись.
+- Новая версия Obsidian ESLint plugin выявила несколько ранее не блокировавших сборку типовых замечаний. Устранены блокирующие ошибки типов в `src/ThemeModal.ts` и `src/main.ts`.
+- Для теста `test/paletteCatalog.test.mjs` добавлено локальное документированное исключение только для динамического импорта data URL, который строится из локального исходника репозитория. Глобальные правила не отключались.
+- ESLint завершается успешно. Остаются 10 неблокирующих предупреждений о deprecated API и предпочтительных Obsidian helper-методах (включая `setWarning`, `setDynamicTooltip`, `createEl`, таймеры и declarative settings). Они не маскировались отключением правил и не входят в блокирующие ошибки текущей задачи.
+
+### Проверки CI — подтверждены
+
+- Новый workflow `.github/workflows/dependency-security.yml`: Node 22 и 24; `npm ci`, полный аудит всех уровней, ESLint, тесты, production build. Оба matrix job завершились **success**.
+- На обоих Node 22/24: `npm audit` — 0 vulnerabilities; ESLint — success; тесты — success; production build — success.
+- Существующий workflow `Node.js build` также завершился успешно: Node 22 — install/build/tests/lint/package/upload success; Node 20 — install/build/tests/lint success, packaging шаги пропущены штатным условием workflow.
+- GitHub Actions закреплены неизменяемыми полными SHA: `actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8` (v5.0.0) и `actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f` (v6.3.0). У checkout отключено сохранение credentials; права workflow — только `contents: read`, concurrency и timeout включены.
+- Матрица security workflow намеренно не коммитит файлы из параллельных jobs; проверка воспроизводима и read-only.
+
+### Границы изменений
+
+- Не менялись renderer, движок композиций, CSS-архитектура, runtime-функциональность палитр и каталогов 280/695.
+- Изменения исходников ограничены типобезопасностью для прохождения актуального ESLint; бизнес-логика не переписывалась.
+- PR #18 остаётся Draft и не объединён с `feat/palette-browser`. Никакие автоматические merge не выполнялись.
+- Эта работа закрывает аудит и исправление зависимостей в указанной ветке. Не запускать новые независимые аудиты проекта без отдельного поручения пользователя.
