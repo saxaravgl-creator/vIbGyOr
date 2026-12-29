@@ -445,7 +445,7 @@ export default class VibgyorPlugin extends Plugin {
             : null;
         // Drop the obsolete opt-in seven-color bridge setting during migration.
         if (loadedData) delete loadedData.noteCssBridgeEnabled;
-        this.settings = Object.assign({}, DEFAULT_SETTINGS, loadedData) as VibgyorSettings;
+        this.settings = Object.assign({}, DEFAULT_SETTINGS, loadedData);
 		Object.assign(
 			this.settings,
 			normalizePaletteCatalogSettings(loadedData, DEFAULT_SETTINGS)
