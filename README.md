@@ -176,7 +176,7 @@ The old optional seven-color `vibgyor_note` CSS Bridge is not part of the curren
 ### 🔧 Manual Installation
 
 1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/ZeroDark-0/vIbGyOr/releases)
-2. Create a folder named `vIbGyOr` in your vault's `.obsidian/plugins/` directory
+2. Create a folder named `vibgyor` (matching the plugin ID) in your vault's `.obsidian/plugins/` directory
 3. Move the downloaded files into that folder
 4. Reload Obsidian and enable the plugin in **Settings** → **Community plugins**
 
@@ -187,7 +187,8 @@ The old optional seven-color `vibgyor_note` CSS Bridge is not part of the curren
 ```bash
 git clone https://github.com/ZeroDark-0/vIbGyOr.git
 cd vIbGyOr
-npm install
+npm install --global --ignore-scripts npm@12.2.3
+npm ci --strict-allow-scripts
 npm run dev       # Start compilation in watch mode
 npm run build     # Production build
 npm run lint      # Run ESLint
