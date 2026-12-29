@@ -31,10 +31,16 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
+      - name: Pin npm CLI and enforce dependency script policy
+        run: |
+          npm install --global --ignore-scripts npm@12.2.3
+          test "$(npm --version)" = "12.2.3"
       - name: Install locked dependencies
-        run: npm ci
+        run: npm ci --strict-allow-scripts
       - name: Audit all dependency severities
         run: npm run audit:dependencies
+      - name: Verify npm registry signatures
+        run: npm audit signatures
       - name: ESLint
         run: npm run lint
       - name: Tests
