@@ -439,7 +439,7 @@ export default class VibgyorPlugin extends Plugin {
 	}
 
 	async loadSettings() {
-		const loadedData = await this.loadData() as (Partial<VibgyorSettings> & {noteCssBridgeEnabled?: boolean}) | null;
+		const loadedData: (Partial<VibgyorSettings> & {noteCssBridgeEnabled?: boolean}) | null = await this.loadData();
         // Drop the obsolete opt-in seven-color bridge setting during migration.
         if (loadedData) delete loadedData.noteCssBridgeEnabled;
         this.settings = Object.assign({}, DEFAULT_SETTINGS, loadedData) as VibgyorSettings;
