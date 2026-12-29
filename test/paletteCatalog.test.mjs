@@ -16,7 +16,7 @@ const compiled = ts.transpileModule(source, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
 }).outputText;
 // This data URL is generated only from the repository's own TypeScript source in this test; it is not user-controlled input.
-// eslint-disable-next-line no-unsanitized/method
+// eslint-disable-next-line no-unsanitized/method -- The data URL is generated from local checked-in TypeScript, not untrusted input.
 const catalog = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
 
 function createState() {
