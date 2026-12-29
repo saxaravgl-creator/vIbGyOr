@@ -70,6 +70,7 @@ jobs:
         run: |
           # gh release create fails if this tag already has a release; never delete or overwrite it.
           gh release create "$VERSION" \
+            --verify-tag \
             --title="$VERSION" \
             --draft=false \
             --prerelease=false \
