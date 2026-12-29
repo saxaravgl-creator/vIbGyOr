@@ -45,7 +45,7 @@ jobs:
             const pkg = JSON.parse(readFileSync("package.json", "utf8"));
             const versions = JSON.parse(readFileSync("versions.json", "utf8"));
             const tag = process.env.VERSION;
-            if (!/^\\d+\\.\\d+\\.\\d+$/.test(tag)) {
+            if (!/^[0-9]+[.][0-9]+[.][0-9]+$/.test(tag)) {
               throw new Error(`Release tag ${tag} must use the x.y.z format`);
             }
             if (tag !== manifest.version || tag !== pkg.version) {
