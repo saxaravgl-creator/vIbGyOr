@@ -437,6 +437,6 @@ test("VIBGYOR no longer exposes or packages the obsolete seven-color note bridge
 
 
 test("manual installation folder matches the manifest plugin ID", () => {
-    assert.match(readmeSource, new RegExp(`folder named \`\${manifest.id}\``));
+    assert.ok(readmeSource.includes("folder named `" + manifest.id + "`"));
     assert.match(readmeSource, /npm ci --strict-allow-scripts/);
 });
