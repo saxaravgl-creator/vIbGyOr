@@ -1209,3 +1209,38 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 - По официальным требованиям Obsidian Node.js и Electron API недоступны на мобильных устройствах, поэтому для manifest с `isDesktopOnly: false` добавлен CI-тест `test/mobileCompatibility.test.mjs`.
 - Тест рекурсивно сканирует runtime-файлы в `src/` и блокирует прямые static/dynamic imports и CommonJS require для Node built-ins и Electron.
 - Ручная проверка исходников на текущей ветке не обнаружила таких импортов. Это автоматическая статическая гарантия от будущей регрессии, но не замена реальному запуску Obsidian Android/iOS.
+
+
+## Итоговая фиксация полного аудита — 2026-12-29
+
+### Дополнительные проверки по актуальным требованиям
+- Runtime-каталог `src/` проверен на Node.js/Electron imports: прямых static imports, dynamic imports и CommonJS require для Node built-ins/Electron не найдено.
+- Добавлен `test/mobileCompatibility.test.mjs`: при `manifest.isDesktopOnly === false` тест рекурсивно сканирует runtime-файлы и блокирует такие импорты в будущем.
+- README теперь сообщает минимальные версии Node.js, необходимые для закреплённого npm 12.2.3: 22.22.2+, 24.15.0+ или 26.0.0+.
+- Release pipeline теперь выполняет dependency audit, signature verification, ESLint, тесты и production build до attestation и публикации.
+- Перед публикацией проверяются формат версии `x.y.z`, совпадение tag/package/manifest, соответствие `versions.json[tag]` значению `manifest.minAppVersion`, наличие удалённого тега и совпадение его commit с `GITHUB_SHA`.
+- Добавлен `--verify-tag`; release workflow не должен создавать отсутствующий тег с default branch. Деструктивное удаление release удалено и покрыто тестом.
+
+### Актуальная граница доказательств
+- CI на Node 22/24/26 проверяет сборку, тесты, ESLint, npm audit, registry signatures и ZIP-пакет.
+- Релизный workflow намеренно не запускался на настоящем tag event: он публикует релиз. Его реальные GitHub attestation и публикация assets не подтверждены запуском.
+- Статический mobile guard не заменяет ручную проверку интерфейса и runtime в Obsidian Android/iOS. Фактическая Android-приёмка остаётся отдельной задачей.
+- `minAppVersion: 1.4.4` сохранён; данный аудит не проводил отдельную матричную runtime-приёмку каждой старой версии Obsidian.
+
+### Официальные источники, применённые к проекту
+- [Obsidian plugin guidelines — mobile и запрет Node/Electron API на mobile](https://docs.obsidian.md/plugins/releasing/guidelines)
+- [Obsidian submission requirements](https://docs.obsidian.md/community-directory/submission-requirements-for-plugins)
+- [Obsidian manifest schema](https://docs.obsidian.md/manifest)
+- [npm 12 changelog — поддерживаемые Node.js версии и install-script policy](https://docs.npmjs.com/cli/v12/using-npm/changelog/)
+- [npm ci — allowScripts и strict-allow-scripts](https://docs.npmjs.com/cli/v12/commands/npm-ci/)
+- [npm audit — audit signatures](https://docs.npmjs.com/cli/v12/commands/npm-audit/)
+- [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use)
+- [GitHub artifact attestations](https://github.com/actions/attest)
+- [GitHub CLI gh release create — verify-tag](https://cli.github.com/manual/gh_release_create)
+- [Node.js release schedule](https://github.com/nodejs/Release)
+
+### Статус
+- Рабочая ветка: `fix/dependency-security-2026-12-29`.
+- PR #18: Draft, открыт, не объединён.
+- Никакой релиз не опубликован.
+- Каталоги 280/695, движок композиций, renderer и CSS-архитектура не изменялись.
