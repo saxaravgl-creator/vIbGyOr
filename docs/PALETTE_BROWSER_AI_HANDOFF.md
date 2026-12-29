@@ -1115,6 +1115,7 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 
 - Основной workflow `Node.js build` на итоговом commit `3dbac736415076bf84b4ddd11ca6b9f5ebc877a8`: Node 22, 24 и 26 — **success**; build, tests и ESLint прошли на всех трёх версиях. Установка ZIP и upload выполняются один раз на Node 22 и завершились success.
 - Security workflow на том же commit: Node 22, 24 и 26 — **success**, включая `npm ci`, полный `npm audit --audit-level=low`, ESLint, tests и production build на всех трёх версиях.
+- Security workflow запускается при push во все ветки и при pull request; он не ограничен только временной веткой исправлений, поэтому продолжит проверять зависимости после интеграции.
 - Предыдущий подтверждённый результат аудита зависимостей — 0 vulnerabilities; lockfile в этом дополнительном аудите не менялся.
 - Release workflow не запускался на настоящем tag event: такой запуск мог бы опубликовать релиз. Его YAML и команды проверены статически, но реальная публикация/attestation в рамках этой проверки не выполнялась.
 
