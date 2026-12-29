@@ -1,38 +1,66 @@
 name: Release Obsidian plugin
+
 on:
   push:
     tags:
       - "*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v4
-      - name: Use Node.js
-        uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
-          node-version: "18.x"
-      - name: Build plugin
+          persist-credentials: false
+      - name: Use Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: "26.x"
+          cache: npm
+      - name: Verify release version
+        env:
+          VERSION: ${{ github.ref_name }}
         run: |
-          npm install
-          npm run build
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const manifest = JSON.parse(readFileSync("manifest.json", "utf8"));
+            const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+            const tag = process.env.VERSION;
+            if (tag !== manifest.version || tag !== pkg.version) {
+              throw new Error(`Release tag ${tag} must match manifest ${manifest.version} and package ${pkg.version}`);
+            }
+          '
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Audit dependencies
+        run: npm run audit:dependencies
+      - name: Build plugin
+        run: npm run build
       - name: Attest build artifacts
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-path: |
             main.js
             styles.css
       - name: Create Release
-        id: create_release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ github.ref_name }}
         run: |
-          gh release delete "$VERSION" --yes || true
+          # gh release create fails if this tag already has a release; never delete or overwrite it.
           gh release create "$VERSION" \
             --title="$VERSION" \
             --draft=false \
