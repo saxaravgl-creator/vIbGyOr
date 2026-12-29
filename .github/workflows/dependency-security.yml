@@ -2,8 +2,7 @@ name: Dependency security and compatibility
 
 on:
   push:
-    branches:
-      - fix/dependency-security-2026-12-29
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
 
