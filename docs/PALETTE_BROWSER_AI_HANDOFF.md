@@ -1203,3 +1203,9 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 ### Границы
 - Не менялись композиционный движок, renderer, CSS-архитектура, runtime-поведение каталога, каталоги 280/695 и данные палитр.
 - PR #18 остаётся Draft; merge и публикация релиза не выполнялись.
+
+
+### Дополнительный mobile compatibility guard
+- По официальным требованиям Obsidian Node.js и Electron API недоступны на мобильных устройствах, поэтому для manifest с `isDesktopOnly: false` добавлен CI-тест `test/mobileCompatibility.test.mjs`.
+- Тест рекурсивно сканирует runtime-файлы в `src/` и блокирует прямые static/dynamic imports и CommonJS require для Node built-ins и Electron.
+- Ручная проверка исходников на текущей ветке не обнаружила таких импортов. Это автоматическая статическая гарантия от будущей регрессии, но не замена реальному запуску Obsidian Android/iOS.
