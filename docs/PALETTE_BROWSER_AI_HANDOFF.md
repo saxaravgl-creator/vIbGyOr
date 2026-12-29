@@ -1117,6 +1117,7 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 - Основной workflow `Node.js build` на итоговом commit `3dbac736415076bf84b4ddd11ca6b9f5ebc877a8`: Node 22, 24 и 26 — **success**; build, tests и ESLint прошли на всех трёх версиях. Установка ZIP и upload выполняются один раз на Node 22 и завершились success.
 - Security workflow на том же commit: Node 22, 24 и 26 — **success**, включая `npm ci`, полный `npm audit --audit-level=low`, ESLint, tests и production build на всех трёх версиях.
 - Security workflow запускается при push во все ветки и при pull request; он не ограничен только временной веткой исправлений, поэтому продолжит проверять зависимости после интеграции.
+- После добавления явного deny для esbuild install script финальный security workflow на commit `9feb3ca286cce89aa1bbea7e5753366350b97ff4`: Node 22/24/26 — **success**; clean install, audit, ESLint, tests и production build завершены на всех трёх. На Node 26 предупреждение о неодобренном install script исчезло; npm audit — 0 vulnerabilities.
 - Предыдущий подтверждённый результат аудита зависимостей — 0 vulnerabilities; lockfile в этом дополнительном аудите не менялся.
 - Release workflow не запускался на настоящем tag event: такой запуск мог бы опубликовать релиз. Его YAML и команды проверены статически, но реальная публикация/attestation в рамках этой проверки не выполнялась.
 
