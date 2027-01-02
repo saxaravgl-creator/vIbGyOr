@@ -336,3 +336,102 @@ test("composition size is checked without full JSON serialization or a fixed lay
         version:1,layers:Array.from({length:30000},(_,index)=>layer(index))
     }),undefined);
 });
+
+
+test("active background-first ID collision preserves the legacy note theme reference", () => {
+    const defaults = {themes:[],archivedThemes:[],themeCategories:[],removedThemeIds:[],removedCategoryIds:[]};
+    const normalized = catalog.normalizePaletteCatalogSettings({themes:[
+        {id:"same",name:"Background",category:"paper",pageColor:"#ffffff",isBackgroundOnly:true},
+        {id:"same",name:"Legacy",category:"paper",pageColor:"#eeeeee"}
+    ]},defaults);
+    assert.deepEqual(normalized.themes.map(item=>item.id),["same","same"]);
+    assert.equal(catalog.findThemeForNote(normalized.themes,normalized.archivedThemes,"same","Legacy").name,"Legacy");
+});
+
+test("keyed rollback preserves duplicate-ID records during a concurrent addition", async () => {
+    const value = state();
+    value.themes = [
+        {id:"same",name:"First",category:"x",pageColor:"#ffffff"},
+        {id:"same",name:"Second",category:"x",pageColor:"#eeeeee"}
+    ];
+    const saved = await catalog.persistCatalogMutation(value, () => {
+        value.themes[0].name = "Changed";
+    }, async () => {
+        value.themes.push({id:"external",name:"External",category:"x",pageColor:"#dddddd"});
+        throw new Error("disk full");
+    });
+    assert.equal(saved,false);
+    assert.deepEqual(value.themes.map(item=>item.name),["First","Second","External"]);
+});
+
+const safeFrontmatterSource = await readFile(new URL("../src/safeFrontmatter.ts", import.meta.url), "utf8");
+const compiledSafeFrontmatter = ts.transpileModule(safeFrontmatterSource, {
+    compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
+}).outputText;
+// eslint-disable-next-line no-unsanitized/method -- generated only from checked-in TypeScript source.
+const safeFrontmatter = await import(`data:text/javascript;base64,${Buffer.from(compiledSafeFrontmatter).toString("base64")}`);
+
+test("frontmatter preflight accepts empty and BOM blocks but fails closed on unclosed YAML", () => {
+    const parse = yaml => Object.fromEntries(yaml.split("\\n").filter(Boolean).map(line => {
+        const index = line.indexOf(":");
+        return [line.slice(0,index),line.slice(index+1).trim()];
+    }));
+    assert.deepEqual(safeFrontmatter.parseFrontmatterForPreflight("\\uFEFF---\\n---\\nBody",parse),{});
+    assert.deepEqual(safeFrontmatter.parseFrontmatterForPreflight("---\\nkey: value\\n---\\nBody",parse),{key:"value"});
+    assert.deepEqual(safeFrontmatter.parseFrontmatterForPreflight("Body without frontmatter",parse),{});
+    assert.throws(() => safeFrontmatter.parseFrontmatterForPreflight("---\\nkey: value\\n",parse),/closing delimiter/);
+    assert.throws(() => safeFrontmatter.parseFrontmatterForPreflight("---\\n---",parse),/opening delimiter/);
+});
+
+test("CSS validation accepts safe modern functions and rejects invalid fallback lists/order", () => {
+    const originalCss = globalThis.CSS;
+    try {
+        delete globalThis.CSS;
+        const base = {id:"css",kind:"css",color:"#000000",opacity:100,scale:1,angle:0,positionX:50,positionY:50,
+            blendMode:"normal",enabled:true,cssRepeat:"no-repeat"};
+        const valid = composition.normalizeBackgroundComposition({version:1,layers:[{
+            ...base,
+            cssImage:"linear-gradient(0deg, rgb(0, 0, 0), blue)",
+            cssSize:"calc(10px + 2px) var(--height)",
+            cssPosition:"left 10px top 20px"
+        }]});
+        assert.ok(valid);
+        const invalidWide = composition.normalizeBackgroundComposition({version:1,layers:[{
+            ...base,cssImage:"linear-gradient(red, blue), radial-gradient(black, white)",
+            cssSize:"cover, inherit",cssPosition:"center",cssRepeat:"repeat, no-repeat"
+        }]});
+        assert.equal(invalidWide,undefined);
+        const invalidOrder = composition.normalizeBackgroundComposition({version:1,layers:[{
+            ...base,cssImage:"linear-gradient(red, blue)",cssSize:"cover",cssPosition:"10px left"
+        }]});
+        assert.equal(invalidOrder,undefined);
+    } finally {
+        if (originalCss === undefined) delete globalThis.CSS;
+        else globalThis.CSS = originalCss;
+    }
+});
+
+test("native CSS parser is allowed to validate gradients with rgb, calc and color-mix", () => {
+    const originalCss = globalThis.CSS;
+    try {
+        globalThis.CSS = {supports: () => true};
+        const valid = composition.normalizeBackgroundComposition({version:1,layers:[{
+            id:"modern",kind:"css",color:"#000000",opacity:100,scale:1,angle:0,positionX:50,positionY:50,
+            blendMode:"normal",enabled:true,
+            cssImage:"linear-gradient(0deg, rgb(0, 0, 0), color-mix(in srgb, red 50%, blue))",
+            cssSize:"calc(10px + 2px)",cssPosition:"left 10px top 20px",cssRepeat:"no-repeat"
+        }]});
+        assert.ok(valid);
+    } finally {
+        if (originalCss === undefined) delete globalThis.CSS;
+        else globalThis.CSS = originalCss;
+    }
+});
+
+test("Vault path validation rejects C1 control characters before and after normalization", () => {
+    for (const codePoint of [0x80,0x85,0x9f]) {
+        const value = `bad${String.fromCharCode(codePoint)}name`;
+        assert.equal(safePath.normalizeNewNotePath(value,path=>path),undefined);
+        assert.equal(safePath.normalizeNewNotePath("safe",()=>`bad${String.fromCharCode(codePoint)}name`),undefined);
+    }
+});
