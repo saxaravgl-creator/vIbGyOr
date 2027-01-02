@@ -1440,3 +1440,34 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 - GitHub Release не создан. PR #26 остаётся Draft до ручной приёмки.
 - `main` не изменён: SHA `d9d968be30c2c74aa08683bb3a7a42b961748487`. PR #24 и PR #22 не объединялись.
 - Архитектура движка не переписывалась; фиксированное ограничение количества слоёв не вводилось; библиотеки 280 и 695 не объединялись.
+
+
+## Контрольная точка глубокого аудита PR #26 — исправления P26-01–P26-07
+
+Дата: 2027-01-02. Основание: `PR26_DEEP_AUDIT.md`, вердикт CHANGES REQUIRED.
+
+### Изменения в коде
+- P26-01: category tombstones теперь фильтруют только background-only записи; legacy full themes не скрываются удалением фоновой категории. Явный legacy ID tombstone по-прежнему действует.
+- P26-02: индивидуальное удаление фильтрует только background entry. Если после удаления остаётся legacy theme с тем же ID, неоднозначный ID tombstone не записывается.
+- P26-03: background-only ID не резервирует ID для архивных legacy themes; старый `theme-id` остаётся разрешимым.
+- P26-04: CSS metadata проходит отдельную security-проверку, затем грамматику в браузере проверяет `CSS.supports`. Для среды без CSSOM сохранён ограниченный fallback validator; CSS URL, схемы, escapes, control characters и injection-разделители блокируются.
+- P26-05: исправлен повреждённый первый selector в Android `@supports not (color-mix)` fallback universal-notes snippet.
+- P26-06: перед вызовом `processFrontMatter` читается исходный файл и разбирается YAML. Неизвестная/повреждённая композиция или некорректный frontmatter останавливают операцию до сериализации; callback повторно проверяет композицию и выбрасывает ошибку при гонке.
+- P26-07: path helper отклоняет U+0000–U+001F/U+007F и percent-encoded slash/backslash на каждом уровне декодирования.
+
+### Регрессионное покрытие добавлено
+- Category-only tombstone с legacy и background записями в одной категории.
+- Удаление background и category при общем ID с legacy theme.
+- Archived legacy ID, совпадающий с активным background-only ID.
+- Проверка CSS delegation/invalid combinations.
+- Android fallback selector sanity check.
+- Проверка, что raw frontmatter read идёт до `processFrontMatter`.
+- Контрольные символы и encoded path separators в путях Vault.
+
+### Статус проверки и ограничения
+- Изменения опубликованы отдельной веткой `fix/pr26-deep-audit-findings-2027-01-02`, основанной на PR #26 head `2209c3d727032db87b53471abb98c14745537117`.
+- Автоматический CI для нового кода ещё должен завершиться. До успешных Node 22/24/26, tests, lint, build, dependency/security и ZIP/attestation checks ни один новый пункт не помечается PASS.
+- Старый ZIP и его SHA-256 относятся к предыдущему коду и не являются артефактом этих исправлений. После CI нужен новый ZIP и новая attestation.
+- Реальная установка в Obsidian Desktop/Android, Vault byte-level проверка, browser CSSOM и Android WebView smoke test остаются отдельной ручной приёмкой.
+- PR #26 должен оставаться Draft; merge/release запрещены до завершения CI и ручной приёмки. `main`, PR #22 и PR #24 не меняются.
+- Движок, формат слоёв и библиотеки 280/695 не переписывались и не объединялись.
