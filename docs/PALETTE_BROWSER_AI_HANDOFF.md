@@ -236,3 +236,35 @@ Validation run `53305400580` targets `c8a1c72` and completed successfully: all t
 - Packaging and install-bundle upload passed on Node.js 22; packaging/upload were skipped on Node.js 24 and 26 by workflow configuration.
 - No merge, Draft-state change or release was performed.
 - Remaining acceptance: install/run in Obsidian Desktop and Android, then visually verify Reading View, Live Preview, note switching, plugin reload/unload, and long notes. CI cannot replace this manual runtime check.
+
+
+## Independent background-engine audit remediation — 2027-01-02
+
+Mistral/Vibe Code audit report sections 12.1–12.12 were checked against the newer working tree rather than applied blindly to the historical audit target `799c527ffbaf3241bcc42d69a0c7657b055d0c0c`.
+
+Remediation branch: `fix/background-engine-audit-findings-2027-01-02`.
+
+### Findings and disposition
+
+- **D-01 — fixed:** plain/legacy background writes now stop before mutating frontmatter when an existing versioned composition is unknown or malformed. New compositions are normalized before write. Regression tests cover unknown versions and malformed layer containers.
+- **D-02 — fixed:** explicitly applying a legacy full theme now removes both the versioned composition and the background-only marker in the same `processFrontMatter` transition, so the legacy renderer is not suppressed by stale composition data.
+- **D-03 — fixed:** CSS image strings containing multiple top-level background images are split safely (respecting nested function parentheses and quoted strings); matching size/position/repeat/blend entries are emitted for every image. Regression coverage checks all registry IDs and the mixed-layer case.
+- **D-04 — fixed:** failed catalog saves now roll back their own array delta while retaining concurrent additions/removals made by other settings writers during the pending save. A deferred-save regression test covers the previously missing external-writer scenario.
+- **D-05 — fixed:** missing numeric properties still receive documented defaults; present non-number/non-finite values are rejected. Invalid blend modes are rejected instead of silently rewritten to `normal`.
+- **D-06 — already fixed before this audit remediation:** pending `applyThemeToLeaf` timeouts are tracked and cancelled by `onunload()`; the timer cleanup commit is `0def1a3599a9cfeb4058bf7f23bacea9ba5bb03e`.
+- **D-07 — fixed:** legacy background writes and the legacy ThemeModal pattern selector now derive supported IDs/families from `BACKGROUND_PATTERNS`; the duplicated 13-ID allowlists were removed.
+- **D-08 — fixed:** a valid versioned composition now implies the background-only contract. If its base `page-color` is absent, the renderer uses a neutral white base rather than silently suppressing the composition.
+- **D-09 — source-level fix implemented:** layer editor DOM is retained in its original position during rerender; focus is restored to the matching control/action (or a safe editor control after deletion). Controls remain nested in labels and layer action buttons have explicit accessible names. Real keyboard/screen-reader acceptance is still pending.
+- **D-10 — fixed:** the legacy `--dynamic-svg` property is cleared before each note background render, preventing stale SVG state from surviving renderer transitions.
+
+### Validation
+
+- Code remediation commit: `702be50152d37017f53c92dd2996b0dfcefca05e`.
+- GitHub Actions: [run 53311480508](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53311480508) completed successfully for that exact code commit.
+- Node.js 22, 24 and 26: `npm ci`, TypeScript/build, tests and ESLint all passed.
+- Test result: **61 passed, 0 failed**.
+- Packaging and install-bundle upload passed on Node.js 22; intentionally skipped on Node.js 24 and 26.
+- The report's dependency audit findings remain in the separate dependency-security workstream/PR #18. The latest install still reports dependency advisories; this remediation did not use `npm audit fix --force` or change dependency versions as a shortcut.
+- Real Obsidian Desktop/Android, visual parity, physical-device performance, keyboard-only and screen-reader acceptance remain **NOT RUN**. Passing CI does not close those items.
+
+No PR was merged, no Draft state was changed, and no release was created.
