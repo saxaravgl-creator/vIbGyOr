@@ -150,42 +150,60 @@ function mergeCatalogRollbackValue(before: unknown, after: unknown, current: unk
         const arrays = [before, after, current] as unknown[][];
         const allHaveIds = arrays.every(items => items.every(item => getId(item) !== undefined));
         if (allHaveIds) {
-            const toIdMap = (items: unknown[]): Map<string, unknown> => {
+            // IDs are not guaranteed unique in persisted legacy settings. Use an
+            // occurrence-aware identity so duplicate records cannot collapse in a Map.
+            const toOccurrenceMap = (items: unknown[]): Map<string, unknown> => {
                 const result = new Map<string, unknown>();
-                for (const item of items) result.set(getId(item)!, item);
+                const occurrences = new Map<string, number>();
+                for (const item of items) {
+                    const id = getId(item)!;
+                    const occurrence = occurrences.get(id) ?? 0;
+                    occurrences.set(id, occurrence + 1);
+                    result.set(JSON.stringify([id, occurrence]), item);
+                }
                 return result;
             };
-            const beforeById = toIdMap(before);
-            const afterById = toIdMap(after);
-            const currentById = toIdMap(current);
+            const occurrenceKeys = (items: unknown[]): string[] => {
+                const occurrences = new Map<string, number>();
+                return items.map(item => {
+                    const id = getId(item)!;
+                    const occurrence = occurrences.get(id) ?? 0;
+                    occurrences.set(id, occurrence + 1);
+                    return JSON.stringify([id, occurrence]);
+                });
+            };
+            const beforeByKey = toOccurrenceMap(before);
+            const afterByKey = toOccurrenceMap(after);
+            const currentByKey = toOccurrenceMap(current);
+            const beforeKeys = occurrenceKeys(before);
+            const currentKeys = occurrenceKeys(current);
             const restored: unknown[] = [];
             const emitted = new Set<string>();
 
-            // Keep the original order for pre-existing records. A concurrently
-            // re-created ID wins over the record removed by the failed mutation.
-            for (const item of before) {
-                const id = getId(item)!;
-                if (emitted.has(id)) continue;
-                emitted.add(id);
-                const afterHas = afterById.has(id);
-                const currentHas = currentById.has(id);
+            // Preserve every original occurrence independently. A concurrent
+            // replacement of a removed occurrence wins; external deletions remain.
+            for (let index = 0; index < before.length; index++) {
+                const item = before[index]!;
+                const key = beforeKeys[index]!;
+                emitted.add(key);
+                const afterHas = afterByKey.has(key);
+                const currentHas = currentByKey.has(key);
                 if (!afterHas) {
-                    restored.push(cloneCatalogValue(currentHas ? currentById.get(id) : item));
+                    restored.push(cloneCatalogValue(currentHas ? currentByKey.get(key) : item));
                 } else if (currentHas) {
-                    restored.push(mergeCatalogRollbackValue(item, afterById.get(id), currentById.get(id)));
+                    restored.push(mergeCatalogRollbackValue(item, afterByKey.get(key), currentByKey.get(key)));
                 }
-                // If the current writer removed an item that still existed after
-                // our mutation, keep that external deletion.
             }
 
-            // Preserve independent additions and edits to IDs introduced by the
-            // failed mutation, but remove additions that are still exactly ours.
-            for (const item of current) {
-                const id = getId(item)!;
-                if (emitted.has(id)) continue;
-                emitted.add(id);
-                if (!beforeById.has(id) && afterById.has(id) &&
-                    catalogValuesEqual(item, afterById.get(id))) continue;
+            // Keep independent additions/edits, but discard an unchanged addition
+            // that belongs only to the failed mutation.
+            for (let index = 0; index < current.length; index++) {
+                const item = current[index]!;
+                const key = currentKeys[index]!;
+                if (emitted.has(key)) continue;
+                emitted.add(key);
+                if (!beforeByKey.has(key) && afterByKey.has(key) &&
+                    catalogValuesEqual(item, afterByKey.get(key))) continue;
                 restored.push(cloneCatalogValue(item));
             }
             return restored;
@@ -501,12 +519,17 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
         ...customThemes
     ];
     const themes: T[] = [];
-    const usedThemeIds = new Set<string>();
+    const usedLegacyThemeIds = new Set<string>();
+    const usedBackgroundThemeIds = new Set<string>();
     for (const theme of combinedThemes) {
         let candidate = theme;
         const originalId = theme.id;
+        const backgroundOnly = isBackgroundCatalogEntry(theme);
+        const usedIds = backgroundOnly ? usedBackgroundThemeIds : usedLegacyThemeIds;
         let suffix = 2;
-        while (usedThemeIds.has(candidate.id)) {
+        // Background-only entries are not note themes and must not reserve an ID
+        // used by a legacy theme referenced by existing note frontmatter.
+        while (usedIds.has(candidate.id)) {
             const nextId = originalId + "-duplicate-" + suffix++;
             candidate = cloneCatalogValue(theme);
             candidate.id = nextId;
@@ -514,7 +537,7 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
         if (candidate.id !== originalId) {
             report({code: "duplicate-id", collection: "themes", id: originalId, replacementId: candidate.id});
         }
-        usedThemeIds.add(candidate.id);
+        usedIds.add(candidate.id);
         themes.push(candidate);
     }
 
