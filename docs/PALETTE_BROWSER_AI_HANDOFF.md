@@ -199,3 +199,17 @@ Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings 
 - Не изменять `main`, не сливать PR и не публиковать релиз без отдельного разрешения.
 - Реальная проверка UI в Obsidian Desktop/Android остаётся обязательной перед выпуском.
 - Очистка таймера в `applyThemeToLeaf` требует отдельной проверки; изменение не вносилось, поскольку текущий жизненный цикл и доступность API очистки не подтверждены.
+
+
+### Follow-up CI result and lint correction (2027-01-02)
+
+Run `53304748854` completed:
+- Node.js 22: build passed; all 53 tests passed; lint failed on four `no-undef` findings for Node globals `URL` and `Buffer` in `test/backgroundAccessibility.test.mjs`.
+- Node.js 20: build and all 53 tests passed; lint was cancelled because the matrix run failed on Node.js 22.
+- This is an ESLint environment configuration issue, not a failing test.
+
+Corrections committed:
+- `40656aa`: ESLint now declares Node.js globals for `test/**/*.mjs`.
+- `c8a1c72`: CI matrix updated from EOL Node.js 20 to Node.js 22, 24 and 26.
+
+Validation run `53305400580` targets `c8a1c72`; it was still in progress when this note was added. Do not mark lint or the full CI green until this run completes.
