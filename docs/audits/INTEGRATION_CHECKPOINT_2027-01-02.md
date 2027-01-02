@@ -28,7 +28,7 @@ These counts are not a safe cherry-pick or merge plan. Both source branches have
 
 ## Integration progress — latest verified code commit
 
-Validated integration code commit: `d4a97db102fd458d7fda052e48eebe757b1721b6`. The final documentation-only branch tip `fbc365726428c91f26200fb44532cf5182422c71` was also rechecked by both CI workflows.
+Validated integration code commit: `d4a97db102fd458d7fda052e48eebe757b1721b6`. The documentation-only branch tip `f744c73330b70787044ca6375b9d382d610826e0` was also rechecked by both CI workflows.
 
 ### Engine and Palette Browser
 
@@ -62,7 +62,7 @@ Applied the security baseline from `fix/dependency-security-2026-12-29`:
 - ZIP content verification: passed (required plugin files present and manifest plugin ID matches the package folder).
 - `npm audit --audit-level=low`: 0 vulnerabilities.
 - `npm audit signatures`: 327 packages with verified registry signatures; 92 packages with verified attestations.
-- Install ZIP artifact from the final documentation-only branch tip: `vibgyor-plugin`, 34,239 bytes; SHA-256 `5d0eb08743deeb5f0cda6d6daf20c95fdad35bff571d98f693a8434f3906eea3`. Artifact ID `18473870434`, retained until 2027-02-01. ZIP content verification passed. It is a CI artifact, not a published release.
+- Install ZIP artifact from the final validated branch tip: `vibgyor-plugin`, 34,237 bytes; SHA-256 `05ab658b9d15ebf5083d627dfc6a7dc9c33b0502543b574f4627a05eaeaf1620`. Artifact ID `18472223030`, retained until 2027-02-01. ZIP content verification passed. It is a CI artifact, not a published release.
 
 Earlier intermediate commits in this integration branch had failing checks; those findings were corrected, and the final code commit above passed both workflows.
 
