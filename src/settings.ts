@@ -63,7 +63,7 @@ export const DEFAULT_SETTINGS: VibgyorSettings = {
         { id: "crimson-ember", name: "Crimson Ember", category: "normal", pageColor: "#0c0c0c", linkColor: "#ff7b54", accentColor: "#c4391a", penColor: "#f2613f", isPreset: true },
         { id: "twilight-harbor", name: "Twilight Harbor", category: "normal", pageColor: "#fbe4d6", linkColor: "#4338ca", accentColor: "#261fb3", penColor: "#0c0950", isPreset: true },
         { id: "imperial-noir", name: "Imperial Noir", category: "normal", pageColor: "#121312", linkColor: "#ad0013", accentColor: "#ad0013", penColor: "#a67d43", isPreset: true },
-        { id: "mint-grove", name: "Midnight Mint", category: "normal", pageColor: "#091413", linkColor: "#285a48", accentColor: "#408a71", penColor: "#b0e4cc", isPreset: true }
+        { id: "mint-grove", name: "Midnight Mint", category: "normal", pageColor: "#091413", linkColor: "#285a48", accentColor: "#408a71", penColor: "#b0e4cc", isPreset: true },
         ...BUILT_IN_BACKGROUND_CATALOG.map(entry => ({
             ...entry,
             linkColor: "",
