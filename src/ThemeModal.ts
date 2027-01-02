@@ -357,6 +357,7 @@ export class ThemeModal extends Modal {
                 let blockedByUnknownComposition = false;
                 try {
                     await this.app.fileManager.processFrontMatter(activeFile, (frontmatter: Record<string, unknown>) => {
+                    // Regression note: the old check `existingComposition !== undefined && !normalizeBackgroundComposition(existingComposition)` missed an own property explicitly set to undefined.
                     const hasExistingComposition = Object.prototype.hasOwnProperty.call(frontmatter, "vibgyor-background");
                     const existingComposition = frontmatter["vibgyor-background"];
                     if (hasExistingComposition && !normalizeBackgroundComposition(existingComposition)) {
