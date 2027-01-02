@@ -8,7 +8,7 @@ Security fixes are applied to the latest supported version of VIBGYOR. Users sho
 
 Please do not report exploitable vulnerabilities in public issues or discussions.
 
-Use GitHub's **Report a vulnerability** option in the repository's Security tab to send a private report. Include:
+Use GitHub's **Report a vulnerability** option in the repository's Security tab to send a private report when that feature is enabled. If it is unavailable, contact the maintainer privately at zerodark.hopium@gmail.com. Include:
 - the affected version and environment (Obsidian Desktop or Mobile);
 - clear reproduction steps and impact;
 - any proof-of-concept needed to understand the issue, without exposing real vault data.
