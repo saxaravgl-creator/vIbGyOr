@@ -1,6 +1,6 @@
 import {isBackgroundPatternId, BackgroundPatternId} from "./backgroundPatterns";
 
-export type BackgroundLayerKind = "pattern" | "linear-gradient" | "radial-gradient";
+export type BackgroundLayerKind = "pattern" | "linear-gradient" | "radial-gradient" | "css";
 export type BackgroundBlendMode = "normal" | "multiply" | "screen" | "overlay" | "soft-light";
 
 export interface BackgroundLayer {
@@ -15,6 +15,10 @@ export interface BackgroundLayer {
     positionY: number;
     blendMode: BackgroundBlendMode;
     enabled: boolean;
+    cssImage?: string;
+    cssSize?: string;
+    cssPosition?: string;
+    cssRepeat?: string;
 }
 
 export interface BackgroundComposition {
@@ -34,12 +38,14 @@ const BLEND_MODES: readonly BackgroundBlendMode[] = [
     "normal", "multiply", "screen", "overlay", "soft-light"
 ];
 
+
 const clamp = (value: number, min: number, max: number): number =>
     Math.min(max, Math.max(min, value));
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     !!value && typeof value === "object" && !Array.isArray(value);
 
+function isSafeLegacyCssLayer(value: Record<string, unknown>): boolean { const image = value.cssImage; const size = value.cssSize; const position = value.cssPosition; const repeat = value.cssRepeat; return typeof image === 'string' && image.length <= 8000 && image.includes('gradient(') && !/[;<>"']|url\s*\(|var\s*\(/i.test(image) && typeof size === 'string' && /^[\w.%\s,-]+$/.test(size) && typeof position === 'string' && /^[\w.%\s,-]+$/.test(position) && typeof repeat === 'string' && /^(repeat|no-repeat)(\s*,\s*(repeat|no-repeat))*$/i.test(repeat); }
 function normalizeNumber(value: unknown, fallback: number, min: number, max: number): number | undefined {
     if (value === undefined) return fallback;
     if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
@@ -71,8 +77,10 @@ export function setBackgroundLayerKind(layer: BackgroundLayer, kind: BackgroundL
     layer.kind = kind;
     if (kind === "pattern") {
         if (!layer.patternId || !isBackgroundPatternId(layer.patternId)) layer.patternId = "dotted";
+        delete layer.cssImage; delete layer.cssSize; delete layer.cssPosition; delete layer.cssRepeat;
     } else {
         delete layer.patternId;
+        if (kind !== "css") { delete layer.cssImage; delete layer.cssSize; delete layer.cssPosition; delete layer.cssRepeat; }
     }
     return layer;
 }
@@ -81,7 +89,7 @@ export function normalizeBackgroundComposition(value: unknown): BackgroundCompos
     const compositionKeys = new Set(["version", "layers"]);
     const layerKeys = new Set([
         "id", "kind", "patternId", "color", "opacity", "scale", "angle",
-        "positionX", "positionY", "blendMode", "enabled"
+        "positionX", "positionY", "blendMode", "enabled", "cssImage", "cssSize", "cssPosition", "cssRepeat"
     ]);
     if (!isRecord(value) || Object.keys(value).some(key => !compositionKeys.has(key)) ||
         value.version !== 1 || !Array.isArray(value.layers)) return undefined;
@@ -91,7 +99,7 @@ export function normalizeBackgroundComposition(value: unknown): BackgroundCompos
         if (!isRecord(candidate) || Object.keys(candidate).some(key => !layerKeys.has(key))) return undefined;
         if (candidate.enabled !== undefined && typeof candidate.enabled !== "boolean") return undefined;
         const kind = candidate.kind;
-        if (kind !== "pattern" && kind !== "linear-gradient" && kind !== "radial-gradient") return undefined;
+        if (kind !== "pattern" && kind !== "linear-gradient" && kind !== "radial-gradient" && kind !== "css") return undefined;
         const color = typeof candidate.color === "string" && /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(candidate.color)
             ? candidate.color : undefined;
         const id = typeof candidate.id === "string" && /^[a-zA-Z0-9_-]{1,80}$/.test(candidate.id)
@@ -111,7 +119,8 @@ export function normalizeBackgroundComposition(value: unknown): BackgroundCompos
         const positionY = normalizeNumber(candidate.positionY, 50, 0, 100);
         if (blendMode === undefined || opacity === undefined || scale === undefined ||
             angle === undefined || positionX === undefined || positionY === undefined) return undefined;
-        layers.push({id, kind, ...(kind === "pattern" ? {patternId} : {}), color,
+        if (kind === "css" ? !isSafeLegacyCssLayer(candidate) : candidate.cssImage !== undefined || candidate.cssSize !== undefined || candidate.cssPosition !== undefined || candidate.cssRepeat !== undefined) return undefined;
+        layers.push({id, kind, ...(kind === "pattern" ? {patternId} : {}), ...(kind === "css" ? {cssImage: candidate.cssImage as string, cssSize: candidate.cssSize as string, cssPosition: candidate.cssPosition as string, cssRepeat: candidate.cssRepeat as string} : {}), color,
             opacity, scale, angle, positionX, positionY, blendMode, enabled: candidate.enabled !== false
         });
     }
@@ -235,7 +244,9 @@ export function renderBackgroundComposition(value: unknown): RenderedBackgroundC
         if (!layer.enabled || layer.opacity <= 0) continue;
         const rendered = layer.kind === "pattern"
             ? patternImages(layer)
-            : [{
+            : layer.kind === "css"
+                ? [{image: layer.cssImage!, size: layer.cssSize!, position: layer.cssPosition!, repeat: layer.cssRepeat!}]
+                : [{
                 image: layer.kind === "linear-gradient"
                     ? `linear-gradient(${layer.angle}deg, transparent 0%, ${rgba(layer.color, layer.opacity)} 50%, transparent 100%)`
                     : `radial-gradient(ellipse at ${layer.positionX}% ${layer.positionY}%, ${rgba(layer.color, layer.opacity)}, transparent 70%)`,
@@ -248,7 +259,7 @@ export function renderBackgroundComposition(value: unknown): RenderedBackgroundC
             for (const image of splitTopLevelCssList(item.image)) {
                 images.push(image);
                 sizes.push(item.size);
-                positions.push(`${layer.positionX}% ${layer.positionY}%`);
+                positions.push("position" in item && item.position ? item.position : `${layer.positionX}% ${layer.positionY}%`);
                 repeats.push(item.repeat);
                 blends.push(layer.blendMode);
             }

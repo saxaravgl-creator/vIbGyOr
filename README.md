@@ -18,7 +18,8 @@ Give each note its own personality ->  apply custom page colors, text colors, li
 - **Per-note theming :** Set unique background, text, link, and accent colors for individual notes
 - **Background patterns :** Apply textures like Grid, Blueprint, Cosmos, Starfield, Zen Waves, and more
 - **Image color matching :** Automatically tints transparent-background images to match your note's pen color, with a one-click toggle to view originals
-- **10 built-in presets :** Ready-to-use themes including Dark Mode, Vampire, Nord Dark, Neon Noir, and more
+- **10 legacy theme presets:** Ready-to-use full-theme presets including Dark Mode, Vampire, Nord Dark, Neon Noir, and more (kept for backward compatibility)
+- **280 classic + 695 new background recipes:** Two separate background-only libraries. The classic recipes preserve their original CSS gradients, light fields, patterns, and textures; applying either library changes only the note background.
 - **Custom palettes :** Create and save your own reusable color combinations
 - **Real-time updates :** Changes to frontmatter are applied instantly
 
@@ -74,7 +75,7 @@ Use the **Paintbrush** ribbon icon or the command palette (`Create themed note`)
 
 ### 🖼️ Image Color Toggle
 
-When a note has a theme applied, images with transparent backgrounds are automatically tinted to match the pen color. Hover over any image to reveal a toggle button at the top-left corner:
+When a note has a theme applied, images with transparent backgrounds are automatically tinted to match the pen color. Hover over or tap any image to reveal a toggle button at the top-left corner:
 
 - Click to **view original colors**
 - Click again to **re-apply theme tinting**
@@ -176,7 +177,7 @@ The old optional seven-color `vibgyor_note` CSS Bridge is not part of the curren
 ### 🔧 Manual Installation
 
 1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/ZeroDark-0/vIbGyOr/releases)
-2. Create a folder named `vIbGyOr` in your vault's `.obsidian/plugins/` directory
+2. Create a folder named `vibgyor` (matching the plugin ID) in your vault's `.obsidian/plugins/` directory
 3. Move the downloaded files into that folder
 4. Reload Obsidian and enable the plugin in **Settings** → **Community plugins**
 
@@ -184,10 +185,13 @@ The old optional seven-color `vibgyor_note` CSS Bridge is not part of the curren
 
 ## Development
 
+Requires Node.js 22.22.2+, 24.15.0+, or 26.0.0+; this is the runtime range supported by the pinned npm 12.2.3 toolchain.
+
 ```bash
 git clone https://github.com/ZeroDark-0/vIbGyOr.git
 cd vIbGyOr
-npm install
+npm install --global --ignore-scripts npm@12.2.3
+npm ci --strict-allow-scripts
 npm run dev       # Start compilation in watch mode
 npm run build     # Production build
 npm run lint      # Run ESLint

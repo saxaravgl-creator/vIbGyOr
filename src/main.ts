@@ -163,7 +163,7 @@ export default class VibgyorPlugin extends Plugin {
 
 		let currentImg: HTMLImageElement | null = null;
 
-		this.registerDomEvent(activeDocument, 'mouseover', (e: MouseEvent) => {
+		this.registerDomEvent(activeDocument, 'pointerover', (e: PointerEvent) => {
 			const target = e.target as HTMLElement;
 			if (target.tagName === 'IMG' && target.closest('.custom-note-theme:not(.vibgyor-background-only)')) {
 				const img = target as HTMLImageElement;

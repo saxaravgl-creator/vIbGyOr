@@ -83,7 +83,7 @@ class BackgroundEditorModal extends Modal {
         }
         new Setting(this.contentEl)
             .setName("Добавить слой")
-            .setDesc("Композиция может содержать любое количество независимых слоёв.")
+            .setDesc("Количество слоёв не ограничено форматом композиции.")
             .addButton(button => button
                 .setButtonText("+ Добавить слой")
                 .setCta()
@@ -197,14 +197,21 @@ class BackgroundEditorModal extends Modal {
                 return input;
             };
 
-            select(field("Тип слоя"), layer.kind, [
+            const layerTypeOptions: Array<[string, string]> = [
                 ["pattern", "Узор"],
                 ["linear-gradient", "Линейный градиент"],
                 ["radial-gradient", "Световое пятно"]
-            ], value => {
+            ];
+            if (layer.kind === "css") layerTypeOptions.push(["css", "Исходный CSS (только просмотр)"]);
+            select(field("Тип слоя"), layer.kind, layerTypeOptions, value => {
                 setBackgroundLayerKind(layer, value as BackgroundLayer["kind"]);
                 this.renderLayers();
             });
+
+            if (layer.kind === "css") {
+                row.createEl("p", {text: "Слой сохранён из исторического каталога 280 фонов. Исходная CSS-геометрия защищена от случайного изменения.", cls: "vibgyor-palette-description"});
+                return;
+            }
 
             if (layer.kind === "pattern") {
                 select(field("Узор"), layer.patternId ?? "dotted",

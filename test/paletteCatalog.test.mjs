@@ -6,6 +6,7 @@ import test from "node:test";
 import ts from "typescript";
 
 const source = await readFile(new URL("../src/paletteCatalog.ts", import.meta.url), "utf8");
+const legacyCatalogSource = await readFile(new URL("../src/legacy280BackgroundCatalog.ts", import.meta.url), "utf8");
 const styles = await readFile(new URL("../styles.css", import.meta.url), "utf8");
 const modalSource = await readFile(new URL("../src/PaletteBrowserModal.ts", import.meta.url), "utf8");
 const patternsSource = await readFile(new URL("../src/backgroundPatterns.ts", import.meta.url), "utf8");
@@ -460,8 +461,8 @@ test("VIBGYOR no longer exposes or packages the obsolete seven-color note bridge
 });
 
 
-test("versioned background composition accepts many safe layers and clamps controls", () => {
-    const layers = Array.from({length: 40}, (_, index) => ({
+test("versioned background composition accepts and preserves arbitrary layer counts", () => {
+    const layers = Array.from({length: 128}, (_, index) => ({
         id: `layer-${index}`,
         kind: "pattern",
         patternId: index % 2 ? "dotted" : "aurora",
@@ -475,13 +476,17 @@ test("versioned background composition accepts many safe layers and clamps contr
         enabled: true
     }));
     const normalized = composition.normalizeBackgroundComposition({version: 1, layers});
-    assert.equal(normalized.layers.length, 40);
+    assert.ok(normalized);
+    assert.equal(normalized.layers.length, 128);
     assert.equal(normalized.layers[0].opacity, 100);
     assert.equal(normalized.layers[0].scale, 5);
     assert.equal(normalized.layers[0].angle, 0);
     assert.equal(normalized.layers[0].positionX, 100);
     assert.equal(normalized.layers[0].positionY, 0);
     assert.equal(normalized.layers[0].blendMode, "normal");
+    const rendered = composition.renderBackgroundComposition(normalized);
+    assert.ok(rendered);
+    assert.ok(rendered.blendMode.split(",").length >= 128);
 });
 
 test("composition renderer preserves layer order and emits only validated CSS image data", () => {
@@ -700,4 +705,62 @@ test("layer editor keeps its DOM position and restores keyboard focus after rere
     assert.match(modalSource, /querySelector<HTMLElement>\("\.vibgyor-background-layer-editor"\)/);
     assert.match(modalSource, /data-vibgyor-focus-key/);
     assert.match(modalSource, /nextFocus \?\? editor\.querySelector/);
+});
+
+test("CI attests the exact installable ZIP before uploading it", () => {
+    assert.match(workflowSource, /id-token: write/);
+    assert.match(workflowSource, /attestations: write/);
+    assert.match(workflowSource, /name: Attest install bundle/);
+    assert.match(workflowSource, /subject-path: vibgyor-plugin\.zip/);
+    assert.ok(workflowSource.indexOf("name: Attest install bundle") < workflowSource.indexOf("name: Upload install bundle"));
+});
+
+test("legacy CSS layers preserve exact gradient geometry in the shared renderer", () => {
+    const layer = {
+        id: "vel-001-pattern", kind: "css",
+        cssImage: "linear-gradient(30deg, rgba(20, 30, 40, 0.2) 1px, transparent 2px), radial-gradient(circle, #123456 0 1px, transparent 2px)",
+        cssSize: "16px 18px", cssPosition: "12% 34%", cssRepeat: "repeat",
+        color: "#3b181e", opacity: 100, scale: 1, angle: 0, positionX: 50, positionY: 50, blendMode: "normal", enabled: true
+    };
+    const normalized = composition.normalizeBackgroundComposition({version: 1, layers: [layer]});
+    assert.ok(normalized);
+    assert.equal(normalized.layers[0].cssImage, layer.cssImage);
+    const rendered = composition.renderBackgroundComposition(normalized);
+    assert.ok(rendered);
+    assert.equal(rendered.image, layer.cssImage);
+    assert.equal(rendered.size, "16px 18px, 16px 18px");
+    assert.equal(rendered.position, "12% 34%, 12% 34%");
+    assert.equal(rendered.repeat, "repeat, repeat");
+    assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...layer, cssImage: "url(https://example.com/a.png)"}]}), undefined);
+});
+
+test("all 280 legacy recipes normalize and render through the shared composition engine", () => {
+    const match = legacyCatalogSource.match(/export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry\[\] = (\[.*\]);/s);
+    assert.ok(match);
+    const entries = JSON.parse(match[1]);
+    assert.equal(entries.length, 280);
+    let renderedLayerCount = 0;
+    for (const entry of entries) {
+        const normalized = composition.normalizeBackgroundComposition(entry.backgroundComposition);
+        assert.ok(normalized, entry.id);
+        assert.equal(normalized.layers.length, entry.backgroundComposition.layers.length, entry.id);
+        const rendered = composition.renderBackgroundComposition(normalized);
+        assert.ok(rendered && rendered.image.length > 0, entry.id);
+        renderedLayerCount += normalized.layers.length;
+    }
+    assert.equal(renderedLayerCount, 1000);
+});
+
+test("applying a classic 280 recipe writes only background-owned note properties", async () => {
+    const match = legacyCatalogSource.match(/export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry\[\] = (\[.*\]);/s);
+    assert.ok(match);
+    const recipe = JSON.parse(match[1])[0];
+    const frontmatter = {title: "Keep this", "text-color": "#eeeeee", "custom-property": {keep: true}};
+    await catalog.writeBackgroundToNote(async mutate => mutate(frontmatter), recipe.pageColor, undefined, recipe.backgroundComposition);
+    assert.equal(frontmatter["page-color"], recipe.pageColor);
+    assert.equal(frontmatter["vibgyor-background-only"], true);
+    assert.deepEqual(frontmatter["vibgyor-background"], recipe.backgroundComposition);
+    assert.equal(frontmatter["text-color"], "#eeeeee");
+    assert.deepEqual(frontmatter["custom-property"], {keep: true});
+    assert.equal(Object.hasOwn(frontmatter, "page-pattern"), false);
 });
