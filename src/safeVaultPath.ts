@@ -17,6 +17,8 @@ export function normalizeNewNotePath(
     // Decode repeatedly so %2e%2e, %252e%252e and encoded separators are checked
     // in their effective form. Reject malformed or excessively nested encoding.
     for (let attempt = 0; attempt < 16; attempt++) {
+        // Reject encoded separators at every decoding depth, including double encoding.
+        if (/%(?:2f|5c)/i.test(decoded)) return undefined;
         let next: string;
         try {
             next = decodeURIComponent(decoded);
@@ -31,6 +33,7 @@ export function normalizeNewNotePath(
     const title = decoded.replace(/\.md$/i, "");
     if (!title || title.length > 1024 || title.startsWith("/") ||
         title.includes("\\") || title.includes("\0") ||
+        /[\u0000-\u001f\u007f]/.test(title) ||
         /^[a-z]:/i.test(title) || /^[a-z][a-z0-9+.-]*:/i.test(title) ||
         /[<>:"|?*]/.test(title)) return undefined;
 
@@ -49,7 +52,8 @@ export function normalizeNewNotePath(
         return undefined;
     }
     if (!normalized || normalized.startsWith("/") || normalized.includes("\\") ||
-        normalized.includes("\0") || /^[a-z]:/i.test(normalized)) return undefined;
+        normalized.includes("\0") || /[\u0000-\u001f\u007f]/.test(normalized) ||
+        /^[a-z]:/i.test(normalized)) return undefined;
 
     const normalizedSegments = normalized.split("/");
     if (normalizedSegments.some(segment =>
