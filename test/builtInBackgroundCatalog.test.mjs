@@ -3,12 +3,12 @@ import {readFileSync} from "node:fs";
 import test from "node:test";
 
 const catalogSource = readFileSync(new URL("../src/builtInBackgroundCatalog.ts", import.meta.url), "utf8");
-const catalogMatch = catalogSource.match(/export const BUILT_IN_BACKGROUND_CATALOG = (\\[.*\\]) as const;/s);
+const catalogMatch = catalogSource.match(/export const BUILT_IN_BACKGROUND_CATALOG = (\[.*\]) as const;/s);
 assert.ok(catalogMatch, "built-in catalog must export a JSON-compatible array");
 const catalog = JSON.parse(catalogMatch[1]);
 
 const patternSource = readFileSync(new URL("../src/backgroundPatterns.ts", import.meta.url), "utf8");
-const patternType = patternSource.match(/export type BackgroundPatternId =([\\s\\S]*?);/);
+const patternType = patternSource.match(/export type BackgroundPatternId =([\s\S]*?);/);
 assert.ok(patternType, "pattern ID union must exist");
 const patternIds = new Set([...patternType[1].matchAll(/"([^"]+)"/g)].map(match => match[1]));
 
