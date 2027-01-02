@@ -380,7 +380,8 @@ test("frontmatter preflight accepts empty and BOM blocks but fails closed on unc
     assert.deepEqual(safeFrontmatter.parseFrontmatterForPreflight("---\\nkey: value\\n---\\nBody",parse),{key:"value"});
     assert.deepEqual(safeFrontmatter.parseFrontmatterForPreflight("Body without frontmatter",parse),{});
     assert.throws(() => safeFrontmatter.parseFrontmatterForPreflight("---\\nkey: value\\n",parse),/closing delimiter/);
-    assert.throws(() => safeFrontmatter.parseFrontmatterForPreflight("---\\n---",parse),/opening delimiter/);
+    assert.deepEqual(safeFrontmatter.parseFrontmatterForPreflight("---\\n---",parse),{});
+    assert.throws(() => safeFrontmatter.parseFrontmatterForPreflight("---",parse),/opening delimiter/);
 });
 
 test("CSS validation accepts safe modern functions and rejects invalid fallback lists/order", () => {
@@ -434,4 +435,15 @@ test("Vault path validation rejects C1 control characters before and after norma
         assert.equal(safePath.normalizeNewNotePath(value,path=>path),undefined);
         assert.equal(safePath.normalizeNewNotePath("safe",()=>`bad${String.fromCharCode(codePoint)}name`),undefined);
     }
+});
+
+
+test("legacy note theme lookup gives a persisted ID precedence over a conflicting name", () => {
+    const themes = [
+        {id:"id-theme",name:"ID theme",category:"x",pageColor:"#ffffff"},
+        {id:"other",name:"Name fallback",category:"x",pageColor:"#eeeeee"}
+    ];
+    assert.equal(catalog.findThemeForNote(themes,[],"id-theme","Name fallback").id,"id-theme");
+    assert.equal(catalog.findThemeForNote(themes,[],"missing-id","Name fallback"),undefined);
+    assert.equal(catalog.findThemeForNote(themes,[],undefined,"Name fallback").id,"other");
 });
