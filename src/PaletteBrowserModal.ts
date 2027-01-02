@@ -197,12 +197,13 @@ class BackgroundEditorModal extends Modal {
                 return input;
             };
 
-            select(field("Тип слоя"), layer.kind, [
+            const layerTypeOptions: Array<[string, string]> = [
                 ["pattern", "Узор"],
                 ["linear-gradient", "Линейный градиент"],
-                ["radial-gradient", "Световое пятно"],
-                ["css", "Исходный CSS (только просмотр)"]
-            ], value => {
+                ["radial-gradient", "Световое пятно"]
+            ];
+            if (layer.kind === "css") layerTypeOptions.push(["css", "Исходный CSS (только просмотр)"]);
+            select(field("Тип слоя"), layer.kind, layerTypeOptions, value => {
                 setBackgroundLayerKind(layer, value as BackgroundLayer["kind"]);
                 this.renderLayers();
             });
