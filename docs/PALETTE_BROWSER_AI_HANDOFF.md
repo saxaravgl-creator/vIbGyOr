@@ -1380,7 +1380,7 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 - Структурная проверка src/builtInBackgroundCatalog.ts: 695 записей, 695 уникальных ID, 695 уникальных названий, все отмечены isBackgroundOnly, все Pattern ID найдены в реестре; максимальное число слоёв в текущих встроенных рецептах — 5.
 - docs/PALETTE_CATALOG.md с историческими 280 записями в feat/palette-browser и текущей интеграционной ветке имеет одинаковый Git blob SHA d8e9f75f0c2b99a7926f4146a5239fa1b176d535: исходный документ не изменён.
 - Адаптер 280 реализован: 280 уникальных записей в четырёх категориях по 70; 1000 CSS-слоёв (3 или 4 на рецепт) передаются через общий BackgroundComposition renderer. Исходные CSS image/size/position/repeat сохраняются; CSS-значения проходят проверку перед применением. Добавлены тесты всех 280 рецептов на нормализацию и рендеринг. Ожидается подтверждение GitHub Actions для последних коммитов.
-- Последний проверенный кодовый SHA после исправления теста: fbf0c02a181b3e6c636c518cd62c4d3a4bb0e03c. На нём Node.js build прошёл на Node 22/24/26, ESLint и все 72 теста прошли; Dependency security and compatibility прошёл на Node 22/24/26, npm audit сообщил 0 уязвимостей, registry signature verification успешна. CodeQL ещё выполнялся на момент проверки.
+- Последний проверенный кодовый SHA: 508b637bca540f82ca110b81da17784649aca71d. Node.js build, ESLint и все 73 теста прошли на Node 22/24/26; Dependency security and compatibility прошёл на Node 22/24/26, npm audit сообщил 0 уязвимостей, registry signature verification успешна; CodeQL завершился успешно.
 - Проверка реального рендера в Obsidian Desktop/Android, Reading View и Live Preview не выполнена; это остаётся обязательной ручной приёмкой.
 
 ## Адаптер классической библиотеки 280 — 2027-01-02
@@ -1392,4 +1392,12 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 - Редактор показывает CSS-слои классической библиотеки как read-only, но позволяет менять порядок/дублировать/удалять слои. Для новых обычных слоёв CSS-тип не предлагается, чтобы нельзя было создать неполный CSS-слой.
 - Добавлены проверки состава/уникальности всех 280 рецептов, распределения 70×4, отсутствия ID-конфликтов с 695, раздельной регистрации категорий, безопасности CSS, нормализации и рендеринга всех 1000 слоёв.
 - Исходный docs/PALETTE_CATALOG.md не изменён. Проверка Git blob SHA относительно feat/palette-browser должна оставаться обязательной.
-- CI для кодового SHA fbf0c02 завершился успешно для Node.js build и Dependency security; CodeQL оставался in_progress на момент проверки. Obsidian Desktop/Android visual acceptance не выполнена.
+- CI для кодового SHA 508b637 завершился успешно: Node.js build, Dependency security and compatibility и CodeQL; на Node 22 также собран и аттестован installable ZIP. Obsidian Desktop/Android visual acceptance не выполнена.
+
+## CI artifact для ручной приёмки — 2027-01-02
+
+- Run: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53324109560
+- Artifact: vibgyor-plugin, ID 18475642946, срок хранения до 2027-02-01.
+- Внутренний installable ZIP: vibgyor-plugin.zip, 118230 bytes, SHA-256 130b6b620abfe943c72a41ac0cfefe5e9812639311fe6c58366a58bc0c659403.
+- ZIP содержит каталог vibgyor/ с main.js, manifest.json, styles.css и README.md; manifest.id = vibgyor соответствует имени каталога. Attestation для внутреннего ZIP создана и опубликована: https://github.com/saxaravgl-creator/vIbGyOr/attestations/90151451.
+- Это CI artifact для проверки, не опубликованный GitHub Release. Установка в Obsidian Desktop/Android ещё не выполнена.
