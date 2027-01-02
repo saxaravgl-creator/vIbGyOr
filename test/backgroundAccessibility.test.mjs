@@ -25,8 +25,8 @@ test("layer preview has a text alternative", () => {
 test("layer editor keeps native select, range, checkbox and color controls", () => {
     assert.match(source, /wrapper\.createEl\("select"\)/);
     assert.match(source, /wrapper\.createEl\("input", \{attr: \{type: "range"/);
-    assert.match(source, /field\("Видимость слоя"\)\.createEl\("input", \{attr: \{type: "checkbox"/);
-    assert.match(source, /field\("Цвет слоя"\)\.createEl\("input", \{attr: \{type: "color"/);
+    assert.match(source, /enabledField\.createEl\("input", \{attr: \{type: "checkbox"//);
+    assert.match(source, /colorField\.createEl\("input", \{attr: \{type: "color"//);
 });
 
 import ts from "typescript";
