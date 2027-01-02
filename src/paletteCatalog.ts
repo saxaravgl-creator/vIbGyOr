@@ -33,6 +33,22 @@ export function isBackgroundCatalogEntry(theme: CatalogThemeLike): boolean {
         theme.penColor?.toLowerCase() === "#292b30";
 }
 
+/** Filter unsafe settings keys and normalize fields used by runtime array operations. */
+export function sanitizeLoadedSettingsData(value: unknown): Record<string, unknown> {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+    const blockedKeys = new Set(["__proto__", "constructor", "prototype"]);
+    const sanitized: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+    for (const [key, entry] of Object.entries(value)) {
+        if (!blockedKeys.has(key) && key !== "noteCssBridgeEnabled") sanitized[key] = entry;
+    }
+    sanitized.originalImages = Array.isArray(sanitized.originalImages)
+        ? sanitized.originalImages.filter((item): item is string => typeof item === "string")
+        : [];
+    if (typeof sanitized.lastSeenVersion !== "string") sanitized.lastSeenVersion = "";
+    if (typeof sanitized.showReleaseNotes !== "boolean") sanitized.showReleaseNotes = true;
+    return sanitized;
+}
+
 export function createUniqueCatalogId<T extends CatalogThemeLike>(
     value: string,
     state: Pick<PaletteCatalogState<T>, "themes" | "archivedThemes" | "themeCategories" | "removedThemeIds" | "removedCategoryIds">,
@@ -194,9 +210,9 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
         if (isBackgroundCatalogEntry(theme)) {
             return !removedThemeIds.includes(theme.id) && !removedCategoryIds.includes(theme.category);
         }
-        // Older versions wrote every theme in a deleted category into removedThemeIds.
-        // A category tombstone therefore takes precedence for legacy themes, preserving them.
-        return !removedThemeIds.includes(theme.id) || removedCategoryIds.includes(theme.category);
+        // An explicit per-theme tombstone always wins. Category tombstones never
+        // resurrect a legacy theme that was individually removed.
+        return !removedThemeIds.includes(theme.id);
     };
     const customThemes = loadedThemes.filter(theme => !theme.isPreset && shouldKeepTheme(theme));
     const combinedThemes = [
