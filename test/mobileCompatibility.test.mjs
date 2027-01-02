@@ -43,3 +43,9 @@ test("mobile-compatible manifest does not ship Node.js or Electron runtime impor
 
     assert.deepEqual(offenders, []);
 });
+
+const mainSource = await readFile(new URL("../src/main.ts", import.meta.url), "utf8");
+
+test("image color toggle can be revealed with touch pointer events", () => {
+    assert.match(mainSource, /registerDomEvent\(activeDocument, ['"]pointerover['"]/);
+});
