@@ -319,8 +319,8 @@ test("settings migration keeps old custom themes and applies theme/category tomb
         removedCategoryIds: ["deleted-category"],
         archivedThemes: [{id: "archived", name: "Archived", category: "legacy"}]
     }, defaults);
-    assert.deepEqual(migrated.themes.map(theme => theme.id), ["builtin", "duplicate", "duplicate-duplicate-2"]);
-    assert.equal(migrated.themes.find(theme => theme.id === "duplicate")?.name, "First");
+    assert.deepEqual(migrated.themes.map(theme => theme.id), ["my-theme"]);
+    assert.equal(migrated.themes.find(theme => theme.id === "my-theme")?.name, "Mine");
     assert.equal(migrated.themes.find(theme => theme.id === "duplicate-duplicate-2")?.name, "Second");
     assert.deepEqual(migrated.removedThemeIds, ["builtin", "removed-theme"]);
     assert.deepEqual(migrated.removedCategoryIds, ["deleted-category"]);
@@ -438,8 +438,9 @@ test("settings migration safely quarantines malformed entries and preserves dupl
         archivedThemes: [null, {}, {id: "archived", name: "Archived", category: "legacy"}],
         themeCategories: [null, {}, {id: "custom", name: "Custom"}]
     }, defaults);
-    assert.deepEqual(migrated.themes.map(theme => theme.id), ["builtin", "duplicate"]);
-    assert.equal(migrated.themes.find(theme => theme.id === "duplicate")?.name, "Second");
+    assert.deepEqual(migrated.themes.map(theme => theme.id), ["builtin", "duplicate", "duplicate-duplicate-2"]);
+    assert.equal(migrated.themes.find(theme => theme.id === "duplicate")?.name, "First");
+    assert.equal(migrated.themes.find(theme => theme.id === "duplicate-duplicate-2")?.name, "Second");
     assert.deepEqual(migrated.archivedThemes.map(theme => theme.id), ["archived"]);
 });
 
