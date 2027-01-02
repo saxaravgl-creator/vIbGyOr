@@ -847,8 +847,8 @@ test("legacy previews disclose approximate rendering for dynamic SVG patterns", 
 });
 
 test("settings use popout-aware active document focus", () => {
-    assert.match(modalSource, /activeDocument\.activeElement/);
-    assert.doesNotMatch(modalSource, /document\.activeElement/);
+    assert.match(modalSource, /ownerDocument\\.activeElement/);
+    assert.doesNotMatch(modalSource, /document\\.activeElement/);
 });
 
 
@@ -856,7 +856,8 @@ test("background catalog settings no longer add empty legacy color fields", () =
     assert.doesNotMatch(settingsSource, /linkColor:\s*""/);
     assert.doesNotMatch(settingsSource, /accentColor:\s*""/);
     assert.doesNotMatch(settingsSource, /penColor:\s*""/);
-    assert.match(settingsSource, /linkColor\?: string/);
+    assert.match(settingsSource, /\.\.\.BUILT_IN_BACKGROUND_CATALOG/);
+    assert.match(settingsSource, /\.\.\.LEGACY_280_BACKGROUND_CATALOG/);
 });
 
 test("release notes do not request remote image resources and document version 1.2.0", async () => {
