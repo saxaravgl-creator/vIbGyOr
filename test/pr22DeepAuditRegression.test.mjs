@@ -96,7 +96,9 @@ test("malformed active and archived settings cannot crash normalization", () => 
             {id:"bad-link",name:"Bad link",category:"custom",pageColor:"#fff",linkColor:123}],
         archivedThemes:[{id:"VEL-001",name:"Old",category:"builtin-280",pageColor:"#fff",isBackgroundOnly:true,linkColor:123}]
     },defaults);
-    assert.deepEqual(result.themes.map(item=>item.id),["default"]);
+    assert.deepEqual(result.themes.map(item=>item.id),["default","bad-page","bad-link"]);
+    assert.equal(result.themes[1].pageColor,"#ffffff");
+    assert.equal(Object.hasOwn(result.themes[2],"linkColor"),false);
     assert.equal(result.archivedThemes[0].category,"builtin-280-vel");
     assert.equal(Object.hasOwn(result.archivedThemes[0],"linkColor"),false);
 });
