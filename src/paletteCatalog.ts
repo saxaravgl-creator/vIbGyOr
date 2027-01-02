@@ -164,7 +164,8 @@ function mergeCatalogRollbackValue(before: unknown, after: unknown, current: unk
                     referenceKeys.add(reference.key);
                     uniqueReferences.push(reference);
                 }
-                const assigned: Array<string | undefined> = new Array(items.length);
+                const assigned: Array<string | undefined> = [];
+                for (let index = 0; index < items.length; index++) assigned.push(undefined);
                 const used = new Set<string>();
 
                 // Match unchanged records by full value before using positional
@@ -219,9 +220,12 @@ function mergeCatalogRollbackValue(before: unknown, after: unknown, current: unk
                 item, key: afterKeys[index]!
             }));
             const currentKeys = assignOccurrenceKeys(current, [...afterReferences, ...beforeReferences]);
-            const beforeByKey = new Map(before.map((item, index) => [beforeKeys[index]!, item]));
-            const afterByKey = new Map(after.map((item, index) => [afterKeys[index]!, item]));
-            const currentByKey = new Map(current.map((item, index) => [currentKeys[index]!, item]));
+            const beforeByKey = new Map<string, unknown>();
+            before.forEach((item, index) => beforeByKey.set(beforeKeys[index]!, item));
+            const afterByKey = new Map<string, unknown>();
+            after.forEach((item, index) => afterByKey.set(afterKeys[index]!, item));
+            const currentByKey = new Map<string, unknown>();
+            current.forEach((item, index) => currentByKey.set(currentKeys[index]!, item));
             const restored: unknown[] = [];
             const emitted = new Set<string>();
 
