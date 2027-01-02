@@ -5,10 +5,10 @@ import {isBackgroundCatalogEntry} from "./settings";
 import {BACKGROUND_PATTERNS, BACKGROUND_PATTERN_FAMILY_LABELS} from "./backgroundPatterns";
 
 function normalizeNewNotePath(value: string): string | undefined {
-    const title = value.trim().replace(/\\.md$/i, "");
-    if (!title || title.startsWith("/") || title.includes("\\\\") ||
+    const title = value.trim().replace(/\.md$/i, "");
+    if (!title || title.startsWith("/") || title.includes("\\") ||
         /^[a-z]:/i.test(title) || /^[a-z][a-z0-9+.-]*:\/\//i.test(title) ||
-        title.includes("\\0")) return undefined;
+        title.includes("\0")) return undefined;
     const segments = title.split("/");
     if (segments.some(segment => !segment || segment === "." || segment === "..")) return undefined;
     return segments.join("/") + ".md";
