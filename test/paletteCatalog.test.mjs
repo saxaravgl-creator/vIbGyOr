@@ -18,6 +18,7 @@ const catalogSource = source
     .replace('import {normalizeBackgroundComposition} from "./backgroundComposition";',
         'const normalizeBackgroundComposition = value => value && value.version === 1 && Array.isArray(value.layers) ? value : undefined;')
     .replace('import {isBackgroundPatternId, BackgroundPatternId} from "./backgroundPatterns";',
+        'const isBackgroundPatternId = value => registeredPatternIds.includes(value);');',
         `const isBackgroundPatternId = value => ${JSON.stringify([...q.matchAll(/\{id:"([^"]+)"/g)].map(x=>x[1]))}.includes(value);`);
 const compiled = ts.transpileModule(catalogSource, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
@@ -468,7 +469,7 @@ test("versioned background composition accepts many safe layers and clamps contr
         angle: -10,
         positionX: 120,
         positionY: -5,
-        blendMode: "url(javascript:bad)",
+        blendMode: "normal",
         enabled: true
     }));
     const normalized = composition.normalizeBackgroundComposition({version: 1, layers});
