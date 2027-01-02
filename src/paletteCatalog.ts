@@ -637,9 +637,14 @@ export function removeCategoryFromCatalog<T extends CatalogThemeLike>(
     state.themes = state.themes.filter(theme =>
         theme.category !== categoryId || !isBackgroundCatalogEntry(theme)
     );
+    const remainingLegacyIds = new Set(state.themes
+        .filter(theme => !isBackgroundCatalogEntry(theme))
+        .map(theme => theme.id));
     state.removedThemeIds = [...new Set([
         ...state.removedThemeIds,
-        ...removedBackgrounds.map(theme => theme.id)
+        ...removedBackgrounds
+            .map(theme => theme.id)
+            .filter(id => !remainingLegacyIds.has(id))
     ])];
     const hasLegacyThemes = state.themes.some(theme =>
         !isBackgroundCatalogEntry(theme) && theme.category === categoryId
