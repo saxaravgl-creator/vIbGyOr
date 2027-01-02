@@ -28,38 +28,41 @@ These counts are not a safe cherry-pick or merge plan. Both source branches have
 
 ## Integration progress — latest verified code commit
 
-Validated integration code commit: `9e960427e09726a520474215e5356cea1ee16944`. Later commits, if any, only update this checkpoint document.
+Validated integration code commit: `d4a97db102fd458d7fda052e48eebe757b1721b6`. Later commits, if any, only update this checkpoint document.
 
 ### Engine and Palette Browser
 
 The background-engine implementation has been integrated file-by-file into the current Palette Browser baseline, not by wholesale branch merge:
 
 - `src/backgroundComposition.ts` and `src/backgroundPatterns.ts` added.
-- `src/PaletteBrowserModal.ts` now combines the existing category browser with the multi-layer background editor. Category navigation, category creation/deletion, background cards, and existing apply/delete flows remain present.
+- `src/PaletteBrowserModal.ts` combines the existing category browser with the multi-layer background editor. Category navigation, category creation/deletion, background cards, and existing apply/delete flows remain present.
 - `src/paletteCatalog.ts`, `src/settings.ts`, `src/main.ts`, `src/ThemeModal.ts`, and `styles.css` updated for versioned compositions, pattern registry, lifecycle cleanup, safe validation and legacy compatibility.
 - Added/updated `test/backgroundAccessibility.test.mjs` and `test/paletteCatalog.test.mjs`.
-- Strict-lint safety fixes in `src/main.ts` and `src/ThemeModal.ts` preserve defensive frontmatter validation.
+- Defensive frontmatter validation is retained in both `src/main.ts` and `src/ThemeModal.ts`.
 - D-01–D-10 code changes from the engine remediation are included in the integrated files. This is a source-level integration; it is not a claim that the original branch histories were merged.
 
-### Security and dependencies
+### Security, dependencies and workflows
 
-The following security baseline was applied from `fix/dependency-security-2026-12-29`:
+Applied the security baseline from `fix/dependency-security-2026-12-29`:
 
 - `package.json`, `package-lock.json`, `eslint.config.mts`, and `.github/workflows/dependency-security.yml`.
+- Hardened `.github/workflows/lint.yml` and `.github/workflows/release.yml` copied and reviewed.
 - Obsidian API dependency remains pinned to `1.14.4`.
 - Three initial strict-ESLint errors were corrected; dynamic imports in tests are explicitly documented as generated only from checked-in TypeScript.
+- Release workflow validates semantic version/tag/manifest consistency and does not delete or overwrite an existing release. It has not been triggered; no tag was created.
 
-### CI and artifact validation for `9e960427e09726a520474215e5356cea1ee16944`
+### CI and artifact validation for `d4a97db102fd458d7fda052e48eebe757b1721b6`
 
-- Node 20 and Node 22 build workflow: passed.
+- Hardened Node.js build workflow on Node 22, 24 and 26: all passed.
+- Dependency security workflow on Node 22, 24 and 26: all passed.
 - Tests: 61 passed, 0 failed.
 - ESLint: passed.
 - Production build: passed.
-- Node 22 packaging and artifact upload: passed.
-- Dependency security workflow on Node 22, 24 and 26: all passed.
+- ZIP packaging: passed.
+- ZIP content verification: passed (required plugin files present and manifest plugin ID matches the package folder).
 - `npm audit --audit-level=low`: 0 vulnerabilities.
 - `npm audit signatures`: 327 packages with verified registry signatures; 92 packages with verified attestations.
-- Install ZIP artifact: `vibgyor-plugin`, 34,237 bytes; SHA-256 `982dcdd88cf1d2c76fb1ea2a0b7d568fd44354efdab4acde127de8d0c0fb660a`. It is a CI artifact, not a published release.
+- Install ZIP artifact: `vibgyor-plugin`, 34,237 bytes; SHA-256 `2831eb6197314c794486778029132b41022c9f23641f94659b998025c34a41de`. Artifact ID `18473775686`, retained until 2027-02-01. It is a CI artifact, not a published release.
 
 Earlier intermediate commits in this integration branch had failing checks; those findings were corrected, and the final code commit above passed both workflows.
 
