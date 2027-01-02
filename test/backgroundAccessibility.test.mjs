@@ -77,6 +77,6 @@ test("composition validator safely handles a deterministic malformed-input corpu
             assert.ok(layer.positionY >= 0 && layer.positionY <= 100);
         }
         const rendered = composition.renderBackgroundComposition(normalized);
-        if (rendered) assert.doesNotMatch(JSON.stringify(rendered), /javascript:|url\\(/i);
+        if (rendered) assert.doesNotMatch(JSON.stringify(rendered), /javascript:|url\(/i);
     }
 });
