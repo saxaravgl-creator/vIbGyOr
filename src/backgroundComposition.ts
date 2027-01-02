@@ -59,7 +59,7 @@ function splitTopLevelCssList(value: string): string[] {
     for (let i = 0; i < value.length; i++) {
         const ch = value[i]!;
         if (escaped) { escaped = false; continue; }
-        if (ch === "\") { escaped = true; continue; }
+        if (ch === "\\") { escaped = true; continue; }
         if (quote) {
             if (ch === quote) quote = null;
             continue;
