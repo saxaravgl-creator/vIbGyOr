@@ -530,7 +530,7 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
     });
 
     const archivedThemes: T[] = [];
-    const usedArchivedIds = new Set<string>();
+    const usedArchivedIds = new Set<string>(usedThemeIds);
     if (Array.isArray(loaded?.archivedThemes)) {
         loaded.archivedThemes.forEach(theme => {
             if (!isValidTheme(theme)) {
