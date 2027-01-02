@@ -460,8 +460,8 @@ test("VIBGYOR no longer exposes or packages the obsolete seven-color note bridge
 });
 
 
-test("versioned background composition accepts many safe layers and clamps controls", () => {
-    const layers = Array.from({length: 40}, (_, index) => ({
+test("versioned background composition clamps controls and rejects excessive layer counts", () => {
+    const layers = Array.from({length: 24}, (_, index) => ({
         id: `layer-${index}`,
         kind: "pattern",
         patternId: index % 2 ? "dotted" : "aurora",
@@ -475,13 +475,15 @@ test("versioned background composition accepts many safe layers and clamps contr
         enabled: true
     }));
     const normalized = composition.normalizeBackgroundComposition({version: 1, layers});
-    assert.equal(normalized.layers.length, 40);
+    assert.equal(normalized.layers.length, 24);
     assert.equal(normalized.layers[0].opacity, 100);
     assert.equal(normalized.layers[0].scale, 5);
     assert.equal(normalized.layers[0].angle, 0);
     assert.equal(normalized.layers[0].positionX, 100);
     assert.equal(normalized.layers[0].positionY, 0);
     assert.equal(normalized.layers[0].blendMode, "normal");
+    const excessiveLayers = [...layers, {...layers[0], id: "layer-24"}];
+    assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: excessiveLayers}), undefined);
 });
 
 test("composition renderer preserves layer order and emits only validated CSS image data", () => {
