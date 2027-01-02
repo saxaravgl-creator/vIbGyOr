@@ -519,27 +519,42 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
         ...customThemes
     ];
     const themes: T[] = [];
+    const assignedLegacyIds = new Map<number, string>();
     const usedLegacyThemeIds = new Set<string>();
-    const usedBackgroundThemeIds = new Set<string>();
-    for (const theme of combinedThemes) {
-        let candidate = theme;
+    // Allocate every legacy ID first so background-only records can never take
+    // either an original or a generated legacy ID needed by a note reference.
+    combinedThemes.forEach((theme, index) => {
+        if (isBackgroundCatalogEntry(theme)) return;
         const originalId = theme.id;
-        const backgroundOnly = isBackgroundCatalogEntry(theme);
-        const usedIds = backgroundOnly ? usedBackgroundThemeIds : usedLegacyThemeIds;
+        let candidateId = originalId;
         let suffix = 2;
-        // Background-only entries are not note themes and must not reserve an ID
-        // used by a legacy theme referenced by existing note frontmatter.
-        while (usedIds.has(candidate.id)) {
-            const nextId = originalId + "-duplicate-" + suffix++;
-            candidate = cloneCatalogValue(theme);
-            candidate.id = nextId;
+        while (usedLegacyThemeIds.has(candidateId)) candidateId = originalId + "-duplicate-" + suffix++;
+        usedLegacyThemeIds.add(candidateId);
+        assignedLegacyIds.set(index, candidateId);
+    });
+    const usedBackgroundThemeIds = new Set<string>();
+    combinedThemes.forEach((theme, index) => {
+        const originalId = theme.id;
+        let candidate = theme;
+        if (isBackgroundCatalogEntry(theme)) {
+            let suffix = 2;
+            while (usedLegacyThemeIds.has(candidate.id) || usedBackgroundThemeIds.has(candidate.id)) {
+                candidate = cloneCatalogValue(theme);
+                candidate.id = originalId + "-duplicate-" + suffix++;
+            }
+            usedBackgroundThemeIds.add(candidate.id);
+        } else {
+            const assignedId = assignedLegacyIds.get(index)!;
+            if (assignedId !== originalId) {
+                candidate = cloneCatalogValue(theme);
+                candidate.id = assignedId;
+            }
         }
         if (candidate.id !== originalId) {
             report({code: "duplicate-id", collection: "themes", id: originalId, replacementId: candidate.id});
         }
-        usedIds.add(candidate.id);
         themes.push(candidate);
-    }
+    });
 
     const categoryMap = new Map<string, {id: string; name: string}>();
     const addCategory = (category: unknown) => {
