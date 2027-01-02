@@ -3,7 +3,7 @@ import {DEFAULT_SETTINGS, VibgyorSettings, VibgyorSettingTab} from "./settings";
 import {ThemeModal} from "./ThemeModal";
 import {PaletteBrowserModal} from "./PaletteBrowserModal";
 import {ReleaseNotesModal} from "./ReleaseNotesModal";
-import {findThemeForNote, getPatternInkColor, normalizeHexColor, normalizePaletteCatalogSettings, sanitizeLoadedSettingsData} from "./paletteCatalog";
+import {findThemeForNote, getPatternInkColor, normalizeHexColor, normalizePaletteCatalogSettings, sanitizeLoadedSettingsData, persistCatalogMutation} from "./paletteCatalog";
 import {BACKGROUND_PATTERN_IDS, isBackgroundPatternId} from "./backgroundPatterns";
 import {applyBackgroundCompositionStyles, normalizeBackgroundComposition} from "./backgroundComposition";
 
@@ -148,8 +148,13 @@ export default class VibgyorPlugin extends Plugin {
 			if (this.settings.showReleaseNotes) {
 				new ReleaseNotesModal(this.app, currentVersion).open();
 			}
-			this.settings.lastSeenVersion = currentVersion;
-			await this.saveSettings();
+			const saved = await persistCatalogMutation(
+                this.settings,
+                () => { this.settings.lastSeenVersion = currentVersion; },
+                () => this.saveSettings(),
+                error => new Notice(`Не удалось сохранить версию плагина: ${error instanceof Error ? error.message : "неизвестная ошибка"}`)
+            );
+            if (!saved) return;
 		}
 	}
 
@@ -205,21 +210,28 @@ export default class VibgyorPlugin extends Plugin {
 
 				const isOriginal = currentImg.getAttribute('data-original-mode') === 'true';
 
-				if (isOriginal) {
-					currentImg.removeAttribute('data-original-mode');
-					toggleBtn.title = 'View original colors';
-					if (this.settings.originalImages) {
-						this.settings.originalImages = this.settings.originalImages.filter(s => s !== src);
-					}
-				} else {
-					currentImg.setAttribute('data-original-mode', 'true');
-					toggleBtn.title = 'Re-apply theme color';
-					if (!this.settings.originalImages) this.settings.originalImages = [];
-					if (!this.settings.originalImages.includes(src)) {
-						this.settings.originalImages.push(src);
+				const saved = await persistCatalogMutation(
+					this.settings,
+					() => {
+						if (isOriginal) {
+							if (this.settings.originalImages) this.settings.originalImages = this.settings.originalImages.filter(s => s !== src);
+						} else {
+							if (!this.settings.originalImages) this.settings.originalImages = [];
+							if (!this.settings.originalImages.includes(src)) this.settings.originalImages.push(src);
+						}
+					},
+					() => this.saveSettings(),
+					error => new Notice(`Не удалось сохранить настройку изображения: ${error instanceof Error ? error.message : "неизвестная ошибка"}`)
+				);
+				if (saved) {
+					if (isOriginal) {
+						currentImg.removeAttribute('data-original-mode');
+						toggleBtn.title = 'View original colors';
+					} else {
+						currentImg.setAttribute('data-original-mode', 'true');
+						toggleBtn.title = 'Re-apply theme color';
 					}
 				}
-				await this.saveSettings();
 			}
 		});
 	}

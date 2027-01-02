@@ -28,19 +28,60 @@ export function isBackgroundCatalogEntry(theme: CatalogThemeLike): boolean {
     // Older catalog releases had no marker. Recognize only their complete,
     // distinctive ID + placeholder-color signature; partial matches are legacy themes.
     return /-[a-z0-9]{6,}$/i.test(theme.id) &&
-        theme.linkColor?.toLowerCase() === "#315f9b" &&
-        theme.accentColor?.toLowerCase() === "#b46a35" &&
-        theme.penColor?.toLowerCase() === "#292b30";
+        typeof theme.linkColor === "string" && theme.linkColor.toLowerCase() === "#315f9b" &&
+        typeof theme.accentColor === "string" && theme.accentColor.toLowerCase() === "#b46a35" &&
+        typeof theme.penColor === "string" && theme.penColor.toLowerCase() === "#292b30";
 }
 
-/** Filter unsafe settings keys and normalize fields used by runtime array operations. */
+/** Clone settings data without JSON serialization: cycles, BigInt and own undefined values are safe. */
+function cloneCatalogValue<T>(value: T, seen = new WeakMap<object, unknown>()): T {
+    if (value === null || typeof value !== "object") return value;
+    const source = value;
+    const existing = seen.get(source);
+    if (existing !== undefined) return existing as T;
+    if (Array.isArray(value)) {
+        const result: unknown[] = [];
+        seen.set(source, result);
+        for (const item of value) result.push(cloneCatalogValue(item, seen));
+        return result as T;
+    }
+    const result = Object.create(Object.getPrototypeOf(source) === null ? null : Object.prototype) as Record<PropertyKey, unknown>;
+    seen.set(source, result);
+    for (const key of Reflect.ownKeys(source)) {
+        const descriptor = Object.getOwnPropertyDescriptor(source, key);
+        if (!descriptor) continue;
+        if ("value" in descriptor) descriptor.value = cloneCatalogValue<unknown>(descriptor.value as unknown, seen);
+        Object.defineProperty(result, key, descriptor);
+    }
+    return result as T;
+}
+
+/** Recursively remove prototype-sensitive keys from persisted settings. */
+function sanitizeSettingsValue(value: unknown, seen = new WeakMap<object, unknown>()): unknown {
+    if (!value || typeof value !== "object") return value;
+    const source = value;
+    const existing = seen.get(source);
+    if (existing !== undefined) return existing;
+    if (Array.isArray(value)) {
+        const result: unknown[] = [];
+        seen.set(source, result);
+        for (const item of value) result.push(sanitizeSettingsValue(item, seen));
+        return result;
+    }
+    const result = Object.create(null) as Record<string, unknown>;
+    seen.set(source, result);
+    const blockedKeys = new Set(["__proto__", "constructor", "prototype"]);
+    for (const [key, entry] of Object.entries(value)) {
+        if (!blockedKeys.has(key)) result[key] = sanitizeSettingsValue(entry, seen);
+    }
+    return result;
+}
+
+/** Filter unsafe settings keys recursively and normalize fields used by runtime array operations. */
 export function sanitizeLoadedSettingsData(value: unknown): Record<string, unknown> {
     if (!value || typeof value !== "object" || Array.isArray(value)) return {};
-    const blockedKeys = new Set(["__proto__", "constructor", "prototype"]);
-    const sanitized: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
-    for (const [key, entry] of Object.entries(value)) {
-        if (!blockedKeys.has(key) && key !== "noteCssBridgeEnabled") sanitized[key] = entry;
-    }
+    const sanitized = sanitizeSettingsValue(value) as Record<string, unknown>;
+    delete sanitized.noteCssBridgeEnabled;
     sanitized.originalImages = Array.isArray(sanitized.originalImages)
         ? sanitized.originalImages.filter((item): item is string => typeof item === "string")
         : [];
@@ -77,6 +118,79 @@ export function createUniqueCatalogId<T extends CatalogThemeLike>(
 /** Serialize mutations per settings object and roll back failed writes without clobbering later edits. */
 const catalogMutationQueues = new WeakMap<object, Promise<void>>();
 
+function catalogValuesEqual(left: unknown, right: unknown, seen = new WeakMap<object, object>()): boolean {
+    if (Object.is(left, right)) return true;
+    if (!left || !right || typeof left !== "object" || typeof right !== "object") return false;
+    const previous = seen.get(left);
+    if (previous) return previous === right;
+    if (Array.isArray(left) !== Array.isArray(right)) return false;
+    seen.set(left, right);
+    const leftKeys = Reflect.ownKeys(left);
+    const rightKeys = Reflect.ownKeys(right);
+    if (leftKeys.length !== rightKeys.length) return false;
+    for (const key of leftKeys) {
+        if (!Object.prototype.hasOwnProperty.call(right, key)) return false;
+        if (!catalogValuesEqual(
+            (left as Record<PropertyKey, unknown>)[key],
+            (right as Record<PropertyKey, unknown>)[key], seen
+        )) return false;
+    }
+    return true;
+}
+
+function mergeCatalogRollbackValue(before: unknown, after: unknown, current: unknown): unknown {
+    if (catalogValuesEqual(current, after)) return cloneCatalogValue(before);
+    if (Array.isArray(before) && Array.isArray(after) && Array.isArray(current)) {
+        const beforeArray = before as unknown[];
+        const afterArray = after as unknown[];
+        const currentArray = current as unknown[];
+        const getId = (value: unknown): string | undefined =>
+            value && typeof value === "object" && !Array.isArray(value) &&
+            typeof (value as {id?: unknown}).id === "string" ? (value as {id: string}).id : undefined;
+        const allHaveIds = [...beforeArray, ...afterArray, ...currentArray].every(item => getId(item) !== undefined);
+        if (allHaveIds) {
+            const afterById = new Map(afterArray.map(item => [getId(item)!, item]));
+            const currentById = new Map(currentArray.map(item => [getId(item)!, item]));
+            const restored = beforeArray.map(item => {
+                const id = getId(item)!;
+                return afterById.has(id) && currentById.has(id)
+                    ? mergeCatalogRollbackValue(item, afterById.get(id), currentById.get(id))
+                    : cloneCatalogValue(item);
+            });
+            return [...restored, ...cloneCatalogValue(currentArray.filter(item => !afterById.has(getId(item)!)))];
+        }
+        const remaining: unknown[] = [...currentArray];
+        for (const item of afterArray) {
+            const match = remaining.findIndex(candidate => catalogValuesEqual(candidate, item));
+            if (match >= 0) remaining.splice(match, 1);
+        }
+        return [...cloneCatalogValue(beforeArray), ...cloneCatalogValue(remaining)];
+    }
+    if (before && after && current && typeof before === "object" && typeof after === "object" &&
+        typeof current === "object" && !Array.isArray(before) && !Array.isArray(after) && !Array.isArray(current)) {
+        const result = cloneCatalogValue(before) as Record<PropertyKey, unknown>;
+        const keys = new Set([...Reflect.ownKeys(before), ...Reflect.ownKeys(after), ...Reflect.ownKeys(current)]);
+        for (const key of keys) {
+            const beforeHas = Object.prototype.hasOwnProperty.call(before, key);
+            const afterHas = Object.prototype.hasOwnProperty.call(after, key);
+            const currentHas = Object.prototype.hasOwnProperty.call(current, key);
+            const b = (before as Record<PropertyKey, unknown>)[key];
+            const a = (after as Record<PropertyKey, unknown>)[key];
+            const v = (current as Record<PropertyKey, unknown>)[key];
+            if (afterHas && currentHas) {
+                if (beforeHas && !catalogValuesEqual(a, b)) result[key] = mergeCatalogRollbackValue(b, a, v);
+                else if (beforeHas || !catalogValuesEqual(v, a)) result[key] = cloneCatalogValue(v);
+            } else if (afterHas && !currentHas) {
+                if (beforeHas) result[key] = cloneCatalogValue(b);
+            } else if (!afterHas && currentHas) {
+                result[key] = cloneCatalogValue(v);
+            }
+        }
+        return result;
+    }
+    return cloneCatalogValue(current);
+}
+
 export async function persistCatalogMutation<T extends CatalogThemeLike>(
     state: PaletteCatalogState<T>,
     mutate: () => void,
@@ -88,78 +202,43 @@ export async function persistCatalogMutation<T extends CatalogThemeLike>(
     const gate = new Promise<void>(resolve => { release = resolve; });
     const queued = previous.then(() => gate);
     catalogMutationQueues.set(state, queued);
-    await previous;
-
-    const clone = <V>(value: V): V => value && typeof value === "object"
-        ? JSON.parse(JSON.stringify(value)) as V
-        : value;
-    const cloneArray = <V>(values: V[]): V[] => values.map(clone);
-    const snapshot = {
-        themes: cloneArray(state.themes), archivedThemes: cloneArray(state.archivedThemes),
-        themeCategories: cloneArray(state.themeCategories), removedThemeIds: [...state.removedThemeIds],
-        removedCategoryIds: [...state.removedCategoryIds]
-    };
-    let afterMutation: typeof snapshot | undefined;
+    let snapshot: typeof state | undefined;
+    let afterMutation: typeof state | undefined;
     try {
-        try {
-            mutate();
-        } finally {
-            // Capture the mutation result deeply so in-place edits can be distinguished
-            // from writes made by another settings path while save() was pending.
-            afterMutation = {
-                themes: cloneArray(state.themes), archivedThemes: cloneArray(state.archivedThemes),
-                themeCategories: cloneArray(state.themeCategories), removedThemeIds: [...state.removedThemeIds],
-                removedCategoryIds: [...state.removedCategoryIds]
-            };
-        }
+        await previous;
+        snapshot = cloneCatalogValue(state);
+        mutate();
+        afterMutation = cloneCatalogValue(state);
         await save();
         return true;
     } catch (error) {
-        const keyOf = <V>(item: V): string => {
-            if (item && typeof item === "object" && "id" in item &&
-                typeof (item as {id?: unknown}).id === "string") {
-                return "id:" + (item as {id: string}).id;
-            }
-            return "value:" + String(item);
-        };
-        const same = (left: unknown, right: unknown): boolean => JSON.stringify(left) === JSON.stringify(right);
-        const mergeRollback = <V>(before: V[], after: V[], current: V[]): V[] => {
-            const beforeByKey = new Map(before.map(item => [keyOf(item), item]));
-            const afterByKey = new Map(after.map(item => [keyOf(item), item]));
-            const currentByKey = new Map(current.map(item => [keyOf(item), item]));
-            // Restore items removed by the failed mutation.
-            for (const [key, item] of beforeByKey) {
-                if (!afterByKey.has(key) && !currentByKey.has(key)) currentByKey.set(key, clone(item));
-                // Restore in-place edits only when no later writer changed that item.
-                if (afterByKey.has(key) && currentByKey.has(key) &&
-                    same(currentByKey.get(key), afterByKey.get(key)) &&
-                    !same(item, afterByKey.get(key))) currentByKey.set(key, clone(item));
-            }
-            // Remove additions from the failed mutation, but preserve later edits to them.
-            for (const [key, item] of afterByKey) {
-                if (!beforeByKey.has(key) && currentByKey.has(key) && same(currentByKey.get(key), item)) {
-                    currentByKey.delete(key);
+        if (snapshot && afterMutation) {
+            for (const key of Reflect.ownKeys(snapshot)) {
+                if (Object.prototype.hasOwnProperty.call(afterMutation, key) &&
+                    Object.prototype.hasOwnProperty.call(state, key)) {
+                    const b = (snapshot as unknown as Record<PropertyKey, unknown>)[key];
+                    const a = (afterMutation as unknown as Record<PropertyKey, unknown>)[key];
+                    const v = (state as unknown as Record<PropertyKey, unknown>)[key];
+                    (state as unknown as Record<PropertyKey, unknown>)[key] = mergeCatalogRollbackValue(b, a, v);
+                } else if (Object.prototype.hasOwnProperty.call(snapshot, key) &&
+                    !Object.prototype.hasOwnProperty.call(afterMutation, key) &&
+                    !Object.prototype.hasOwnProperty.call(state, key)) {
+                    (state as unknown as Record<PropertyKey, unknown>)[key] =
+                        cloneCatalogValue((snapshot as unknown as Record<PropertyKey, unknown>)[key]);
                 }
             }
-            return [...currentByKey.values()];
-        };
-        const after = afterMutation ?? snapshot;
-        state.themes = mergeRollback(snapshot.themes, after.themes, state.themes);
-        state.archivedThemes = mergeRollback(snapshot.archivedThemes, after.archivedThemes, state.archivedThemes);
-        state.themeCategories = mergeRollback(snapshot.themeCategories, after.themeCategories, state.themeCategories);
-        state.removedThemeIds = mergeRollback(snapshot.removedThemeIds, after.removedThemeIds, state.removedThemeIds);
-        state.removedCategoryIds = mergeRollback(snapshot.removedCategoryIds, after.removedCategoryIds, state.removedCategoryIds);
-        try {
-            onError?.(error);
-        } catch {
-            // Error reporting must not turn a handled persistence failure into an unhandled rejection.
-        }
+            for (const key of Reflect.ownKeys(afterMutation)) {
+                if (!Object.prototype.hasOwnProperty.call(snapshot, key) &&
+                    Object.prototype.hasOwnProperty.call(state, key) &&
+                    catalogValuesEqual((state as unknown as Record<PropertyKey, unknown>)[key],
+                        (afterMutation as unknown as Record<PropertyKey, unknown>)[key])) Reflect.deleteProperty(state, key);
+            }
+        } else if (snapshot) Object.assign(state, cloneCatalogValue(snapshot));
+        try { onError?.(error); } catch { /* Preserve the original persistence failure. */ }
         return false;
     } finally {
         release();
-        if (catalogMutationQueues.get(state) === queued) {
-            catalogMutationQueues.delete(state);
-        }
+        if (catalogMutationQueues.get(state) === queued) catalogMutationQueues.delete(state);
     }
 }
 
@@ -202,13 +281,33 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
             ? ["builtin-280-vel", "builtin-280-sil", "builtin-280-blo", "builtin-280-opu"]
             : [id]
     );
-    const isValidTheme = (value: unknown): value is T =>
-        !!value && typeof value === "object" &&
-        typeof (value as T).id === "string" && !!(value as T).id &&
-        typeof (value as T).name === "string" &&
-        typeof (value as T).category === "string";
+    const isValidTheme = (value: unknown): value is T => {
+        if (!value || typeof value !== "object") return false;
+        const candidate = value as T;
+        if (typeof candidate.id !== "string" || !candidate.id ||
+            typeof candidate.name !== "string" || typeof candidate.category !== "string") return false;
+        if (candidate.pageColor !== undefined && typeof candidate.pageColor !== "string") return false;
+        for (const key of ["linkColor", "accentColor", "penColor", "patternColor", "gridColor"] as const) {
+            const field = (candidate as Record<string, unknown>)[key];
+            if (field !== undefined && typeof field !== "string") return false;
+        }
+        return true;
+    };
+    const isValidArchivedTheme = (value: unknown): value is T => {
+        if (!value || typeof value !== "object") return false;
+        const candidate = value as T;
+        return typeof candidate.id === "string" && !!candidate.id &&
+            typeof candidate.name === "string" && typeof candidate.category === "string" &&
+            (candidate.pageColor === undefined || typeof candidate.pageColor === "string");
+    };
     const normalizeLoadedTheme = (theme: T): T => {
-        if (!isBackgroundCatalogEntry(theme)) return theme;
+        if (!isBackgroundCatalogEntry(theme)) {
+            const safe = {...theme};
+            if (typeof safe.linkColor !== "string") delete safe.linkColor;
+            if (typeof safe.accentColor !== "string") delete safe.accentColor;
+            if (typeof safe.penColor !== "string") delete safe.penColor;
+            return safe;
+        }
         const {linkColor: _linkColor, accentColor: _accentColor, penColor: _penColor, ...background} =
             theme as T & {linkColor?: string; accentColor?: string; penColor?: string};
         const prefix = theme.id.slice(0, 3).toLowerCase();
@@ -262,9 +361,8 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
     const archivedById = new Map<string, T>();
     if (Array.isArray(loaded?.archivedThemes)) {
         loaded.archivedThemes.forEach(theme => {
-            if (theme && typeof theme.id === "string" && theme.id &&
-                typeof theme.name === "string" && typeof theme.category === "string") {
-                archivedById.set(theme.id, theme);
+            if (isValidArchivedTheme(theme)) {
+                archivedById.set(theme.id, normalizeLoadedTheme(theme));
             }
         });
     }

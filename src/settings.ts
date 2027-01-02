@@ -1,6 +1,6 @@
-import {App, PluginSettingTab, Setting, SettingDefinitionItem} from "obsidian";
+import {App, PluginSettingTab, Setting, SettingDefinitionItem, Notice} from "obsidian";
 import VibgyorPlugin from "./main";
-import {isBackgroundCatalogEntry} from "./paletteCatalog";
+import {isBackgroundCatalogEntry, persistCatalogMutation} from "./paletteCatalog";
 import type {BackgroundComposition} from "./backgroundComposition";
 import {BUILT_IN_BACKGROUND_CATALOG} from "./builtInBackgroundCatalog";
 import {LEGACY_280_BACKGROUND_CATALOG} from "./legacy280BackgroundCatalog";
@@ -82,6 +82,21 @@ export class VibgyorSettingTab extends PluginSettingTab {
         this.plugin = plugin;
     }
 
+    private async persistSettingsMutation(mutate: () => void): Promise<boolean> {
+        let saveError: unknown;
+        const saved = await persistCatalogMutation(
+            this.plugin.settings,
+            mutate,
+            () => this.plugin.saveSettings(),
+            error => saveError = error
+        );
+        if (!saved) {
+            const reason = saveError instanceof Error ? ` ${saveError.message}` : "";
+            new Notice(`Не удалось сохранить настройки.${reason} Изменения отменены.`);
+        }
+        return saved;
+    }
+
     getSettingDefinitions(): SettingDefinitionItem[] {
         return [{
             type: "group",
@@ -113,8 +128,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.showReleaseNotes)
                 .onChange(async (value) => {
-                    this.plugin.settings.showReleaseNotes = value;
-                    await this.plugin.saveSettings();
+                    await this.persistSettingsMutation(() => { this.plugin.settings.showReleaseNotes = value; });
                 }));
 
 
@@ -145,17 +159,18 @@ export class VibgyorSettingTab extends PluginSettingTab {
                 .setButtonText('Add custom palette')
                 .setCta()
                 .onClick(async () => {
-                    this.plugin.settings.themes.push({
-                        id: Date.now().toString(),
-                        name: 'My Palette',
-                        category: 'custom',
-                        pageColor: '#ffffff',
-                        linkColor: '#3366cc',
-                        accentColor: '#ff9900',
-                        penColor: '#000000'
+                    const saved = await this.persistSettingsMutation(() => {
+                        this.plugin.settings.themes.push({
+                            id: Date.now().toString(),
+                            name: 'My Palette',
+                            category: 'custom',
+                            pageColor: '#ffffff',
+                            linkColor: '#3366cc',
+                            accentColor: '#ff9900',
+                            penColor: '#000000'
+                        });
                     });
-                    await this.plugin.saveSettings();
-                    this.display();
+                    if (saved) this.display();
                 }));
 
         // ── Normal themes section ──
@@ -222,49 +237,55 @@ export class VibgyorSettingTab extends PluginSettingTab {
                 .setValue(theme.name)
                 .setDisabled(isPreset)
                 .onChange(async (value) => {
-                    const themes = this.plugin.settings.themes;
-                    if (themes[index]) themes[index].name = value;
-                    await this.plugin.saveSettings();
+                    await this.persistSettingsMutation(() => {
+                        const themes = this.plugin.settings.themes;
+                        if (themes[index]) themes[index].name = value;
+                    });
                 }))
             .addColorPicker(color => color
                 .setValue(theme.pageColor)
                 .setDisabled(isPreset)
                 .onChange(async (value) => {
-                    if (this.plugin.settings.themes[index]) this.plugin.settings.themes[index].pageColor = value;
-                    await this.plugin.saveSettings();
-                    this.display();
+                    const saved = await this.persistSettingsMutation(() => {
+                        if (this.plugin.settings.themes[index]) this.plugin.settings.themes[index].pageColor = value;
+                    });
+                    if (saved) this.display();
                 }))
             .addColorPicker(color => color
                 .setValue(theme.linkColor || "#3366cc")
                 .setDisabled(isPreset)
                 .onChange(async (value) => {
-                    if (this.plugin.settings.themes[index]) this.plugin.settings.themes[index].linkColor = value;
-                    await this.plugin.saveSettings();
-                    this.display();
+                    const saved = await this.persistSettingsMutation(() => {
+                        if (this.plugin.settings.themes[index]) this.plugin.settings.themes[index].linkColor = value;
+                    });
+                    if (saved) this.display();
                 }))
             .addColorPicker(color => color
                 .setValue(theme.accentColor || "#ff9900")
                 .setDisabled(isPreset)
                 .onChange(async (value) => {
-                    if (this.plugin.settings.themes[index]) this.plugin.settings.themes[index].accentColor = value;
-                    await this.plugin.saveSettings();
-                    this.display();
+                    const saved = await this.persistSettingsMutation(() => {
+                        if (this.plugin.settings.themes[index]) this.plugin.settings.themes[index].accentColor = value;
+                    });
+                    if (saved) this.display();
                 }))
             .addColorPicker(color => color
                 .setValue(theme.penColor ?? "#000000")
                 .setDisabled(isPreset)
                 .onChange(async (value) => {
-                    if (this.plugin.settings.themes[index]) this.plugin.settings.themes[index].penColor = value;
-                    await this.plugin.saveSettings();
-                    this.display();
+                    const saved = await this.persistSettingsMutation(() => {
+                        if (this.plugin.settings.themes[index]) this.plugin.settings.themes[index].penColor = value;
+                    });
+                    if (saved) this.display();
                 }))
             .then(setting => {
                 if (!isPreset) {
                     setting.addButton(btn => {
                         btn.setButtonText('Remove').onClick(async () => {
-                            this.plugin.settings.themes.splice(index, 1);
-                            await this.plugin.saveSettings();
-                            this.display();
+                            const saved = await this.persistSettingsMutation(() => {
+                                this.plugin.settings.themes.splice(index, 1);
+                            });
+                            if (saved) this.display();
                         });
                         btn.buttonEl.classList.add("mod-warning");
                     });

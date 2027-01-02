@@ -39,7 +39,7 @@ const BLEND_MODES: readonly BackgroundBlendMode[] = [
 ];
 
 // Bound persisted composition payload size without imposing a fixed layer-count ceiling.
-const MAX_BACKGROUND_COMPOSITION_SERIALIZED_LENGTH = 4_000_000;
+const MAX_BACKGROUND_COMPOSITION_SERIALIZED_BYTES = 4_000_000;
 
 
 const clamp = (value: number, min: number, max: number): number =>
@@ -55,8 +55,13 @@ const LEGACY_GRADIENT_FUNCTIONS = new Set(["linear-gradient", "radial-gradient",
 function hasOnlyAllowedGradientFunctions(image: string): boolean {
     // Reject CSS escapes/comments so escaped identifiers cannot bypass the allowlist.
     if (!image || image.length > LEGACY_CSS_MAX_IMAGE_LENGTH ||
+        /(?:javascript|https?):/i.test(image) ||
         /[\\;<>"'{}]|\/\*|\*\//.test(image) ||
         Array.from(image).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) return false;
+    // In Obsidian's browser runtime, ask the native CSS parser to validate the complete value.
+    // Node-only tests still exercise the conservative allowlist and explicit injection checks.
+    if (typeof CSS !== "undefined" && typeof CSS.supports === "function" &&
+        !CSS.supports("background-image", image)) return false;
     const topLevelLayers = splitTopLevelCssList(image);
     if (!topLevelLayers.length || topLevelLayers.some(layer =>
         !/^(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test(layer)
@@ -85,10 +90,16 @@ function isSafeLegacyCssLayer(value: Record<string, unknown>): boolean {
         typeof candidate === "string" && candidate.length > 0 &&
         candidate.length <= LEGACY_CSS_MAX_METADATA_LENGTH &&
         /^[\w.%\s,-]+$/.test(candidate);
-    return typeof image === "string" && hasOnlyAllowedGradientFunctions(image) &&
-        safeMetadata(size) && safeMetadata(position) &&
-        typeof repeat === "string" && repeat.length <= 64 &&
-        /^(repeat|no-repeat)(\s*,\s*(repeat|no-repeat))*$/i.test(repeat);
+    if (typeof image !== "string" || !hasOnlyAllowedGradientFunctions(image) ||
+        !safeMetadata(size) || !safeMetadata(position) ||
+        typeof repeat !== "string" || repeat.length > 64 ||
+        !/^(repeat|no-repeat)(\s*,\s*(repeat|no-repeat))*$/i.test(repeat)) return false;
+    const imageCount = splitTopLevelCssList(image).length;
+    const isAligned = (metadata: string): boolean => {
+        const count = splitTopLevelCssList(metadata).length;
+        return count === 1 || count === imageCount;
+    };
+    return isAligned(size) && isAligned(position) && isAligned(repeat);
 }
 function normalizeNumber(value: unknown, fallback: number, min: number, max: number): number | undefined {
     if (value === undefined) return fallback;
@@ -138,7 +149,8 @@ export function normalizeBackgroundComposition(value: unknown): BackgroundCompos
     if (!isRecord(value) || Object.keys(value).some(key => !compositionKeys.has(key)) ||
         value.version !== 1 || !Array.isArray(value.layers)) return undefined;
     try {
-        if (JSON.stringify(value).length > MAX_BACKGROUND_COMPOSITION_SERIALIZED_LENGTH) return undefined;
+        const serialized = JSON.stringify(value);
+        if (new TextEncoder().encode(serialized).length > MAX_BACKGROUND_COMPOSITION_SERIALIZED_BYTES) return undefined;
     } catch {
         return undefined;
     }
@@ -294,7 +306,19 @@ export function renderBackgroundComposition(value: unknown): RenderedBackgroundC
         const rendered = layer.kind === "pattern"
             ? patternImages(layer)
             : layer.kind === "css"
-                ? [{image: layer.cssImage!, size: layer.cssSize!, position: layer.cssPosition!, repeat: layer.cssRepeat!}]
+                ? (() => {
+                    const cssImages = splitTopLevelCssList(layer.cssImage!);
+                    const metadataAt = (value: string, index: number): string => {
+                        const parts = splitTopLevelCssList(value);
+                        return parts.length === 1 ? parts[0]! : parts[index]!;
+                    };
+                    return cssImages.map((image, index) => ({
+                        image,
+                        size: metadataAt(layer.cssSize!, index),
+                        position: metadataAt(layer.cssPosition!, index),
+                        repeat: metadataAt(layer.cssRepeat!, index)
+                    }));
+                })()
                 : [{
                 image: layer.kind === "linear-gradient"
                     ? `linear-gradient(${layer.angle}deg, transparent 0%, ${rgba(layer.color, layer.opacity)} 50%, transparent 100%)`
@@ -308,7 +332,10 @@ export function renderBackgroundComposition(value: unknown): RenderedBackgroundC
             for (const image of splitTopLevelCssList(item.image)) {
                 images.push(image);
                 sizes.push(item.size);
-                positions.push("position" in item && item.position ? item.position : `${layer.positionX}% ${layer.positionY}%`);
+                const position = "position" in item && typeof item.position === "string"
+                    ? item.position
+                    : `${layer.positionX}% ${layer.positionY}%`;
+                positions.push(position);
                 repeats.push(item.repeat);
                 blends.push(layer.blendMode);
             }
