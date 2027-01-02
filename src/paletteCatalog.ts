@@ -194,17 +194,40 @@ function mergeCatalogRollbackValue(before: unknown, after: unknown, current: unk
         // Arrays without stable IDs are reconciled as a multiset delta:
         // additions/removals made after the snapshot are replayed over "before".
         // This preserves external deletions instead of resurrecting stale values.
-        const buckets: Array<{value: unknown; afterCount: number; currentCount: number}> = [];
-        const findBucket = (value: unknown) => buckets.find(bucket => catalogValuesEqual(bucket.value, value));
+        type UnkeyedArrayBucket = {
+            value: unknown;
+            afterCount: number;
+            currentCount: number;
+            currentSeenCount: number;
+        };
+        const buckets: UnkeyedArrayBucket[] = [];
+        const primitiveBuckets = new Map<unknown, UnkeyedArrayBucket>();
+        const objectBuckets: UnkeyedArrayBucket[] = [];
+        const findBucket = (value: unknown): UnkeyedArrayBucket | undefined => {
+            if (value === null || (typeof value !== "object" && typeof value !== "function")) {
+                return primitiveBuckets.get(value);
+            }
+            return objectBuckets.find(bucket => catalogValuesEqual(bucket.value, value));
+        };
+        const addBucket = (value: unknown): UnkeyedArrayBucket => {
+            const bucket: UnkeyedArrayBucket = {
+                value, afterCount: 0, currentCount: 0, currentSeenCount: 0
+            };
+            buckets.push(bucket);
+            if (value === null || (typeof value !== "object" && typeof value !== "function")) {
+                primitiveBuckets.set(value, bucket);
+            } else {
+                objectBuckets.push(bucket);
+            }
+            return bucket;
+        };
         for (const item of after) {
-            const bucket = findBucket(item);
-            if (bucket) bucket.afterCount++;
-            else buckets.push({value: item, afterCount: 1, currentCount: 0});
+            const bucket = findBucket(item) ?? addBucket(item);
+            bucket.afterCount++;
         }
         for (const item of current) {
-            const bucket = findBucket(item);
-            if (bucket) bucket.currentCount++;
-            else buckets.push({value: item, afterCount: 0, currentCount: 1});
+            const bucket = findBucket(item) ?? addBucket(item);
+            bucket.currentCount++;
         }
         const restored = cloneCatalogValue(before);
         for (const bucket of buckets) {
@@ -216,11 +239,9 @@ function mergeCatalogRollbackValue(before: unknown, after: unknown, current: unk
         }
         // Keep external additions/replacements; entries already represented by
         // the after-snapshot are not copied again.
-        const seenCurrent: unknown[] = [];
         for (const item of current) {
             const bucket = findBucket(item)!;
-            const occurrence = seenCurrent.filter(candidate => catalogValuesEqual(candidate, item)).length;
-            seenCurrent.push(item);
+            const occurrence = bucket.currentSeenCount++;
             if (occurrence >= bucket.afterCount) restored.push(cloneCatalogValue(item));
         }
         return restored;
