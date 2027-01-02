@@ -424,7 +424,7 @@ test("settings migration gives individual theme tombstones precedence over categ
     assert.equal(migrated.themeCategories.some(category => category.id === "shared"), false);
 });
 
-test("settings migration safely ignores malformed entries and deduplicates IDs", () => {
+test("settings migration safely quarantines malformed entries and preserves duplicate IDs", () => {
     const defaults = {
         themes: [{id: "builtin", name: "Built in", category: "normal", isPreset: true}],
         archivedThemes: [],
