@@ -187,6 +187,19 @@ test("rollback resolves delete and re-add race by ID without duplicate catalog e
     assert.equal(value.themeCategories[1].name, "External replacement");
 });
 
+test("rollback does not resurrect concurrent deletions from unkeyed arrays", async () => {
+    const value = state();
+    value.originalImages = ["image://a","image://b","image://c"];
+    const saved = await catalog.persistCatalogMutation(value, () => {
+        value.originalImages.shift();
+    }, async () => {
+        value.originalImages.shift();
+        throw new Error("save failed");
+    });
+    assert.equal(saved,false);
+    assert.deepEqual(value.originalImages,["image://a","image://c"]);
+});
+
 test("rollback preserves an external property deletion", async () => {
     const value = state();
     const saved = await catalog.persistCatalogMutation(value, () => {
