@@ -3,6 +3,7 @@ import VibgyorPlugin from "./main";
 import {isBackgroundCatalogEntry} from "./paletteCatalog";
 import type {BackgroundComposition} from "./backgroundComposition";
 import {BUILT_IN_BACKGROUND_CATALOG} from "./builtInBackgroundCatalog";
+import {LEGACY_280_BACKGROUND_CATALOG} from "./legacy280BackgroundCatalog";
 export {isBackgroundCatalogEntry} from "./paletteCatalog";
 
 export interface ThemeCategory {
@@ -46,7 +47,8 @@ export const DEFAULT_SETTINGS: VibgyorSettings = {
         {id: "normal", name: "Основные"},
         {id: "advanced", name: "Расширенные"},
         {id: "custom", name: "Мои палитры"},
-        {id: "builtin-695", name: "Новые фоны (695)"}
+        {id: "builtin-695", name: "Новые фоны (695)"},
+        {id: "builtin-280", name: "Классические фоны (280)"}
     ],
     removedThemeIds: [],
     removedCategoryIds: [],
@@ -65,6 +67,12 @@ export const DEFAULT_SETTINGS: VibgyorSettings = {
         { id: "imperial-noir", name: "Imperial Noir", category: "normal", pageColor: "#121312", linkColor: "#ad0013", accentColor: "#ad0013", penColor: "#a67d43", isPreset: true },
         { id: "mint-grove", name: "Midnight Mint", category: "normal", pageColor: "#091413", linkColor: "#285a48", accentColor: "#408a71", penColor: "#b0e4cc", isPreset: true },
         ...BUILT_IN_BACKGROUND_CATALOG.map(entry => ({
+            ...entry,
+            linkColor: "",
+            accentColor: "",
+            penColor: ""
+        })),
+        ...LEGACY_280_BACKGROUND_CATALOG.map(entry => ({
             ...entry,
             linkColor: "",
             accentColor: "",
