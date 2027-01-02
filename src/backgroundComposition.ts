@@ -1,6 +1,6 @@
 import {isBackgroundPatternId, BackgroundPatternId} from "./backgroundPatterns";
 
-export type BackgroundLayerKind = "pattern" | "linear-gradient" | "radial-gradient";
+export type BackgroundLayerKind = "pattern" | "linear-gradient" | "radial-gradient" | "css";
 export type BackgroundBlendMode = "normal" | "multiply" | "screen" | "overlay" | "soft-light";
 
 export interface BackgroundLayer {
@@ -15,6 +15,10 @@ export interface BackgroundLayer {
     positionY: number;
     blendMode: BackgroundBlendMode;
     enabled: boolean;
+    cssImage?: string;
+    cssSize?: string;
+    cssPosition?: string;
+    cssRepeat?: string;
 }
 
 export interface BackgroundComposition {
@@ -82,7 +86,7 @@ export function normalizeBackgroundComposition(value: unknown): BackgroundCompos
     const compositionKeys = new Set(["version", "layers"]);
     const layerKeys = new Set([
         "id", "kind", "patternId", "color", "opacity", "scale", "angle",
-        "positionX", "positionY", "blendMode", "enabled"
+        "positionX", "positionY", "blendMode", "enabled", "cssImage", "cssSize", "cssPosition", "cssRepeat"
     ]);
     if (!isRecord(value) || Object.keys(value).some(key => !compositionKeys.has(key)) ||
         value.version !== 1 || !Array.isArray(value.layers)) return undefined;
@@ -92,7 +96,7 @@ export function normalizeBackgroundComposition(value: unknown): BackgroundCompos
         if (!isRecord(candidate) || Object.keys(candidate).some(key => !layerKeys.has(key))) return undefined;
         if (candidate.enabled !== undefined && typeof candidate.enabled !== "boolean") return undefined;
         const kind = candidate.kind;
-        if (kind !== "pattern" && kind !== "linear-gradient" && kind !== "radial-gradient") return undefined;
+        if (kind !== "pattern" && kind !== "linear-gradient" && kind !== "radial-gradient" && kind !== "css") return undefined;
         const color = typeof candidate.color === "string" && /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(candidate.color)
             ? candidate.color : undefined;
         const id = typeof candidate.id === "string" && /^[a-zA-Z0-9_-]{1,80}$/.test(candidate.id)
