@@ -6,6 +6,10 @@ const catalogSource = readFileSync(new URL("../src/builtInBackgroundCatalog.ts",
 const catalogMatch = catalogSource.match(/export const BUILT_IN_BACKGROUND_CATALOG = (\[.*\]) as const;/s);
 assert.ok(catalogMatch, "built-in catalog must export a JSON-compatible array");
 const catalog = JSON.parse(catalogMatch[1]);
+const legacySource = readFileSync(new URL("../src/legacy280BackgroundCatalog.ts", import.meta.url), "utf8");
+const legacyMatch = legacySource.match(new RegExp("export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry\\[\\] = (\\[.*\\]);", "s"));
+assert.ok(legacyMatch, "legacy 280 catalog must export its recipe data");
+const legacyCatalog = JSON.parse(legacyMatch[1]);
 
 const patternSource = readFileSync(new URL("../src/backgroundPatterns.ts", import.meta.url), "utf8");
 const patternType = patternSource.match(/export type BackgroundPatternId =([\s\S]*?);/);
@@ -24,7 +28,6 @@ test("built-in recipes use valid renderer schema and bounded values", () => {
         assert.match(entry.pageColor, /^#[0-9a-f]{6}$/i, entry.id);
         assert.equal(entry.backgroundComposition.version, 1, entry.id);
         assert.ok(entry.backgroundComposition.layers.length > 0, entry.id);
-        assert.ok(entry.backgroundComposition.layers.length <= 24, entry.id);
         for (const layer of entry.backgroundComposition.layers) {
             assert.match(layer.id, /^[a-z0-9_-]{1,80}$/i, entry.id);
             assert.match(layer.color, /^#[0-9a-f]{6}$/i, entry.id);
@@ -46,4 +49,17 @@ test("composition engine has no fixed layer-count ceiling", () => {
     assert.doesNotMatch(source, /MAX_BACKGROUND_LAYERS|MAX_STORED_BACKGROUND_LAYERS/);
     assert.doesNotMatch(source, /layers\.length\s*>\s*\d+/);
     assert.doesNotMatch(editor, /MAX_BACKGROUND_LAYERS|Достигнут предел/);
+});
+
+test("ships the separate legacy library with all 280 original recipes", () => {
+    assert.equal(legacyCatalog.length, 280);
+    assert.equal(new Set(legacyCatalog.map(entry => entry.id)).size, 280);
+    assert.deepEqual(["VEL", "SIL", "BLO", "OPU"].map(prefix => legacyCatalog.filter(entry => entry.id.startsWith(prefix + "-")).length), [70, 70, 70, 70]);
+    assert.ok(legacyCatalog.every(entry => entry.category === "builtin-280" && entry.isBackgroundOnly === true));
+    for (const entry of legacyCatalog) {
+        assert.match(entry.pageColor, /^#[0-9a-f]{6}$/i, entry.id);
+        assert.equal(entry.backgroundComposition.version, 1, entry.id);
+        assert.ok(entry.backgroundComposition.layers.length >= 3, entry.id);
+        assert.ok(entry.backgroundComposition.layers.every(layer => layer.kind === "css" && typeof layer.cssImage === "string" && layer.cssImage.includes("gradient(") && !/url\\s*\\(|var\\s*\\(/i.test(layer.cssImage)), entry.id);
+    }
 });
