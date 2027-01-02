@@ -19,7 +19,7 @@ Give each note its own personality ->  apply custom page colors, text colors, li
 - **Background patterns :** Apply textures like Grid, Blueprint, Cosmos, Starfield, Zen Waves, and more
 - **Image color matching :** Automatically tints transparent-background images to match your note's pen color, with a one-click toggle to view originals
 - **10 legacy theme presets:** Ready-to-use full-theme presets including Dark Mode, Vampire, Nord Dark, Neon Noir, and more (kept for backward compatibility)
-- **695 built-in background recipes:** A separate background-only catalog; applying one changes the note background and does not assign text, link, accent, or component colors
+- **280 classic + 695 new background recipes:** Two separate background-only libraries. The classic recipes preserve their original CSS gradients, light fields, patterns, and textures; applying either library changes only the note background.
 - **Custom palettes :** Create and save your own reusable color combinations
 - **Real-time updates :** Changes to frontmatter are applied instantly
 
