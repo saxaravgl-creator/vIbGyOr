@@ -6,6 +6,7 @@ import test from "node:test";
 import ts from "typescript";
 
 const source = await readFile(new URL("../src/paletteCatalog.ts", import.meta.url), "utf8");
+const safePathSource = await readFile(new URL("../src/safeVaultPath.ts", import.meta.url), "utf8");
 const patternsSource = await readFile(new URL("../src/backgroundPatterns.ts", import.meta.url), "utf8");
 const compositionSource = await readFile(new URL("../src/backgroundComposition.ts", import.meta.url), "utf8");
 const modalSource = await readFile(new URL("../src/PaletteBrowserModal.ts", import.meta.url), "utf8");
@@ -23,6 +24,11 @@ const compiledCatalog = ts.transpileModule(catalogSource, {
 }).outputText;
 // eslint-disable-next-line no-unsanitized/method -- generated from checked-in TypeScript source.
 const catalog = await import(`data:text/javascript;base64,${Buffer.from(compiledCatalog).toString("base64")}`);
+const compiledSafePath = ts.transpileModule(safePathSource, {
+    compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
+}).outputText;
+// eslint-disable-next-line no-unsanitized/method -- generated only from checked-in TypeScript source.
+const safePath = await import(`data:text/javascript;base64,${Buffer.from(compiledSafePath).toString("base64")}`);
 const compositionModuleSource = compositionSource.replace(
     'import {isBackgroundPatternId, BackgroundPatternId} from "./backgroundPatterns";',
     `const BACKGROUND_PATTERN_IDS = ${JSON.stringify(registeredPatternIds)}; const isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);`
@@ -90,7 +96,9 @@ test("malformed active and archived settings cannot crash normalization", () => 
             {id:"bad-link",name:"Bad link",category:"custom",pageColor:"#fff",linkColor:123}],
         archivedThemes:[{id:"VEL-001",name:"Old",category:"builtin-280",pageColor:"#fff",isBackgroundOnly:true,linkColor:123}]
     },defaults);
-    assert.deepEqual(result.themes.map(item=>item.id),["default"]);
+    assert.deepEqual(result.themes.map(item=>item.id),["default","bad-page","bad-link"]);
+    assert.equal(result.themes[1].pageColor,"#ffffff");
+    assert.equal(Object.hasOwn(result.themes[2],"linkColor"),false);
     assert.equal(result.archivedThemes[0].category,"builtin-280-vel");
     assert.equal(Object.hasOwn(result.archivedThemes[0],"linkColor"),false);
 });
@@ -145,4 +153,186 @@ test("settings writers share rollback queue and note path validation rejects tra
     assert.match(themeModalSource,/normalizeNewNotePath/);
     assert.match(themeModalSource,/Недопустимый путь заметки/);
     assert.match(themeModalSource,/Не удалось изменить frontmatter заметки/);
+});
+
+
+test("rollback restores partial mutation when mutate throws, including new root and nested properties", async () => {
+    const value = state();
+    value.themes[0].optional = undefined;
+    let saveCalls = 0;
+    const saved = await catalog.persistCatalogMutation(value, () => {
+        value.unexpectedTopLevel = {leak: true};
+        value.themes[0].nestedNew = {own: undefined};
+        value.themes[0].name = "Partial";
+        throw new Error("mutation failed");
+    }, async () => { saveCalls++; });
+    assert.equal(saved, false);
+    assert.equal(saveCalls, 0);
+    assert.equal(Object.hasOwn(value, "unexpectedTopLevel"), false);
+    assert.equal(Object.hasOwn(value.themes[0], "nestedNew"), false);
+    assert.equal(value.themes[0].name, "Before");
+    assert.equal(Object.hasOwn(value.themes[0], "optional"), true);
+    assert.equal(value.themes[0].optional, undefined);
+});
+
+test("rollback resolves delete and re-add race by ID without duplicate catalog entries", async () => {
+    const value = state();
+    const saved = await catalog.persistCatalogMutation(value, () => {
+        value.themeCategories.splice(1, 1);
+    }, async () => {
+        value.themeCategories.push({id:"B",name:"External replacement"});
+        throw new Error("save failed");
+    });
+    assert.equal(saved, false);
+    assert.deepEqual(value.themeCategories.map(item => item.id), ["A","B","C"]);
+    assert.equal(value.themeCategories.filter(item => item.id === "B").length, 1);
+    assert.equal(value.themeCategories[1].name, "External replacement");
+});
+
+test("rollback does not resurrect concurrent deletions from unkeyed arrays", async () => {
+    const value = state();
+    value.originalImages = ["image://a","image://b","image://c"];
+    const saved = await catalog.persistCatalogMutation(value, () => {
+        value.originalImages.shift();
+    }, async () => {
+        value.originalImages.shift();
+        throw new Error("save failed");
+    });
+    assert.equal(saved,false);
+    assert.deepEqual(value.originalImages,["image://a","image://c"]);
+});
+
+test("rollback preserves an external property deletion", async () => {
+    const value = state();
+    const saved = await catalog.persistCatalogMutation(value, () => {
+        value.themes[0].name = "Own change";
+    }, async () => {
+        delete value.themes[0].name;
+        throw new Error("save failed");
+    });
+    assert.equal(saved, false);
+    assert.equal(Object.hasOwn(value.themes[0], "name"), false);
+});
+
+test("settings normalization validates values and preserves duplicate active and archived records", () => {
+    const issues = [];
+    const defaults = {
+        themes: [],
+        archivedThemes: [],
+        themeCategories: [{id:"custom",name:"Custom"}],
+        removedThemeIds: [],
+        removedCategoryIds: []
+    };
+    const result = catalog.normalizePaletteCatalogSettings({
+        themes: [
+            {id:"same",name:"First",category:"custom",pageColor:"red",backgroundComposition:{version:99,layers:[]}},
+            {id:"same",name:"Second",category:"custom",pageColor:"#123456"}
+        ],
+        archivedThemes: [
+            {id:"archived",name:"Archived one",category:"custom",pageColor:"#abcdef"},
+            {id:"archived",name:"Archived two",category:"custom",pageColor:"#fedcba"},
+            {id:"same",name:"Active ID collision",category:"custom",pageColor:"#abcdef"}
+        ]
+    }, defaults, issue => issues.push(issue));
+    assert.deepEqual(result.themes.map(item=>item.id), ["same","same-duplicate-2"]);
+    assert.equal(result.themes[0].pageColor, "#ffffff");
+    assert.equal(Object.hasOwn(result.themes[0],"backgroundComposition"), false);
+    assert.deepEqual(result.themes[0].invalidBackgroundComposition,{version:99,layers:[]});
+    assert.deepEqual(result.archivedThemes.map(item=>item.id), ["archived","archived-duplicate-2","same-duplicate-3"]);
+    assert.ok(issues.some(issue=>issue.code==="invalid-color" && issue.field==="pageColor"));
+    assert.ok(issues.some(issue=>issue.code==="invalid-composition"));
+    assert.equal(issues.filter(issue=>issue.code==="duplicate-id").length, 3);
+});
+
+test("existing background composition guard preserves unknown and own-undefined values", () => {
+    assert.equal(catalog.canReplaceExistingBackgroundComposition({}), true);
+    assert.equal(catalog.canReplaceExistingBackgroundComposition({"vibgyor-background":undefined}), false);
+    assert.equal(catalog.canReplaceExistingBackgroundComposition({"vibgyor-background":{version:99,layers:[]}}), false);
+    assert.equal(catalog.canReplaceExistingBackgroundComposition({"vibgyor-background":{version:1,layers:[]}}), true);
+});
+
+test("frontmatter mutation returns failures instead of reporting a false success", async () => {
+    const error = new Error("Vault write failed");
+    const failed = await catalog.runFrontmatterMutation(async mutate => {
+        const frontmatter = {keep:"value"};
+        mutate(frontmatter);
+        throw error;
+    }, frontmatter => { frontmatter.added = true; });
+    assert.equal(failed.ok,false);
+    assert.equal(failed.error,error);
+    const succeeded = await catalog.runFrontmatterMutation(async mutate => {
+        const frontmatter = {};
+        mutate(frontmatter);
+        return frontmatter;
+    }, frontmatter => { frontmatter.page = "#ffffff"; });
+    assert.equal(succeeded.ok,true);
+    assert.deepEqual(succeeded.value,{page:"#ffffff"});
+});
+
+test("new note path validation rejects hidden, encoded traversal and Windows device paths", () => {
+    const normalize = value => value.replace(/\/+/g, "/").replace(/\/$/, "");
+    assert.equal(safePath.normalizeNewNotePath("folder/My note",normalize),"folder/My note.md");
+    for (const unsafe of [
+        ".obsidian/config",
+        "%2e%2e/outside",
+        "folder/%2e%2e/outside",
+        "%252e%252e/outside",
+        "CON",
+        "NUL.txt",
+        "folder/COM1.md",
+        "/absolute",
+        "folder\\outside",
+        "https://example.com/note",
+        ".hidden/note"
+    ]) {
+        assert.equal(safePath.normalizeNewNotePath(unsafe,normalize),undefined,unsafe);
+    }
+});
+
+test("CSS gradients and metadata reject unsafe protocols and empty comma elements", () => {
+    const layer = {
+        id:"legacy-css",kind:"css",color:"#000000",opacity:100,scale:1,angle:0,
+        positionX:50,positionY:50,blendMode:"normal",enabled:true,
+        cssImage:"linear-gradient(90deg, #000 0%, #fff 100%)",
+        cssSize:"cover",cssPosition:"center",cssRepeat:"repeat"
+    };
+    const compositionFor = override => ({version:1,layers:[{...layer,...override}]});
+    for (const cssImage of [
+        "linear-gradient(data:text/plain,x)",
+        "linear-gradient(file:///tmp/local)",
+        "linear-gradient(blob:https://example.com/id)",
+        "linear-gradient(90deg, #000 0%, #fff 100%),,radial-gradient(circle, #000, transparent)",
+        ",linear-gradient(90deg, #000, #fff)",
+        "linear-gradient(90deg, #000, #fff),"
+    ]) {
+        assert.equal(composition.normalizeBackgroundComposition(compositionFor({cssImage})),undefined,cssImage);
+    }
+    for (const override of [
+        {cssSize:"cover,"},
+        {cssSize:"cover,,contain"},
+        {cssSize:"url(file:///tmp)"},
+        {cssPosition:"center,,top"},
+        {cssPosition:"center,"},
+        {cssRepeat:"repeat,,no-repeat"}
+    ]) {
+        assert.equal(composition.normalizeBackgroundComposition(compositionFor(override)),undefined,JSON.stringify(override));
+    }
+});
+
+test("composition size is checked without full JSON serialization or a fixed layer ceiling", () => {
+    const layer = index => ({
+        id:"layer-"+index,kind:"pattern",patternId:"dotted",color:"#123456",
+        opacity:18,scale:1,angle:45,positionX:50,positionY:50,blendMode:"normal",enabled:true
+    });
+    const largeButValid = {version:1,layers:Array.from({length:5000},(_,index)=>layer(index))};
+    const originalStringify = JSON.stringify;
+    try {
+        JSON.stringify = () => { throw new Error("full serialization must not be used"); };
+        assert.ok(composition.normalizeBackgroundComposition(largeButValid));
+    } finally {
+        JSON.stringify = originalStringify;
+    }
+    assert.equal(composition.normalizeBackgroundComposition({
+        version:1,layers:Array.from({length:30000},(_,index)=>layer(index))
+    }),undefined);
 });

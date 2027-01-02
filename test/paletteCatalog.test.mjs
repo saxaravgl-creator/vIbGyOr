@@ -70,7 +70,7 @@ test("deleting a background category preserves legacy themes and records only ba
     assert.deepEqual(state.themes.map(theme => theme.id), ["legacy-theme"]);
     assert.deepEqual(state.themeCategories, [{id: "old-category", name: "Old"}]);
     assert.deepEqual(state.removedThemeIds, ["paper-abc123"]);
-    assert.deepEqual(state.removedCategoryIds, ["old-category"]);
+    assert.deepEqual(state.removedCategoryIds, []);
 });
 
 test("deleting a background category does not archive or remove legacy themes", () => {
@@ -319,8 +319,8 @@ test("settings migration keeps old custom themes and applies theme/category tomb
         removedCategoryIds: ["deleted-category"],
         archivedThemes: [{id: "archived", name: "Archived", category: "legacy"}]
     }, defaults);
-    assert.deepEqual(migrated.themes.map(theme => theme.id), ["my-theme", "orphan-theme"]);
-    assert.deepEqual(migrated.themeCategories.map(category => category.id), ["normal", "custom", "deleted-category"]);
+    assert.deepEqual(migrated.themes.map(theme => theme.id), ["my-theme"]);
+    assert.equal(migrated.themes.find(theme => theme.id === "my-theme")?.name, "Mine");
     assert.deepEqual(migrated.removedThemeIds, ["builtin", "removed-theme"]);
     assert.deepEqual(migrated.removedCategoryIds, ["deleted-category"]);
     assert.equal(migrated.archivedThemes[0].id, "archived");
@@ -424,7 +424,7 @@ test("settings migration gives individual theme tombstones precedence over categ
     assert.equal(migrated.themeCategories.some(category => category.id === "shared"), false);
 });
 
-test("settings migration safely ignores malformed entries and deduplicates IDs", () => {
+test("settings migration safely quarantines malformed entries and preserves duplicate IDs", () => {
     const defaults = {
         themes: [{id: "builtin", name: "Built in", category: "normal", isPreset: true}],
         archivedThemes: [],
@@ -437,8 +437,9 @@ test("settings migration safely ignores malformed entries and deduplicates IDs",
         archivedThemes: [null, {}, {id: "archived", name: "Archived", category: "legacy"}],
         themeCategories: [null, {}, {id: "custom", name: "Custom"}]
     }, defaults);
-    assert.deepEqual(migrated.themes.map(theme => theme.id), ["builtin", "duplicate"]);
-    assert.equal(migrated.themes.find(theme => theme.id === "duplicate")?.name, "Second");
+    assert.deepEqual(migrated.themes.map(theme => theme.id), ["builtin", "duplicate", "duplicate-duplicate-2"]);
+    assert.equal(migrated.themes.find(theme => theme.id === "duplicate")?.name, "First");
+    assert.equal(migrated.themes.find(theme => theme.id === "duplicate-duplicate-2")?.name, "Second");
     assert.deepEqual(migrated.archivedThemes.map(theme => theme.id), ["archived"]);
 });
 
@@ -796,6 +797,51 @@ test("individual legacy theme tombstone wins over a category tombstone", () => {
     assert.equal(normalized.themes.some(theme => theme.id === "legacy"), false);
 });
 
+test("background category tombstone never hides a legacy theme in the same category", () => {
+    const legacy = {id: "legacy-shared", name: "Legacy", category: "shared"};
+    const background = {id: "paper-shared123", name: "Paper", category: "shared", pageColor: "#fff", isBackgroundOnly: true};
+    const defaults = {...createState(), themes: [], archivedThemes: []};
+    const normalized = catalog.normalizePaletteCatalogSettings({
+        themes: [legacy, background],
+        removedCategoryIds: ["shared"]
+    }, defaults);
+    assert.equal(normalized.themes.some(theme => theme.id === "legacy-shared"), true);
+    assert.equal(normalized.themes.some(theme => theme.id === "paper-shared123"), false);
+});
+
+test("removing a background with a shared ID preserves the legacy record and avoids an ambiguous tombstone", () => {
+    const state = createState();
+    state.themes = [
+        {id: "shared-id", name: "Background", category: "paper", pageColor: "#fff", isBackgroundOnly: true},
+        {id: "shared-id", name: "Legacy", category: "custom", pageColor: "#fff"}
+    ];
+    assert.equal(catalog.removeThemeFromCatalog(state, "shared-id"), true);
+    assert.deepEqual(state.themes.map(theme => theme.name), ["Legacy"]);
+    assert.equal(state.removedThemeIds.includes("shared-id"), false);
+});
+
+test("removing a shared category does not tombstone a surviving legacy ID", () => {
+    const state = createState();
+    state.themes = [
+        {id: "same-category-id", name: "Background", category: "old-category", pageColor: "#fff", isBackgroundOnly: true},
+        {id: "same-category-id", name: "Legacy", category: "old-category", pageColor: "#fff"}
+    ];
+    assert.equal(catalog.removeCategoryFromCatalog(state, "old-category"), 1);
+    assert.deepEqual(state.themes.map(theme => theme.name), ["Legacy"]);
+    assert.equal(state.removedThemeIds.includes("same-category-id"), false);
+    assert.equal(state.removedCategoryIds.includes("old-category"), false);
+});
+
+test("background-only active ID does not rename archived legacy note references", () => {
+    const defaults = {...createState(), themes: [], archivedThemes: []};
+    const normalized = catalog.normalizePaletteCatalogSettings({
+        themes: [{id: "same-id", name: "Background", category: "paper", pageColor: "#fff", isBackgroundOnly: true}],
+        archivedThemes: [{id: "same-id", name: "Legacy", category: "custom", pageColor: "#fff"}]
+    }, defaults);
+    assert.equal(normalized.archivedThemes[0].id, "same-id");
+    assert.equal(catalog.findThemeForNote(normalized.themes, normalized.archivedThemes, "same-id")?.name, "Legacy");
+});
+
 test("loaded settings sanitizer drops prototype keys and repairs originalImages", () => {
     const input = JSON.parse('{"__proto__":{"polluted":true},"constructor":{"bad":true},"originalImages":"not-an-array","showReleaseNotes":"yes"}');
     const sanitized = catalog.sanitizeLoadedSettingsData(input);
@@ -831,6 +877,39 @@ test("legacy CSS metadata fields have bounded lengths", () => {
     const base = {id: "legacy-bounded", kind: "css", cssImage: "linear-gradient(0deg, red, blue)", cssSize: "16px 16px", cssPosition: "50% 50%", cssRepeat: "repeat", color: "#123456"};
     for (const field of ["cssSize", "cssPosition", "cssRepeat"]) {
         assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, [field]: "1".repeat(129)}]}), undefined);
+    }
+});
+
+test("legacy CSS metadata delegates valid CSS grammar to CSS.supports", () => {
+    const previous = globalThis.CSS;
+    const calls = [];
+    globalThis.CSS = {
+        supports(property, value) {
+            calls.push([property, value]);
+            if (property === "background-size") return !["cover cover", "auto cover", "cover 10px"].includes(value);
+            if (property === "background-position") return !["left right", "top bottom", "left left"].includes(value);
+            return true;
+        }
+    };
+    try {
+        const base = {id: "legacy-css-native", kind: "css", cssImage: "linear-gradient(0deg, red, blue)", cssRepeat: "repeat", color: "#123456"};
+        for (const cssSize of ["1cm 2in", "calc(10px + 2px)", "var(--size)", "initial"]) {
+            assert.ok(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, cssSize, cssPosition: "center"}]}), cssSize);
+        }
+        for (const cssPosition of ["1cm 2in", "calc(10px + 2px)", "var(--position)", "initial"]) {
+            assert.ok(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, cssSize: "cover", cssPosition}]}), cssPosition);
+        }
+        for (const cssSize of ["cover cover", "auto cover", "cover 10px"]) {
+            assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, cssSize, cssPosition: "center"}]}), undefined, cssSize);
+        }
+        for (const cssPosition of ["left right", "top bottom", "left left"]) {
+            assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, cssSize: "cover", cssPosition}]}), undefined, cssPosition);
+        }
+        assert.ok(calls.some(([property, value]) => property === "background-size" && value === "calc(10px + 2px)"));
+        assert.ok(calls.some(([property, value]) => property === "background-position" && value === "var(--position)"));
+    } finally {
+        if (previous === undefined) delete globalThis.CSS;
+        else globalThis.CSS = previous;
     }
 });
 
@@ -882,10 +961,13 @@ test("settings tab exposes release-note preference to Obsidian settings search",
 });
 
 
-test("legacy theme apply refuses to delete unknown or damaged compositions", () => {
-    assert.match(themeModalSource, /blockedByUnknownComposition = false/);
-    assert.match(themeModalSource, /existingComposition !== undefined && !normalizeBackgroundComposition\(existingComposition\)/);
-    assert.match(themeModalSource, /if \(blockedByUnknownComposition\)[\s\S]*new Notice\([\s\S]*?return;/);
+test("legacy theme apply refuses unknown and own-undefined background compositions", () => {
+    assert.equal(catalog.canReplaceExistingBackgroundComposition({}), true);
+    assert.equal(catalog.canReplaceExistingBackgroundComposition({"vibgyor-background": undefined}), false);
+    assert.equal(catalog.canReplaceExistingBackgroundComposition({"vibgyor-background": {version: 99, layers: []}}), false);
+    assert.equal(catalog.canReplaceExistingBackgroundComposition({"vibgyor-background": {version: 1, layers: []}}), true);
+    assert.match(themeModalSource, /canReplaceExistingBackgroundComposition/);
+    assert.match(themeModalSource, /runFrontmatterMutation/);
 });
 
 

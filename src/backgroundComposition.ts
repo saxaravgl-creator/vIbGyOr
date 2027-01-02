@@ -52,16 +52,46 @@ const LEGACY_CSS_MAX_IMAGE_LENGTH = 8000;
 const LEGACY_CSS_MAX_METADATA_LENGTH = 128;
 const LEGACY_GRADIENT_FUNCTIONS = new Set(["linear-gradient", "radial-gradient", "conic-gradient", "repeating-linear-gradient", "repeating-radial-gradient", "repeating-conic-gradient", "rgba"]);
 
+function splitTopLevelCssList(value: string): string[] {
+    if (typeof value !== "string" || !value.trim()) return [];
+    const result: string[] = [];
+    let depth = 0, start = 0, quote: "'" | '"' | null = null, escaped = false;
+    for (let i = 0; i < value.length; i++) {
+        const ch = value[i]!;
+        if (escaped) { escaped = false; continue; }
+        if (ch === "\\") { escaped = true; continue; }
+        if (quote) {
+            if (ch === quote) quote = null;
+            continue;
+        }
+        if (ch === "'" || ch === '"') { quote = ch; continue; }
+        if (ch === "(") depth++;
+        else if (ch === ")") {
+            depth--;
+            if (depth < 0) return [];
+        } else if (ch === "," && depth === 0) {
+            const item = value.slice(start, i).trim();
+            if (!item) return [];
+            result.push(item);
+            start = i + 1;
+        }
+    }
+    if (escaped || quote || depth !== 0) return [];
+    const finalItem = value.slice(start).trim();
+    if (!finalItem) return [];
+    result.push(finalItem);
+    return result;
+}
+
 function hasOnlyAllowedGradientFunctions(image: string): boolean {
-    // Reject CSS escapes/comments so escaped identifiers cannot bypass the allowlist.
+    // Restrict the input to CSS gradient functions and literal color arguments.
+    // URL-bearing protocols are rejected even when nested in a gradient token.
     if (!image || image.length > LEGACY_CSS_MAX_IMAGE_LENGTH ||
-        /(?:javascript|https?):/i.test(image) ||
+        /(?:javascript|https?|file|data|blob|ftp):/i.test(image) ||
+        /\burl\s*\(/i.test(image) ||
         /[\\;<>"'{}]|\/\*|\*\//.test(image) ||
         Array.from(image).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) return false;
-    // In Obsidian's browser runtime, ask the native CSS parser to validate the complete value.
-    // Node-only tests still exercise the conservative allowlist and explicit injection checks.
-    if (typeof CSS !== "undefined" && typeof CSS.supports === "function" &&
-        !CSS.supports("background-image", image)) return false;
+
     const topLevelLayers = splitTopLevelCssList(image);
     if (!topLevelLayers.length || topLevelLayers.some(layer =>
         !/^(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test(layer)
@@ -78,7 +108,47 @@ function hasOnlyAllowedGradientFunctions(image: string): boolean {
             if (depth < 0) return false;
         }
     }
-    return depth === 0;
+    if (depth !== 0) return false;
+
+    return typeof CSS === "undefined" || typeof CSS.supports !== "function" ||
+        CSS.supports("background-image", image);
+}
+
+const CSS_SIZE_LENGTH_TOKEN = /^(?:0|(?:\d+(?:\.\d*)?|\.\d+)(?:px|em|rem|vw|vh|vmin|vmax|%|cm|mm|q|in|pt|pc|ch|ex|cap|ic|lh|rlh|svw|svh|lvw|lvh|dvw|dvh))$/i;
+const CSS_POSITION_LENGTH_TOKEN = /^(?:0|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:px|em|rem|vw|vh|vmin|vmax|%|cm|mm|q|in|pt|pc|ch|ex|cap|ic|lh|rlh|svw|svh|lvw|lvh|dvw|dvh))$/i;
+const CSS_POSITION_TOKEN = /^(?:left|right|top|bottom|center)$/i;
+const CSS_WIDE_KEYWORD = /^(?:initial|inherit|unset|revert|revert-layer)$/i;
+
+function isValidCssSize(value: string): boolean {
+    const layers = splitTopLevelCssList(value);
+    return layers.length > 0 && layers.every(layer => {
+        if (CSS_WIDE_KEYWORD.test(layer)) return true;
+        const tokens = layer.split(/\s+/);
+        if (tokens.length === 1 && /^(?:cover|contain)$/i.test(tokens[0]!)) return true;
+        if (tokens.length < 1 || tokens.length > 2 || tokens.some(token => /^(?:cover|contain)$/i.test(token))) return false;
+        return tokens.every(token => token.toLowerCase() === "auto" || CSS_SIZE_LENGTH_TOKEN.test(token));
+    });
+}
+
+function isValidCssPosition(value: string): boolean {
+    const layers = splitTopLevelCssList(value);
+    return layers.length > 0 && layers.every(layer => {
+        if (CSS_WIDE_KEYWORD.test(layer)) return true;
+        const tokens = layer.split(/\s+/);
+        if (tokens.length < 1 || tokens.length > 2) return false;
+        if (!tokens.every(token => CSS_POSITION_TOKEN.test(token) || CSS_POSITION_LENGTH_TOKEN.test(token))) return false;
+        const horizontal = tokens.filter(token => /^(?:left|right)$/i.test(token));
+        const vertical = tokens.filter(token => /^(?:top|bottom)$/i.test(token));
+        return horizontal.length <= 1 && vertical.length <= 1;
+    });
+}
+
+function hasSafeCssMetadata(value: string, maxLength: number): boolean {
+    return value.length > 0 && value.length <= maxLength &&
+        !/[\\;{}<>"']/u.test(value) &&
+        !/\burl\s*\(/i.test(value) &&
+        !/(?:javascript|https?|file|data|blob|ftp):/i.test(value) &&
+        !Array.from(value).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127);
 }
 
 function isSafeLegacyCssLayer(value: Record<string, unknown>): boolean {
@@ -86,21 +156,124 @@ function isSafeLegacyCssLayer(value: Record<string, unknown>): boolean {
     const size = value.cssSize;
     const position = value.cssPosition;
     const repeat = value.cssRepeat;
-    const safeMetadata = (candidate: unknown): candidate is string =>
-        typeof candidate === "string" && candidate.length > 0 &&
-        candidate.length <= LEGACY_CSS_MAX_METADATA_LENGTH &&
-        /^[\w.%\s,-]+$/.test(candidate);
     if (typeof image !== "string" || !hasOnlyAllowedGradientFunctions(image) ||
-        !safeMetadata(size) || !safeMetadata(position) ||
-        typeof repeat !== "string" || repeat.length > 64 ||
-        !/^(repeat|no-repeat)(\s*,\s*(repeat|no-repeat))*$/i.test(repeat)) return false;
+        typeof size !== "string" || !hasSafeCssMetadata(size, LEGACY_CSS_MAX_METADATA_LENGTH) ||
+        typeof position !== "string" || !hasSafeCssMetadata(position, LEGACY_CSS_MAX_METADATA_LENGTH) ||
+        typeof repeat !== "string" || !hasSafeCssMetadata(repeat, 64)) return false;
+
     const imageCount = splitTopLevelCssList(image).length;
-    const isAligned = (metadata: string): boolean => {
-        const count = splitTopLevelCssList(metadata).length;
-        return count === 1 || count === imageCount;
-    };
-    return isAligned(size) && isAligned(position) && isAligned(repeat);
+    const sizeCount = splitTopLevelCssList(size).length;
+    const positionCount = splitTopLevelCssList(position).length;
+    const repeats = splitTopLevelCssList(repeat);
+    if (!repeats.length || !repeats.every(item => /^(?:repeat|no-repeat)$/i.test(item))) return false;
+    const isAligned = (count: number): boolean => count === 1 || count === imageCount;
+    if (!isAligned(sizeCount) || !isAligned(positionCount) || !isAligned(repeats.length)) return false;
+
+    // Native CSS parsing owns grammar; this allowlist remains the security boundary.
+    if (typeof CSS !== "undefined" && typeof CSS.supports === "function") {
+        return CSS.supports("background-size", size) &&
+            CSS.supports("background-position", position) &&
+            CSS.supports("background-repeat", repeat);
+    }
+    return isValidCssSize(size) && isValidCssPosition(position);
 }
+
+/** Count JSON-compatible UTF-8 bytes without allocating a serialized copy. */
+function jsonStringUtf8Bytes(value: string, limit: number): number | undefined {
+    let bytes = 2; // surrounding quotes
+    for (let index = 0; index < value.length; index++) {
+        const code = value.charCodeAt(index);
+        if (code === 34 || code === 92 || code === 8 || code === 9 || code === 10 || code === 12 || code === 13) {
+            bytes += 2;
+        } else if (code < 32) {
+            bytes += 6;
+        } else if (code >= 0xd800 && code <= 0xdbff) {
+            const next = value.charCodeAt(index + 1);
+            if (next >= 0xdc00 && next <= 0xdfff) {
+                bytes += 4;
+                index++;
+            } else {
+                bytes += 6;
+            }
+        } else if (code >= 0xdc00 && code <= 0xdfff) {
+            bytes += 6;
+        } else if (code <= 0x7f) {
+            bytes += 1;
+        } else if (code <= 0x7ff) {
+            bytes += 2;
+        } else {
+            bytes += 3;
+        }
+        if (bytes > limit) return undefined;
+    }
+    return bytes;
+}
+
+function estimateCompositionJsonBytes(value: unknown, limit: number): number | undefined {
+    if (!isRecord(value) || value.version !== 1 || !Array.isArray(value.layers)) return undefined;
+    const rootKeys = Object.keys(value);
+    if (rootKeys.length !== 2 || !rootKeys.includes("version") || !rootKeys.includes("layers")) return undefined;
+
+    let bytes = 2; // root object braces
+    const add = (amount: number): boolean => {
+        bytes += amount;
+        return bytes <= limit;
+    };
+    const addString = (text: string): boolean => {
+        const amount = jsonStringUtf8Bytes(text, limit - bytes);
+        return amount !== undefined && add(amount);
+    };
+    const rootEntries: Array<[string, unknown]> = [["version", value.version], ["layers", value.layers]];
+    for (let index = 0; index < rootEntries.length; index++) {
+        const [key, entry] = rootEntries[index]!;
+        if (index && !add(1)) return undefined;
+        if (!addString(key) || !add(1)) return undefined;
+        if (key === "version") {
+            if (!add(1)) return undefined;
+        } else {
+            if (!add(2)) return undefined; // array brackets
+            const layers = entry as unknown[];
+            for (let layerIndex = 0; layerIndex < layers.length; layerIndex++) {
+                const layer = layers[layerIndex];
+                if (!isRecord(layer)) return undefined;
+                if (layerIndex && !add(1)) return undefined;
+                if (!add(2)) return undefined; // layer object braces
+                const keys = Object.keys(layer);
+                let includedProperties = 0;
+                for (const property of keys) {
+                    const descriptor = Object.getOwnPropertyDescriptor(layer, property);
+                    if (!descriptor || !("value" in descriptor)) return undefined;
+                    const item: unknown = descriptor.value as unknown;
+                    // JSON serialization omits own undefined-valued object fields.
+                    // Preserve that behavior for optional legacy fields.
+                    if (item === undefined) continue;
+                    if (includedProperties && !add(1)) return undefined;
+                    includedProperties++;
+                    if (!addString(property) || !add(1)) return undefined;
+                    if (typeof item === "string") {
+                        if (!addString(item)) return undefined;
+                    } else if (typeof item === "boolean") {
+                        if (!add(item ? 4 : 5)) return undefined;
+                    } else if (typeof item === "number" && Number.isFinite(item)) {
+                        if (!add(String(item).length)) return undefined;
+                    } else if (item === null) {
+                        if (!add(4)) return undefined;
+                    } else {
+                        // Reject nested objects, arrays, symbols and functions
+                        // before they can trigger getters or expensive serialization.
+                        return undefined;
+                    }
+                    if (bytes > limit) return undefined;
+                }
+                if (!add(1)) return undefined; // layer closing brace
+            }
+            if (!add(1)) return undefined; // array closing bracket
+        }
+        if (bytes > limit) return undefined;
+    }
+    return bytes <= limit ? bytes : undefined;
+}
+
 function normalizeNumber(value: unknown, fallback: number, min: number, max: number): number | undefined {
     if (value === undefined) return fallback;
     if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
@@ -149,8 +322,7 @@ export function normalizeBackgroundComposition(value: unknown): BackgroundCompos
     if (!isRecord(value) || Object.keys(value).some(key => !compositionKeys.has(key)) ||
         value.version !== 1 || !Array.isArray(value.layers)) return undefined;
     try {
-        const serialized = JSON.stringify(value);
-        if (new TextEncoder().encode(serialized).length > MAX_BACKGROUND_COMPOSITION_SERIALIZED_BYTES) return undefined;
+        if (estimateCompositionJsonBytes(value, MAX_BACKGROUND_COMPOSITION_SERIALIZED_BYTES) === undefined) return undefined;
     } catch {
         return undefined;
     }
@@ -274,23 +446,6 @@ function patternImages(layer: BackgroundLayer): Array<{image: string; size: stri
             ? `${Math.round(100 * scale)}% ${Math.round(100 * scale)}%`
             : item.size.replace(/(-?\d+(?:\.\d+)?)px/g, (_match, raw) => `${Number(raw) * scale}px`)
     }));
-}
-
-function splitTopLevelCssList(value: string): string[] {
-    const result: string[] = [];
-    let depth = 0, start = 0, quote: "'" | '"' | null = null, escaped = false;
-    for (let i = 0; i < value.length; i++) {
-        const ch = value[i]!;
-        if (escaped) { escaped = false; continue; }
-        if (ch === "\\") { escaped = true; continue; }
-        if (quote) { if (ch === quote) quote = null; continue; }
-        if (ch === "'" || ch === '"') { quote = ch; continue; }
-        if (ch === "(") depth++;
-        else if (ch === ")") depth = Math.max(0, depth - 1);
-        else if (ch === "," && depth === 0) { result.push(value.slice(start, i).trim()); start = i + 1; }
-    }
-    result.push(value.slice(start).trim());
-    return result.filter(Boolean);
 }
 
 export function renderBackgroundComposition(value: unknown): RenderedBackgroundComposition | undefined {

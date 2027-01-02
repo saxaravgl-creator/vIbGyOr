@@ -1,18 +1,9 @@
-import {App, Modal, Setting, Notice, TFile, ColorComponent, DropdownComponent, SliderComponent, stringifyYaml} from "obsidian";
-import {normalizeBackgroundComposition} from "./backgroundComposition";
+import {App, Modal, Setting, Notice, TFile, ColorComponent, DropdownComponent, SliderComponent, stringifyYaml, normalizePath, parseYaml} from "obsidian";
 import VibgyorPlugin from "./main";
 import {isBackgroundCatalogEntry} from "./settings";
+import {canReplaceExistingBackgroundComposition, runFrontmatterMutation} from "./paletteCatalog";
+import {normalizeNewNotePath} from "./safeVaultPath";
 import {BACKGROUND_PATTERNS, BACKGROUND_PATTERN_FAMILY_LABELS} from "./backgroundPatterns";
-
-function normalizeNewNotePath(value: string): string | undefined {
-    const title = value.trim().replace(/\.md$/i, "");
-    if (!title || title.startsWith("/") || title.includes("\\") ||
-        /^[a-z]:/i.test(title) || /^[a-z][a-z0-9+.-]*:/i.test(title) ||
-        title.includes("\0")) return undefined;
-    const segments = title.split("/");
-    if (segments.some(segment => !segment || segment === "." || segment === "..")) return undefined;
-    return segments.join("/") + ".md";
-}
 
 export class ThemeModal extends Modal {
     plugin: VibgyorPlugin;
@@ -354,45 +345,62 @@ export class ThemeModal extends Modal {
         if (this.isEditMode) {
             const activeFile = this.app.workspace.getActiveFile();
             if (activeFile) {
-                let blockedByUnknownComposition = false;
+                // processFrontMatter serializes and writes after its callback. Inspect
+                // the raw YAML first so unknown compositions never enter that path.
+                let currentFrontmatter: Record<string, unknown> = {};
                 try {
-                    await this.app.fileManager.processFrontMatter(activeFile, (frontmatter: Record<string, unknown>) => {
-                    // Regression note: the old check `existingComposition !== undefined && !normalizeBackgroundComposition(existingComposition)` missed an own property explicitly set to undefined.
-                    const hasExistingComposition = Object.prototype.hasOwnProperty.call(frontmatter, "vibgyor-background");
-                    const existingComposition = frontmatter["vibgyor-background"];
-                    if (hasExistingComposition && !normalizeBackgroundComposition(existingComposition)) {
-                        blockedByUnknownComposition = true;
-                        return;
+                    const source = await this.app.vault.read(activeFile);
+                    const match = source.replace(/^\uFEFF/, "").match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+                    if (match) {
+                        const yaml = match[1]!;
+                        const parsed: unknown = yaml.trim() ? parseYaml(yaml) : {};
+                        if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
+                            currentFrontmatter = parsed as Record<string, unknown>;
+                        } else {
+                            throw new Error("Frontmatter YAML is not an object.");
+                        }
                     }
-                    // An explicit legacy-theme apply replaces a valid versioned background renderer atomically.
-                    delete frontmatter['vibgyor-background'];
-                    delete frontmatter['vibgyor-background-only'];
-                    // Delete old properties first to help with cleanup/ordering
-                    const keysToDelete = ['page-color', 'link-color', 'accent-color', 'pen-color', 'grid-color', 'theme-id', 'theme-name', 'page-pattern', 'pattern-color', 'pattern-scale', 'theme-images'];
-                    keysToDelete.forEach(k => delete frontmatter[k]);
-
-                    // Set properties in desired order: 1. theme-name, 2. page-pattern
-                    frontmatter['theme-name'] = themeName;
-                    frontmatter['page-pattern'] = pat;
-                    if (patternCol) frontmatter['pattern-color'] = patternCol;
-                    if (pat !== "none" && patScale !== 1.0) frontmatter['pattern-scale'] = patScale;
-
-                    // If custom, we still need the colors to function
-                    if (this.selectedThemeId === "custom") {
-                        frontmatter['page-color'] = pg;
-                        frontmatter['link-color'] = lnk;
-                        frontmatter['accent-color'] = acc;
-                        frontmatter['pen-color'] = pen;
-                        if (gridCol) frontmatter['grid-color'] = gridCol;
-                    }
-                    });
                 } catch (error) {
                     const reason = error instanceof Error ? ` ${error.message}` : "";
-                    new Notice(`Не удалось изменить frontmatter заметки.${reason} Данные не были успешно сохранены.`);
+                    new Notice(`Не удалось безопасно проверить frontmatter.${reason} Данные не изменены.`);
                     return;
                 }
-                if (blockedByUnknownComposition) {
-                    new Notice("Фон содержит неизвестную или повреждённую композицию. Данные сохранены без изменений; сначала восстановите или мигрируйте композицию.");
+                if (!canReplaceExistingBackgroundComposition(currentFrontmatter)) {
+                    new Notice("Фон содержит неизвестную или повреждённую композицию. YAML не перезаписывался; сначала восстановите или мигрируйте композицию.");
+                    return;
+                }
+                const updateResult = await runFrontmatterMutation(
+                    mutateFrontmatter => this.app.fileManager.processFrontMatter(activeFile, mutateFrontmatter),
+                    (frontmatter: Record<string, unknown>) => {
+                        if (!canReplaceExistingBackgroundComposition(frontmatter)) {
+                            throw new Error("Unknown or damaged background composition; frontmatter write aborted.");
+                        }
+                        // An explicit legacy-theme apply replaces a valid versioned background renderer atomically.
+                        delete frontmatter['vibgyor-background'];
+                        delete frontmatter['vibgyor-background-only'];
+                        // Delete old properties first to help with cleanup/ordering.
+                        const keysToDelete = ['page-color', 'link-color', 'accent-color', 'pen-color', 'grid-color', 'theme-id', 'theme-name', 'page-pattern', 'pattern-color', 'pattern-scale', 'theme-images'];
+                        keysToDelete.forEach(k => delete frontmatter[k]);
+
+                        // Set properties in desired order: 1. theme-name, 2. page-pattern.
+                        frontmatter['theme-name'] = themeName;
+                        frontmatter['page-pattern'] = pat;
+                        if (patternCol) frontmatter['pattern-color'] = patternCol;
+                        if (pat !== "none" && patScale !== 1.0) frontmatter['pattern-scale'] = patScale;
+
+                        // If custom, we still need the colors to function.
+                        if (this.selectedThemeId === "custom") {
+                            frontmatter['page-color'] = pg;
+                            frontmatter['link-color'] = lnk;
+                            frontmatter['accent-color'] = acc;
+                            frontmatter['pen-color'] = pen;
+                            if (gridCol) frontmatter['grid-color'] = gridCol;
+                        }
+                    }
+                );
+                if (!updateResult.ok) {
+                    const reason = updateResult.error instanceof Error ? ` ${updateResult.error.message}` : "";
+                    new Notice(`Не удалось изменить frontmatter заметки.${reason} Данные не были успешно сохранены.`);
                     return;
                 }
                 new Notice("Theme rules updated!");
@@ -403,7 +411,7 @@ export class ThemeModal extends Modal {
                 new Notice("Please enter a note title.");
                 return;
             }
-            const fileName = normalizeNewNotePath(this.noteTitle);
+            const fileName = normalizeNewNotePath(this.noteTitle, normalizePath);
             if (!fileName) {
                 new Notice("Недопустимый путь заметки. Используйте имя или безопасный относительный путь внутри хранилища; сегменты '..', абсолютные пути и URL запрещены.");
                 return;
