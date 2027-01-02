@@ -206,7 +206,8 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
             typeof candidate.name !== "string" || typeof candidate.category !== "string") return false;
         if (candidate.pageColor !== undefined && typeof candidate.pageColor !== "string") return false;
         for (const key of ["linkColor", "accentColor", "penColor", "patternColor", "gridColor"] as const) {
-            if (candidate[key] !== undefined && typeof candidate[key] !== "string") return false;
+            const field = (candidate as Record<string, unknown>)[key];
+            if (field !== undefined && typeof field !== "string") return false;
         }
         return true;
     };
