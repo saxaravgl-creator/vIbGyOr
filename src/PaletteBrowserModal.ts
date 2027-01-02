@@ -1,4 +1,4 @@
-import {App, Modal, Notice, Setting, activeDocument} from "obsidian";
+import {App, Modal, Notice, Setting} from "obsidian";
 import VibgyorPlugin from "./main";
 import {ThemeEntry, isBackgroundCatalogEntry} from "./settings";
 import {createBackgroundCatalogEntry, createUniqueCatalogId, persistCatalogMutation, removeCategoryFromCatalog, removeThemeFromCatalog, writeBackgroundToNote} from "./paletteCatalog";
@@ -124,7 +124,7 @@ class BackgroundEditorModal extends Modal {
     private renderLayers(): void {
         const editor = this.contentEl.querySelector<HTMLElement>(".vibgyor-background-layer-editor") ??
             this.contentEl.createDiv({cls: "vibgyor-background-layer-editor"});
-        const active = editor.contains(activeDocument.activeElement) ? activeDocument.activeElement as HTMLElement : null;
+        const active = editor.contains(editor.ownerDocument.activeElement) ? editor.ownerDocument.activeElement as HTMLElement : null;
         const focusedKey = active?.getAttribute("data-vibgyor-focus-key") ?? null;
         editor.empty();
         editor.createEl("h3", {text: `Слои композиции (${this.layers.length})`});
