@@ -229,7 +229,7 @@ function estimateCompositionJsonBytes(value: unknown, limit: number): number | u
                 for (const property of keys) {
                     const descriptor = Object.getOwnPropertyDescriptor(layer, property);
                     if (!descriptor || !("value" in descriptor)) return undefined;
-                    const item = descriptor.value;
+                    const item: unknown = descriptor.value as unknown;
                     // JSON serialization omits own undefined-valued object fields.
                     // Preserve that behavior for optional legacy fields.
                     if (item === undefined) continue;
