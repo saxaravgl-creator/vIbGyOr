@@ -148,7 +148,10 @@ class BackgroundEditorModal extends Modal {
             header.createEl("strong", {text: `Слой ${index + 1}`});
             const actions = header.createDiv({cls: "vibgyor-background-layer-actions"});
             const action = (label: string, title: string, callback: () => void, disabled = false) => {
-                const button = actions.createEl("button", {text: label, attr: {type: "button", title}});
+                const button = actions.createEl("button", {
+                    text: label,
+                    attr: {type: "button", title, "aria-label": title}
+                });
                 button.disabled = disabled;
                 button.addEventListener("click", callback);
             };
@@ -166,8 +169,9 @@ class BackgroundEditorModal extends Modal {
 
             const field = (label: string): HTMLElement => {
                 const wrapper = row.createDiv({cls: "vibgyor-background-layer-field"});
-                wrapper.createEl("label", {text: label});
-                return wrapper;
+                // Nest each native control in its label so assistive technology
+                // receives a programmatic name without relying on visual proximity.
+                return wrapper.createEl("label", {text: label});
             };
             const select = (wrapper: HTMLElement, value: string, options: Array<[string, string]>, onChange: (value: string) => void) => {
                 const input = wrapper.createEl("select");
