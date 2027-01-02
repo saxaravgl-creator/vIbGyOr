@@ -1,0 +1,41 @@
+# VIBGYOR integration checkpoint — 2027-01-02
+
+## Scope and safety
+
+This branch is an isolated integration workspace. It was created from the current `feat/palette-browser` commit. The source branches and `main` have not been modified. No merge or release has been performed.
+
+## Exact source commits checked
+
+- `feat/palette-browser`: `94d1a3c514189a1d7805c14a82aa309c1ff54258`
+- `fix/background-engine-audit-findings-2027-01-02`: `694bd987d98e39d18a6f5247804f5a711912884f`
+- `fix/dependency-security-2026-12-29`: `5c4c947655cc779e83c4baa189d22323c5d24f0a`
+
+## Divergence
+
+Compared with `feat/palette-browser`:
+
+- Engine branch: diverged; 100 commits ahead, 45 behind; merge base `dd199d1c75816b1771bde2c67cafa3c0c84f7eec`.
+- Security branch: diverged; 68 commits ahead, 7 behind; merge base `10c108df45a0dd3b288d1bda8a06581167d750fd`.
+
+These counts are not a safe cherry-pick or merge plan. Both source branches have overlapping edits in application code and project configuration.
+
+## Confirmed overlap requiring semantic reconciliation
+
+- Engine branch changes `src/PaletteBrowserModal.ts`, `src/main.ts`, `src/paletteCatalog.ts`, `src/ThemeModal.ts`, `styles.css`, tests and package/workflow configuration.
+- Security branch changes `package.json`, `package-lock.json`, ESLint and CI/release workflows, plus `src/main.ts`, `src/ThemeModal.ts` and tests.
+- The engine branch's Palette Browser includes the multi-layer background editor and imports the new composition/pattern modules. The current Palette Browser branch has the newer category/browser implementation without those editor imports. A blind file replacement would risk losing newer browser behavior.
+- Security branch pins Obsidian API dependency to `1.14.4`; do not downgrade it to `1.10.3`.
+
+## Validation boundary
+
+GitHub's repository API has been used to inspect refs, compare histories and read source files. It does not provide a shell/checkout environment in this session. No integrated source changes have been applied yet; no integrated build, tests, lint, dependency audit, ZIP, or Obsidian Desktop/Android runtime validation is claimed.
+
+## Required next actions
+
+1. Reconcile the engine implementation into the current Palette Browser without replacing newer category/browser behavior.
+2. Apply security/dependency/lockfile/workflow changes on top of the reconciled code, preserving Obsidian API `1.14.4`.
+3. Review all conflict-sensitive files and tests; do not merge source branches wholesale.
+4. Run build, complete tests, lint, dependency audit, signature checks and ZIP content checks on the final integration commit.
+5. Install and manually verify the exact ZIP in Obsidian Desktop and Android.
+6. Only after user acceptance, consider merging to `main` and publishing.
+
