@@ -295,9 +295,9 @@ export class ThemeModal extends Modal {
                 pgSetting.nameEl.innerText = "Preset preview (read-only)";
                 pgSetting.settingEl.classList.add("theme-preview-readonly");
                 if (cPage !== null) cPage.setValue(theme.pageColor);
-                if (cLink !== null) cLink.setValue(theme.linkColor);
-                if (cAcc !== null) cAcc.setValue(theme.accentColor);
-                if (cPen !== null) cPen.setValue(theme.penColor);
+                if (cLink !== null) cLink.setValue(theme.linkColor ?? this.customLinkColor);
+                if (cAcc !== null) cAcc.setValue(theme.accentColor ?? this.customAccentColor);
+                if (cPen !== null) cPen.setValue(theme.penColor ?? this.customPenColor);
                 if (patDropdown) {
                     if (theme.pagePattern) {
                         patDropdown.setValue(theme.pagePattern);
@@ -333,8 +333,8 @@ export class ThemeModal extends Modal {
             const theme = this.plugin.settings.themes.find(t => t.id === this.selectedThemeId);
             if (theme) {
                 themeName = theme.name;
-                pg = theme.pageColor; lnk = theme.linkColor;
-                acc = theme.accentColor; pen = theme.penColor;
+                pg = theme.pageColor; lnk = theme.linkColor ?? lnk;
+                acc = theme.accentColor ?? acc; pen = theme.penColor ?? pen;
                 if (theme.pagePattern) pat = theme.pagePattern;
                 if (theme.patternColor) patternCol = patternCol || theme.patternColor;
                 if (theme.gridColor) gridCol = theme.gridColor;
