@@ -208,7 +208,7 @@ class BackgroundEditorModal extends Modal {
                         `cssSize: ${layer.cssSize ?? ""}`,
                         `cssPosition: ${layer.cssPosition ?? ""}`,
                         `cssRepeat: ${layer.cssRepeat ?? ""}`
-                    ].join("\\n"),
+                    ].join("\n"),
                     cls: "vibgyor-legacy-css-readonly"
                 });
                 return;
