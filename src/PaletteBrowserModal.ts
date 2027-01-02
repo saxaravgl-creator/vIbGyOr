@@ -197,21 +197,20 @@ class BackgroundEditorModal extends Modal {
                 return input;
             };
 
+            if (layer.kind === "css") {
+                row.createEl("p", {text: "Исходный CSS-слой классического фона (280) доступен только для просмотра. Его тип и геометрия защищены от случайного изменения; для настройки используйте порядок, копирование или удаление слоя.", cls: "vibgyor-palette-description"});
+                return;
+            }
+
             const layerTypeOptions: Array<[string, string]> = [
                 ["pattern", "Узор"],
                 ["linear-gradient", "Линейный градиент"],
                 ["radial-gradient", "Световое пятно"]
             ];
-            if (layer.kind === "css") layerTypeOptions.push(["css", "Исходный CSS (только просмотр)"]);
             select(field("Тип слоя"), layer.kind, layerTypeOptions, value => {
                 setBackgroundLayerKind(layer, value as BackgroundLayer["kind"]);
                 this.renderLayers();
             });
-
-            if (layer.kind === "css") {
-                row.createEl("p", {text: "Слой сохранён из исторического каталога 280 фонов. Исходная CSS-геометрия защищена от случайного изменения.", cls: "vibgyor-palette-description"});
-                return;
-            }
 
             if (layer.kind === "pattern") {
                 select(field("Узор"), layer.patternId ?? "dotted",
