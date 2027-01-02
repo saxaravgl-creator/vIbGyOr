@@ -183,7 +183,7 @@ function mergeCatalogRollbackValue(before: unknown, after: unknown, current: unk
             // Preserve every original occurrence independently. A concurrent
             // replacement of a removed occurrence wins; external deletions remain.
             for (let index = 0; index < before.length; index++) {
-                const item: unknown = before[index]!;
+                const item: unknown = before[index];
                 const key = beforeKeys[index]!;
                 emitted.add(key);
                 const afterHas = afterByKey.has(key);
@@ -198,7 +198,7 @@ function mergeCatalogRollbackValue(before: unknown, after: unknown, current: unk
             // Keep independent additions/edits, but discard an unchanged addition
             // that belongs only to the failed mutation.
             for (let index = 0; index < current.length; index++) {
-                const item: unknown = current[index]!;
+                const item: unknown = current[index];
                 const key = currentKeys[index]!;
                 if (emitted.has(key)) continue;
                 emitted.add(key);
