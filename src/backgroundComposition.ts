@@ -206,7 +206,7 @@ function hasSafeCssMetadata(value: string, maxLength: number): boolean {
         !/[\\;{}<>"']/u.test(value) &&
         !/\burl\s*\(/i.test(value) &&
         !/(?:javascript|https?|file|data|blob|ftp):/i.test(value) &&
-        !Array.from(value).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127);
+        !Array.from(value).some(character => character.charCodeAt(0) < 32 || (character.charCodeAt(0) >= 127 && character.charCodeAt(0) <= 159));
 }
 
 function isSafeLegacyCssLayer(value: Record<string, unknown>): boolean {
