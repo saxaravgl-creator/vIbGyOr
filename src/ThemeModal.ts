@@ -350,7 +350,7 @@ export class ThemeModal extends Modal {
                 let currentFrontmatter: Record<string, unknown> = {};
                 try {
                     const source = await this.app.vault.read(activeFile);
-                    const match = source.match(/^---\r?\n([\s\\S]*?)\r?\n---(?:\r?\n|$)/);
+                    const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
                     if (match) {
                         const parsed = parseYaml(match[1]!);
                         if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
