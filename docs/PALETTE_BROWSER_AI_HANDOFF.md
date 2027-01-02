@@ -1471,3 +1471,24 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 - Реальная установка в Obsidian Desktop/Android, Vault byte-level проверка, browser CSSOM и Android WebView smoke test остаются отдельной ручной приёмкой.
 - PR #26 должен оставаться Draft; merge/release запрещены до завершения CI и ручной приёмки. `main`, PR #22 и PR #24 не меняются.
 - Движок, формат слоёв и библиотеки 280/695 не переписывались и не объединялись.
+
+
+### Итог CI после исправлений P26-01–P26-07 — 2027-01-02
+
+**Проверенный кодовый HEAD:** `0b8c4ef87d77de6a2e461d963e6b8a2a04e5cb75`.
+
+- PR Node.js build run `53346669607`: Node 22, 24 и 26 — PASS; build, 118/118 tests, ESLint — PASS.
+- Dependency security and compatibility run `53346669614`: Node 22, 24 и 26 — PASS; dependency audit и registry signature verification — PASS.
+- CodeQL run `53346669618`: PASS.
+- Проверка тестов: `# tests 118`, `# pass 118`, `# fail 0`.
+- Новый workflow artifact: ID `18483864764`, run `53346669607`, внешний ZIP SHA-256 `7f61f3539f8bd0993cfe8e051e51c4c9e405be821339158b46ba5e38d52fc322`.
+- Внутренний installable ZIP SHA-256: `bc18fa0d1dd90baa387d06461751de5f62734728ffe75e43c8802de8ab0c75cc`. Архив проверен `unzip -t`; внутри `vibgyor/main.js`, `manifest.json`, `styles.css`, `README.md`; manifest version `1.2.0`, minAppVersion `1.4.4`, `isDesktopOnly=false`.
+- Build provenance attestation создана и опубликована: https://github.com/saxaravgl-creator/vIbGyOr/attestations/90196627. CI сообщает subject digest `bc18fa0d…c75cc`; внешний artifact digest `7f61f353…fc322`.
+- Первые промежуточные CI прогоны выявили несовместимость старого category tombstone сценария и lint-ошибки; они исправлены. Приведённые выше PASS относятся к последнему проверенному кодовому HEAD, не к промежуточным commits.
+
+### Решение по приёмке
+
+- P26-01–P26-07 имеют реализацию и регрессионное покрытие; автоматические проверки на последнем кодовом HEAD прошли.
+- Это **не означает завершённую пользовательскую приёмку**: реальная установка в Obsidian Desktop/Android, Vault byte-level проверка, CSSOM/WebView smoke test и визуальная проверка 280/695 остаются NOT RUN.
+- PR #26 остаётся Open/Draft. Не объединять и не публиковать Release до ручной приёмки.
+- Старый ZIP `d190d57b…` относится к прежнему коду. Для установки использовать только внутренний ZIP с SHA-256 `bc18fa0d…c75cc` из artifact `18483864764`.
