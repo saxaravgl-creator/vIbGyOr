@@ -23,6 +23,7 @@ const catalogSource = source
 const compiled = ts.transpileModule(catalogSource, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
 }).outputText;
+// eslint-disable-next-line no-unsanitized/method -- The data URL is generated only from checked-in TypeScript source.
 const catalog = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
 const registeredPatternIds = [...patternsSource.matchAll(/\{id:"([^"]+)"/g)].map(match => match[1]);
 const compositionModuleSource = compositionSource.replace(
@@ -32,6 +33,7 @@ const compositionModuleSource = compositionSource.replace(
 const compositionCompiled = ts.transpileModule(compositionModuleSource, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
 }).outputText;
+// eslint-disable-next-line no-unsanitized/method -- The data URL is generated only from checked-in TypeScript source.
 const composition = await import(`data:text/javascript;base64,${Buffer.from(compositionCompiled).toString("base64")}`);
 
 function createState() {
