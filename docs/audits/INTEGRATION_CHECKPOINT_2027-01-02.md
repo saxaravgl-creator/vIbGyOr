@@ -26,27 +26,49 @@ These counts are not a safe cherry-pick or merge plan. Both source branches have
 - The engine branch's Palette Browser includes the multi-layer background editor and imports the new composition/pattern modules. The current Palette Browser branch has the newer category/browser implementation without those editor imports. A blind file replacement would risk losing newer browser behavior.
 - Security branch pins Obsidian API dependency to `1.14.4`; do not downgrade it to `1.10.3`.
 
-## Integration progress — latest verified commit
+## Integration progress — latest verified code commit
 
-Validated code integration commit: `37e5f268b88d7946654a0ca2b4990ebbf633b31d` (subsequent commits only update this checkpoint document).
+Validated integration code commit: `9e960427e09726a520474215e5356cea1ee16944`. Later commits, if any, only update this checkpoint document.
 
-The following security baseline has been applied from `fix/dependency-security-2026-12-29` without replacing the Palette Browser implementation:
+### Engine and Palette Browser
+
+The background-engine implementation has been integrated file-by-file into the current Palette Browser baseline, not by wholesale branch merge:
+
+- `src/backgroundComposition.ts` and `src/backgroundPatterns.ts` added.
+- `src/PaletteBrowserModal.ts` now combines the existing category browser with the multi-layer background editor. Category navigation, category creation/deletion, background cards, and existing apply/delete flows remain present.
+- `src/paletteCatalog.ts`, `src/settings.ts`, `src/main.ts`, `src/ThemeModal.ts`, and `styles.css` updated for versioned compositions, pattern registry, lifecycle cleanup, safe validation and legacy compatibility.
+- Added/updated `test/backgroundAccessibility.test.mjs` and `test/paletteCatalog.test.mjs`.
+- Strict-lint safety fixes in `src/main.ts` and `src/ThemeModal.ts` preserve defensive frontmatter validation.
+- D-01–D-10 code changes from the engine remediation are included in the integrated files. This is a source-level integration; it is not a claim that the original branch histories were merged.
+
+### Security and dependencies
+
+The following security baseline was applied from `fix/dependency-security-2026-12-29`:
 
 - `package.json`, `package-lock.json`, `eslint.config.mts`, and `.github/workflows/dependency-security.yml`.
 - Obsidian API dependency remains pinned to `1.14.4`.
-- Three strict-ESLint errors in the current Palette Browser baseline were corrected surgically in `src/ThemeModal.ts`, `src/main.ts`, and `test/paletteCatalog.test.mjs`; unrelated UI and engine behavior was not replaced.
+- Three initial strict-ESLint errors were corrected; dynamic imports in tests are explicitly documented as generated only from checked-in TypeScript.
 
-Validation on commit `37e5f268b88d7946654a0ca2b4990ebbf633b31d`:
+### CI and artifact validation for `9e960427e09726a520474215e5356cea1ee16944`
 
-- Node 20 and Node 22 build workflow: passed, including build, tests, lint; Node 22 packaging and artifact upload passed.
-- Dependency security workflow on Node 22, 24 and 26: passed.
+- Node 20 and Node 22 build workflow: passed.
+- Tests: 61 passed, 0 failed.
+- ESLint: passed.
+- Production build: passed.
+- Node 22 packaging and artifact upload: passed.
+- Dependency security workflow on Node 22, 24 and 26: all passed.
 - `npm audit --audit-level=low`: 0 vulnerabilities.
 - `npm audit signatures`: 327 packages with verified registry signatures; 92 packages with verified attestations.
-- The previous commit `28d7624` failed strict lint; its three errors were fixed in the current commit. Do not treat the earlier failed run as the current result.
+- Install ZIP artifact: `vibgyor-plugin`, 34,237 bytes; SHA-256 `982dcdd88cf1d2c76fb1ea2a0b7d568fd44354efdab4acde127de8d0c0fb660a`. It is a CI artifact, not a published release.
 
-## Remaining integration work
+Earlier intermediate commits in this integration branch had failing checks; those findings were corrected, and the final code commit above passed both workflows.
 
-The background-engine implementation (D-01–D-10) has NOT yet been merged into this branch. The current commit is a security/dependency integration checkpoint only. The multi-layer editor, composition renderer, pattern registry, lifecycle fixes, CSS and associated tests still require careful reconciliation against the newer Palette Browser. No Obsidian Desktop/Android manual runtime acceptance has been performed. No final release ZIP has been approved or published.
+### Remaining acceptance
+
+- Obsidian Desktop visual/runtime acceptance: not performed.
+- Obsidian Android visual/runtime acceptance: not performed.
+- ZIP has not been installed manually on either platform.
+- No merge to `main`, tag, or public release has been made. The CI artifact is not yet approved for distribution.
 
 ## Validation boundary
 
