@@ -477,8 +477,14 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
     }
     // Tombstones belong to the background catalog only. Never let them hide or
     // delete legacy full themes that happen to share an ID/category.
-    const shouldKeepTheme = (theme: T): boolean =>
-        !removedThemeIds.includes(theme.id) && !removedCategoryIds.includes(theme.category);
+    const shouldKeepTheme = (theme: T): boolean => {
+        if (isBackgroundCatalogEntry(theme)) {
+            return !removedThemeIds.includes(theme.id) && !removedCategoryIds.includes(theme.category);
+        }
+        // Background-catalog tombstones must never hide a legacy full theme.
+        // An explicit legacy ID tombstone still removes a legacy theme.
+        return !removedThemeIds.includes(theme.id);
+    };
     const customThemes = loadedThemes.filter(theme => !theme.isPreset && shouldKeepTheme(theme));
     const normalizedDefaultThemes = defaults.themes
         .map(theme => normalizeLoadedTheme(theme, "themes"))
@@ -526,7 +532,11 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
     });
 
     const archivedThemes: T[] = [];
-    const usedArchivedIds = new Set<string>(usedThemeIds);
+    // Background-only IDs are not note theme IDs. They must not force an
+    // archived legacy theme to be renamed, or existing theme-id references break.
+    const usedArchivedIds = new Set<string>(
+        themes.filter(theme => !isBackgroundCatalogEntry(theme)).map(theme => theme.id)
+    );
     if (Array.isArray(loaded?.archivedThemes)) {
         loaded.archivedThemes.forEach(theme => {
             if (!isValidTheme(theme)) {
@@ -649,8 +659,17 @@ export function removeThemeFromCatalog<T extends CatalogThemeLike>(
     const theme = state.themes.find(item => item.id === themeId);
     if (!theme) return false;
     if (!isBackgroundCatalogEntry(theme)) return false;
-    state.themes = state.themes.filter(item => item.id !== themeId);
-    state.removedThemeIds = [...new Set([...state.removedThemeIds, themeId])];
+    // A background record can share an ID with a legacy full theme. Remove
+    // only background entries and do not persist an ambiguous ID tombstone.
+    state.themes = state.themes.filter(item =>
+        item.id !== themeId || !isBackgroundCatalogEntry(item)
+    );
+    const legacyCollisionRemains = state.themes.some(item =>
+        item.id === themeId && !isBackgroundCatalogEntry(item)
+    );
+    if (!legacyCollisionRemains) {
+        state.removedThemeIds = [...new Set([...state.removedThemeIds, themeId])];
+    }
     return true;
 }
 
