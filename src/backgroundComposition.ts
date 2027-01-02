@@ -116,7 +116,6 @@ function hasOnlyAllowedGradientFunctions(image: string): boolean {
 
 const CSS_SIZE_LENGTH_TOKEN = /^(?:0|(?:\d+(?:\.\d*)?|\.\d+)(?:px|em|rem|vw|vh|vmin|vmax|%|cm|mm|q|in|pt|pc|ch|ex|cap|ic|lh|rlh|svw|svh|lvw|lvh|dvw|dvh))$/i;
 const CSS_POSITION_LENGTH_TOKEN = /^(?:0|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:px|em|rem|vw|vh|vmin|vmax|%|cm|mm|q|in|pt|pc|ch|ex|cap|ic|lh|rlh|svw|svh|lvw|lvh|dvw|dvh))$/i;
-const CSS_SIZE_TOKEN = /^(?:auto|cover|contain)$/i;
 const CSS_POSITION_TOKEN = /^(?:left|right|top|bottom|center)$/i;
 const CSS_WIDE_KEYWORD = /^(?:initial|inherit|unset|revert|revert-layer)$/i;
 
@@ -146,7 +145,7 @@ function isValidCssPosition(value: string): boolean {
 
 function hasSafeCssMetadata(value: string, maxLength: number): boolean {
     return value.length > 0 && value.length <= maxLength &&
-        !/[\\\\;{}<>"']/u.test(value) &&
+        !/[\\;{}<>"']/u.test(value) &&
         !/\burl\s*\(/i.test(value) &&
         !/(?:javascript|https?|file|data|blob|ftp):/i.test(value) &&
         !Array.from(value).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127);
