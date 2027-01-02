@@ -75,7 +75,7 @@ Use the **Paintbrush** ribbon icon or the command palette (`Create themed note`)
 
 ### 🖼️ Image Color Toggle
 
-When a note has a theme applied, images with transparent backgrounds are automatically tinted to match the pen color. Hover over any image to reveal a toggle button at the top-left corner:
+When a note has a theme applied, images with transparent backgrounds are automatically tinted to match the pen color. Hover over or tap any image to reveal a toggle button at the top-left corner:
 
 - Click to **view original colors**
 - Click again to **re-apply theme tinting**
