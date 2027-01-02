@@ -77,8 +77,10 @@ export function setBackgroundLayerKind(layer: BackgroundLayer, kind: BackgroundL
     layer.kind = kind;
     if (kind === "pattern") {
         if (!layer.patternId || !isBackgroundPatternId(layer.patternId)) layer.patternId = "dotted";
+        delete layer.cssImage; delete layer.cssSize; delete layer.cssPosition; delete layer.cssRepeat;
     } else {
         delete layer.patternId;
+        if (kind !== "css") { delete layer.cssImage; delete layer.cssSize; delete layer.cssPosition; delete layer.cssRepeat; }
     }
     return layer;
 }
@@ -242,7 +244,9 @@ export function renderBackgroundComposition(value: unknown): RenderedBackgroundC
         if (!layer.enabled || layer.opacity <= 0) continue;
         const rendered = layer.kind === "pattern"
             ? patternImages(layer)
-            : [{
+            : layer.kind === "css"
+                ? [{image: layer.cssImage!, size: layer.cssSize!, position: layer.cssPosition!, repeat: layer.cssRepeat!}]
+                : [{
                 image: layer.kind === "linear-gradient"
                     ? `linear-gradient(${layer.angle}deg, transparent 0%, ${rgba(layer.color, layer.opacity)} 50%, transparent 100%)`
                     : `radial-gradient(ellipse at ${layer.positionX}% ${layer.positionY}%, ${rgba(layer.color, layer.opacity)}, transparent 70%)`,
@@ -255,7 +259,7 @@ export function renderBackgroundComposition(value: unknown): RenderedBackgroundC
             for (const image of splitTopLevelCssList(item.image)) {
                 images.push(image);
                 sizes.push(item.size);
-                positions.push(`${layer.positionX}% ${layer.positionY}%`);
+                positions.push("position" in item && item.position ? item.position : `${layer.positionX}% ${layer.positionY}%`);
                 repeats.push(item.repeat);
                 blends.push(layer.blendMode);
             }
