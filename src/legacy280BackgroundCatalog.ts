@@ -7,7 +7,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-001",
     "name": "Гранатовый шёлк — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#3B181E",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -83,7 +83,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-002",
     "name": "Гранатовый шёлк — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#3E191F",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -159,7 +159,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-003",
     "name": "Гранатовый шёлк — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#411B21",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -235,7 +235,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-004",
     "name": "Гранатовый шёлк — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#441C23",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -311,7 +311,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-005",
     "name": "Гранатовый шёлк — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#481D24",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -387,7 +387,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-006",
     "name": "Чёрная вишня — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#32121B",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -447,7 +447,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-007",
     "name": "Чёрная вишня — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#35131D",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -523,7 +523,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-008",
     "name": "Чёрная вишня — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#39141F",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -583,7 +583,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-009",
     "name": "Чёрная вишня — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#3C1521",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -659,7 +659,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-010",
     "name": "Чёрная вишня — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#3F1623",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -719,7 +719,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-011",
     "name": "Сливовый дым — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#38233F",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -779,7 +779,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-012",
     "name": "Сливовый дым — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#3B2542",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -855,7 +855,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-013",
     "name": "Сливовый дым — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#3E2745",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -915,7 +915,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-014",
     "name": "Сливовый дым — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#402847",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -991,7 +991,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-015",
     "name": "Сливовый дым — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#432A4A",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -1051,7 +1051,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-016",
     "name": "Малиновый бархат — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#4A1D2F",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -1111,7 +1111,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-017",
     "name": "Малиновый бархат — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#4D1E31",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -1187,7 +1187,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-018",
     "name": "Малиновый бархат — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#511F33",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -1247,7 +1247,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-019",
     "name": "Малиновый бархат — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#542135",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -1323,7 +1323,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-020",
     "name": "Малиновый бархат — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#572237",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -1383,7 +1383,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-021",
     "name": "Каштановая роза — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#482924",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -1459,7 +1459,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-022",
     "name": "Каштановая роза — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#4C2A25",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -1535,7 +1535,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-023",
     "name": "Каштановая роза — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#4F2C27",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -1611,7 +1611,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-024",
     "name": "Каштановая роза — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#522E28",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -1687,7 +1687,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-025",
     "name": "Каштановая роза — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#552F2A",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -1763,7 +1763,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-026",
     "name": "Инжир и какао — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#3A261E",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -1823,7 +1823,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-027",
     "name": "Инжир и какао — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#3D281F",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -1899,7 +1899,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-028",
     "name": "Инжир и какао — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#402A21",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -1959,7 +1959,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-029",
     "name": "Инжир и какао — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#432C23",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -2035,7 +2035,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-030",
     "name": "Инжир и какао — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#462E24",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -2095,7 +2095,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-031",
     "name": "Бордовый аметист — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#3E1F35",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -2155,7 +2155,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-032",
     "name": "Бордовый аметист — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#412037",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -2231,7 +2231,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-033",
     "name": "Бордовый аметист — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#44223A",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -2291,7 +2291,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-034",
     "name": "Бордовый аметист — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#47233D",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -2367,7 +2367,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-035",
     "name": "Бордовый аметист — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#4A253F",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -2427,7 +2427,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-036",
     "name": "Клюквенный сумрак — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#471620",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -2487,7 +2487,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-037",
     "name": "Клюквенный сумрак — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#4A1722",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -2563,7 +2563,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-038",
     "name": "Клюквенный сумрак — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#4E1823",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -2623,7 +2623,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-039",
     "name": "Клюквенный сумрак — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#511A25",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -2699,7 +2699,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-040",
     "name": "Клюквенный сумрак — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#541B26",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -2759,7 +2759,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-041",
     "name": "Сухая роза — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#503136",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -2835,7 +2835,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-042",
     "name": "Сухая роза — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#533338",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -2911,7 +2911,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-043",
     "name": "Сухая роза — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#55343A",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -2987,7 +2987,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-044",
     "name": "Сухая роза — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#58363C",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -3063,7 +3063,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-045",
     "name": "Сухая роза — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#5B383E",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -3139,7 +3139,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-046",
     "name": "Махагон — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#3A1F19",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -3199,7 +3199,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-047",
     "name": "Махагон — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#3D211A",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -3275,7 +3275,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-048",
     "name": "Махагон — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#40231C",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -3335,7 +3335,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-049",
     "name": "Махагон — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#43251D",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -3411,7 +3411,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-050",
     "name": "Махагон — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#47261E",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -3471,7 +3471,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-051",
     "name": "Ежевичный мох — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#2D1D36",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -3531,7 +3531,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-052",
     "name": "Ежевичный мох — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#2F1F39",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -3607,7 +3607,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-053",
     "name": "Ежевичный мох — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#32203C",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -3667,7 +3667,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-054",
     "name": "Ежевичный мох — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#34223F",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -3743,7 +3743,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-055",
     "name": "Ежевичный мох — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#372342",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -3803,7 +3803,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-056",
     "name": "Тёмная слива — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#321835",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -3863,7 +3863,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-057",
     "name": "Тёмная слива — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#341939",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -3939,7 +3939,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-058",
     "name": "Тёмная слива — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#371B3C",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -3999,7 +3999,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-059",
     "name": "Тёмная слива — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#3A1C3F",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -4075,7 +4075,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-060",
     "name": "Тёмная слива — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#3D1E42",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -4135,7 +4135,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-061",
     "name": "Рубиновая пыль — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#531F27",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -4211,7 +4211,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-062",
     "name": "Рубиновая пыль — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#562029",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -4287,7 +4287,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-063",
     "name": "Рубиновая пыль — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#59212A",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -4363,7 +4363,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-064",
     "name": "Рубиновая пыль — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#5D222C",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -4439,7 +4439,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-065",
     "name": "Рубиновая пыль — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#60242E",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -4515,7 +4515,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-066",
     "name": "Кофейная ягода — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#3C2320",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -4575,7 +4575,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-067",
     "name": "Кофейная ягода — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#3F2522",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -4651,7 +4651,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-068",
     "name": "Кофейная ягода — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#422724",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -4711,7 +4711,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-069",
     "name": "Кофейная ягода — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#452925",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -4787,7 +4787,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "VEL-070",
     "name": "Кофейная ягода — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-vel",
     "pageColor": "#482A27",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -4847,7 +4847,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-001",
     "name": "Сливочная пена — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#EAE4DA",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -4923,7 +4923,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-002",
     "name": "Сливочная пена — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#ECE7DE",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -4999,7 +4999,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-003",
     "name": "Сливочная пена — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#EEEAE2",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -5075,7 +5075,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-004",
     "name": "Сливочная пена — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#F1EDE6",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -5151,7 +5151,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-005",
     "name": "Сливочная пена — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#F3EFE9",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -5227,7 +5227,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-006",
     "name": "Жемчужный иней — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#D4DAE1",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -5287,7 +5287,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-007",
     "name": "Жемчужный иней — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#D7DDE3",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -5363,7 +5363,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-008",
     "name": "Жемчужный иней — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#DBE0E6",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -5423,7 +5423,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-009",
     "name": "Жемчужный иней — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#DFE3E8",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -5499,7 +5499,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-010",
     "name": "Жемчужный иней — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E2E7EB",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -5559,7 +5559,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-011",
     "name": "Розовый фарфор — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E4D1D4",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -5619,7 +5619,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-012",
     "name": "Розовый фарфор — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E6D5D8",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -5695,7 +5695,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-013",
     "name": "Розовый фарфор — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E8D8DB",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -5755,7 +5755,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-014",
     "name": "Розовый фарфор — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#EBDCDF",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -5831,7 +5831,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-015",
     "name": "Розовый фарфор — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#EDE0E2",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -5891,7 +5891,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-016",
     "name": "Льняной шёлк — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#DCD2C4",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -5951,7 +5951,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-017",
     "name": "Льняной шёлк — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#DED5C8",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -6027,7 +6027,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-018",
     "name": "Льняной шёлк — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E0D8CC",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -6087,7 +6087,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-019",
     "name": "Льняной шёлк — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E3DBD0",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -6163,7 +6163,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-020",
     "name": "Льняной шёлк — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E5DDD4",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -6223,7 +6223,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-021",
     "name": "Лунный опал — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#DCDEE8",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -6299,7 +6299,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-022",
     "name": "Лунный опал — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E0E2EA",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -6375,7 +6375,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-023",
     "name": "Лунный опал — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E3E5ED",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -6451,7 +6451,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-024",
     "name": "Лунный опал — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E7E9EF",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -6527,7 +6527,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-025",
     "name": "Лунный опал — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#EBECF2",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -6603,7 +6603,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-026",
     "name": "Миндальное молоко — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E5D7CA",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -6663,7 +6663,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-027",
     "name": "Миндальное молоко — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E7DACE",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -6739,7 +6739,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-028",
     "name": "Миндальное молоко — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E9DDD3",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -6799,7 +6799,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-029",
     "name": "Миндальное молоко — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#EBE0D7",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -6875,7 +6875,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-030",
     "name": "Миндальное молоко — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#EDE3DB",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -6935,7 +6935,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-031",
     "name": "Пудровый кварц — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#DFCBD6",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -6995,7 +6995,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-032",
     "name": "Пудровый кварц — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E2CFD9",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -7071,7 +7071,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-033",
     "name": "Пудровый кварц — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E4D3DC",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -7131,7 +7131,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-034",
     "name": "Пудровый кварц — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E6D7DF",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -7207,7 +7207,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-035",
     "name": "Пудровый кварц — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E9DAE2",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -7267,7 +7267,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-036",
     "name": "Тёплый мел — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E4E0D6",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -7327,7 +7327,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-037",
     "name": "Тёплый мел — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E6E2DA",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -7403,7 +7403,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-038",
     "name": "Тёплый мел — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E9E5DD",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -7463,7 +7463,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-039",
     "name": "Тёплый мел — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#EBE8E1",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -7539,7 +7539,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-040",
     "name": "Тёплый мел — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#EDEBE5",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -7599,7 +7599,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-041",
     "name": "Серебряный туман — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#D0D4DA",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -7675,7 +7675,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-042",
     "name": "Серебряный туман — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#D4D7DD",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -7751,7 +7751,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-043",
     "name": "Серебряный туман — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#D7DAE0",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -7827,7 +7827,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-044",
     "name": "Серебряный туман — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#DADDE2",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -7903,7 +7903,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-045",
     "name": "Серебряный туман — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#DEE0E5",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -7979,7 +7979,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-046",
     "name": "Ванильная вуаль — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E9E4D1",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -8039,7 +8039,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-047",
     "name": "Ванильная вуаль — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#EBE7D5",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -8115,7 +8115,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-048",
     "name": "Ванильная вуаль — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#EDE9D9",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -8175,7 +8175,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-049",
     "name": "Ванильная вуаль — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#EFEBDD",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -8251,7 +8251,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-050",
     "name": "Ванильная вуаль — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#F1EEE1",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -8311,7 +8311,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-051",
     "name": "Светлый шалфей — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#C7D9CE",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -8371,7 +8371,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-052",
     "name": "Светлый шалфей — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#CADCD1",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -8447,7 +8447,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-053",
     "name": "Светлый шалфей — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#CEDED4",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -8507,7 +8507,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-054",
     "name": "Светлый шалфей — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#D2E1D7",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -8583,7 +8583,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-055",
     "name": "Светлый шалфей — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#D5E3DA",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -8643,7 +8643,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-056",
     "name": "Голубой фарфор — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#CCDBE4",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -8703,7 +8703,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-057",
     "name": "Голубой фарфор — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#D0DEE6",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -8779,7 +8779,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-058",
     "name": "Голубой фарфор — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#D4E1E8",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -8839,7 +8839,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-059",
     "name": "Голубой фарфор — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#D8E3EA",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -8915,7 +8915,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-060",
     "name": "Голубой фарфор — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#DCE6EC",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -8975,7 +8975,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-061",
     "name": "Перламутр — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E7DDE5",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -9051,7 +9051,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-062",
     "name": "Перламутр — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E9E1E8",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -9127,7 +9127,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-063",
     "name": "Перламутр — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#ECE4EA",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -9203,7 +9203,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-064",
     "name": "Перламутр — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#EEE8ED",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -9279,7 +9279,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-065",
     "name": "Перламутр — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#F1EBF0",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -9355,7 +9355,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-066",
     "name": "Песочная органза — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#DCCFBF",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -9415,7 +9415,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-067",
     "name": "Песочная органза — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#DFD2C3",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -9491,7 +9491,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-068",
     "name": "Песочная органза — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E1D5C7",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -9551,7 +9551,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-069",
     "name": "Песочная органза — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E3D8CB",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -9627,7 +9627,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "SIL-070",
     "name": "Песочная органза — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-sil",
     "pageColor": "#E5DBCF",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -9687,7 +9687,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-001",
     "name": "Абрикосовый сад — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#EBB896",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -9763,7 +9763,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-002",
     "name": "Абрикосовый сад — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#ECBC9C",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -9839,7 +9839,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-003",
     "name": "Абрикосовый сад — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#EDBFA1",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -9915,7 +9915,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-004",
     "name": "Абрикосовый сад — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#EEC3A6",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -9991,7 +9991,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-005",
     "name": "Абрикосовый сад — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#EFC6AB",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -10067,7 +10067,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-006",
     "name": "Пионовый рассвет — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E39FB3",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -10127,7 +10127,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-007",
     "name": "Пионовый рассвет — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E4A3B7",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -10203,7 +10203,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-008",
     "name": "Пионовый рассвет — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E6A8BB",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -10263,7 +10263,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-009",
     "name": "Пионовый рассвет — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E7ADBE",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -10339,7 +10339,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-010",
     "name": "Пионовый рассвет — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E9B2C2",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -10399,7 +10399,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-011",
     "name": "Сиреневый дождь — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#C6A2DB",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -10459,7 +10459,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-012",
     "name": "Сиреневый дождь — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#C9A6DC",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -10535,7 +10535,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-013",
     "name": "Сиреневый дождь — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#CBABDE",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -10595,7 +10595,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-014",
     "name": "Сиреневый дождь — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#CEAFE0",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -10671,7 +10671,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-015",
     "name": "Сиреневый дождь — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#D1B3E2",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -10731,7 +10731,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-016",
     "name": "Коралловый лепесток — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E39286",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -10791,7 +10791,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-017",
     "name": "Коралловый лепесток — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E4968B",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -10867,7 +10867,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-018",
     "name": "Коралловый лепесток — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E59B8F",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -10927,7 +10927,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-019",
     "name": "Коралловый лепесток — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E69F94",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -11003,7 +11003,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-020",
     "name": "Коралловый лепесток — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E7A499",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -11063,7 +11063,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-021",
     "name": "Лавандовая дымка — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#C4B6E0",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -11139,7 +11139,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-022",
     "name": "Лавандовая дымка — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#C8BAE2",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -11215,7 +11215,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-023",
     "name": "Лавандовая дымка — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#CBBFE3",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -11291,7 +11291,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-024",
     "name": "Лавандовая дымка — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#CEC3E5",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -11367,7 +11367,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-025",
     "name": "Лавандовая дымка — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#D2C7E7",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -11443,7 +11443,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-026",
     "name": "Малиновый нектар — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#DE85B1",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -11503,7 +11503,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-027",
     "name": "Малиновый нектар — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E089B5",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -11579,7 +11579,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-028",
     "name": "Малиновый нектар — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E18EB8",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -11639,7 +11639,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-029",
     "name": "Малиновый нектар — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E293BB",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -11715,7 +11715,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-030",
     "name": "Малиновый нектар — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E498BE",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -11775,7 +11775,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-031",
     "name": "Персиковый шёлк — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#EDBDA9",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -11835,7 +11835,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-032",
     "name": "Персиковый шёлк — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#EEC1AE",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -11911,7 +11911,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-033",
     "name": "Персиковый шёлк — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#EFC5B3",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -11971,7 +11971,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-034",
     "name": "Персиковый шёлк — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#F0C9B8",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -12047,7 +12047,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-035",
     "name": "Персиковый шёлк — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#F1CDBD",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -12107,7 +12107,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-036",
     "name": "Мятное цветение — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#A8DAC4",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -12167,7 +12167,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-037",
     "name": "Мятное цветение — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#ACDCC7",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -12243,7 +12243,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-038",
     "name": "Мятное цветение — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#B0DDCA",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -12303,7 +12303,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-039",
     "name": "Мятное цветение — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#B5DFCD",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -12379,7 +12379,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-040",
     "name": "Мятное цветение — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#B9E1D0",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -12439,7 +12439,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-041",
     "name": "Гортензия — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#99A4D9",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -12515,7 +12515,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-042",
     "name": "Гортензия — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#9DA8DB",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -12591,7 +12591,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-043",
     "name": "Гортензия — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#A2ACDD",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -12667,7 +12667,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-044",
     "name": "Гортензия — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#A6B0DE",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -12743,7 +12743,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-045",
     "name": "Гортензия — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#ABB4E0",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -12819,7 +12819,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-046",
     "name": "Розовый гранит — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#CD969F",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -12879,7 +12879,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-047",
     "name": "Розовый гранит — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#CF9AA3",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -12955,7 +12955,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-048",
     "name": "Розовый гранит — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#D19EA6",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -13015,7 +13015,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-049",
     "name": "Розовый гранит — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#D3A2AA",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -13091,7 +13091,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-050",
     "name": "Розовый гранит — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#D5A6AE",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -13151,7 +13151,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-051",
     "name": "Жёлтая акация — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E7D39A",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -13211,7 +13211,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-052",
     "name": "Жёлтая акация — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E9D59F",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -13287,7 +13287,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-053",
     "name": "Жёлтая акация — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#EAD7A4",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -13347,7 +13347,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-054",
     "name": "Жёлтая акация — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#EBD9A9",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -13423,7 +13423,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-055",
     "name": "Жёлтая акация — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#ECDBAE",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -13483,7 +13483,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-056",
     "name": "Лотос — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E0ACD7",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -13543,7 +13543,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-057",
     "name": "Лотос — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E2B0DA",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -13619,7 +13619,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-058",
     "name": "Лотос — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E3B5DC",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -13679,7 +13679,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-059",
     "name": "Лотос — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E5B9DE",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -13755,7 +13755,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-060",
     "name": "Лотос — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#E7BDE0",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -13815,7 +13815,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-061",
     "name": "Лист инжира — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#9DD495",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -13891,7 +13891,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-062",
     "name": "Лист инжира — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#A1D599",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -13967,7 +13967,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-063",
     "name": "Лист инжира — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#A5D79D",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -14043,7 +14043,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-064",
     "name": "Лист инжира — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#A9D9A2",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -14119,7 +14119,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-065",
     "name": "Лист инжира — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#ADDBA6",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -14195,7 +14195,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-066",
     "name": "Васильковый сад — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#97B2E0",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -14255,7 +14255,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-067",
     "name": "Васильковый сад — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#9CB5E1",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -14331,7 +14331,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-068",
     "name": "Васильковый сад — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#A1B9E3",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -14391,7 +14391,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-069",
     "name": "Васильковый сад — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#A5BCE4",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -14467,7 +14467,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "BLO-070",
     "name": "Васильковый сад — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-blo",
     "pageColor": "#AAC0E6",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -14527,7 +14527,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-001",
     "name": "Изумрудная галерея — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#184F37",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -14603,7 +14603,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-002",
     "name": "Изумрудная галерея — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#19533A",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -14679,7 +14679,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-003",
     "name": "Изумрудная галерея — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#1A563C",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -14755,7 +14755,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-004",
     "name": "Изумрудная галерея — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#1B5A3F",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -14831,7 +14831,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-005",
     "name": "Изумрудная галерея — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#1C5D41",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -14907,7 +14907,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-006",
     "name": "Сапфировый зал — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#132549",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -14967,7 +14967,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-007",
     "name": "Сапфировый зал — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#14274D",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -15043,7 +15043,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-008",
     "name": "Сапфировый зал — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#152951",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -15103,7 +15103,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-009",
     "name": "Сапфировый зал — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#162B54",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -15179,7 +15179,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-010",
     "name": "Сапфировый зал — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#172D58",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -15239,7 +15239,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-011",
     "name": "Бирюзовая патина — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#1D5452",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -15299,7 +15299,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-012",
     "name": "Бирюзовая патина — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#1F5755",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -15375,7 +15375,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-013",
     "name": "Бирюзовая патина — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#205B59",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -15435,7 +15435,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-014",
     "name": "Бирюзовая патина — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#215E5C",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -15511,7 +15511,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-015",
     "name": "Бирюзовая патина — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#22615F",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -15571,7 +15571,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-016",
     "name": "Аметистовая ночь — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#371849",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -15631,7 +15631,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-017",
     "name": "Аметистовая ночь — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#3A1A4D",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -15707,7 +15707,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-018",
     "name": "Аметистовая ночь — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#3D1B50",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -15767,7 +15767,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-019",
     "name": "Аметистовая ночь — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#3F1C54",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -15843,7 +15843,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-020",
     "name": "Аметистовая ночь — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#421D57",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -15903,7 +15903,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-021",
     "name": "Рубиновый атлас — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#511620",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -15979,7 +15979,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-022",
     "name": "Рубиновый атлас — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#551721",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -16055,7 +16055,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-023",
     "name": "Рубиновый атлас — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#591822",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -16131,7 +16131,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-024",
     "name": "Рубиновый атлас — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#5C1924",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -16207,7 +16207,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-025",
     "name": "Рубиновый атлас — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#601925",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -16283,7 +16283,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-026",
     "name": "Бронзовый шёлк — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#54391D",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -16343,7 +16343,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-027",
     "name": "Бронзовый шёлк — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#573B1F",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -16419,7 +16419,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-028",
     "name": "Бронзовый шёлк — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#5B3D20",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -16479,7 +16479,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-029",
     "name": "Бронзовый шёлк — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#5E3F21",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -16555,7 +16555,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-030",
     "name": "Бронзовый шёлк — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#614222",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -16615,7 +16615,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-031",
     "name": "Павлиний нефрит — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#144840",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -16675,7 +16675,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-032",
     "name": "Павлиний нефрит — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#154C43",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -16751,7 +16751,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-033",
     "name": "Павлиний нефрит — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#165046",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -16811,7 +16811,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-034",
     "name": "Павлиний нефрит — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#175349",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -16887,7 +16887,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-035",
     "name": "Павлиний нефрит — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#18574C",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -16947,7 +16947,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-036",
     "name": "Кобальтовый бархат — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#101843",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -17007,7 +17007,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-037",
     "name": "Кобальтовый бархат — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#111A47",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -17083,7 +17083,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-038",
     "name": "Кобальтовый бархат — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#111B4A",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -17143,7 +17143,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-039",
     "name": "Кобальтовый бархат — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#121C4E",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -17219,7 +17219,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-040",
     "name": "Кобальтовый бархат — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#131E52",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -17279,7 +17279,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-041",
     "name": "Малахитовая глубина — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#184528",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -17355,7 +17355,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-042",
     "name": "Малахитовая глубина — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#19482A",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -17431,7 +17431,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-043",
     "name": "Малахитовая глубина — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#1B4B2C",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -17507,7 +17507,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-044",
     "name": "Малахитовая глубина — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#1C4F2E",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -17583,7 +17583,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-045",
     "name": "Малахитовая глубина — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#1D5230",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -17659,7 +17659,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-046",
     "name": "Тёмный аквамарин — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#153B43",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -17719,7 +17719,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-047",
     "name": "Тёмный аквамарин — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#163E46",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -17795,7 +17795,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-048",
     "name": "Тёмный аквамарин — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#17414A",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -17855,7 +17855,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-049",
     "name": "Тёмный аквамарин — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#18444D",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -17931,7 +17931,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-050",
     "name": "Тёмный аквамарин — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#194751",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -17991,7 +17991,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-051",
     "name": "Пурпурный обсидиан — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#37163C",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -18051,7 +18051,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-052",
     "name": "Пурпурный обсидиан — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#3A1840",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -18127,7 +18127,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-053",
     "name": "Пурпурный обсидиан — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#3D1943",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -18187,7 +18187,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-054",
     "name": "Пурпурный обсидиан — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#401A46",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -18263,7 +18263,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-055",
     "name": "Пурпурный обсидиан — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#441B4A",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -18323,7 +18323,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-056",
     "name": "Старое золото — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#50401C",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -18383,7 +18383,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-057",
     "name": "Старое золото — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#53431D",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -18459,7 +18459,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-058",
     "name": "Старое золото — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#57461E",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -18519,7 +18519,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-059",
     "name": "Старое золото — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#5A4920",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -18595,7 +18595,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-060",
     "name": "Старое золото — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#5E4B21",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -18655,7 +18655,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-061",
     "name": "Гранатовый лак — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#441714",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -18731,7 +18731,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-062",
     "name": "Гранатовый лак — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#471915",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -18807,7 +18807,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-063",
     "name": "Гранатовый лак — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#4B1A16",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -18883,7 +18883,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-064",
     "name": "Гранатовый лак — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#4E1B17",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -18959,7 +18959,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-065",
     "name": "Гранатовый лак — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#521C18",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -19035,7 +19035,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-066",
     "name": "Лазурит и медь — тихий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#18384F",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -19095,7 +19095,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-067",
     "name": "Лазурит и медь — дымчатый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#193B53",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -19171,7 +19171,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-068",
     "name": "Лазурит и медь — сатиновый",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#1A3D56",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -19231,7 +19231,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-069",
     "name": "Лазурит и медь — глубокий",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#1B405A",
     "isBackgroundOnly": true,
     "backgroundComposition": {
@@ -19307,7 +19307,7 @@ export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry[] 
   {
     "id": "OPU-070",
     "name": "Лазурит и медь — сумеречный",
-    "category": "builtin-280",
+    "category": "builtin-280-opu",
     "pageColor": "#1C425D",
     "isBackgroundOnly": true,
     "backgroundComposition": {
