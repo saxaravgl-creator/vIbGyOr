@@ -56,7 +56,8 @@ test("ships the separate legacy library with all 280 original recipes", () => {
     assert.equal(legacyCatalog.length, 280);
     assert.equal(new Set(legacyCatalog.map(entry => entry.id)).size, 280);
     assert.deepEqual(["VEL", "SIL", "BLO", "OPU"].map(prefix => legacyCatalog.filter(entry => entry.id.startsWith(prefix + "-")).length), [70, 70, 70, 70]);
-    assert.ok(legacyCatalog.every(entry => entry.category === "builtin-280" && entry.isBackgroundOnly === true));
+    assert.deepEqual(["vel", "sil", "blo", "opu"].map(suffix => legacyCatalog.filter(entry => entry.category === "builtin-280-" + suffix).length), [70, 70, 70, 70]);
+    assert.ok(legacyCatalog.every(entry => entry.isBackgroundOnly === true));
     for (const entry of legacyCatalog) {
         assert.match(entry.pageColor, /^#[0-9a-f]{6}$/i, entry.id);
         assert.equal(entry.backgroundComposition.version, 1, entry.id);
@@ -70,5 +71,11 @@ test("keeps both background libraries separate and registered in default setting
     assert.ok(settingsSource.includes("BUILT_IN_BACKGROUND_CATALOG"));
     assert.ok(settingsSource.includes("LEGACY_280_BACKGROUND_CATALOG"));
     assert.ok(settingsSource.includes('id: "builtin-695"'));
-    assert.ok(settingsSource.includes('id: "builtin-280"'));
+    for (const suffix of ["vel", "sil", "blo", "opu"]) assert.ok(settingsSource.includes('id: "builtin-280-' + suffix + '"'));
+});
+
+
+test("background-only defaults do not contain legacy theme color placeholders", () => {
+    assert.ok(catalog.every(entry => !Object.hasOwn(entry, "linkColor") && !Object.hasOwn(entry, "accentColor") && !Object.hasOwn(entry, "penColor")));
+    assert.ok(legacyCatalog.every(entry => !Object.hasOwn(entry, "linkColor") && !Object.hasOwn(entry, "accentColor") && !Object.hasOwn(entry, "penColor")));
 });
