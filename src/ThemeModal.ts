@@ -3,6 +3,7 @@ import VibgyorPlugin from "./main";
 import {isBackgroundCatalogEntry} from "./settings";
 import {canReplaceExistingBackgroundComposition, runFrontmatterMutation} from "./paletteCatalog";
 import {normalizeNewNotePath} from "./safeVaultPath";
+import {parseFrontmatterForPreflight} from "./safeFrontmatter";
 import {BACKGROUND_PATTERNS, BACKGROUND_PATTERN_FAMILY_LABELS} from "./backgroundPatterns";
 
 export class ThemeModal extends Modal {
@@ -347,19 +348,10 @@ export class ThemeModal extends Modal {
             if (activeFile) {
                 // processFrontMatter serializes and writes after its callback. Inspect
                 // the raw YAML first so unknown compositions never enter that path.
-                let currentFrontmatter: Record<string, unknown> = {};
+                let currentFrontmatter: Record<string, unknown>;
                 try {
                     const source = await this.app.vault.read(activeFile);
-                    const match = source.replace(/^\uFEFF/, "").match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
-                    if (match) {
-                        const yaml = match[1]!;
-                        const parsed: unknown = yaml.trim() ? parseYaml(yaml) : {};
-                        if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
-                            currentFrontmatter = parsed as Record<string, unknown>;
-                        } else {
-                            throw new Error("Frontmatter YAML is not an object.");
-                        }
-                    }
+                    currentFrontmatter = parseFrontmatterForPreflight(source, parseYaml);
                 } catch (error) {
                     const reason = error instanceof Error ? ` ${error.message}` : "";
                     new Notice(`Не удалось безопасно проверить frontmatter.${reason} Данные не изменены.`);

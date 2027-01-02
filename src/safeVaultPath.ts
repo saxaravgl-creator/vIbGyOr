@@ -33,7 +33,7 @@ export function normalizeNewNotePath(
     const title = decoded.replace(/\.md$/i, "");
     if (!title || title.length > 1024 || title.startsWith("/") ||
         title.includes("\\") || title.includes("\0") ||
-        Array.from(title).some(character => character.charCodeAt(0) <= 31 || character.charCodeAt(0) === 127) ||
+        Array.from(title).some(character => character.charCodeAt(0) <= 31 || (character.charCodeAt(0) >= 127 && character.charCodeAt(0) <= 159)) ||
         /^[a-z]:/i.test(title) || /^[a-z][a-z0-9+.-]*:/i.test(title) ||
         /[<>:"|?*]/.test(title)) return undefined;
 
@@ -53,7 +53,7 @@ export function normalizeNewNotePath(
     }
     if (!normalized || normalized.startsWith("/") || normalized.includes("\\") ||
         normalized.includes("\0") ||
-        Array.from(normalized).some(character => character.charCodeAt(0) <= 31 || character.charCodeAt(0) === 127) ||
+        Array.from(normalized).some(character => character.charCodeAt(0) <= 31 || (character.charCodeAt(0) >= 127 && character.charCodeAt(0) <= 159)) ||
         /^[a-z]:/i.test(normalized)) return undefined;
 
     const normalizedSegments = normalized.split("/");

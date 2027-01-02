@@ -1492,3 +1492,51 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 - Это **не означает завершённую пользовательскую приёмку**: реальная установка в Obsidian Desktop/Android, Vault byte-level проверка, CSSOM/WebView smoke test и визуальная проверка 280/695 остаются NOT RUN.
 - PR #26 остаётся Open/Draft. Не объединять и не публиковать Release до ручной приёмки.
 - Старый ZIP `d190d57b…` относится к прежнему коду. Для установки использовать только внутренний ZIP с SHA-256 `bc18fa0d…c75cc` из artifact `18483864764`.
+
+
+## Контрольная точка повторного аудита PR #26 — исправления R-01–R-05
+
+Дата: 2027-01-02.
+
+### Ветка и точный код
+- Исправления находятся в Draft PR #29: https://github.com/saxaravgl-creator/vIbGyOr/pull/29
+- Рабочая ветка: `fix/pr26-recheck-audit-2027-01-02`.
+- Проверенный кодовый commit: `ab4c2e7cdf2b645317ca64ab0ee7f8061988dcea`.
+- Base — точный PR #26 head `e3258e814fa339afb0c080f946f8879bd7e56bea`.
+- PR #29 открыт, Draft, не объединён. PR #26, PR #28 и `main` не изменялись.
+
+### Исправления по реестру аудита
+- R-01 (High): активные background-only записи больше не резервируют legacy theme IDs. Legacy IDs распределяются первыми; при конфликте переименовывается background-only запись. Добавлен тест active background-first/legacy-second.
+- R-02 (High): rollback больше не сводит duplicate-ID records к одной записи. Сначала записи сопоставляются по полному значению, затем оставшиеся — по ID и порядку; это сохраняет дубликаты при удалении/перестановке и позволяет сохранить независимые изменения. Добавлены тесты concurrent addition, edit и deletion.
+- R-03 (Medium): добавлен `src/safeFrontmatter.ts`. Raw frontmatter проверяется до `processFrontMatter`; BOM и пустой блок допустимы; отсутствующий closing delimiter, некорректный YAML и не-объектный YAML блокируют запись.
+- R-04 (Medium): CSS scanner пропускает безопасные color/math функции (`rgb`, `color-mix`, `calc`, `var` и др.), запрещает загрузчики ресурсов и опасные токены; при наличии CSSOM грамматику `background-image`, `background-size`, `background-position` и `background-repeat` проверяет `CSS.supports`. Fallback поддерживает calc/var и корректные 1–4-value edge positions, отклоняет смешанные CSS-wide keywords и неверный порядок.
+- R-05 (Low): C0, DEL и C1 управляющие символы блокируются до и после нормализации Vault path, а также в CSS metadata.
+- R-06 (Delivery): handoff обновлён ниже точными SHA/run/artifact/provenance для текущего исправленного кода.
+- O-01: принят и покрыт тестом ID-first контракт. Если `theme-id` задан, но не разрешается, совпавшее имя не подменяет тему; name fallback применяется только когда ID отсутствует или равен `custom`.
+- O-02: порядок `originalImages` не считается подтверждённым контрактом; отдельное order-aware изменение не вводилось.
+
+### CI — точный кодовый commit ab4c2e7
+- Node.js build PR run: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53354169913 — PASS на Node 22/24/26; build, tests, ESLint; на Node 22 также package, bundle verification, attestation и upload.
+- Dependency security PR run: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53354169713 — PASS на Node 22/24/26; dependency audit и registry signature verification.
+- CodeQL PR run: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53354169691 — PASS.
+- Regression suite: **127/127 PASS**, 0 failures.
+- Первые lint-прогоны после расширения R-02 выявили типовые ESLint ошибки; они исправлены, финальные PR workflows выше прошли полностью.
+
+### ZIP, hash и provenance
+- Artifact name: `vibgyor-plugin`.
+- Artifact ID: `18487478325`.
+- Build run: `53354169913`.
+- Artifact page: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53354169913/artifacts/18487478325
+- Внешний Actions artifact SHA-256: `fca1ca8a98a0459761feddd225b53b3c597e95f3efb07283bb583b01d2e9a436`.
+- Внутренний installable `vibgyor-plugin.zip` SHA-256: `da219ddd51688fbf4887c6aa59272a2318a68c41828ffb74e39bb903c781ebf4`.
+- Build provenance attestation: https://github.com/saxaravgl-creator/vIbGyOr/attestations/90212542
+- Workflow log confirms attestation subject `vibgyor-plugin.zip@sha256:da219ddd...`; артефакт скачан, внешний и внутренний ZIP прошли `unzip -t`.
+- Install bundle содержит `vibgyor/main.js`, `manifest.json`, `styles.css`, `README.md`. Manifest: version `1.2.0`, minAppVersion `1.4.4`, `isDesktopOnly=false`.
+- Artifact создан для точного code commit `ab4c2e7...`; срок хранения до 2027-02-01. Внешний digest artifact и внутренний ZIP digest — разные значения.
+
+### Границы приёмки
+- R-01–R-06 имеют адресные исправления и регрессионные/CI evidence; это не равнозначно независимому повторному аудиту после исправлений.
+- ZIP — CI-verified install candidate, не опубликованный Release и не подтверждение ручной приёмки.
+- Реальные Obsidian Desktop/Android, WebView CSSOM/rendering, Vault API byte-level сохранение YAML, визуальная проверка старых заметок и производительность на устройстве остаются NOT RUN.
+- Не снимать Draft, не merge и не выпускать Release до независимой повторной проверки и ручной приёмки.
+- Движок фонов и архитектура слоёв не переписывались; каталоги 280 и 695 не объединялись и не изменялись.

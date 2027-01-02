@@ -150,42 +150,109 @@ function mergeCatalogRollbackValue(before: unknown, after: unknown, current: unk
         const arrays = [before, after, current] as unknown[][];
         const allHaveIds = arrays.every(items => items.every(item => getId(item) !== undefined));
         if (allHaveIds) {
-            const toIdMap = (items: unknown[]): Map<string, unknown> => {
-                const result = new Map<string, unknown>();
-                for (const item of items) result.set(getId(item)!, item);
-                return result;
+            // IDs are not guaranteed unique in persisted legacy settings. Use an
+            // occurrence-aware identity so duplicate records cannot collapse in a Map.
+            type OccurrenceReference = {item: unknown; key: string};
+            const assignOccurrenceKeys = (
+                items: unknown[],
+                references: OccurrenceReference[]
+            ): string[] => {
+                const uniqueReferences: OccurrenceReference[] = [];
+                const referenceKeys = new Set<string>();
+                for (const reference of references) {
+                    if (referenceKeys.has(reference.key)) continue;
+                    referenceKeys.add(reference.key);
+                    uniqueReferences.push(reference);
+                }
+                const assigned: Array<string | undefined> = [];
+                for (let index = 0; index < items.length; index++) assigned.push(undefined);
+                const used = new Set<string>();
+
+                // Match unchanged records by full value before using positional
+                // fallback. This keeps a surviving duplicate identifiable when an
+                // earlier duplicate is removed or the array is reordered.
+                for (let index = 0; index < items.length; index++) {
+                    const item = items[index];
+                    const id = getId(item)!;
+                    const match = uniqueReferences.find(reference =>
+                        !used.has(reference.key) && getId(reference.item) === id &&
+                        catalogValuesEqual(reference.item, item)
+                    );
+                    if (match) {
+                        assigned[index] = match.key;
+                        used.add(match.key);
+                    }
+                }
+
+                // Edited records cannot match by value. Pair only those remaining
+                // records by ID and original order; new records receive fresh keys.
+                for (let index = 0; index < items.length; index++) {
+                    if (assigned[index]) continue;
+                    const id = getId(items[index])!;
+                    const match = uniqueReferences.find(reference =>
+                        !used.has(reference.key) && getId(reference.item) === id
+                    );
+                    if (match) {
+                        assigned[index] = match.key;
+                        used.add(match.key);
+                    }
+                }
+
+                let extra = 0;
+                for (let index = 0; index < items.length; index++) {
+                    if (assigned[index]) continue;
+                    let key = JSON.stringify([getId(items[index]), "extra", extra++]);
+                    while (referenceKeys.has(key) || used.has(key)) {
+                        key = JSON.stringify([getId(items[index]), "extra", extra++]);
+                    }
+                    assigned[index] = key;
+                    used.add(key);
+                }
+                return assigned as string[];
             };
-            const beforeById = toIdMap(before);
-            const afterById = toIdMap(after);
-            const currentById = toIdMap(current);
+
+            const beforeKeys = assignOccurrenceKeys(before, []);
+            const beforeReferences: OccurrenceReference[] = before.map((item: unknown, index: number) => ({
+                item, key: beforeKeys[index]!
+            }));
+            const afterKeys = assignOccurrenceKeys(after, beforeReferences);
+            const afterReferences: OccurrenceReference[] = after.map((item: unknown, index: number) => ({
+                item, key: afterKeys[index]!
+            }));
+            const currentKeys = assignOccurrenceKeys(current, [...afterReferences, ...beforeReferences]);
+            const beforeByKey = new Map<string, unknown>();
+            before.forEach((item: unknown, index: number) => beforeByKey.set(beforeKeys[index]!, item));
+            const afterByKey = new Map<string, unknown>();
+            after.forEach((item: unknown, index: number) => afterByKey.set(afterKeys[index]!, item));
+            const currentByKey = new Map<string, unknown>();
+            current.forEach((item: unknown, index: number) => currentByKey.set(currentKeys[index]!, item));
             const restored: unknown[] = [];
             const emitted = new Set<string>();
 
-            // Keep the original order for pre-existing records. A concurrently
-            // re-created ID wins over the record removed by the failed mutation.
-            for (const item of before) {
-                const id = getId(item)!;
-                if (emitted.has(id)) continue;
-                emitted.add(id);
-                const afterHas = afterById.has(id);
-                const currentHas = currentById.has(id);
+            // Preserve every original occurrence independently. A concurrent
+            // replacement of a removed occurrence wins; external deletions remain.
+            for (let index = 0; index < before.length; index++) {
+                const item: unknown = before[index];
+                const key = beforeKeys[index]!;
+                emitted.add(key);
+                const afterHas = afterByKey.has(key);
+                const currentHas = currentByKey.has(key);
                 if (!afterHas) {
-                    restored.push(cloneCatalogValue(currentHas ? currentById.get(id) : item));
+                    restored.push(cloneCatalogValue(currentHas ? currentByKey.get(key) : item));
                 } else if (currentHas) {
-                    restored.push(mergeCatalogRollbackValue(item, afterById.get(id), currentById.get(id)));
+                    restored.push(mergeCatalogRollbackValue(item, afterByKey.get(key), currentByKey.get(key)));
                 }
-                // If the current writer removed an item that still existed after
-                // our mutation, keep that external deletion.
             }
 
-            // Preserve independent additions and edits to IDs introduced by the
-            // failed mutation, but remove additions that are still exactly ours.
-            for (const item of current) {
-                const id = getId(item)!;
-                if (emitted.has(id)) continue;
-                emitted.add(id);
-                if (!beforeById.has(id) && afterById.has(id) &&
-                    catalogValuesEqual(item, afterById.get(id))) continue;
+            // Keep independent additions/edits, but discard an unchanged addition
+            // that belongs only to the failed mutation.
+            for (let index = 0; index < current.length; index++) {
+                const item: unknown = current[index];
+                const key = currentKeys[index]!;
+                if (emitted.has(key)) continue;
+                emitted.add(key);
+                if (!beforeByKey.has(key) && afterByKey.has(key) &&
+                    catalogValuesEqual(item, afterByKey.get(key))) continue;
                 restored.push(cloneCatalogValue(item));
             }
             return restored;
@@ -501,22 +568,42 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
         ...customThemes
     ];
     const themes: T[] = [];
-    const usedThemeIds = new Set<string>();
-    for (const theme of combinedThemes) {
-        let candidate = theme;
+    const assignedLegacyIds = new Map<number, string>();
+    const usedLegacyThemeIds = new Set<string>();
+    // Allocate every legacy ID first so background-only records can never take
+    // either an original or a generated legacy ID needed by a note reference.
+    combinedThemes.forEach((theme, index) => {
+        if (isBackgroundCatalogEntry(theme)) return;
         const originalId = theme.id;
+        let candidateId = originalId;
         let suffix = 2;
-        while (usedThemeIds.has(candidate.id)) {
-            const nextId = originalId + "-duplicate-" + suffix++;
-            candidate = cloneCatalogValue(theme);
-            candidate.id = nextId;
+        while (usedLegacyThemeIds.has(candidateId)) candidateId = originalId + "-duplicate-" + suffix++;
+        usedLegacyThemeIds.add(candidateId);
+        assignedLegacyIds.set(index, candidateId);
+    });
+    const usedBackgroundThemeIds = new Set<string>();
+    combinedThemes.forEach((theme, index) => {
+        const originalId = theme.id;
+        let candidate = theme;
+        if (isBackgroundCatalogEntry(theme)) {
+            let suffix = 2;
+            while (usedLegacyThemeIds.has(candidate.id) || usedBackgroundThemeIds.has(candidate.id)) {
+                candidate = cloneCatalogValue(theme);
+                candidate.id = originalId + "-duplicate-" + suffix++;
+            }
+            usedBackgroundThemeIds.add(candidate.id);
+        } else {
+            const assignedId = assignedLegacyIds.get(index)!;
+            if (assignedId !== originalId) {
+                candidate = cloneCatalogValue(theme);
+                candidate.id = assignedId;
+            }
         }
         if (candidate.id !== originalId) {
             report({code: "duplicate-id", collection: "themes", id: originalId, replacementId: candidate.id});
         }
-        usedThemeIds.add(candidate.id);
         themes.push(candidate);
-    }
+    });
 
     const categoryMap = new Map<string, {id: string; name: string}>();
     const addCategory = (category: unknown) => {
@@ -692,10 +779,14 @@ export function findThemeForNote<T extends CatalogThemeLike>(
     themeId?: string,
     themeName?: string
 ): T | undefined {
-    return [...themes, ...archivedThemes].find(theme =>
-        !isBackgroundCatalogEntry(theme) && (
-            (!!themeId && themeId !== "custom" && theme.id === themeId) ||
-            (!!themeName && themeName !== "Custom Colors" && theme.name === themeName)
-        )
-    );
+    const candidates = [...themes, ...archivedThemes].filter(theme => !isBackgroundCatalogEntry(theme));
+    // A persisted ID is the stable reference. Never silently apply a different
+    // theme merely because a stale ID happens to have another theme's name.
+    if (themeId && themeId !== "custom") {
+        return candidates.find(theme => theme.id === themeId);
+    }
+    if (themeName && themeName !== "Custom Colors") {
+        return candidates.find(theme => theme.name === themeName);
+    }
+    return undefined;
 }

@@ -50,7 +50,12 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const LEGACY_CSS_MAX_IMAGE_LENGTH = 8000;
 const LEGACY_CSS_MAX_METADATA_LENGTH = 128;
-const LEGACY_GRADIENT_FUNCTIONS = new Set(["linear-gradient", "radial-gradient", "conic-gradient", "repeating-linear-gradient", "repeating-radial-gradient", "repeating-conic-gradient", "rgba"]);
+const LEGACY_SAFE_CSS_FUNCTIONS = new Set([
+    "linear-gradient", "radial-gradient", "conic-gradient",
+    "repeating-linear-gradient", "repeating-radial-gradient", "repeating-conic-gradient",
+    "rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color", "color-mix",
+    "calc", "min", "max", "clamp", "var"
+]);
 
 function splitTopLevelCssList(value: string): string[] {
     if (typeof value !== "string" || !value.trim()) return [];
@@ -84,13 +89,14 @@ function splitTopLevelCssList(value: string): string[] {
 }
 
 function hasOnlyAllowedGradientFunctions(image: string): boolean {
-    // Restrict the input to CSS gradient functions and literal color arguments.
-    // URL-bearing protocols are rejected even when nested in a gradient token.
+    // The browser parser owns CSS grammar when available. This scanner is only a
+    // security boundary: allow safe color/math functions, never resource loaders.
     if (!image || image.length > LEGACY_CSS_MAX_IMAGE_LENGTH ||
         /(?:javascript|https?|file|data|blob|ftp):/i.test(image) ||
-        /\burl\s*\(/i.test(image) ||
+        /\b(?:url|image|image-set|cross-fade|element|paint)\s*\(/i.test(image) ||
         /[\\;<>"'{}]|\/\*|\*\//.test(image) ||
-        Array.from(image).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) return false;
+        Array.from(image).some(character => character.charCodeAt(0) < 32 ||
+            (character.charCodeAt(0) >= 127 && character.charCodeAt(0) <= 159))) return false;
 
     const topLevelLayers = splitTopLevelCssList(image);
     if (!topLevelLayers.length || topLevelLayers.some(layer =>
@@ -98,15 +104,14 @@ function hasOnlyAllowedGradientFunctions(image: string): boolean {
     )) return false;
 
     let depth = 0;
-    for (let index = 0; index < image.length; index++) {
-        if (image[index] === "(") {
-            const functionName = image.slice(0, index).match(/([a-z-]+)\s*$/i)?.[1]?.toLowerCase();
-            if (!functionName || !LEGACY_GRADIENT_FUNCTIONS.has(functionName)) return false;
-            depth++;
-        } else if (image[index] === ")") {
-            depth--;
-            if (depth < 0) return false;
-        }
+    const functionPattern = /([a-z-]+)\s*\(/gi;
+    for (const match of image.matchAll(functionPattern)) {
+        if (!LEGACY_SAFE_CSS_FUNCTIONS.has(match[1]!.toLowerCase())) return false;
+        depth++;
+    }
+    for (const character of image) {
+        if (character === ")") depth--;
+        if (depth < 0) return false;
     }
     if (depth !== 0) return false;
 
@@ -119,28 +124,81 @@ const CSS_POSITION_LENGTH_TOKEN = /^(?:0|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:px|em|re
 const CSS_POSITION_TOKEN = /^(?:left|right|top|bottom|center)$/i;
 const CSS_WIDE_KEYWORD = /^(?:initial|inherit|unset|revert|revert-layer)$/i;
 
+function splitCssWhitespace(value: string): string[] {
+    const tokens: string[] = [];
+    let depth = 0, start = -1;
+    for (let index = 0; index < value.length; index++) {
+        const character = value[index]!;
+        if (/\s/.test(character) && depth === 0) {
+            if (start >= 0) tokens.push(value.slice(start, index));
+            start = -1;
+        } else {
+            if (start < 0) start = index;
+            if (character === "(") depth++;
+            else if (character === ")") depth--;
+            if (depth < 0) return [];
+        }
+    }
+    if (depth !== 0) return [];
+    if (start >= 0) tokens.push(value.slice(start));
+    return tokens;
+}
+
+function isSafeCssMathToken(token: string): boolean {
+    if (CSS_SIZE_LENGTH_TOKEN.test(token) || CSS_POSITION_LENGTH_TOKEN.test(token)) return true;
+    return /^(?:calc|min|max|clamp|var)\([a-z0-9_\s.,%+*/-]+\)$/i.test(token) &&
+        !/(?:url|javascript|https?|file|data|blob|ftp):/i.test(token);
+}
+
 function isValidCssSize(value: string): boolean {
     const layers = splitTopLevelCssList(value);
+    if (layers.length === 1 && CSS_WIDE_KEYWORD.test(layers[0]!)) return true;
     return layers.length > 0 && layers.every(layer => {
-        if (CSS_WIDE_KEYWORD.test(layer)) return true;
-        const tokens = layer.split(/\s+/);
+        if (CSS_WIDE_KEYWORD.test(layer)) return false;
+        const tokens = splitCssWhitespace(layer);
         if (tokens.length === 1 && /^(?:cover|contain)$/i.test(tokens[0]!)) return true;
-        if (tokens.length < 1 || tokens.length > 2 || tokens.some(token => /^(?:cover|contain)$/i.test(token))) return false;
-        return tokens.every(token => token.toLowerCase() === "auto" || CSS_SIZE_LENGTH_TOKEN.test(token));
+        if (tokens.length < 1 || tokens.length > 2 ||
+            tokens.some(token => /^(?:cover|contain)$/i.test(token))) return false;
+        return tokens.every(token => token.toLowerCase() === "auto" || isSafeCssMathToken(token));
     });
+}
+
+function isHorizontalPositionToken(token: string): boolean {
+    return /^(?:left|right|center)$/i.test(token) || isSafeCssMathToken(token);
+}
+function isVerticalPositionToken(token: string): boolean {
+    return /^(?:top|bottom|center)$/i.test(token) || isSafeCssMathToken(token);
+}
+
+function isValidCssPositionLayer(layer: string): boolean {
+    const tokens = splitCssWhitespace(layer);
+    if (tokens.length < 1 || tokens.length > 4 ||
+        !tokens.every(token => CSS_POSITION_TOKEN.test(token) || isSafeCssMathToken(token))) return false;
+    if (tokens.length === 1) return true;
+    if (tokens.length === 2) {
+        const [first, second] = tokens;
+        const firstIsVertical = /^(?:top|bottom)$/i.test(first!);
+        const secondIsHorizontal = /^(?:left|right)$/i.test(second!);
+        if (firstIsVertical || secondIsHorizontal) return false;
+        return isHorizontalPositionToken(first!) && isVerticalPositionToken(second!);
+    }
+    const edgePair = (edge: string, offset: string, axis: "horizontal" | "vertical") =>
+        (axis === "horizontal" ? /^(?:left|right)$/i : /^(?:top|bottom)$/i).test(edge) &&
+        isSafeCssMathToken(offset);
+    if (tokens.length === 3) {
+        return (edgePair(tokens[0]!, tokens[1]!, "horizontal") && /^(?:top|bottom)$/i.test(tokens[2]!)) ||
+            (edgePair(tokens[0]!, tokens[1]!, "vertical") && /^(?:left|right)$/i.test(tokens[2]!));
+    }
+    return (edgePair(tokens[0]!, tokens[1]!, "horizontal") && edgePair(tokens[2]!, tokens[3]!, "vertical")) ||
+        (edgePair(tokens[0]!, tokens[1]!, "vertical") && edgePair(tokens[2]!, tokens[3]!, "horizontal"));
 }
 
 function isValidCssPosition(value: string): boolean {
     const layers = splitTopLevelCssList(value);
-    return layers.length > 0 && layers.every(layer => {
-        if (CSS_WIDE_KEYWORD.test(layer)) return true;
-        const tokens = layer.split(/\s+/);
-        if (tokens.length < 1 || tokens.length > 2) return false;
-        if (!tokens.every(token => CSS_POSITION_TOKEN.test(token) || CSS_POSITION_LENGTH_TOKEN.test(token))) return false;
-        const horizontal = tokens.filter(token => /^(?:left|right)$/i.test(token));
-        const vertical = tokens.filter(token => /^(?:top|bottom)$/i.test(token));
-        return horizontal.length <= 1 && vertical.length <= 1;
-    });
+    if (layers.length === 1 && CSS_WIDE_KEYWORD.test(layers[0]!)) return true;
+    return layers.length > 0 && layers.every(layer =>
+        !CSS_WIDE_KEYWORD.test(layer) && isValidCssPositionLayer(layer)
+    );
 }
 
 function hasSafeCssMetadata(value: string, maxLength: number): boolean {
@@ -148,7 +206,7 @@ function hasSafeCssMetadata(value: string, maxLength: number): boolean {
         !/[\\;{}<>"']/u.test(value) &&
         !/\burl\s*\(/i.test(value) &&
         !/(?:javascript|https?|file|data|blob|ftp):/i.test(value) &&
-        !Array.from(value).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127);
+        !Array.from(value).some(character => character.charCodeAt(0) < 32 || (character.charCodeAt(0) >= 127 && character.charCodeAt(0) <= 159));
 }
 
 function isSafeLegacyCssLayer(value: Record<string, unknown>): boolean {
