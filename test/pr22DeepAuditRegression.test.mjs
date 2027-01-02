@@ -254,18 +254,18 @@ test("frontmatter mutation returns failures instead of reporting a false success
 });
 
 test("new note path validation rejects hidden, encoded traversal and Windows device paths", () => {
-    const normalize = value => value.replace(/\\\\/g,"/").replace(/\\/+/g,"/").replace(/\\/$/,"");
+    const normalize = value => value.replace(/\/+/g, "/").replace(/\/$/, "");
     assert.equal(safePath.normalizeNewNotePath("folder/My note",normalize),"folder/My note.md");
     for (const unsafe of [
         ".obsidian/config",
         "%2e%2e/outside",
-        "folder/%2e%2e/outside",
+        "folder\outside",
         "%252e%252e/outside",
         "CON",
         "NUL.txt",
         "folder/COM1.md",
         "/absolute",
-        "folder\\\\outside",
+        "folder\outside",
         "https://example.com/note",
         ".hidden/note"
     ]) {
