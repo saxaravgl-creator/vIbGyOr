@@ -45,6 +45,7 @@ const clamp = (value: number, min: number, max: number): number =>
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     !!value && typeof value === "object" && !Array.isArray(value);
 
+function isSafeLegacyCssLayer(value: Record<string, unknown>): boolean { const image = value.cssImage; const size = value.cssSize; const position = value.cssPosition; const repeat = value.cssRepeat; return typeof image === 'string' && image.length <= 8000 && image.includes('gradient(') && !/[;<>"']|url\s*\(|var\s*\(/i.test(image) && typeof size === 'string' && /^[\w.%\s,-]+$/.test(size) && typeof position === 'string' && /^[\w.%\s,-]+$/.test(position) && typeof repeat === 'string' && /^(repeat|no-repeat)(\s*,\s*(repeat|no-repeat))*$/i.test(repeat); }
 function normalizeNumber(value: unknown, fallback: number, min: number, max: number): number | undefined {
     if (value === undefined) return fallback;
     if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
@@ -116,7 +117,8 @@ export function normalizeBackgroundComposition(value: unknown): BackgroundCompos
         const positionY = normalizeNumber(candidate.positionY, 50, 0, 100);
         if (blendMode === undefined || opacity === undefined || scale === undefined ||
             angle === undefined || positionX === undefined || positionY === undefined) return undefined;
-        layers.push({id, kind, ...(kind === "pattern" ? {patternId} : {}), color,
+        if (kind === "css" ? !isSafeLegacyCssLayer(candidate) : candidate.cssImage !== undefined || candidate.cssSize !== undefined || candidate.cssPosition !== undefined || candidate.cssRepeat !== undefined) return undefined;
+        layers.push({id, kind, ...(kind === "pattern" ? {patternId} : {}), ...(kind === "css" ? {cssImage: candidate.cssImage as string, cssSize: candidate.cssSize as string, cssPosition: candidate.cssPosition as string, cssRepeat: candidate.cssRepeat as string} : {}), color,
             opacity, scale, angle, positionX, positionY, blendMode, enabled: candidate.enabled !== false
         });
     }
