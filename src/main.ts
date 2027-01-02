@@ -11,6 +11,7 @@ export default class VibgyorPlugin extends Plugin {
 	settings: VibgyorSettings;
 	private toggleBtn: HTMLDivElement | null = null;
     private invalidBackgroundNoticePaths = new Set<string>();
+	private pendingThemeTimeouts = new Set<number>();
 
 	async onload() {
 		await this.loadSettings();
@@ -104,6 +105,12 @@ export default class VibgyorPlugin extends Plugin {
 	}
 
 	onunload() {
+		// Cancel deferred note styling before the plugin instance is unloaded.
+		for (const timeoutId of this.pendingThemeTimeouts) {
+			activeWindow.clearTimeout(timeoutId);
+		}
+		this.pendingThemeTimeouts.clear();
+
 		// Remove the floating toggle button from the DOM
 		if (this.toggleBtn) {
 			this.toggleBtn.remove();
@@ -228,7 +235,8 @@ export default class VibgyorPlugin extends Plugin {
 
 	applyThemeToLeaf(file: TFile) {
 		// Wait a brief moment to ensure the DOM is ready for styles
-		activeWindow.setTimeout(() => {
+		const timeoutId = activeWindow.setTimeout(() => {
+			this.pendingThemeTimeouts.delete(timeoutId);
 			const cache = this.app.metadataCache.getFileCache(file);
 			const frontmatter = (cache?.frontmatter ?? {}) as Record<string, unknown>;
 			const gs = (key: string) => this.getFrontmatterString(frontmatter, key);
@@ -452,6 +460,7 @@ export default class VibgyorPlugin extends Plugin {
 				}
 			});
 		}, 100);
+		this.pendingThemeTimeouts.add(timeoutId);
 	}
 
 	async loadSettings() {
