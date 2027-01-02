@@ -72,22 +72,32 @@ export async function persistCatalogMutation<T extends CatalogThemeLike>(
     await previous;
 
     const snapshot = {
-        themes: [...state.themes],
-        archivedThemes: [...state.archivedThemes],
-        themeCategories: [...state.themeCategories],
-        removedThemeIds: [...state.removedThemeIds],
+        themes: [...state.themes], archivedThemes: [...state.archivedThemes],
+        themeCategories: [...state.themeCategories], removedThemeIds: [...state.removedThemeIds],
         removedCategoryIds: [...state.removedCategoryIds]
     };
+    let afterMutation: typeof snapshot | undefined;
     try {
         mutate();
+        afterMutation = {
+            themes: [...state.themes], archivedThemes: [...state.archivedThemes],
+            themeCategories: [...state.themeCategories], removedThemeIds: [...state.removedThemeIds],
+            removedCategoryIds: [...state.removedCategoryIds]
+        };
         await save();
         return true;
     } catch (error) {
-        state.themes = snapshot.themes;
-        state.archivedThemes = snapshot.archivedThemes;
-        state.themeCategories = snapshot.themeCategories;
-        state.removedThemeIds = snapshot.removedThemeIds;
-        state.removedCategoryIds = snapshot.removedCategoryIds;
+        const mergeRollback = <T>(before: T[], after: T[], current: T[]): T[] => {
+            const externalRemovals = new Set(after.filter(item => !current.includes(item)));
+            const externalAdditions = current.filter(item => !after.includes(item));
+            return [...before.filter(item => !externalRemovals.has(item)), ...externalAdditions];
+        };
+        const after = afterMutation ?? snapshot;
+        state.themes = mergeRollback(snapshot.themes, after.themes, state.themes);
+        state.archivedThemes = mergeRollback(snapshot.archivedThemes, after.archivedThemes, state.archivedThemes);
+        state.themeCategories = mergeRollback(snapshot.themeCategories, after.themeCategories, state.themeCategories);
+        state.removedThemeIds = mergeRollback(snapshot.removedThemeIds, after.removedThemeIds, state.removedThemeIds);
+        state.removedCategoryIds = mergeRollback(snapshot.removedCategoryIds, after.removedCategoryIds, state.removedCategoryIds);
         try {
             onError?.(error);
         } catch {
@@ -235,18 +245,18 @@ export async function writeBackgroundToNote(
     if (!normalizedPageColor) {
         throw new Error("Invalid background color.");
     }
-    const supportedPatterns = new Set([
-        "lined", "dotted", "grid", "cornell", "blueprint", "woven",
-        "hexagonal", "checkerboard", "cosmos", "stars", "waves", "maze", "circuit"
-    ]);
-    if (pagePattern !== undefined && !supportedPatterns.has(pagePattern)) {
-        throw new Error("Invalid background pattern.");
-    }
+    if (pagePattern !== undefined && !isBackgroundPatternId(pagePattern)) throw new Error("Invalid background pattern.");
+    const normalizedComposition = backgroundComposition === undefined ? undefined : normalizeBackgroundComposition(backgroundComposition);
+    if (backgroundComposition !== undefined && !normalizedComposition) throw new Error("Invalid background composition.");
     await write(frontmatter => {
+        const hasExistingComposition = Object.prototype.hasOwnProperty.call(frontmatter, "vibgyor-background");
+        if (backgroundComposition === undefined && hasExistingComposition && !normalizeBackgroundComposition(frontmatter["vibgyor-background"])) {
+            throw new Error("Unknown or damaged background composition was preserved. Resolve or migrate it before replacing this background.");
+        }
         frontmatter["page-color"] = normalizedPageColor;
         frontmatter["vibgyor-background-only"] = true;
-        if (backgroundComposition !== undefined) {
-            frontmatter["vibgyor-background"] = backgroundComposition;
+        if (normalizedComposition !== undefined) {
+            frontmatter["vibgyor-background"] = normalizedComposition;
             delete frontmatter["page-pattern"];
         } else {
             delete frontmatter["vibgyor-background"];

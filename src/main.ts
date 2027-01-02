@@ -261,9 +261,10 @@ export default class VibgyorPlugin extends Plugin {
 					/* Background-only notes do not consume per-note color YAML. */
 					// Clean up potential old pattern classes
 					view.containerEl.classList.remove(...BACKGROUND_PATTERN_IDS.map(id => `pattern-${id}`));
+                    view.containerEl.style.removeProperty('--dynamic-svg');
 
-					const backgroundOnly = frontmatter['vibgyor-background-only'] === true;
-					let pg = normalizeHexColor(gs('page-color'));
+					const backgroundOnly = frontmatter['vibgyor-background-only'] === true || !!backgroundComposition;
+					let pg = normalizeHexColor(gs('page-color')) || (backgroundComposition ? '#ffffff' : undefined);
                     let pen = backgroundOnly ? undefined : normalizeHexColor(gs('pen-color'));
                     let lnk = backgroundOnly ? undefined : normalizeHexColor(gs('link-color'));
                     let acc = backgroundOnly ? undefined : normalizeHexColor(gs('accent-color'));

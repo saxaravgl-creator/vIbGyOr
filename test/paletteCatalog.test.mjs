@@ -14,7 +14,12 @@ const mainSource = await readFile(new URL("../src/main.ts", import.meta.url), "u
 const settingsSource = await readFile(new URL("../src/settings.ts", import.meta.url), "utf8");
 const readmeSource = await readFile(new URL("../README.md", import.meta.url), "utf8");
 const workflowSource = await readFile(new URL("../.github/workflows/lint.yml", import.meta.url), "utf8");
-const compiled = ts.transpileModule(source, {
+const catalogSource = source
+    .replace('import {normalizeBackgroundComposition} from "./backgroundComposition";',
+        'const normalizeBackgroundComposition = value => value && value.version === 1 && Array.isArray(value.layers) ? value : undefined;')
+    .replace('import {isBackgroundPatternId, BackgroundPatternId} from "./backgroundPatterns";',
+        `const isBackgroundPatternId = value => ${JSON.stringify([...q.matchAll(/\{id:"([^"]+)"/g)].map(x=>x[1]))}.includes(value);`);
+const compiled = ts.transpileModule(catalogSource, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
 }).outputText;
 const catalog = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
@@ -632,4 +637,31 @@ test("composition style application updates real CSS properties and clears stale
 test("invalid note composition displays a warning only once per open file", () => {
     assert.match(mainSource, /invalidBackgroundNoticePaths/);
     assert.match(mainSource, /неизвестная или повреждённая композиция фона/);
+});
+
+test("composition validator rejects present wrong numeric types and invalid blend modes", () => {
+    const base = {id: "strict", kind: "pattern", patternId: "dotted", color: "#abc"};
+    for (const [field, value] of [["opacity", null], ["opacity", ""], ["opacity", true], ["opacity", [42]], ["scale", "2"], ["positionX", false]]) {
+        assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, [field]: value}]}), undefined);
+    }
+    assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, blendMode: "url(javascript:bad)"}]}), undefined);
+    assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...base}]}).layers[0].opacity, 18);
+});
+test("CSS background image and companion lists stay aligned for all registered patterns", () => {
+    const split = value => { const out=[]; let d=0,s=0; for(let i=0;i<value.length;i++){if(value[i]==="(")d++;else if(value[i]===")")d--;else if(value[i]===","&&d===0){out.push(value.slice(s,i).trim());s=i+1;}} out.push(value.slice(s).trim()); return out; };
+    for (const patternId of registeredPatternIds) {
+        const rendered = composition.renderBackgroundComposition({version:1,layers:[{id:"one",kind:"pattern",patternId,color:"#123456",opacity:40,scale:1,enabled:true}]});
+        const count=split(rendered.image).length;
+        for(const key of ["size","position","repeat","blendMode"]) assert.equal(split(rendered[key]).length,count,patternId+":"+key);
+    }
+});
+test("plain background writes preserve unknown and damaged compositions", async () => {
+    for(const existing of [{version:99,future:"preserve"},{version:1,layers:"damaged"}]){
+        const fm={"vibgyor-background":existing,other:"keep"};
+        await assert.rejects(catalog.writeBackgroundToNote(async mutate=>mutate(fm),"#ffffff"),/Unknown or damaged background composition/);
+        assert.deepEqual(fm,{"vibgyor-background":existing,other:"keep"});
+    }
+});
+test("legacy background writer accepts every registry pattern", async () => {
+    for(const patternId of registeredPatternIds){const fm={};await catalog.writeBackgroundToNote(async mutate=>mutate(fm),"#ffffff",patternId);assert.equal(fm["page-pattern"],patternId);}
 });

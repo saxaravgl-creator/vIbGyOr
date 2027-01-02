@@ -40,9 +40,10 @@ const clamp = (value: number, min: number, max: number): number =>
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     !!value && typeof value === "object" && !Array.isArray(value);
 
-function normalizeNumber(value: unknown, fallback: number, min: number, max: number): number {
-    const number = typeof value === "number" ? value : Number(value);
-    return Number.isFinite(number) ? clamp(number, min, max) : fallback;
+function normalizeNumber(value: unknown, fallback: number, min: number, max: number): number | undefined {
+    if (value === undefined) return fallback;
+    if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
+    return clamp(value, min, max);
 }
 
 export function createBackgroundLayer(
@@ -100,21 +101,18 @@ export function normalizeBackgroundComposition(value: unknown): BackgroundCompos
         const patternId = typeof candidate.patternId === "string" && isBackgroundPatternId(candidate.patternId)
             ? candidate.patternId : undefined;
         if ((kind === "pattern" && !patternId) || (kind !== "pattern" && candidate.patternId !== undefined)) return undefined;
-        const blendMode = typeof candidate.blendMode === "string" &&
-            BLEND_MODES.includes(candidate.blendMode as BackgroundBlendMode)
-            ? candidate.blendMode as BackgroundBlendMode : "normal";
-        layers.push({
-            id,
-            kind,
-            ...(kind === "pattern" ? {patternId} : {}),
-            color,
-            opacity: normalizeNumber(candidate.opacity, 18, 0, 100),
-            scale: normalizeNumber(candidate.scale, 1, 0.2, 5),
-            angle: normalizeNumber(candidate.angle, 45, 0, 360),
-            positionX: normalizeNumber(candidate.positionX, 50, 0, 100),
-            positionY: normalizeNumber(candidate.positionY, 50, 0, 100),
-            blendMode,
-            enabled: candidate.enabled !== false
+        const blendMode = candidate.blendMode === undefined ? "normal" :
+            typeof candidate.blendMode === "string" && BLEND_MODES.includes(candidate.blendMode as BackgroundBlendMode)
+                ? candidate.blendMode as BackgroundBlendMode : undefined;
+        const opacity = normalizeNumber(candidate.opacity, 18, 0, 100);
+        const scale = normalizeNumber(candidate.scale, 1, 0.2, 5);
+        const angle = normalizeNumber(candidate.angle, 45, 0, 360);
+        const positionX = normalizeNumber(candidate.positionX, 50, 0, 100);
+        const positionY = normalizeNumber(candidate.positionY, 50, 0, 100);
+        if (blendMode === undefined || opacity === undefined || scale === undefined ||
+            angle === undefined || positionX === undefined || positionY === undefined) return undefined;
+        layers.push({id, kind, ...(kind === "pattern" ? {patternId} : {}), color,
+            opacity, scale, angle, positionX, positionY, blendMode, enabled: candidate.enabled !== false
         });
     }
     return {version: 1, layers};
@@ -208,6 +206,23 @@ function patternImages(layer: BackgroundLayer): Array<{image: string; size: stri
     }));
 }
 
+function splitTopLevelCssList(value: string): string[] {
+    const result: string[] = [];
+    let depth = 0, start = 0, quote: "'" | '"' | null = null, escaped = false;
+    for (let i = 0; i < value.length; i++) {
+        const ch = value[i]!;
+        if (escaped) { escaped = false; continue; }
+        if (ch === "\\") { escaped = true; continue; }
+        if (quote) { if (ch === quote) quote = null; continue; }
+        if (ch === "'" || ch === '"') { quote = ch; continue; }
+        if (ch === "(") depth++;
+        else if (ch === ")") depth = Math.max(0, depth - 1);
+        else if (ch === "," && depth === 0) { result.push(value.slice(start, i).trim()); start = i + 1; }
+    }
+    result.push(value.slice(start).trim());
+    return result.filter(Boolean);
+}
+
 export function renderBackgroundComposition(value: unknown): RenderedBackgroundComposition | undefined {
     const composition = normalizeBackgroundComposition(value);
     if (!composition) return undefined;
@@ -230,11 +245,13 @@ export function renderBackgroundComposition(value: unknown): RenderedBackgroundC
                 repeat: "no-repeat"
             }];
         for (const item of rendered) {
-            images.push(item.image);
-            sizes.push(item.size);
-            positions.push(`${layer.positionX}% ${layer.positionY}%`);
-            repeats.push(item.repeat);
-            blends.push(layer.blendMode);
+            for (const image of splitTopLevelCssList(item.image)) {
+                images.push(image);
+                sizes.push(item.size);
+                positions.push(`${layer.positionX}% ${layer.positionY}%`);
+                repeats.push(item.repeat);
+                blends.push(layer.blendMode);
+            }
         }
     }
     if (images.length === 0) return undefined;

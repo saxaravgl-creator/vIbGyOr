@@ -122,9 +122,11 @@ class BackgroundEditorModal extends Modal {
     }
 
     private renderLayers(): void {
-        const old = this.contentEl.querySelector(".vibgyor-background-layer-editor");
-        old?.remove();
-        const editor = this.contentEl.createDiv({cls: "vibgyor-background-layer-editor"});
+        const editor = this.contentEl.querySelector<HTMLElement>(".vibgyor-background-layer-editor") ??
+            this.contentEl.createDiv({cls: "vibgyor-background-layer-editor"});
+        const active = editor.contains(document.activeElement) ? document.activeElement as HTMLElement : null;
+        const focusedKey = active?.getAttribute("data-vibgyor-focus-key") ?? null;
+        editor.empty();
         editor.createEl("h3", {text: `Слои композиции (${this.layers.length})`});
         editor.createEl("p", {
             text: "Слои накладываются по порядку: верхние элементы списка рисуются поверх нижних.",
@@ -153,6 +155,7 @@ class BackgroundEditorModal extends Modal {
                     attr: {type: "button", title, "aria-label": title}
                 });
                 button.disabled = disabled;
+                button.setAttribute("data-vibgyor-focus-key", `action:${layer.id}:${title}`);
                 button.addEventListener("click", callback);
             };
             action("↑", "Переместить выше", () => this.moveLayer(index, -1), index === 0);
@@ -175,6 +178,7 @@ class BackgroundEditorModal extends Modal {
             };
             const select = (wrapper: HTMLElement, value: string, options: Array<[string, string]>, onChange: (value: string) => void) => {
                 const input = wrapper.createEl("select");
+                input.setAttribute("data-vibgyor-focus-key", `field:${layer.id}:${wrapper.textContent?.trim() ?? "select"}`);
                 options.forEach(([optionValue, label]) => input.createEl("option", {value: optionValue, text: label}));
                 input.value = value;
                 input.addEventListener("change", () => onChange(input.value));
@@ -182,6 +186,7 @@ class BackgroundEditorModal extends Modal {
             };
             const range = (wrapper: HTMLElement, value: number, min: number, max: number, step: number, onChange: (value: number) => void, suffix = "") => {
                 const input = wrapper.createEl("input", {attr: {type: "range", min: String(min), max: String(max), step: String(step), value: String(value)}});
+                input.setAttribute("data-vibgyor-focus-key", `field:${layer.id}:${wrapper.textContent?.trim() ?? "range"}`);
                 const output = wrapper.createEl("span", {text: `${value}${suffix}`});
                 input.addEventListener("input", () => {
                     const next = Number(input.value);
@@ -212,10 +217,14 @@ class BackgroundEditorModal extends Modal {
                     });
             }
 
-            const enabledInput = field("Видимость слоя").createEl("input", {attr: {type: "checkbox"}});
+            const enabledField = field("Видимость слоя");
+            const enabledInput = enabledField.createEl("input", {attr: {type: "checkbox"}});
+            enabledInput.setAttribute("data-vibgyor-focus-key", `field:${layer.id}:Видимость слоя`);
             enabledInput.checked = layer.enabled;
             enabledInput.addEventListener("change", () => { layer.enabled = enabledInput.checked; this.updatePreview(); });
-            const colorInput = field("Цвет слоя").createEl("input", {attr: {type: "color", value: layer.color}});
+            const colorField = field("Цвет слоя");
+            const colorInput = colorField.createEl("input", {attr: {type: "color", value: layer.color}});
+            colorInput.setAttribute("data-vibgyor-focus-key", `field:${layer.id}:Цвет слоя`);
             colorInput.value = layer.color;
             colorInput.addEventListener("input", () => { layer.color = colorInput.value; this.updatePreview(); });
             range(field("Непрозрачность"), layer.opacity, 0, 100, 1, value => layer.opacity = value, "%");
@@ -237,6 +246,11 @@ class BackgroundEditorModal extends Modal {
             ], value => { layer.blendMode = value as BackgroundLayer["blendMode"]; this.updatePreview(); });
         });
         this.updatePreview();
+        if (focusedKey) {
+            const nextFocus = Array.from(editor.querySelectorAll<HTMLElement>("[data-vibgyor-focus-key]"))
+                .find(element => element.getAttribute("data-vibgyor-focus-key") === focusedKey);
+            nextFocus?.focus();
+        }
     }
 
     private updatePreview(): void {
