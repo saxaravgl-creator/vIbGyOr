@@ -85,11 +85,11 @@ function isSafeLegacyCssLayer(value: Record<string, unknown>): boolean {
     const safeMetadata = (candidate: unknown): candidate is string =>
         typeof candidate === "string" && candidate.length > 0 &&
         candidate.length <= LEGACY_CSS_MAX_METADATA_LENGTH &&
-        /^[\\w.%\\s,-]+$/.test(candidate);
+        /^[\w.%\s,-]+$/.test(candidate);
     if (typeof image !== "string" || !hasOnlyAllowedGradientFunctions(image) ||
         !safeMetadata(size) || !safeMetadata(position) ||
         typeof repeat !== "string" || repeat.length > 64 ||
-        !/^(repeat|no-repeat)(\\s*,\\s*(repeat|no-repeat))*$/i.test(repeat)) return false;
+        !/^(repeat|no-repeat)(\s*,\s*(repeat|no-repeat))*$/i.test(repeat)) return false;
     const imageCount = splitTopLevelCssList(image).length;
     const isAligned = (metadata: string): boolean => {
         const count = splitTopLevelCssList(metadata).length;
@@ -328,7 +328,10 @@ export function renderBackgroundComposition(value: unknown): RenderedBackgroundC
             for (const image of splitTopLevelCssList(item.image)) {
                 images.push(image);
                 sizes.push(item.size);
-                positions.push("position" in item && item.position ? item.position : `${layer.positionX}% ${layer.positionY}%`);
+                const position = "position" in item && typeof item.position === "string"
+                    ? item.position
+                    : `${layer.positionX}% ${layer.positionY}%`;
+                positions.push(position);
                 repeats.push(item.repeat);
                 blends.push(layer.blendMode);
             }
