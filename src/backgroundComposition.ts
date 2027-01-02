@@ -58,6 +58,10 @@ function hasOnlyAllowedGradientFunctions(image: string): boolean {
         /(?:javascript|https?):/i.test(image) ||
         /[\\;<>"'{}]|\/\*|\*\//.test(image) ||
         Array.from(image).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) return false;
+    // In Obsidian's browser runtime, ask the native CSS parser to validate the complete value.
+    // Node-only tests still exercise the conservative allowlist and explicit injection checks.
+    if (typeof CSS !== "undefined" && typeof CSS.supports === "function" &&
+        !CSS.supports("background-image", image)) return false;
     const topLevelLayers = splitTopLevelCssList(image);
     if (!topLevelLayers.length || topLevelLayers.some(layer =>
         !/^(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test(layer)
