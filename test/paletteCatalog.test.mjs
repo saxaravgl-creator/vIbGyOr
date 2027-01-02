@@ -6,6 +6,7 @@ import test from "node:test";
 import ts from "typescript";
 
 const source = await readFile(new URL("../src/paletteCatalog.ts", import.meta.url), "utf8");
+const legacyCatalogSource = await readFile(new URL("../src/legacy280BackgroundCatalog.ts", import.meta.url), "utf8");
 const styles = await readFile(new URL("../styles.css", import.meta.url), "utf8");
 const modalSource = await readFile(new URL("../src/PaletteBrowserModal.ts", import.meta.url), "utf8");
 const patternsSource = await readFile(new URL("../src/backgroundPatterns.ts", import.meta.url), "utf8");
@@ -731,4 +732,21 @@ test("legacy CSS layers preserve exact gradient geometry in the shared renderer"
     assert.equal(rendered.position, "12% 34%, 12% 34%");
     assert.equal(rendered.repeat, "repeat, repeat");
     assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...layer, cssImage: "url(https://example.com/a.png)"}]}), undefined);
+});
+
+test("all 280 legacy recipes normalize and render through the shared composition engine", () => {
+    const match = legacyCatalogSource.match(/export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry\[\] = (\[.*\]);/s);
+    assert.ok(match);
+    const entries = JSON.parse(match[1]);
+    assert.equal(entries.length, 280);
+    let renderedLayerCount = 0;
+    for (const entry of entries) {
+        const normalized = composition.normalizeBackgroundComposition(entry.backgroundComposition);
+        assert.ok(normalized, entry.id);
+        assert.equal(normalized.layers.length, entry.backgroundComposition.layers.length, entry.id);
+        const rendered = composition.renderBackgroundComposition(normalized);
+        assert.ok(rendered && rendered.image.length > 0, entry.id);
+        renderedLayerCount += normalized.layers.length;
+    }
+    assert.equal(renderedLayerCount, 1000);
 });
