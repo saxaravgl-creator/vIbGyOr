@@ -48,10 +48,10 @@ export const DEFAULT_SETTINGS: VibgyorSettings = {
         {id: "advanced", name: "Расширенные"},
         {id: "custom", name: "Мои палитры"},
         {id: "builtin-695", name: "Новые фоны (695)"},
-        {id: "builtin-280-vel", name: "VEL — Бархат и шёлк (70)"},
-        {id: "builtin-280-sil", name: "SIL — Шёлк и свет (70)"},
-        {id: "builtin-280-blo", name: "BLO — Цвет и цветение (70)"},
-        {id: "builtin-280-opu", name: "OPU — Благородные фактуры (70)"}
+        {id: "builtin-280-vel", name: "VEL — классические фоны (70)"},
+        {id: "builtin-280-sil", name: "SIL — классические фоны (70)"},
+        {id: "builtin-280-blo", name: "BLO — классические фоны (70)"},
+        {id: "builtin-280-opu", name: "OPU — классические фоны (70)"}
     ],
     removedThemeIds: [],
     removedCategoryIds: [],
