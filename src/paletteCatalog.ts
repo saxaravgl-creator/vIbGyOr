@@ -74,9 +74,13 @@ export async function persistCatalogMutation<T extends CatalogThemeLike>(
     catalogMutationQueues.set(state, queued);
     await previous;
 
+    const clone = <V>(value: V): V => value && typeof value === "object"
+        ? JSON.parse(JSON.stringify(value)) as V
+        : value;
+    const cloneArray = <V>(values: V[]): V[] => values.map(clone);
     const snapshot = {
-        themes: [...state.themes], archivedThemes: [...state.archivedThemes],
-        themeCategories: [...state.themeCategories], removedThemeIds: [...state.removedThemeIds],
+        themes: cloneArray(state.themes), archivedThemes: cloneArray(state.archivedThemes),
+        themeCategories: cloneArray(state.themeCategories), removedThemeIds: [...state.removedThemeIds],
         removedCategoryIds: [...state.removedCategoryIds]
     };
     let afterMutation: typeof snapshot | undefined;
@@ -84,21 +88,44 @@ export async function persistCatalogMutation<T extends CatalogThemeLike>(
         try {
             mutate();
         } finally {
-            // Capture even a partially completed mutation so rollback can distinguish
-            // it from writes that arrive concurrently through another settings path.
+            // Capture the mutation result deeply so in-place edits can be distinguished
+            // from writes made by another settings path while save() was pending.
             afterMutation = {
-                themes: [...state.themes], archivedThemes: [...state.archivedThemes],
-                themeCategories: [...state.themeCategories], removedThemeIds: [...state.removedThemeIds],
+                themes: cloneArray(state.themes), archivedThemes: cloneArray(state.archivedThemes),
+                themeCategories: cloneArray(state.themeCategories), removedThemeIds: [...state.removedThemeIds],
                 removedCategoryIds: [...state.removedCategoryIds]
             };
         }
         await save();
         return true;
     } catch (error) {
-        const mergeRollback = <T>(before: T[], after: T[], current: T[]): T[] => {
-            const externalRemovals = new Set(after.filter(item => !current.includes(item)));
-            const externalAdditions = current.filter(item => !after.includes(item));
-            return [...before.filter(item => !externalRemovals.has(item)), ...externalAdditions];
+        const keyOf = <V>(item: V): string => {
+            if (item && typeof item === "object" && "id" in item &&
+                typeof (item as {id?: unknown}).id === "string") {
+                return "id:" + (item as {id: string}).id;
+            }
+            return "value:" + String(item);
+        };
+        const same = (left: unknown, right: unknown): boolean => JSON.stringify(left) === JSON.stringify(right);
+        const mergeRollback = <V>(before: V[], after: V[], current: V[]): V[] => {
+            const beforeByKey = new Map(before.map(item => [keyOf(item), item]));
+            const afterByKey = new Map(after.map(item => [keyOf(item), item]));
+            const currentByKey = new Map(current.map(item => [keyOf(item), item]));
+            // Restore items removed by the failed mutation.
+            for (const [key, item] of beforeByKey) {
+                if (!afterByKey.has(key) && !currentByKey.has(key)) currentByKey.set(key, clone(item));
+                // Restore in-place edits only when no later writer changed that item.
+                if (afterByKey.has(key) && currentByKey.has(key) &&
+                    same(currentByKey.get(key), afterByKey.get(key)) &&
+                    !same(item, afterByKey.get(key))) currentByKey.set(key, clone(item));
+            }
+            // Remove additions from the failed mutation, but preserve later edits to them.
+            for (const [key, item] of afterByKey) {
+                if (!beforeByKey.has(key) && currentByKey.has(key) && same(currentByKey.get(key), item)) {
+                    currentByKey.delete(key);
+                }
+            }
+            return [...currentByKey.values()];
         };
         const after = afterMutation ?? snapshot;
         state.themes = mergeRollback(snapshot.themes, after.themes, state.themes);
