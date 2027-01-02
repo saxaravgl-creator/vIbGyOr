@@ -198,7 +198,19 @@ class BackgroundEditorModal extends Modal {
             };
 
             if (layer.kind === "css") {
-                row.createEl("p", {text: "Исходный CSS-слой классического фона (280) доступен только для просмотра. Его тип и геометрия защищены от случайного изменения; для настройки используйте порядок, копирование или удаление слоя.", cls: "vibgyor-palette-description"});
+                row.createEl("p", {
+                    text: "Исходный CSS-слой классического фона (280) доступен только для просмотра. Тип и геометрия защищены от случайного изменения.",
+                    cls: "vibgyor-palette-description"
+                });
+                row.createEl("pre", {
+                    text: [
+                        `cssImage: ${layer.cssImage ?? ""}`,
+                        `cssSize: ${layer.cssSize ?? ""}`,
+                        `cssPosition: ${layer.cssPosition ?? ""}`,
+                        `cssRepeat: ${layer.cssRepeat ?? ""}`
+                    ].join("\\n"),
+                    cls: "vibgyor-legacy-css-readonly"
+                });
                 return;
             }
 
