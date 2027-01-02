@@ -850,3 +850,17 @@ test("settings use popout-aware active document focus", () => {
     assert.match(modalSource, /activeDocument\.activeElement/);
     assert.doesNotMatch(modalSource, /document\.activeElement/);
 });
+
+
+test("background catalog settings no longer add empty legacy color fields", () => {
+    assert.doesNotMatch(settingsSource, /linkColor:\s*""/);
+    assert.doesNotMatch(settingsSource, /accentColor:\s*""/);
+    assert.doesNotMatch(settingsSource, /penColor:\s*""/);
+    assert.match(settingsSource, /linkColor\?: string/);
+});
+
+test("release notes do not request remote image resources and document version 1.2.0", async () => {
+    const releaseNotes = await readFile(new URL("../src/release-notes.md", import.meta.url), "utf8");
+    assert.match(releaseNotes, /## 1\.2\.0/);
+    assert.doesNotMatch(releaseNotes, /<img\s|!\[[^\]]*\]\(https?:\/\//i);
+});
