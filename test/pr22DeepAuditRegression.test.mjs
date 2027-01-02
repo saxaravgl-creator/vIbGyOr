@@ -259,13 +259,13 @@ test("new note path validation rejects hidden, encoded traversal and Windows dev
     for (const unsafe of [
         ".obsidian/config",
         "%2e%2e/outside",
-        "folder\outside",
+        "folder/%2e%2e/outside",
         "%252e%252e/outside",
         "CON",
         "NUL.txt",
         "folder/COM1.md",
         "/absolute",
-        "folder\outside",
+        "folder\\outside",
         "https://example.com/note",
         ".hidden/note"
     ]) {
