@@ -141,6 +141,9 @@ function catalogValuesEqual(left: unknown, right: unknown, seen = new WeakMap<ob
 function mergeCatalogRollbackValue(before: unknown, after: unknown, current: unknown): unknown {
     if (catalogValuesEqual(current, after)) return cloneCatalogValue(before);
     if (Array.isArray(before) && Array.isArray(after) && Array.isArray(current)) {
+        // If this operation did not change the array, every delta in current is
+        // external and must survive the failed save.
+        if (catalogValuesEqual(before, after)) return cloneCatalogValue(current);
         const getId = (value: unknown): string | undefined =>
             value && typeof value === "object" && !Array.isArray(value) &&
             typeof (value as {id?: unknown}).id === "string" ? (value as {id: string}).id : undefined;
@@ -188,14 +191,39 @@ function mergeCatalogRollbackValue(before: unknown, after: unknown, current: unk
             return restored;
         }
 
-        // Arrays without stable IDs use value-based removal of the failed
-        // mutation's additions while retaining independent concurrent entries.
-        const remaining: unknown[] = [...current];
+        // Arrays without stable IDs are reconciled as a multiset delta:
+        // additions/removals made after the snapshot are replayed over "before".
+        // This preserves external deletions instead of resurrecting stale values.
+        const buckets: Array<{value: unknown; afterCount: number; currentCount: number}> = [];
+        const findBucket = (value: unknown) => buckets.find(bucket => catalogValuesEqual(bucket.value, value));
         for (const item of after) {
-            const match = remaining.findIndex(candidate => catalogValuesEqual(candidate, item));
-            if (match >= 0) remaining.splice(match, 1);
+            const bucket = findBucket(item);
+            if (bucket) bucket.afterCount++;
+            else buckets.push({value: item, afterCount: 1, currentCount: 0});
         }
-        return [...cloneCatalogValue(before), ...cloneCatalogValue(remaining)];
+        for (const item of current) {
+            const bucket = findBucket(item);
+            if (bucket) bucket.currentCount++;
+            else buckets.push({value: item, afterCount: 0, currentCount: 1});
+        }
+        const restored = cloneCatalogValue(before);
+        for (const bucket of buckets) {
+            const externallyRemoved = Math.max(0, bucket.afterCount - bucket.currentCount);
+            for (let count = 0; count < externallyRemoved; count++) {
+                const index = restored.findIndex(item => catalogValuesEqual(item, bucket.value));
+                if (index >= 0) restored.splice(index, 1);
+            }
+        }
+        // Keep external additions/replacements; entries already represented by
+        // the after-snapshot are not copied again.
+        const seenCurrent: unknown[] = [];
+        for (const item of current) {
+            const bucket = findBucket(item)!;
+            const occurrence = seenCurrent.filter(candidate => catalogValuesEqual(candidate, item)).length;
+            seenCurrent.push(item);
+            if (occurrence >= bucket.afterCount) restored.push(cloneCatalogValue(item));
+        }
+        return restored;
     }
     if (before && after && current && typeof before === "object" && typeof after === "object" &&
         typeof current === "object" && !Array.isArray(before) && !Array.isArray(after) && !Array.isArray(current)) {
