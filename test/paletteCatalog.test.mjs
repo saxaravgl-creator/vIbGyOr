@@ -797,6 +797,39 @@ test("individual legacy theme tombstone wins over a category tombstone", () => {
     assert.equal(normalized.themes.some(theme => theme.id === "legacy"), false);
 });
 
+test("background category tombstone never hides a legacy theme in the same category", () => {
+    const legacy = {id: "legacy-shared", name: "Legacy", category: "shared"};
+    const background = {id: "paper-shared123", name: "Paper", category: "shared", pageColor: "#fff", isBackgroundOnly: true};
+    const defaults = {...createState(), themes: [], archivedThemes: []};
+    const normalized = catalog.normalizePaletteCatalogSettings({
+        themes: [legacy, background],
+        removedCategoryIds: ["shared"]
+    }, defaults);
+    assert.equal(normalized.themes.some(theme => theme.id === "legacy-shared"), true);
+    assert.equal(normalized.themes.some(theme => theme.id === "paper-shared123"), false);
+});
+
+test("removing a background with a shared ID preserves the legacy record and avoids an ambiguous tombstone", () => {
+    const state = createState();
+    state.themes = [
+        {id: "shared-id", name: "Background", category: "paper", pageColor: "#fff", isBackgroundOnly: true},
+        {id: "shared-id", name: "Legacy", category: "custom", pageColor: "#fff"}
+    ];
+    assert.equal(catalog.removeThemeFromCatalog(state, "shared-id"), true);
+    assert.deepEqual(state.themes.map(theme => theme.name), ["Legacy"]);
+    assert.equal(state.removedThemeIds.includes("shared-id"), false);
+});
+
+test("background-only active ID does not rename archived legacy note references", () => {
+    const defaults = {...createState(), themes: [], archivedThemes: []};
+    const normalized = catalog.normalizePaletteCatalogSettings({
+        themes: [{id: "same-id", name: "Background", category: "paper", pageColor: "#fff", isBackgroundOnly: true}],
+        archivedThemes: [{id: "same-id", name: "Legacy", category: "custom", pageColor: "#fff"}]
+    }, defaults);
+    assert.equal(normalized.archivedThemes[0].id, "same-id");
+    assert.equal(catalog.findThemeForNote(normalized.themes, normalized.archivedThemes, "same-id")?.name, "Legacy");
+});
+
 test("loaded settings sanitizer drops prototype keys and repairs originalImages", () => {
     const input = JSON.parse('{"__proto__":{"polluted":true},"constructor":{"bad":true},"originalImages":"not-an-array","showReleaseNotes":"yes"}');
     const sanitized = catalog.sanitizeLoadedSettingsData(input);
