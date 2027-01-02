@@ -152,31 +152,76 @@ function mergeCatalogRollbackValue(before: unknown, after: unknown, current: unk
         if (allHaveIds) {
             // IDs are not guaranteed unique in persisted legacy settings. Use an
             // occurrence-aware identity so duplicate records cannot collapse in a Map.
-            const toOccurrenceMap = (items: unknown[]): Map<string, unknown> => {
-                const result = new Map<string, unknown>();
-                const occurrences = new Map<string, number>();
-                for (const item of items) {
-                    const id = getId(item)!;
-                    const occurrence = occurrences.get(id) ?? 0;
-                    occurrences.set(id, occurrence + 1);
-                    result.set(JSON.stringify([id, occurrence]), item);
+            type OccurrenceReference = {item: unknown; key: string};
+            const assignOccurrenceKeys = (
+                items: unknown[],
+                references: OccurrenceReference[]
+            ): string[] => {
+                const uniqueReferences: OccurrenceReference[] = [];
+                const referenceKeys = new Set<string>();
+                for (const reference of references) {
+                    if (referenceKeys.has(reference.key)) continue;
+                    referenceKeys.add(reference.key);
+                    uniqueReferences.push(reference);
                 }
-                return result;
-            };
-            const occurrenceKeys = (items: unknown[]): string[] => {
-                const occurrences = new Map<string, number>();
-                return items.map(item => {
+                const assigned: Array<string | undefined> = new Array(items.length);
+                const used = new Set<string>();
+
+                // Match unchanged records by full value before using positional
+                // fallback. This keeps a surviving duplicate identifiable when an
+                // earlier duplicate is removed or the array is reordered.
+                for (let index = 0; index < items.length; index++) {
+                    const item = items[index];
                     const id = getId(item)!;
-                    const occurrence = occurrences.get(id) ?? 0;
-                    occurrences.set(id, occurrence + 1);
-                    return JSON.stringify([id, occurrence]);
-                });
+                    const match = uniqueReferences.find(reference =>
+                        !used.has(reference.key) && getId(reference.item) === id &&
+                        catalogValuesEqual(reference.item, item)
+                    );
+                    if (match) {
+                        assigned[index] = match.key;
+                        used.add(match.key);
+                    }
+                }
+
+                // Edited records cannot match by value. Pair only those remaining
+                // records by ID and original order; new records receive fresh keys.
+                for (let index = 0; index < items.length; index++) {
+                    if (assigned[index]) continue;
+                    const id = getId(items[index])!;
+                    const match = uniqueReferences.find(reference =>
+                        !used.has(reference.key) && getId(reference.item) === id
+                    );
+                    if (match) {
+                        assigned[index] = match.key;
+                        used.add(match.key);
+                    }
+                }
+
+                let extra = 0;
+                for (let index = 0; index < items.length; index++) {
+                    if (assigned[index]) continue;
+                    let key = JSON.stringify([getId(items[index]), "extra", extra++]);
+                    while (referenceKeys.has(key) || used.has(key)) {
+                        key = JSON.stringify([getId(items[index]), "extra", extra++]);
+                    }
+                    assigned[index] = key;
+                    used.add(key);
+                }
+                return assigned as string[];
             };
-            const beforeByKey = toOccurrenceMap(before);
-            const afterByKey = toOccurrenceMap(after);
-            const currentByKey = toOccurrenceMap(current);
-            const beforeKeys = occurrenceKeys(before);
-            const currentKeys = occurrenceKeys(current);
+
+            const beforeKeys = assignOccurrenceKeys(before, []);
+            const beforeReferences: OccurrenceReference[] = before.map((item, index) => ({
+                item, key: beforeKeys[index]!
+            }));
+            const afterKeys = assignOccurrenceKeys(after, beforeReferences);
+            const afterReferences: OccurrenceReference[] = after.map((item, index) => ({
+                item, key: afterKeys[index]!
+            }));
+            const currentKeys = assignOccurrenceKeys(current, [...afterReferences, ...beforeReferences]);
+            const beforeByKey = new Map(before.map((item, index) => [beforeKeys[index]!, item]));
+            const afterByKey = new Map(after.map((item, index) => [afterKeys[index]!, item]));
+            const currentByKey = new Map(current.map((item, index) => [currentKeys[index]!, item]));
             const restored: unknown[] = [];
             const emitted = new Set<string>();
 
