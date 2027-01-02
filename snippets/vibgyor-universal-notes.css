@@ -1308,7 +1308,8 @@ body .custom-note-theme.vibgyor-background-only.pattern-checkerboard .cm-scrolle
 /* Android WebView fallback: preserve pattern geometry when color-mix() is unavailable.
    The note background remains unchanged; only translucent pattern ink becomes neutral rgba. */
 @supports not (background-image: linear-gradient(color-mix(in srgb, black 10%, transparent), transparent)) {
-    --note-pattern-color, --note-pattern-scale, --note-grid-color. Canvas-only selectors; no text, link, heading or component color overrides. Plugin styles.css is intentionally not modified. ========================================================================== */ body .custom-note-theme.vibgyor-background-only.pattern-lined .markdown-reading-view, body .custom-note-theme.vibgyor-background-only.pattern-lined .cm-scroller {
+    body .custom-note-theme.vibgyor-background-only.pattern-lined .markdown-reading-view,
+    body .custom-note-theme.vibgyor-background-only.pattern-lined .cm-scroller {
         background-image: repeating-linear-gradient(0deg, transparent 0 calc(27px * var(--note-pattern-scale, 1)), rgba(0, 0, 0, 0.16) calc(27px * var(--note-pattern-scale, 1)) calc(28px * var(--note-pattern-scale, 1)));
     }
 
