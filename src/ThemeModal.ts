@@ -244,7 +244,6 @@ export class ThemeModal extends Modal {
                             slider
                                 .setLimits(0.5, 2.5, 0.1)
                                 .setValue(this.customPatternScale)
-                                .setDynamicTooltip()
                                 .onChange(v => {
                                     this.customPatternScale = v;
                                 });
