@@ -70,7 +70,7 @@ export const DEFAULT_SETTINGS: VibgyorSettings = {
             accentColor: "",
             penColor: ""
         }))
-    ] as VibgyorSettings["themes"]
+    ] as unknown as VibgyorSettings["themes"]
 }
 
 export class VibgyorSettingTab extends PluginSettingTab {
