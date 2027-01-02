@@ -816,6 +816,7 @@ test("legacy CSS validator rejects escaped identifiers and non-gradient function
         "linear-gradient(0deg, red, blue), image-set(url(x) 1x)",
         "linear-gradient(0deg, red, blue), paint(foo)",
         "linear-gradient(0deg, red, blue), expression(alert(1))",
+        "linear-gradient(0deg, red, blue), javascript:alert(1)",
         "linear-gradient(0deg, red, blue)/*comment*/"
     ];
     for (const cssImage of unsafe) {
@@ -878,4 +879,11 @@ test("composition payload has a byte-size safety bound but no layer-count ceilin
 test("settings tab exposes release-note preference to Obsidian settings search", () => {
     assert.match(settingsSource, /getSettingDefinitions\(\): SettingDefinitionItem\[\]/);
     assert.match(settingsSource, /key: "showReleaseNotes"/);
+});
+
+
+test("legacy theme apply refuses to delete unknown or damaged compositions", () => {
+    assert.match(themeModalSource, /blockedByUnknownComposition = false/);
+    assert.match(themeModalSource, /existingComposition !== undefined && !normalizeBackgroundComposition\(existingComposition\)/);
+    assert.match(themeModalSource, /if \(blockedByUnknownComposition\)[\s\S]*new Notice\([\s\S]*?return;/);
 });
