@@ -176,3 +176,26 @@ Scope: no changes to `main`, plugin lifecycle, global commands, ribbon/settings 
 - Position controls are shown only for layer kinds that actually consume those values. Fixed-tile atmospheric patterns now scale their tile dimensions.
 - Added regression tests for gradient controls, fixed-tile scaling, legacy scale migration, unknown legacy IDs and invalid versioned frontmatter fallback.
 - Physical Obsidian Desktop/Android visual acceptance remains pending.
+
+
+## 2027-01-02 — Consolidated audit follow-up
+
+Рабочая ветка: `fix/background-engine-audit-followups-2027-01-02`.
+
+Исправления, внесённые после проверки:
+- `test/backgroundAccessibility.test.mjs`: исправлена генерация тестового ES-модуля — используется реальный перевод строки, а не буквальная последовательность `\\n`.
+- `package.json` и `package-lock.json`: зависимость Obsidian API закреплена на `1.10.3`; имя и версия корневого пакета lock-файла синхронизированы с `vibgyor@1.2.0`.
+- `.github/workflows/release.yml`: релизный workflow переведён на Node.js 22 и `npm ci`; удаление существующего релиза убрано; prerelease определяется по суффиксу тега; триггер ограничен тегами `v*`.
+
+Коммиты:
+- `8d148a0` — исправление тестовой обвязки.
+- `daaaca8` — фиксация версии Obsidian API.
+- `45d1f54` — синхронизация lock-файла.
+- `87684b8` — безопаснее и воспроизводимее релизная сборка.
+
+Проверка GitHub Actions для `87684b8` запущена: run `53304748854`. На момент записи оба задания (Node.js 20 и 22) ещё выполнялись; итог тестов, lint и сборки не подтверждён. Не считать CI зелёным до завершения run.
+
+Ограничения:
+- Не изменять `main`, не сливать PR и не публиковать релиз без отдельного разрешения.
+- Реальная проверка UI в Obsidian Desktop/Android остаётся обязательной перед выпуском.
+- Очистка таймера в `applyThemeToLeaf` требует отдельной проверки; изменение не вносилось, поскольку текущий жизненный цикл и доступность API очистки не подтверждены.
