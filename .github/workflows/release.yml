@@ -2,7 +2,7 @@ name: Release Obsidian plugin
 on:
   push:
     tags:
-      - "*"
+      - "v*"
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,10 +15,11 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "18.x"
+          node-version: "22.x"
+          cache: npm
       - name: Build plugin
         run: |
-          npm install
+          npm ci
           npm run build
       - name: Attest build artifacts
         uses: actions/attest-build-provenance@v2
@@ -27,14 +28,12 @@ jobs:
             main.js
             styles.css
       - name: Create Release
-        id: create_release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ github.ref_name }}
         run: |
-          gh release delete "$VERSION" --yes || true
-          gh release create "$VERSION" \
-            --title="$VERSION" \
-            --draft=false \
-            --prerelease=false \
-            manifest.json main.js styles.css
+          if [[ "$VERSION" == *-* ]]; then
+            gh release create "$VERSION" --title="$VERSION" --prerelease manifest.json main.js styles.css
+          else
+            gh release create "$VERSION" --title="$VERSION" manifest.json main.js styles.css
+          fi
