@@ -215,19 +215,19 @@ export async function persistCatalogMutation<T extends CatalogThemeLike>(
                     Object.prototype.hasOwnProperty.call(state, key)) {
                     const b = (snapshot as Record<PropertyKey, unknown>)[key];
                     const a = (afterMutation as Record<PropertyKey, unknown>)[key];
-                    const v = (state as Record<PropertyKey, unknown>)[key];
-                    (state as Record<PropertyKey, unknown>)[key] = mergeCatalogRollbackValue(b, a, v);
+                    const v = (state as unknown as Record<PropertyKey, unknown>)[key];
+                    (state as unknown as Record<PropertyKey, unknown>)[key] = mergeCatalogRollbackValue(b, a, v);
                 } else if (Object.prototype.hasOwnProperty.call(snapshot, key) &&
                     !Object.prototype.hasOwnProperty.call(afterMutation, key) &&
                     !Object.prototype.hasOwnProperty.call(state, key)) {
-                    (state as Record<PropertyKey, unknown>)[key] =
+                    (state as unknown as Record<PropertyKey, unknown>)[key] =
                         cloneCatalogValue((snapshot as Record<PropertyKey, unknown>)[key]);
                 }
             }
             for (const key of Reflect.ownKeys(afterMutation)) {
                 if (!Object.prototype.hasOwnProperty.call(snapshot, key) &&
                     Object.prototype.hasOwnProperty.call(state, key) &&
-                    catalogValuesEqual((state as Record<PropertyKey, unknown>)[key],
+                    catalogValuesEqual((state as unknown as Record<PropertyKey, unknown>)[key],
                         (afterMutation as Record<PropertyKey, unknown>)[key])) Reflect.deleteProperty(state, key);
             }
         } else if (snapshot) Object.assign(state, cloneCatalogValue(snapshot));

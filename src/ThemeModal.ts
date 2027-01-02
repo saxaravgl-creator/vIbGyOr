@@ -7,7 +7,7 @@ import {BACKGROUND_PATTERNS, BACKGROUND_PATTERN_FAMILY_LABELS} from "./backgroun
 function normalizeNewNotePath(value: string): string | undefined {
     const title = value.trim().replace(/\.md$/i, "");
     if (!title || title.startsWith("/") || title.includes("\\") ||
-        /^[a-z]:/i.test(title) || /^[a-z][a-z0-9+.-]*:\/\//i.test(title) ||
+        /^[a-z]:/i.test(title) || /^[a-z][a-z0-9+.-]*:/i.test(title) ||
         title.includes("\0")) return undefined;
     const segments = title.split("/");
     if (segments.some(segment => !segment || segment === "." || segment === "..")) return undefined;
