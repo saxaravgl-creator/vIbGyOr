@@ -666,3 +666,19 @@ test("plain background writes preserve unknown and damaged compositions", async 
 test("legacy background writer accepts every registry pattern", async () => {
     for(const patternId of registeredPatternIds){const fm={};await catalog.writeBackgroundToNote(async mutate=>mutate(fm),"#ffffff",patternId);assert.equal(fm["page-pattern"],patternId);}
 });
+
+test("failed catalog save rolls back its own addition without erasing a concurrent settings writer", async () => {
+    const state = createState();
+    let releaseSave, notifyStarted;
+    const started = new Promise(resolve => { notifyStarted = resolve; });
+    const gate = new Promise(resolve => { releaseSave = resolve; });
+    const mutation = catalog.persistCatalogMutation(state, () => {
+        state.themes.push({id: "failed-write", name: "Failed", category: "custom"});
+    }, async () => { notifyStarted(); await gate; throw new Error("save failed"); });
+    await started;
+    state.themes.push({id: "later", name: "Later", category: "custom"});
+    releaseSave();
+    assert.equal(await mutation, false);
+    assert.equal(state.themes.some(theme => theme.id === "failed-write"), false);
+    assert.equal(state.themes.some(theme => theme.id === "later"), true);
+});

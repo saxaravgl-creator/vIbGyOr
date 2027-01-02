@@ -78,12 +78,17 @@ export async function persistCatalogMutation<T extends CatalogThemeLike>(
     };
     let afterMutation: typeof snapshot | undefined;
     try {
-        mutate();
-        afterMutation = {
-            themes: [...state.themes], archivedThemes: [...state.archivedThemes],
-            themeCategories: [...state.themeCategories], removedThemeIds: [...state.removedThemeIds],
-            removedCategoryIds: [...state.removedCategoryIds]
-        };
+        try {
+            mutate();
+        } finally {
+            // Capture even a partially completed mutation so rollback can distinguish
+            // it from writes that arrive concurrently through another settings path.
+            afterMutation = {
+                themes: [...state.themes], archivedThemes: [...state.archivedThemes],
+                themeCategories: [...state.themeCategories], removedThemeIds: [...state.removedThemeIds],
+                removedCategoryIds: [...state.removedCategoryIds]
+            };
+        }
         await save();
         return true;
     } catch (error) {
