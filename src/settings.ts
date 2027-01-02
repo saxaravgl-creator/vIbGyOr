@@ -260,15 +260,14 @@ export class VibgyorSettingTab extends PluginSettingTab {
                 }))
             .then(setting => {
                 if (!isPreset) {
-                    setting.addButton(btn => btn
-                        .setButtonText('Remove')
-                        // eslint-disable-next-line @typescript-eslint/no-deprecated -- preserve compatibility with minAppVersion 1.4.4
-                .setWarning()
-                        .onClick(async () => {
+                    setting.addButton(btn => {
+                        btn.setButtonText('Remove').onClick(async () => {
                             this.plugin.settings.themes.splice(index, 1);
                             await this.plugin.saveSettings();
                             this.display();
-                        }));
+                        });
+                        btn.buttonEl.classList.add("mod-warning");
+                    });
                 }
             });
     }
