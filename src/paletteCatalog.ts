@@ -36,7 +36,7 @@ export function isBackgroundCatalogEntry(theme: CatalogThemeLike): boolean {
 /** Clone settings data without JSON serialization: cycles, BigInt and own undefined values are safe. */
 function cloneCatalogValue<T>(value: T, seen = new WeakMap<object, unknown>()): T {
     if (value === null || typeof value !== "object") return value;
-    const source = value as object;
+    const source = value;
     const existing = seen.get(source);
     if (existing !== undefined) return existing as T;
     if (Array.isArray(value)) {
@@ -50,7 +50,7 @@ function cloneCatalogValue<T>(value: T, seen = new WeakMap<object, unknown>()): 
     for (const key of Reflect.ownKeys(source)) {
         const descriptor = Object.getOwnPropertyDescriptor(source, key);
         if (!descriptor) continue;
-        if ("value" in descriptor) descriptor.value = cloneCatalogValue(descriptor.value, seen);
+        if ("value" in descriptor) descriptor.value = cloneCatalogValue<unknown>(descriptor.value as unknown, seen);
         Object.defineProperty(result, key, descriptor);
     }
     return result as T;
@@ -141,27 +141,30 @@ function catalogValuesEqual(left: unknown, right: unknown, seen = new WeakMap<ob
 function mergeCatalogRollbackValue(before: unknown, after: unknown, current: unknown): unknown {
     if (catalogValuesEqual(current, after)) return cloneCatalogValue(before);
     if (Array.isArray(before) && Array.isArray(after) && Array.isArray(current)) {
+        const beforeArray = before as unknown[];
+        const afterArray = after as unknown[];
+        const currentArray = current as unknown[];
         const getId = (value: unknown): string | undefined =>
             value && typeof value === "object" && !Array.isArray(value) &&
             typeof (value as {id?: unknown}).id === "string" ? (value as {id: string}).id : undefined;
-        const allHaveIds = [...before, ...after, ...current].every(item => getId(item) !== undefined);
+        const allHaveIds = [...beforeArray, ...afterArray, ...currentArray].every(item => getId(item) !== undefined);
         if (allHaveIds) {
-            const afterById = new Map(after.map(item => [getId(item)!, item]));
-            const currentById = new Map(current.map(item => [getId(item)!, item]));
-            const restored = before.map(item => {
+            const afterById = new Map(afterArray.map(item => [getId(item)!, item]));
+            const currentById = new Map(currentArray.map(item => [getId(item)!, item]));
+            const restored = beforeArray.map(item => {
                 const id = getId(item)!;
                 return afterById.has(id) && currentById.has(id)
                     ? mergeCatalogRollbackValue(item, afterById.get(id), currentById.get(id))
                     : cloneCatalogValue(item);
             });
-            return [...restored, ...cloneCatalogValue(current.filter(item => !afterById.has(getId(item)!)))];
+            return [...restored, ...cloneCatalogValue(currentArray.filter(item => !afterById.has(getId(item)!)))];
         }
-        const remaining = [...current];
-        for (const item of after) {
+        const remaining: unknown[] = [...currentArray];
+        for (const item of afterArray) {
             const match = remaining.findIndex(candidate => catalogValuesEqual(candidate, item));
             if (match >= 0) remaining.splice(match, 1);
         }
-        return [...cloneCatalogValue(before), ...cloneCatalogValue(remaining)];
+        return [...cloneCatalogValue(beforeArray), ...cloneCatalogValue(remaining)];
     }
     if (before && after && current && typeof before === "object" && typeof after === "object" &&
         typeof current === "object" && !Array.isArray(before) && !Array.isArray(after) && !Array.isArray(current)) {
