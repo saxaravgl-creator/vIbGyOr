@@ -135,7 +135,7 @@ function isValidCssPosition(value: string): boolean {
     return layers.length > 0 && layers.every(layer => {
         if (CSS_WIDE_KEYWORD.test(layer)) return true;
         const tokens = layer.split(/\s+/);
-        if (tokens.length < 1 || tokens.length > 4) return false;
+        if (tokens.length < 1 || tokens.length > 2) return false;
         if (!tokens.every(token => CSS_POSITION_TOKEN.test(token) || CSS_POSITION_LENGTH_TOKEN.test(token))) return false;
         const horizontal = tokens.filter(token => /^(?:left|right)$/i.test(token));
         const vertical = tokens.filter(token => /^(?:top|bottom)$/i.test(token));
