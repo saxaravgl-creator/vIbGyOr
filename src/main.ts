@@ -148,8 +148,13 @@ export default class VibgyorPlugin extends Plugin {
 			if (this.settings.showReleaseNotes) {
 				new ReleaseNotesModal(this.app, currentVersion).open();
 			}
-			this.settings.lastSeenVersion = currentVersion;
-			await this.saveSettings();
+			const saved = await persistCatalogMutation(
+                this.settings,
+                () => { this.settings.lastSeenVersion = currentVersion; },
+                () => this.saveSettings(),
+                error => new Notice(`Не удалось сохранить версию плагина: ${error instanceof Error ? error.message : "неизвестная ошибка"}`)
+            );
+            if (!saved) return;
 		}
 	}
 
