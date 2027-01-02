@@ -344,7 +344,7 @@ test("active background-first ID collision preserves the legacy note theme refer
         {id:"same",name:"Background",category:"paper",pageColor:"#ffffff",isBackgroundOnly:true},
         {id:"same",name:"Legacy",category:"paper",pageColor:"#eeeeee"}
     ]},defaults);
-    assert.deepEqual(normalized.themes.map(item=>item.id),["same","same"]);
+    assert.deepEqual(normalized.themes.map(item=>item.id),["same-duplicate-2","same"]);
     assert.equal(catalog.findThemeForNote(normalized.themes,normalized.archivedThemes,"same","Legacy").name,"Legacy");
 });
 
