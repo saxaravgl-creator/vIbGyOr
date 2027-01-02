@@ -484,8 +484,11 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
         return !removedThemeIds.includes(theme.id);
     };
     const customThemes = loadedThemes.filter(theme => !theme.isPreset && shouldKeepTheme(theme));
+    const normalizedDefaultThemes = defaults.themes
+        .map(theme => normalizeLoadedTheme(theme, "themes"))
+        .filter(shouldKeepTheme);
     const combinedThemes = [
-        ...defaults.themes.filter(shouldKeepTheme),
+        ...normalizedDefaultThemes,
         ...customThemes
     ];
     const themes: T[] = [];
