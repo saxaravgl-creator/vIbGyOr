@@ -26,6 +26,28 @@ These counts are not a safe cherry-pick or merge plan. Both source branches have
 - The engine branch's Palette Browser includes the multi-layer background editor and imports the new composition/pattern modules. The current Palette Browser branch has the newer category/browser implementation without those editor imports. A blind file replacement would risk losing newer browser behavior.
 - Security branch pins Obsidian API dependency to `1.14.4`; do not downgrade it to `1.10.3`.
 
+## Integration progress — latest verified commit
+
+Current integration branch HEAD: `37e5f268b88d7946654a0ca2b4990ebbf633b31d`.
+
+The following security baseline has been applied from `fix/dependency-security-2026-12-29` without replacing the Palette Browser implementation:
+
+- `package.json`, `package-lock.json`, `eslint.config.mts`, and `.github/workflows/dependency-security.yml`.
+- Obsidian API dependency remains pinned to `1.14.4`.
+- Three strict-ESLint errors in the current Palette Browser baseline were corrected surgically in `src/ThemeModal.ts`, `src/main.ts`, and `test/paletteCatalog.test.mjs`; unrelated UI and engine behavior was not replaced.
+
+Validation on commit `37e5f268b88d7946654a0ca2b4990ebbf633b31d`:
+
+- Node 20 and Node 22 build workflow: passed, including build, tests, lint; Node 22 packaging and artifact upload passed.
+- Dependency security workflow on Node 22, 24 and 26: passed.
+- `npm audit --audit-level=low`: 0 vulnerabilities.
+- `npm audit signatures`: 327 packages with verified registry signatures; 92 packages with verified attestations.
+- The previous commit `28d7624` failed strict lint; its three errors were fixed in the current commit. Do not treat the earlier failed run as the current result.
+
+## Remaining integration work
+
+The background-engine implementation (D-01–D-10) has NOT yet been merged into this branch. The current commit is a security/dependency integration checkpoint only. The multi-layer editor, composition renderer, pattern registry, lifecycle fixes, CSS and associated tests still require careful reconciliation against the newer Palette Browser. No Obsidian Desktop/Android manual runtime acceptance has been performed. No final release ZIP has been approved or published.
+
 ## Validation boundary
 
 GitHub's repository API has been used to inspect refs, compare histories and read source files. It does not provide a shell/checkout environment in this session. No integrated source changes have been applied yet; no integrated build, tests, lint, dependency audit, ZIP, or Obsidian Desktop/Android runtime validation is claimed.
