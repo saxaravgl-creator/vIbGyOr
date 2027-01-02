@@ -1,3 +1,6 @@
+import {isBackgroundPatternId} from "./backgroundPatterns";
+import {normalizeBackgroundComposition} from "./backgroundComposition";
+
 export interface CatalogThemeLike {
     id: string;
     name: string;

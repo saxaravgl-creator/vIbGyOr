@@ -17,9 +17,8 @@ const workflowSource = await readFile(new URL("../.github/workflows/lint.yml", i
 const catalogSource = source
     .replace('import {normalizeBackgroundComposition} from "./backgroundComposition";',
         'const normalizeBackgroundComposition = value => value && value.version === 1 && Array.isArray(value.layers) ? value : undefined;')
-    .replace('import {isBackgroundPatternId, BackgroundPatternId} from "./backgroundPatterns";',
-        'const isBackgroundPatternId = value => registeredPatternIds.includes(value);');',
-        `const isBackgroundPatternId = value => ${JSON.stringify([...q.matchAll(/\{id:"([^"]+)"/g)].map(x=>x[1]))}.includes(value);`);
+    .replace('import {isBackgroundPatternId} from "./backgroundPatterns";',
+        'const isBackgroundPatternId = value => registeredPatternIds.includes(value);');
 const compiled = ts.transpileModule(catalogSource, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
 }).outputText;
