@@ -79,10 +79,9 @@ GitHub's repository API has been used to inspect refs, compare histories and rea
 
 ## Required next actions
 
-1. Reconcile the engine implementation into the current Palette Browser without replacing newer category/browser behavior.
-2. Apply security/dependency/lockfile/workflow changes on top of the reconciled code, preserving Obsidian API `1.14.4`.
-3. Review all conflict-sensitive files and tests; do not merge source branches wholesale.
-4. Run build, complete tests, lint, dependency audit, signature checks and ZIP content checks on the final integration commit.
-5. Install and manually verify the exact ZIP in Obsidian Desktop and Android.
-6. Only after user acceptance, consider merging to `main` and publishing.
+1. Download CI artifact `vibgyor-plugin` from the linked successful build run and install that exact ZIP in Obsidian Desktop.
+2. Repeat installation and runtime checks in Obsidian Android.
+3. Check category navigation, category/background creation and deletion, legacy patterns, multilayer composition editing, preview/application, reload persistence, Reading View and Live Preview, and verify text/components are not recolored by background-only mode.
+4. Record any defects and fix them on this integration branch, then rerun the complete CI matrix.
+5. Only after user acceptance, consider merging to `main` and publishing.
 
