@@ -107,7 +107,7 @@ export default class VibgyorPlugin extends Plugin {
 	onunload() {
 		// Cancel deferred note styling before the plugin instance is unloaded.
 		for (const timeoutId of this.pendingThemeTimeouts) {
-			activeWindow.clearTimeout(timeoutId);
+			window.clearTimeout(timeoutId);
 		}
 		this.pendingThemeTimeouts.clear();
 
@@ -235,7 +235,7 @@ export default class VibgyorPlugin extends Plugin {
 
 	applyThemeToLeaf(file: TFile) {
 		// Wait a brief moment to ensure the DOM is ready for styles
-		const timeoutId = activeWindow.setTimeout(() => {
+		const timeoutId = window.setTimeout(() => {
 			this.pendingThemeTimeouts.delete(timeoutId);
 			const cache = this.app.metadataCache.getFileCache(file);
 			const frontmatter = (cache?.frontmatter ?? {}) as Record<string, unknown>;
