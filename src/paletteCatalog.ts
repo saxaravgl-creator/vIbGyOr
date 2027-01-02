@@ -59,7 +59,7 @@ function cloneCatalogValue<T>(value: T, seen = new WeakMap<object, unknown>()): 
 /** Recursively remove prototype-sensitive keys from persisted settings. */
 function sanitizeSettingsValue(value: unknown, seen = new WeakMap<object, unknown>()): unknown {
     if (!value || typeof value !== "object") return value;
-    const source = value as object;
+    const source = value;
     const existing = seen.get(source);
     if (existing !== undefined) return existing;
     if (Array.isArray(value)) {
