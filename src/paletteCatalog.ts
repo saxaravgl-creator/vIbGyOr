@@ -203,7 +203,19 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
         typeof (value as T).id === "string" && !!(value as T).id &&
         typeof (value as T).name === "string" &&
         typeof (value as T).category === "string";
-    const loadedThemes = Array.isArray(loaded?.themes) ? loaded.themes.filter(isValidTheme) : [];
+    const normalizeLoadedTheme = (theme: T): T => {
+        if (!isBackgroundCatalogEntry(theme)) return theme;
+        const {linkColor: _linkColor, accentColor: _accentColor, penColor: _penColor, ...background} =
+            theme as T & {linkColor?: string; accentColor?: string; penColor?: string};
+        const prefix = theme.id.slice(0, 3).toLowerCase();
+        const category = theme.category === "builtin-280" &&
+            ["vel", "sil", "blo", "opu"].includes(prefix)
+            ? "builtin-280-" + prefix
+            : theme.category;
+        return {...background, category} as T;
+    };
+    const loadedThemes = (Array.isArray(loaded?.themes) ? loaded.themes.filter(isValidTheme) : [])
+        .map(normalizeLoadedTheme);
     // Tombstones belong to the background catalog only. Never let them hide or
     // delete legacy full themes that happen to share an ID/category.
     const shouldKeepTheme = (theme: T): boolean => {
@@ -227,6 +239,8 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
         const candidate = category as {id?: unknown; name?: unknown};
         if (typeof candidate.id !== "string" || !candidate.id ||
             typeof candidate.name !== "string" || !candidate.name) return;
+        // Remove the retired combined classic category from persisted pre-split settings.
+        if (candidate.id === "builtin-280") return;
         // Keep categories referenced by legacy themes even if the background
         // catalog has a tombstone for a category with the same ID.
         if (removedCategoryIds.includes(candidate.id) &&
