@@ -915,4 +915,11 @@ test("persisted classic backgrounds migrate to four categories and drop obsolete
     assert.equal(Object.hasOwn(recipe, "penColor"), false);
     assert.equal(migrated.themeCategories.some(category => category.id === "builtin-280"), false);
     assert.equal(migrated.themes.find(theme => theme.id === "custom-abc123").category, "custom");
+    const deleted = catalog.normalizePaletteCatalogSettings({
+        themes: [oldRecipe],
+        themeCategories: [{id: "builtin-280", name: "Классические фоны (280)"}],
+        removedCategoryIds: ["builtin-280"]
+    }, defaults);
+    assert.equal(deleted.themes.some(theme => theme.id === "VEL-001"), false);
+    assert.equal(deleted.themeCategories.some(category => category.id.startsWith("builtin-280-")), false);
 });
