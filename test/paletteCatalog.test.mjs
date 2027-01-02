@@ -703,3 +703,11 @@ test("layer editor keeps its DOM position and restores keyboard focus after rere
     assert.match(modalSource, /data-vibgyor-focus-key/);
     assert.match(modalSource, /nextFocus \?\? editor\.querySelector/);
 });
+
+test("CI attests the exact installable ZIP before uploading it", () => {
+    assert.match(workflowSource, /id-token: write/);
+    assert.match(workflowSource, /attestations: write/);
+    assert.match(workflowSource, /name: Attest install bundle/);
+    assert.match(workflowSource, /subject-path: vibgyor-plugin\.zip/);
+    assert.ok(workflowSource.indexOf("name: Attest install bundle") < workflowSource.indexOf("name: Upload install bundle"));
+});
