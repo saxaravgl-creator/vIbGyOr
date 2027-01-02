@@ -11,6 +11,7 @@ const modalSource = await readFile(new URL("../src/PaletteBrowserModal.ts", impo
 const patternsSource = await readFile(new URL("../src/backgroundPatterns.ts", import.meta.url), "utf8");
 const compositionSource = await readFile(new URL("../src/backgroundComposition.ts", import.meta.url), "utf8");
 const mainSource = await readFile(new URL("../src/main.ts", import.meta.url), "utf8");
+const themeModalSource = await readFile(new URL("../src/ThemeModal.ts", import.meta.url), "utf8");
 const settingsSource = await readFile(new URL("../src/settings.ts", import.meta.url), "utf8");
 const readmeSource = await readFile(new URL("../README.md", import.meta.url), "utf8");
 const workflowSource = await readFile(new URL("../.github/workflows/lint.yml", import.meta.url), "utf8");
@@ -680,4 +681,21 @@ test("failed catalog save rolls back its own addition without erasing a concurre
     assert.equal(await mutation, false);
     assert.equal(state.themes.some(theme => theme.id === "failed-write"), false);
     assert.equal(state.themes.some(theme => theme.id === "later"), true);
+});
+
+test("legacy theme apply switches away from a versioned composition atomically", () => {
+    assert.match(themeModalSource, /delete frontmatter\['vibgyor-background'\]/);
+    assert.match(themeModalSource, /delete frontmatter\['vibgyor-background-only'\]/);
+});
+test("composition notes receive a visible fallback base and retain lifecycle cleanup", () => {
+    assert.match(mainSource, /background-only.*\|\| !!backgroundComposition/);
+    assert.match(mainSource, /backgroundComposition \? '#ffffff' : undefined/);
+    assert.match(mainSource, /pendingThemeTimeouts/);
+    assert.match(mainSource, /activeWindow\.clearTimeout/);
+    assert.match(mainSource, /removeProperty\('--dynamic-svg'\)/);
+});
+test("layer editor keeps its DOM position and restores keyboard focus after rerender", () => {
+    assert.match(modalSource, /querySelector<HTMLElement>\("\.vibgyor-background-layer-editor"\)/);
+    assert.match(modalSource, /data-vibgyor-focus-key/);
+    assert.match(modalSource, /nextFocus \?\? editor\.querySelector/);
 });

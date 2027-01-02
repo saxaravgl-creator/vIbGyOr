@@ -249,7 +249,7 @@ class BackgroundEditorModal extends Modal {
         if (focusedKey) {
             const nextFocus = Array.from(editor.querySelectorAll<HTMLElement>("[data-vibgyor-focus-key]"))
                 .find(element => element.getAttribute("data-vibgyor-focus-key") === focusedKey);
-            nextFocus?.focus();
+            (nextFocus ?? editor.querySelector<HTMLElement>("[data-vibgyor-focus-key]"))?.focus();
         }
     }
 
