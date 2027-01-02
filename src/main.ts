@@ -4,10 +4,14 @@ import {ThemeModal} from "./ThemeModal";
 import {PaletteBrowserModal} from "./PaletteBrowserModal";
 import {ReleaseNotesModal} from "./ReleaseNotesModal";
 import {findThemeForNote, getPatternInkColor, normalizeHexColor, normalizePaletteCatalogSettings} from "./paletteCatalog";
+import {BACKGROUND_PATTERN_IDS, isBackgroundPatternId} from "./backgroundPatterns";
+import {applyBackgroundCompositionStyles, normalizeBackgroundComposition} from "./backgroundComposition";
 
 export default class VibgyorPlugin extends Plugin {
 	settings: VibgyorSettings;
 	private toggleBtn: HTMLDivElement | null = null;
+    private invalidBackgroundNoticePaths = new Set<string>();
+	private pendingThemeTimeouts = new Set<number>();
 
 	async onload() {
 		await this.loadSettings();
@@ -101,6 +105,12 @@ export default class VibgyorPlugin extends Plugin {
 	}
 
 	onunload() {
+		// Cancel deferred note styling before the plugin instance is unloaded.
+		for (const timeoutId of this.pendingThemeTimeouts) {
+			activeWindow.clearTimeout(timeoutId);
+		}
+		this.pendingThemeTimeouts.clear();
+
 		// Remove the floating toggle button from the DOM
 		if (this.toggleBtn) {
 			this.toggleBtn.remove();
@@ -122,12 +132,8 @@ export default class VibgyorPlugin extends Plugin {
 				view.containerEl.style.removeProperty('--img-recolor-filter');
 				view.containerEl.style.removeProperty('--dynamic-svg');
 				view.containerEl.style.removeProperty('--note-pattern-scale');
-				view.containerEl.classList.remove('custom-note-theme', 'vibgyor-background-only',
-					'pattern-lined', 'pattern-dotted', 'pattern-grid',
-					'pattern-cornell', 'pattern-blueprint', 'pattern-woven',
-					'pattern-hexagonal', 'pattern-cosmos', 'pattern-stars',
-					'pattern-waves', 'pattern-maze', 'pattern-circuit',
-					'pattern-checkerboard');
+                applyBackgroundCompositionStyles(view.containerEl, undefined);
+				view.containerEl.classList.remove('custom-note-theme', 'vibgyor-background-only', ...BACKGROUND_PATTERN_IDS.map(id => `pattern-${id}`));
 			}
 		});
 	}
@@ -229,10 +235,23 @@ export default class VibgyorPlugin extends Plugin {
 
 	applyThemeToLeaf(file: TFile) {
 		// Wait a brief moment to ensure the DOM is ready for styles
-		activeWindow.setTimeout(() => {
+		const timeoutId = activeWindow.setTimeout(() => {
+			this.pendingThemeTimeouts.delete(timeoutId);
 			const cache = this.app.metadataCache.getFileCache(file);
 			const frontmatter = (cache?.frontmatter ?? {}) as Record<string, unknown>;
 			const gs = (key: string) => this.getFrontmatterString(frontmatter, key);
+            const hasBackgroundComposition = Object.prototype.hasOwnProperty.call(frontmatter, 'vibgyor-background') &&
+                frontmatter['vibgyor-background'] !== undefined;
+            const backgroundComposition = normalizeBackgroundComposition(frontmatter['vibgyor-background']);
+            const invalidBackgroundComposition = hasBackgroundComposition && !backgroundComposition;
+            if (invalidBackgroundComposition) {
+                if (!this.invalidBackgroundNoticePaths.has(file.path)) {
+                    new Notice("В этой заметке обнаружена неизвестная или повреждённая композиция фона. Сохранённые данные не изменены; legacy-узор не будет применён.");
+                    this.invalidBackgroundNoticePaths.add(file.path);
+                }
+            } else {
+                this.invalidBackgroundNoticePaths.delete(file.path);
+            }
 
 			this.app.workspace.iterateAllLeaves(leaf => {
 				if (!(leaf.view instanceof MarkdownView)) return;
@@ -241,10 +260,11 @@ export default class VibgyorPlugin extends Plugin {
 				if (view.file && view.file.path === file.path && view.containerEl) {
 					/* Background-only notes do not consume per-note color YAML. */
 					// Clean up potential old pattern classes
-					view.containerEl.classList.remove('pattern-lined', 'pattern-dotted', 'pattern-grid', 'pattern-cornell', 'pattern-blueprint', 'pattern-woven', 'pattern-hexagonal', 'pattern-cosmos', 'pattern-stars', 'pattern-waves', 'pattern-maze', 'pattern-circuit', 'pattern-checkerboard');
+					view.containerEl.classList.remove(...BACKGROUND_PATTERN_IDS.map(id => `pattern-${id}`));
+                    view.containerEl.style.removeProperty('--dynamic-svg');
 
-					const backgroundOnly = frontmatter['vibgyor-background-only'] === true;
-					let pg = normalizeHexColor(gs('page-color'));
+					const backgroundOnly = frontmatter['vibgyor-background-only'] === true || !!backgroundComposition;
+					let pg = normalizeHexColor(gs('page-color')) || (backgroundComposition ? '#ffffff' : undefined);
                     let pen = backgroundOnly ? undefined : normalizeHexColor(gs('pen-color'));
                     let lnk = backgroundOnly ? undefined : normalizeHexColor(gs('link-color'));
                     let acc = backgroundOnly ? undefined : normalizeHexColor(gs('accent-color'));
@@ -310,10 +330,14 @@ export default class VibgyorPlugin extends Plugin {
 							view.containerEl.style.removeProperty('--note-grid-color');
 						}
 						view.containerEl.classList.add('custom-note-theme');
+                        applyBackgroundCompositionStyles(view.containerEl, backgroundComposition);
 
-						// Handle Page Pattern
-						const pattern = pat || gs('page-pattern');
-						if (pattern && ['lined', 'dotted', 'grid', 'cornell', 'blueprint', 'woven', 'hexagonal', 'cosmos', 'stars', 'waves', 'maze', 'circuit', 'checkerboard'].includes(pattern)) {
+						// Legacy single-pattern notes remain supported. A valid versioned composition takes precedence.
+						// A present but invalid versioned composition must not silently fall back to legacy data.
+						const pattern = backgroundComposition || invalidBackgroundComposition
+							? undefined
+							: pat || gs('page-pattern');
+						if (pattern && isBackgroundPatternId(pattern)) {
 							view.containerEl.classList.add(`pattern-${pattern}`);
 
 							// Dynamic SVG Injection for Cosmos
@@ -431,11 +455,13 @@ export default class VibgyorPlugin extends Plugin {
 						view.containerEl.style.removeProperty('--note-grid-color');
 						view.containerEl.style.removeProperty('--img-recolor-filter');
 						view.containerEl.style.removeProperty('--note-pattern-scale');
+                        applyBackgroundCompositionStyles(view.containerEl, undefined);
 						view.containerEl.classList.remove('custom-note-theme', 'vibgyor-background-only');
 					}
 				}
 			});
 		}, 100);
+		this.pendingThemeTimeouts.add(timeoutId);
 	}
 
 	async loadSettings() {

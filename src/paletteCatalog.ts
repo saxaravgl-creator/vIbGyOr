@@ -1,3 +1,6 @@
+import {isBackgroundPatternId} from "./backgroundPatterns";
+import {normalizeBackgroundComposition} from "./backgroundComposition";
+
 export interface CatalogThemeLike {
     id: string;
     name: string;
@@ -9,6 +12,7 @@ export interface CatalogThemeLike {
     isPreset?: boolean;
     pageColor?: string;
     pagePattern?: string;
+    backgroundComposition?: unknown;
 }
 
 export interface PaletteCatalogState<T extends CatalogThemeLike> {
@@ -71,22 +75,37 @@ export async function persistCatalogMutation<T extends CatalogThemeLike>(
     await previous;
 
     const snapshot = {
-        themes: [...state.themes],
-        archivedThemes: [...state.archivedThemes],
-        themeCategories: [...state.themeCategories],
-        removedThemeIds: [...state.removedThemeIds],
+        themes: [...state.themes], archivedThemes: [...state.archivedThemes],
+        themeCategories: [...state.themeCategories], removedThemeIds: [...state.removedThemeIds],
         removedCategoryIds: [...state.removedCategoryIds]
     };
+    let afterMutation: typeof snapshot | undefined;
     try {
-        mutate();
+        try {
+            mutate();
+        } finally {
+            // Capture even a partially completed mutation so rollback can distinguish
+            // it from writes that arrive concurrently through another settings path.
+            afterMutation = {
+                themes: [...state.themes], archivedThemes: [...state.archivedThemes],
+                themeCategories: [...state.themeCategories], removedThemeIds: [...state.removedThemeIds],
+                removedCategoryIds: [...state.removedCategoryIds]
+            };
+        }
         await save();
         return true;
     } catch (error) {
-        state.themes = snapshot.themes;
-        state.archivedThemes = snapshot.archivedThemes;
-        state.themeCategories = snapshot.themeCategories;
-        state.removedThemeIds = snapshot.removedThemeIds;
-        state.removedCategoryIds = snapshot.removedCategoryIds;
+        const mergeRollback = <T>(before: T[], after: T[], current: T[]): T[] => {
+            const externalRemovals = new Set(after.filter(item => !current.includes(item)));
+            const externalAdditions = current.filter(item => !after.includes(item));
+            return [...before.filter(item => !externalRemovals.has(item)), ...externalAdditions];
+        };
+        const after = afterMutation ?? snapshot;
+        state.themes = mergeRollback(snapshot.themes, after.themes, state.themes);
+        state.archivedThemes = mergeRollback(snapshot.archivedThemes, after.archivedThemes, state.archivedThemes);
+        state.themeCategories = mergeRollback(snapshot.themeCategories, after.themeCategories, state.themeCategories);
+        state.removedThemeIds = mergeRollback(snapshot.removedThemeIds, after.removedThemeIds, state.removedThemeIds);
+        state.removedCategoryIds = mergeRollback(snapshot.removedCategoryIds, after.removedCategoryIds, state.removedCategoryIds);
         try {
             onError?.(error);
         } catch {
@@ -113,9 +132,18 @@ export function createBackgroundCatalogEntry(
     name: string,
     category: string,
     pageColor: string,
-    pagePattern?: string
+    pagePattern?: string,
+    backgroundComposition?: unknown
 ): BackgroundCatalogEntry {
-    return {id, name, category, pageColor, ...(pagePattern ? {pagePattern} : {}), isBackgroundOnly: true};
+    return {
+        id,
+        name,
+        category,
+        pageColor,
+        ...(pagePattern ? {pagePattern} : {}),
+        ...(backgroundComposition ? {backgroundComposition} : {}),
+        isBackgroundOnly: true
+    };
 }
 
 /** Normalize persisted catalog settings while preserving legacy custom themes and tombstones. */
@@ -218,24 +246,31 @@ export function getPatternInkColor(background: string): string {
 export async function writeBackgroundToNote(
     write: (mutate: (frontmatter: Record<string, unknown>) => void) => Promise<void>,
     pageColor: string,
-    pagePattern?: string
+    pagePattern?: string,
+    backgroundComposition?: unknown
 ): Promise<void> {
     const normalizedPageColor = normalizeHexColor(pageColor);
     if (!normalizedPageColor) {
         throw new Error("Invalid background color.");
     }
-    const supportedPatterns = new Set([
-        "lined", "dotted", "grid", "cornell", "blueprint", "woven",
-        "hexagonal", "checkerboard", "cosmos", "stars", "waves", "maze", "circuit"
-    ]);
-    if (pagePattern !== undefined && !supportedPatterns.has(pagePattern)) {
-        throw new Error("Invalid background pattern.");
-    }
+    if (pagePattern !== undefined && !isBackgroundPatternId(pagePattern)) throw new Error("Invalid background pattern.");
+    const normalizedComposition = backgroundComposition === undefined ? undefined : normalizeBackgroundComposition(backgroundComposition);
+    if (backgroundComposition !== undefined && !normalizedComposition) throw new Error("Invalid background composition.");
     await write(frontmatter => {
+        const hasExistingComposition = Object.prototype.hasOwnProperty.call(frontmatter, "vibgyor-background");
+        if (backgroundComposition === undefined && hasExistingComposition && !normalizeBackgroundComposition(frontmatter["vibgyor-background"])) {
+            throw new Error("Unknown or damaged background composition was preserved. Resolve or migrate it before replacing this background.");
+        }
         frontmatter["page-color"] = normalizedPageColor;
         frontmatter["vibgyor-background-only"] = true;
-        if (pagePattern) frontmatter["page-pattern"] = pagePattern;
-        else delete frontmatter["page-pattern"];
+        if (normalizedComposition !== undefined) {
+            frontmatter["vibgyor-background"] = normalizedComposition;
+            delete frontmatter["page-pattern"];
+        } else {
+            delete frontmatter["vibgyor-background"];
+            if (pagePattern) frontmatter["page-pattern"] = pagePattern;
+            else delete frontmatter["page-pattern"];
+        }
     });
 }
 
