@@ -764,3 +764,89 @@ test("applying a classic 280 recipe writes only background-owned note properties
     assert.deepEqual(frontmatter["custom-property"], {keep: true});
     assert.equal(Object.hasOwn(frontmatter, "page-pattern"), false);
 });
+
+
+test("valid background replacement preserves unknown and damaged saved compositions", async () => {
+    const replacement = {version: 1, layers: [{id: "safe", kind: "pattern", patternId: "dotted", color: "#123456", opacity: 20, scale: 1, angle: 45, positionX: 50, positionY: 50, blendMode: "normal", enabled: true}]};
+    for (const existing of [{version: 99, future: "preserve-me"}, {version: 1, layers: "damaged"}]) {
+        const frontmatter = {"vibgyor-background": existing, keep: "yes"};
+        await assert.rejects(catalog.writeBackgroundToNote(async mutate => mutate(frontmatter), "#ffffff", undefined, replacement), /Unknown or damaged background composition/);
+        assert.deepEqual(frontmatter, {"vibgyor-background": existing, keep: "yes"});
+    }
+});
+
+test("rollback restores in-place edits after a failed save", async () => {
+    const state = createState();
+    state.themes.push({id: "mutable", name: "Before", category: "custom"});
+    const result = await catalog.persistCatalogMutation(state, () => {
+        state.themes.find(theme => theme.id === "mutable").name = "After";
+    }, async () => { throw new Error("save failed"); });
+    assert.equal(result, false);
+    assert.equal(state.themes.find(theme => theme.id === "mutable").name, "Before");
+});
+
+test("individual legacy theme tombstone wins over a category tombstone", () => {
+    const defaults = createState();
+    defaults.themes.push({id: "legacy", name: "Legacy", category: "shared"});
+    const normalized = catalog.normalizePaletteCatalogSettings({
+        themes: [{id: "legacy", name: "Legacy", category: "shared"}],
+        removedThemeIds: ["legacy"],
+        removedCategoryIds: ["shared"]
+    }, defaults);
+    assert.equal(normalized.themes.some(theme => theme.id === "legacy"), false);
+});
+
+test("loaded settings sanitizer drops prototype keys and repairs originalImages", () => {
+    const input = JSON.parse('{"__proto__":{"polluted":true},"constructor":{"bad":true},"originalImages":"not-an-array","showReleaseNotes":"yes"}');
+    const sanitized = catalog.sanitizeLoadedSettingsData(input);
+    assert.equal(Object.getPrototypeOf(sanitized), null);
+    assert.equal(Object.hasOwn(sanitized, "__proto__"), false);
+    assert.equal(Object.hasOwn(sanitized, "constructor"), false);
+    assert.deepEqual(sanitized.originalImages, []);
+    assert.equal(sanitized.showReleaseNotes, true);
+    assert.equal({}.polluted, undefined);
+});
+
+test("legacy CSS validator rejects escaped identifiers and non-gradient functions", () => {
+    const base = {id: "legacy-safe", kind: "css", cssSize: "16px 16px", cssPosition: "50% 50%", cssRepeat: "repeat", color: "#123456"};
+    const unsafe = [
+        String.raw`linear-gradient(0deg, red, blue), u\72l(https://example.com/x)`,
+        String.raw`linear-gradient(0deg, red, blue), v\61r(--x)`,
+        String.raw`linear-gradient(0deg, red, blue), url\28 https://example.com/x\29`,
+        "linear-gradient(0deg, red, blue), image-set(url(x) 1x)",
+        "linear-gradient(0deg, red, blue), paint(foo)",
+        "linear-gradient(0deg, red, blue), expression(alert(1))",
+        "linear-gradient(0deg, red, blue)/*comment*/"
+    ];
+    for (const cssImage of unsafe) {
+        assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, cssImage}]}), undefined, cssImage);
+    }
+    for (const cssImage of ["linear-gradient(0deg, rgba(1, 2, 3, 0.2), transparent)", "repeating-linear-gradient(45deg, #123456 0 1px, transparent 1px 4px)", "conic-gradient(from 0deg, #123456, transparent)"]) {
+        assert.ok(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, cssImage}]}), cssImage);
+    }
+});
+
+test("legacy CSS metadata fields have bounded lengths", () => {
+    const base = {id: "legacy-bounded", kind: "css", cssImage: "linear-gradient(0deg, red, blue)", cssSize: "16px 16px", cssPosition: "50% 50%", cssRepeat: "repeat", color: "#123456"};
+    for (const field of ["cssSize", "cssPosition", "cssRepeat"]) {
+        assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, [field]: "1".repeat(129)}]}), undefined);
+    }
+});
+
+test("legacy CSS layers do not expose a type conversion control", () => {
+    assert.match(modalSource, /if \(layer\.kind === "css"\) \{[\s\S]*?return;[\s\S]*?const layerTypeOptions/);
+});
+
+test("new themed notes serialize frontmatter with Obsidian YAML serializer", () => {
+    assert.match(themeModalSource, /stringifyYaml/);
+    assert.doesNotMatch(themeModalSource, /theme-name: "\$\{themeName\}"/);
+});
+
+test("legacy previews disclose approximate rendering for dynamic SVG patterns", () => {
+    assert.match(modalSource, /предпросмотр приблизительный/);
+});
+
+test("settings use popout-aware active document focus", () => {
+    assert.match(modalSource, /activeDocument\.activeElement/);
+    assert.doesNotMatch(modalSource, /document\.activeElement/);
+});
