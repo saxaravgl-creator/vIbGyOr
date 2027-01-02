@@ -197,7 +197,11 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
     const uniqueStrings = (values: unknown): string[] =>
         Array.isArray(values) ? [...new Set(values.filter((value): value is string => typeof value === "string" && value.length > 0))] : [];
     const removedThemeIds = uniqueStrings(loaded?.removedThemeIds);
-    const removedCategoryIds = uniqueStrings(loaded?.removedCategoryIds);
+    const removedCategoryIds = uniqueStrings(loaded?.removedCategoryIds).flatMap(id =>
+        id === "builtin-280"
+            ? ["builtin-280-vel", "builtin-280-sil", "builtin-280-blo", "builtin-280-opu"]
+            : [id]
+    );
     const isValidTheme = (value: unknown): value is T =>
         !!value && typeof value === "object" &&
         typeof (value as T).id === "string" && !!(value as T).id &&
