@@ -246,7 +246,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
                 if (!isPreset) {
                     setting.addButton(btn => btn
                         .setButtonText('Remove')
-                        .setWarning()
+                        .setDestructive()
                         .onClick(async () => {
                             this.plugin.settings.themes.splice(index, 1);
                             await this.plugin.saveSettings();
