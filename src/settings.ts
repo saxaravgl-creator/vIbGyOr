@@ -2,6 +2,7 @@ import {App, PluginSettingTab, Setting} from "obsidian";
 import VibgyorPlugin from "./main";
 import {isBackgroundCatalogEntry} from "./paletteCatalog";
 import type {BackgroundComposition} from "./backgroundComposition";
+import {BUILT_IN_BACKGROUND_CATALOG} from "./builtInBackgroundCatalog";
 export {isBackgroundCatalogEntry} from "./paletteCatalog";
 
 export interface ThemeCategory {
@@ -44,7 +45,8 @@ export const DEFAULT_SETTINGS: VibgyorSettings = {
     themeCategories: [
         {id: "normal", name: "Основные"},
         {id: "advanced", name: "Расширенные"},
-        {id: "custom", name: "Мои палитры"}
+        {id: "custom", name: "Мои палитры"},
+        {id: "builtin-695", name: "Новые фоны (695)"}
     ],
     removedThemeIds: [],
     removedCategoryIds: [],
@@ -62,7 +64,13 @@ export const DEFAULT_SETTINGS: VibgyorSettings = {
         { id: "twilight-harbor", name: "Twilight Harbor", category: "normal", pageColor: "#fbe4d6", linkColor: "#4338ca", accentColor: "#261fb3", penColor: "#0c0950", isPreset: true },
         { id: "imperial-noir", name: "Imperial Noir", category: "normal", pageColor: "#121312", linkColor: "#ad0013", accentColor: "#ad0013", penColor: "#a67d43", isPreset: true },
         { id: "mint-grove", name: "Midnight Mint", category: "normal", pageColor: "#091413", linkColor: "#285a48", accentColor: "#408a71", penColor: "#b0e4cc", isPreset: true }
-    ]
+        ...BUILT_IN_BACKGROUND_CATALOG.map(entry => ({
+            ...entry,
+            linkColor: "",
+            accentColor: "",
+            penColor: ""
+        }))
+    ] as VibgyorSettings["themes"]
 }
 
 export class VibgyorSettingTab extends PluginSettingTab {
