@@ -3,7 +3,7 @@ import VibgyorPlugin from "./main";
 import {ThemeEntry, isBackgroundCatalogEntry} from "./settings";
 import {createBackgroundCatalogEntry, createUniqueCatalogId, persistCatalogMutation, removeCategoryFromCatalog, removeThemeFromCatalog, writeBackgroundToNote} from "./paletteCatalog";
 import {BACKGROUND_PATTERNS, BACKGROUND_PATTERN_FAMILY_LABELS, isBackgroundPatternId} from "./backgroundPatterns";
-import {createBackgroundLayer, normalizeBackgroundComposition, applyBackgroundCompositionStyles, setBackgroundLayerKind} from "./backgroundComposition";
+import {createBackgroundLayer, normalizeBackgroundComposition, applyBackgroundCompositionStyles, setBackgroundLayerKind, MAX_BACKGROUND_LAYERS} from "./backgroundComposition";
 import type {BackgroundComposition, BackgroundLayer} from "./backgroundComposition";
 
 const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
@@ -83,11 +83,15 @@ class BackgroundEditorModal extends Modal {
         }
         new Setting(this.contentEl)
             .setName("Добавить слой")
-            .setDesc("Композиция может содержать любое количество независимых слоёв.")
+            .setDesc(`Не более ${MAX_BACKGROUND_LAYERS} слоёв в одной композиции.`)
             .addButton(button => button
                 .setButtonText("+ Добавить слой")
                 .setCta()
                 .onClick(() => {
+                    if (this.layers.length >= MAX_BACKGROUND_LAYERS) {
+                        new Notice(`Достигнут предел: ${MAX_BACKGROUND_LAYERS} слоёв на фон.`);
+                        return;
+                    }
                     this.layers.push(createBackgroundLayer("pattern", "dotted", getPreviewTextColor(this.color)));
                     this.renderLayers();
                 }));
@@ -161,6 +165,10 @@ class BackgroundEditorModal extends Modal {
             action("↑", "Переместить выше", () => this.moveLayer(index, -1), index === 0);
             action("↓", "Переместить ниже", () => this.moveLayer(index, 1), index === this.layers.length - 1);
             action("Копия", "Дублировать слой", () => {
+                if (this.layers.length >= MAX_BACKGROUND_LAYERS) {
+                    new Notice(`Достигнут предел: ${MAX_BACKGROUND_LAYERS} слоёв на фон.`);
+                    return;
+                }
                 const duplicate = {...layer, id: createBackgroundLayer().id};
                 this.layers.splice(index + 1, 0, duplicate);
                 this.renderLayers();
