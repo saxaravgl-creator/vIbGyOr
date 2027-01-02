@@ -1,4 +1,4 @@
-import {App, Modal, Setting, Notice, TFile, ColorComponent, DropdownComponent, SliderComponent, stringifyYaml, normalizePath} from "obsidian";
+import {App, Modal, Setting, Notice, TFile, ColorComponent, DropdownComponent, SliderComponent, stringifyYaml, normalizePath, parseYaml} from "obsidian";
 import VibgyorPlugin from "./main";
 import {isBackgroundCatalogEntry} from "./settings";
 import {canReplaceExistingBackgroundComposition, runFrontmatterMutation} from "./paletteCatalog";
@@ -345,13 +345,34 @@ export class ThemeModal extends Modal {
         if (this.isEditMode) {
             const activeFile = this.app.workspace.getActiveFile();
             if (activeFile) {
-                let blockedByUnknownComposition = false;
+                // processFrontMatter serializes and writes after its callback. Inspect
+                // the raw YAML first so unknown compositions never enter that path.
+                let currentFrontmatter: Record<string, unknown> = {};
+                try {
+                    const source = await this.app.vault.read(activeFile);
+                    const match = source.match(/^---\\r?\\n([\\s\\S]*?)\\r?\\n---(?:\\r?\\n|$)/);
+                    if (match) {
+                        const parsed = parseYaml(match[1]!);
+                        if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
+                            currentFrontmatter = parsed as Record<string, unknown>;
+                        } else {
+                            throw new Error("Frontmatter YAML is not an object.");
+                        }
+                    }
+                } catch (error) {
+                    const reason = error instanceof Error ? ` ${error.message}` : "";
+                    new Notice(`Не удалось безопасно проверить frontmatter.${reason} Данные не изменены.`);
+                    return;
+                }
+                if (!canReplaceExistingBackgroundComposition(currentFrontmatter)) {
+                    new Notice("Фон содержит неизвестную или повреждённую композицию. YAML не перезаписывался; сначала восстановите или мигрируйте композицию.");
+                    return;
+                }
                 const updateResult = await runFrontmatterMutation(
                     mutateFrontmatter => this.app.fileManager.processFrontMatter(activeFile, mutateFrontmatter),
                     (frontmatter: Record<string, unknown>) => {
                         if (!canReplaceExistingBackgroundComposition(frontmatter)) {
-                            blockedByUnknownComposition = true;
-                            return;
+                            throw new Error("Unknown or damaged background composition; frontmatter write aborted.");
                         }
                         // An explicit legacy-theme apply replaces a valid versioned background renderer atomically.
                         delete frontmatter['vibgyor-background'];
@@ -379,10 +400,6 @@ export class ThemeModal extends Modal {
                 if (!updateResult.ok) {
                     const reason = updateResult.error instanceof Error ? ` ${updateResult.error.message}` : "";
                     new Notice(`Не удалось изменить frontmatter заметки.${reason} Данные не были успешно сохранены.`);
-                    return;
-                }
-                if (blockedByUnknownComposition) {
-                    new Notice("Фон содержит неизвестную или повреждённую композицию. Данные сохранены без изменений; сначала восстановите или мигрируйте композицию.");
                     return;
                 }
                 new Notice("Theme rules updated!");
