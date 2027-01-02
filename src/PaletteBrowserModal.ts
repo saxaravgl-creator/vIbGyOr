@@ -1,4 +1,4 @@
-import {App, Modal, Notice, Setting} from "obsidian";
+import {App, Modal, Notice, Setting, activeDocument} from "obsidian";
 import VibgyorPlugin from "./main";
 import {ThemeEntry, isBackgroundCatalogEntry} from "./settings";
 import {createBackgroundCatalogEntry, createUniqueCatalogId, persistCatalogMutation, removeCategoryFromCatalog, removeThemeFromCatalog, writeBackgroundToNote} from "./paletteCatalog";
@@ -124,7 +124,7 @@ class BackgroundEditorModal extends Modal {
     private renderLayers(): void {
         const editor = this.contentEl.querySelector<HTMLElement>(".vibgyor-background-layer-editor") ??
             this.contentEl.createDiv({cls: "vibgyor-background-layer-editor"});
-        const active = editor.contains(document.activeElement) ? document.activeElement as HTMLElement : null;
+        const active = editor.contains(activeDocument.activeElement) ? activeDocument.activeElement as HTMLElement : null;
         const focusedKey = active?.getAttribute("data-vibgyor-focus-key") ?? null;
         editor.empty();
         editor.createEl("h3", {text: `Слои композиции (${this.layers.length})`});
@@ -487,7 +487,14 @@ export class PaletteBrowserModal extends Modal {
             applyBackgroundCompositionStyles(preview, theme.backgroundComposition);
         } else if (theme.pagePattern) {
             preview.classList.add(`pattern-${theme.pagePattern}`);
-            preview.setAttribute("aria-label", `Применить фон ${theme.name}, узор: ${theme.pagePattern}`);
+            const approximateLegacyPatterns = new Set(["cosmos", "stars", "waves", "maze", "circuit"]);
+            const previewDescription = approximateLegacyPatterns.has(theme.pagePattern)
+                ? "; предпросмотр приблизительный, итоговый узор может отличаться"
+                : "";
+            preview.setAttribute("aria-label", `Применить фон ${theme.name}, узор: ${theme.pagePattern}${previewDescription}`);
+            if (approximateLegacyPatterns.has(theme.pagePattern)) {
+                preview.setAttribute("title", "Приблизительный предпросмотр. Итоговый узор отрисовывается в заметке.");
+            }
             preview.style.setProperty("--note-pattern-color", previewText);
             preview.style.setProperty("--note-grid-color", previewText);
         }
