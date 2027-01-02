@@ -69,6 +69,6 @@ test("keeps both background libraries separate and registered in default setting
     assert.equal(new Set([...catalog, ...legacyCatalog].map(entry => entry.id)).size, 975);
     assert.ok(settingsSource.includes("BUILT_IN_BACKGROUND_CATALOG"));
     assert.ok(settingsSource.includes("LEGACY_280_BACKGROUND_CATALOG"));
-    assert.ok(settingsSource.includes('id: "builtin-695"')));
-    assert.ok(settingsSource.includes('id: "builtin-280"')));
+    assert.ok(settingsSource.includes('id: "builtin-695"'));
+    assert.ok(settingsSource.includes('id: "builtin-280"'));
 });
