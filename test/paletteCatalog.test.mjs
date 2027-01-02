@@ -750,3 +750,17 @@ test("all 280 legacy recipes normalize and render through the shared composition
     }
     assert.equal(renderedLayerCount, 1000);
 });
+
+test("applying a classic 280 recipe writes only background-owned note properties", async () => {
+    const match = legacyCatalogSource.match(/export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry\[\] = (\[.*\]);/s);
+    assert.ok(match);
+    const recipe = JSON.parse(match[1])[0];
+    const frontmatter = {title: "Keep this", "text-color": "#eeeeee", "custom-property": {keep: true}};
+    await catalog.writeBackgroundToNote(async mutate => mutate(frontmatter), recipe.pageColor, undefined, recipe.backgroundComposition);
+    assert.equal(frontmatter["page-color"], recipe.pageColor);
+    assert.equal(frontmatter["vibgyor-background-only"], true);
+    assert.deepEqual(frontmatter["vibgyor-background"], recipe.backgroundComposition);
+    assert.equal(frontmatter["text-color"], "#eeeeee");
+    assert.deepEqual(frontmatter["custom-property"], {keep: true});
+    assert.equal(Object.hasOwn(frontmatter, "page-pattern"), false);
+});
