@@ -698,7 +698,7 @@ test("composition notes receive a visible fallback base and retain lifecycle cle
     assert.match(mainSource, /background-only.*\|\| !!backgroundComposition/);
     assert.match(mainSource, /backgroundComposition \? '#ffffff' : undefined/);
     assert.match(mainSource, /pendingThemeTimeouts/);
-    assert.match(mainSource, /activeWindow\.clearTimeout/);
+    assert.match(mainSource, /window\.clearTimeout/);
     assert.match(mainSource, /removeProperty\('--dynamic-svg'\)/);
 });
 test("layer editor keeps its DOM position and restores keyboard focus after rerender", () => {
@@ -872,4 +872,10 @@ test("composition payload has a byte-size safety bound but no layer-count ceilin
     assert.ok(composition.normalizeBackgroundComposition({version: 1, layers: Array.from({length: 1000}, (_, index) => layer(index))}));
     const oversized = {version: 1, layers: Array.from({length: 30000}, (_, index) => layer(index))};
     assert.equal(composition.normalizeBackgroundComposition(oversized), undefined);
+});
+
+
+test("settings tab exposes release-note preference to Obsidian settings search", () => {
+    assert.match(settingsSource, /getSettingDefinitions\(\): SettingDefinitionItem\[\]/);
+    assert.match(settingsSource, /key: "showReleaseNotes"/);
 });
