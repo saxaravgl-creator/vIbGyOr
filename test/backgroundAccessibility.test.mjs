@@ -36,7 +36,7 @@ const compositionSource = await readFile(new URL("../src/backgroundComposition.t
 const registeredPatternIds = [...patternsSource.matchAll(/\\{id:"([^"]+)"/g)].map(match => match[1]);
 const moduleSource = compositionSource.replace(
     'import {isBackgroundPatternId, BackgroundPatternId} from "./backgroundPatterns";',
-    `const BACKGROUND_PATTERN_IDS = ${JSON.stringify(registeredPatternIds)};\\nconst isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);`
+    `const BACKGROUND_PATTERN_IDS = ${JSON.stringify(registeredPatternIds)};\nconst isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);`
 );
 const compiled = ts.transpileModule(moduleSource, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
