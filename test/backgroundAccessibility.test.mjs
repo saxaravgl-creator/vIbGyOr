@@ -41,6 +41,7 @@ const moduleSource = compositionSource.replace(
 const compiled = ts.transpileModule(moduleSource, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
 }).outputText;
+// eslint-disable-next-line no-unsanitized/method -- The data URL is generated only from checked-in TypeScript source.
 const composition = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
 
 test("composition validator safely handles a deterministic malformed-input corpus", () => {
