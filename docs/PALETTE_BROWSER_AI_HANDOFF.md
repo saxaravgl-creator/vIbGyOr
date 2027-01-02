@@ -144,7 +144,7 @@ vibgyor-background:
 
 ## 9. Обязательные следующие действия
 
-1. CI на последнем commit с изменениями кода `9d29c8383038ce4561fa99f5277bfda13eaa0afd` успешно прошёл: build/tests/lint на Node.js 20 и 22, packaging на Node.js 22.
+1. Последняя проверка follow-up ветки: commit `c8a1c72b764812b0f0a0a8acf42194780113a9e5`; GitHub Actions run `53305400580` завершился успешно на Node.js 22, 24 и 26 (build, 53 теста и lint). Упаковка и загрузка install bundle выполняются только на Node.js 22 и там также прошли успешно.
 2. Осталась ручная визуальная проверка Desktop и Android: Reading View, Live Preview, длинная прокрутка, Callouts, таблицы, изображения, переключение Light/Dark.
 3. Исправлять только обнаруженные проблемы фоновой подсистемы.
 4. После успешной визуальной приёмки обновить статус PR и только затем рассматривать выход из Draft.
@@ -212,4 +212,15 @@ Corrections committed:
 - `40656aa`: ESLint now declares Node.js globals for `test/**/*.mjs`.
 - `c8a1c72`: CI matrix updated from EOL Node.js 20 to Node.js 22, 24 and 26.
 
-Validation run `53305400580` targets `c8a1c72`; it was still in progress when this note was added. Do not mark lint or the full CI green until this run completes.
+Validation run `53305400580` targets `c8a1c72` and completed successfully: all three matrix jobs (Node.js 22, 24, 26) passed build, tests and lint. Packaging and install-bundle upload passed on Node.js 22; those steps were intentionally skipped on Node.js 24 and 26.
+
+
+### Final CI confirmation — 2027-01-02
+
+- Рабочая ветка: `fix/background-engine-audit-followups-2027-01-02`.
+- Проверенный кодовый commit: `c8a1c72b764812b0f0a0a8acf42194780113a9e5`.
+- GitHub Actions run: [53305400580](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53305400580) — завершён успешно.
+- Node.js 22, 24 и 26: `npm ci`, build, все 53 теста и ESLint — success.
+- Packaging и upload install bundle: success на Node.js 22; на Node.js 24 и 26 эти шаги пропущены настройкой workflow.
+- Это подтверждает CI только для указанной рабочей ветки/commit. Это не означает, что PR #3 или PR #18 слиты либо что их текущие головы прошли тот же набор проверок.
+- Ручная приёмка в Obsidian Desktop и Android всё ещё не выполнена. Не снимать Draft, не сливать PR и не публиковать релиз без отдельного разрешения.
