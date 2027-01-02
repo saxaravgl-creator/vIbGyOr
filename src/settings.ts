@@ -1,4 +1,4 @@
-import {App, PluginSettingTab, Setting} from "obsidian";
+import {App, PluginSettingTab, Setting, SettingDefinitionItem} from "obsidian";
 import VibgyorPlugin from "./main";
 import {isBackgroundCatalogEntry} from "./paletteCatalog";
 import type {BackgroundComposition} from "./backgroundComposition";
@@ -80,6 +80,22 @@ export class VibgyorSettingTab extends PluginSettingTab {
     constructor(app: App, plugin: VibgyorPlugin) {
         super(app, plugin);
         this.plugin = plugin;
+    }
+
+    getSettingDefinitions(): SettingDefinitionItem[] {
+        return [{
+            type: "group",
+            heading: "Preferences",
+            items: [{
+                name: "Show release notes on update",
+                desc: "Show a popup detailing what's new when the plugin updates.",
+                control: {
+                    type: "toggle",
+                    key: "showReleaseNotes",
+                    defaultValue: true
+                }
+            }]
+        }];
     }
 
     display(): void {
