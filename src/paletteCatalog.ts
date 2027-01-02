@@ -477,13 +477,20 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
     }
     // Tombstones belong to the background catalog only. Never let them hide or
     // delete legacy full themes that happen to share an ID/category.
+    const backgroundCatalogEntries = [...loadedThemes, ...defaults.themes].filter(isBackgroundCatalogEntry);
+    const backgroundThemeIds = new Set(backgroundCatalogEntries.map(theme => theme.id));
+    const backgroundCategoryIds = new Set(backgroundCatalogEntries.map(theme => theme.category));
     const shouldKeepTheme = (theme: T): boolean => {
         if (isBackgroundCatalogEntry(theme)) {
             return !removedThemeIds.includes(theme.id) && !removedCategoryIds.includes(theme.category);
         }
-        // Background-catalog tombstones must never hide a legacy full theme.
-        // An explicit legacy ID tombstone still removes a legacy theme.
-        return !removedThemeIds.includes(theme.id);
+        // A tombstone is ambiguous when the same ID/category also belongs to a
+        // background entry. Preserve the legacy record; otherwise retain the
+        // historical explicit legacy deletion behavior.
+        const hasLegacyIdTombstone = removedThemeIds.includes(theme.id) && !backgroundThemeIds.has(theme.id);
+        const hasLegacyCategoryTombstone = removedCategoryIds.includes(theme.category) &&
+            !backgroundCategoryIds.has(theme.category);
+        return !hasLegacyIdTombstone && !hasLegacyCategoryTombstone;
     };
     const customThemes = loadedThemes.filter(theme => !theme.isPreset && shouldKeepTheme(theme));
     const normalizedDefaultThemes = defaults.themes
