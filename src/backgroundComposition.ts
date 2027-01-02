@@ -34,10 +34,6 @@ const BLEND_MODES: readonly BackgroundBlendMode[] = [
     "normal", "multiply", "screen", "overlay", "soft-light"
 ];
 
-/** Hard ceiling protects mobile rendering while leaving room for complex recipes. */
-export const MAX_BACKGROUND_LAYERS = 24;
-/** Existing notes may contain up to 40 layers; preserve them while bounding pathological input. */
-export const MAX_STORED_BACKGROUND_LAYERS = 40;
 
 const clamp = (value: number, min: number, max: number): number =>
     Math.min(max, Math.max(min, value));
@@ -89,8 +85,7 @@ export function normalizeBackgroundComposition(value: unknown): BackgroundCompos
         "positionX", "positionY", "blendMode", "enabled"
     ]);
     if (!isRecord(value) || Object.keys(value).some(key => !compositionKeys.has(key)) ||
-        value.version !== 1 || !Array.isArray(value.layers) ||
-        value.layers.length > MAX_STORED_BACKGROUND_LAYERS) return undefined;
+        value.version !== 1 || !Array.isArray(value.layers)) return undefined;
     const layers: BackgroundLayer[] = [];
     const layerIds = new Set<string>();
     for (const candidate of value.layers) {
