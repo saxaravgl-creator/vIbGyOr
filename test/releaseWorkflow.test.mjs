@@ -10,9 +10,9 @@ test("release workflow publishes only an existing tag matching package and manif
     assert.match(workflow, /versions\[tag\] !== manifest\.minAppVersion/);
     assert.match(workflow, /git rev-list -n 1/);
     assert.match(workflow, /git merge-base --is-ancestor/);
-    assert.match(workflow, /refs\\/heads\\/main/);
-    assert.match(workflow, /dist\\/vibgyor-\\$\\{VERSION\\}\\.zip/);
-    assert.match(workflow, /dist\\/vibgyor-\\$\\{\\{ github\\.ref_name \\}\\}\\.zip/);
+    assert.ok(workflow.includes("refs/heads/main"));
+    assert.ok(workflow.includes("dist/vibgyor-${VERSION}.zip"));
+    assert.ok(workflow.includes("dist/vibgyor-${{ github.ref_name }}.zip"));
     assert.match(workflow, /run: npm run lint/);
     assert.match(workflow, /run: npm test/);
     assert.match(workflow, /--verify-tag/);
