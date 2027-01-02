@@ -486,7 +486,9 @@ export default class VibgyorPlugin extends Plugin {
         };
 		Object.assign(
 			this.settings,
-			normalizePaletteCatalogSettings(loadedData, DEFAULT_SETTINGS)
+			normalizePaletteCatalogSettings(loadedData, DEFAULT_SETTINGS, issue => {
+                console.warn("[VIBGYOR] A saved catalog record required safe normalization.", issue);
+            })
 		);
 	}
 	async saveSettings() {
