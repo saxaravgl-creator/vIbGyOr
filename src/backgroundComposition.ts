@@ -306,7 +306,11 @@ export function normalizeBackgroundComposition(value: unknown): BackgroundCompos
     ]);
     if (!isRecord(value) || Object.keys(value).some(key => !compositionKeys.has(key)) ||
         value.version !== 1 || !Array.isArray(value.layers)) return undefined;
-    try {\n        if (estimateCompositionJsonBytes(value, MAX_BACKGROUND_COMPOSITION_SERIALIZED_BYTES) === undefined) return undefined;\n    } catch {\n        return undefined;\n    }
+    try {
+        if (estimateCompositionJsonBytes(value, MAX_BACKGROUND_COMPOSITION_SERIALIZED_BYTES) === undefined) return undefined;
+    } catch {
+        return undefined;
+    }
     const layers: BackgroundLayer[] = [];
     const layerIds = new Set<string>();
     for (const candidate of value.layers) {
