@@ -224,13 +224,17 @@ function estimateCompositionJsonBytes(value: unknown, limit: number): number | u
                 if (layerIndex && !add(1)) return undefined;
                 if (!add(2)) return undefined; // layer object braces
                 const keys = Object.keys(layer);
-                for (let propertyIndex = 0; propertyIndex < keys.length; propertyIndex++) {
-                    const property = keys[propertyIndex]!;
+                let includedProperties = 0;
+                for (const property of keys) {
                     const descriptor = Object.getOwnPropertyDescriptor(layer, property);
                     if (!descriptor || !("value" in descriptor)) return undefined;
-                    if (propertyIndex && !add(1)) return undefined;
-                    if (!addString(property) || !add(1)) return undefined;
                     const item = descriptor.value;
+                    // JSON serialization omits own undefined-valued object fields.
+                    // Preserve that behavior for optional legacy fields.
+                    if (item === undefined) continue;
+                    if (includedProperties && !add(1)) return undefined;
+                    includedProperties++;
+                    if (!addString(property) || !add(1)) return undefined;
                     if (typeof item === "string") {
                         if (!addString(item)) return undefined;
                     } else if (typeof item === "boolean") {
@@ -240,8 +244,8 @@ function estimateCompositionJsonBytes(value: unknown, limit: number): number | u
                     } else if (item === null) {
                         if (!add(4)) return undefined;
                     } else {
-                        // Reject nested objects, arrays, undefined, symbols and functions
-                        // before they can trigger getters or an expensive full serialization.
+                        // Reject nested objects, arrays, symbols and functions
+                        // before they can trigger getters or expensive serialization.
                         return undefined;
                     }
                     if (bytes > limit) return undefined;
