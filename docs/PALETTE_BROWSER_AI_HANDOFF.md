@@ -1498,44 +1498,45 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 
 Дата: 2027-01-02.
 
-### Ветка и код
+### Ветка и точный код
 - Исправления находятся в Draft PR #29: https://github.com/saxaravgl-creator/vIbGyOr/pull/29
 - Рабочая ветка: `fix/pr26-recheck-audit-2027-01-02`.
-- Проверенный кодовый commit: `0a3bbd23b85346783e5b9edf867aad0a7725a99d`.
+- Проверенный кодовый commit: `ab4c2e7cdf2b645317ca64ab0ee7f8061988dcea`.
 - Base — точный PR #26 head `e3258e814fa339afb0c080f946f8879bd7e56bea`.
-- PR #26, PR #28 и `main` не изменялись. PR #29 остаётся Draft.
+- PR #29 открыт, Draft, не объединён. PR #26, PR #28 и `main` не изменялись.
 
-### Исправленные находки
-- R-01: legacy IDs предварительно резервируются до назначения ID background-only entries. При совпадении переименовывается background-only запись; legacy ID остаётся прежним и уникальным.
-- R-02: rollback сопоставляет duplicate-ID записи по порядковому вхождению ID; независимые внешние добавления сохраняются.
-- R-03: добавлен `src/safeFrontmatter.ts`. Raw frontmatter проверяется до `processFrontMatter`; BOM и пустой блок `---\n---` допустимы; незакрытый/невалидный YAML блокирует запись.
-- R-04: CSS security scanner разрешает безопасные color/math функции (`rgb`, `color-mix`, `calc`, `var` и др.), запрещает resource-loading функции и опасные токены; fallback расширен для calc/var и edge-offset positions до четырёх значений. Неверные CSS-wide keyword lists и позиционный порядок отклоняются.
-- R-05: C0, DEL и C1 управляющие символы блокируются в путях Vault и CSS metadata.
-- O-01: принят ID-first контракт. При заданном, но неразрешимом `theme-id` поиск по имени не подменяет тему; name fallback действует, когда ID отсутствует или равен `custom`.
-- O-02: `originalImages` не переводился на order-aware rollback: независимый аудит не установил, что порядок массива является частью контракта; он используется как membership list.
+### Исправления по реестру аудита
+- R-01 (High): активные background-only записи больше не резервируют legacy theme IDs. Legacy IDs распределяются первыми; при конфликте переименовывается background-only запись. Добавлен тест active background-first/legacy-second.
+- R-02 (High): rollback больше не сводит duplicate-ID records к одной записи. Сначала записи сопоставляются по полному значению, затем оставшиеся — по ID и порядку; это сохраняет дубликаты при удалении/перестановке и позволяет сохранить независимые изменения. Добавлены тесты concurrent addition, edit и deletion.
+- R-03 (Medium): добавлен `src/safeFrontmatter.ts`. Raw frontmatter проверяется до `processFrontMatter`; BOM и пустой блок допустимы; отсутствующий closing delimiter, некорректный YAML и не-объектный YAML блокируют запись.
+- R-04 (Medium): CSS scanner пропускает безопасные color/math функции (`rgb`, `color-mix`, `calc`, `var` и др.), запрещает загрузчики ресурсов и опасные токены; при наличии CSSOM грамматику `background-image`, `background-size`, `background-position` и `background-repeat` проверяет `CSS.supports`. Fallback поддерживает calc/var и корректные 1–4-value edge positions, отклоняет смешанные CSS-wide keywords и неверный порядок.
+- R-05 (Low): C0, DEL и C1 управляющие символы блокируются до и после нормализации Vault path, а также в CSS metadata.
+- R-06 (Delivery): handoff обновлён ниже точными SHA/run/artifact/provenance для текущего исправленного кода.
+- O-01: принят и покрыт тестом ID-first контракт. Если `theme-id` задан, но не разрешается, совпавшее имя не подменяет тему; name fallback применяется только когда ID отсутствует или равен `custom`.
+- O-02: порядок `originalImages` не считается подтверждённым контрактом; отдельное order-aware изменение не вводилось.
 
-### CI для кодового commit 0a3bbd23
-- PR Node.js build run: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53351345155 — Node 22/24/26: build, tests, ESLint PASS.
-- PR Dependency security and compatibility run: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53351345213 — Node 22/24/26 PASS; dependency audit и registry signature verification PASS.
-- PR CodeQL run: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53351345396 — PASS.
-- Регрессионный suite: 125 tests, 0 failures.
-- Registry signatures: 327 packages; verified attestations: 92.
-- Отдельные push workflow runs для того же кода также завершились PASS.
+### CI — точный кодовый commit ab4c2e7
+- Node.js build PR run: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53354169913 — PASS на Node 22/24/26; build, tests, ESLint; на Node 22 также package, bundle verification, attestation и upload.
+- Dependency security PR run: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53354169713 — PASS на Node 22/24/26; dependency audit и registry signature verification.
+- CodeQL PR run: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53354169691 — PASS.
+- Regression suite: **127/127 PASS**, 0 failures.
+- Первые lint-прогоны после расширения R-02 выявили типовые ESLint ошибки; они исправлены, финальные PR workflows выше прошли полностью.
 
-### ZIP и provenance для кодового commit 0a3bbd23
+### ZIP, hash и provenance
 - Artifact name: `vibgyor-plugin`.
-- Artifact ID: `18486904119`.
-- Build run: `53351345155`.
-- Artifact page: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53351345155/artifacts/18486904119
-- Внешний Actions artifact SHA-256: `6fdfcc13cb6c5e2c7e71d3fd89a58752cb545428ffbf32c7f45d31c4498e2d5a`.
-- Внутренний installable ZIP `vibgyor-plugin.zip` SHA-256: `7d21b49107c40103538573cdcdbec3168363b35d385902abfe3cac89186816bf`.
-- Build provenance attestation: https://github.com/saxaravgl-creator/vIbGyOr/attestations/90207007
-- Workflow проверил состав ZIP (`main.js`, `manifest.json`, `styles.css`, `README.md`) и создал provenance для внутреннего ZIP. Artifact действует до 2027-02-01.
-- Этот архив относится к кодовому commit `0a3bbd23`. Последующее изменение только handoff-документа не меняет production payload; не путать внешний digest artifact с SHA внутреннего installable ZIP.
+- Artifact ID: `18487478325`.
+- Build run: `53354169913`.
+- Artifact page: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53354169913/artifacts/18487478325
+- Внешний Actions artifact SHA-256: `fca1ca8a98a0459761feddd225b53b3c597e95f3efb07283bb583b01d2e9a436`.
+- Внутренний installable `vibgyor-plugin.zip` SHA-256: `da219ddd51688fbf4887c6aa59272a2318a68c41828ffb74e39bb903c781ebf4`.
+- Build provenance attestation: https://github.com/saxaravgl-creator/vIbGyOr/attestations/90212542
+- Workflow log confirms attestation subject `vibgyor-plugin.zip@sha256:da219ddd...`; артефакт скачан, внешний и внутренний ZIP прошли `unzip -t`.
+- Install bundle содержит `vibgyor/main.js`, `manifest.json`, `styles.css`, `README.md`. Manifest: version `1.2.0`, minAppVersion `1.4.4`, `isDesktopOnly=false`.
+- Artifact создан для точного code commit `ab4c2e7...`; срок хранения до 2027-02-01. Внешний digest artifact и внутренний ZIP digest — разные значения.
 
-### Ограничения приёмки
-- R-06: handoff теперь указывает на актуальные run/artifact/hash/attestation для текущего исправленного кода.
-- ZIP — проверенный CI candidate, не опубликованный Release и не заявление о полной пользовательской приёмке.
+### Границы приёмки
+- R-01–R-06 имеют адресные исправления и регрессионные/CI evidence; это не равнозначно независимому повторному аудиту после исправлений.
+- ZIP — CI-verified install candidate, не опубликованный Release и не подтверждение ручной приёмки.
 - Реальные Obsidian Desktop/Android, WebView CSSOM/rendering, Vault API byte-level сохранение YAML, визуальная проверка старых заметок и производительность на устройстве остаются NOT RUN.
 - Не снимать Draft, не merge и не выпускать Release до независимой повторной проверки и ручной приёмки.
 - Движок фонов и архитектура слоёв не переписывались; каталоги 280 и 695 не объединялись и не изменялись.
