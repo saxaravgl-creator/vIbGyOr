@@ -123,7 +123,7 @@ function isValidCssSize(value: string): boolean {
     return layers.length > 0 && layers.every(layer => {
         const tokens = layer.split(/\s+/);
         return tokens.length >= 1 && tokens.length <= 2 &&
-            tokens.every(token => CSS_SIZE_TOKEN.test(token) || CSS_LENGTH_TOKEN.test(token));
+            tokens.every(token => CSS_SIZE_TOKEN.test(token) || CSS_SIZE_LENGTH_TOKEN.test(token));
     });
 }
 
@@ -132,7 +132,7 @@ function isValidCssPosition(value: string): boolean {
     return layers.length > 0 && layers.every(layer => {
         const tokens = layer.split(/\s+/);
         return tokens.length >= 1 && tokens.length <= 4 &&
-            tokens.every(token => CSS_POSITION_TOKEN.test(token) || CSS_LENGTH_TOKEN.test(token));
+            tokens.every(token => CSS_POSITION_TOKEN.test(token) || CSS_POSITION_LENGTH_TOKEN.test(token));
     });
 }
 
@@ -306,7 +306,7 @@ export function normalizeBackgroundComposition(value: unknown): BackgroundCompos
     ]);
     if (!isRecord(value) || Object.keys(value).some(key => !compositionKeys.has(key)) ||
         value.version !== 1 || !Array.isArray(value.layers)) return undefined;
-    if (estimateCompositionJsonBytes(value, MAX_BACKGROUND_COMPOSITION_SERIALIZED_BYTES) === undefined) return undefined;
+    try {\n        if (estimateCompositionJsonBytes(value, MAX_BACKGROUND_COMPOSITION_SERIALIZED_BYTES) === undefined) return undefined;\n    } catch {\n        return undefined;\n    }
     const layers: BackgroundLayer[] = [];
     const layerIds = new Set<string>();
     for (const candidate of value.layers) {
