@@ -403,7 +403,7 @@ test("background-only CSS changes note canvas surfaces but not global component 
 });
 
 
-test("settings migration ignores background tombstones for legacy themes and categories", () => {
+test("settings migration gives individual theme tombstones precedence over category tombstones", () => {
     const legacy = {id: "legacy-theme", name: "Legacy", category: "shared", isPreset: false};
     const background = {id: "paper-abc123", name: "Paper", category: "shared", pageColor: "#fff", isBackgroundOnly: true};
     const defaults = {
@@ -419,9 +419,9 @@ test("settings migration ignores background tombstones for legacy themes and cat
         removedThemeIds: ["legacy-theme", "paper-abc123"],
         removedCategoryIds: ["shared"]
     }, defaults);
-    assert.equal(migrated.themes.some(theme => theme.id === "legacy-theme"), true);
+    assert.equal(migrated.themes.some(theme => theme.id === "legacy-theme"), false);
     assert.equal(migrated.themes.some(theme => theme.id === "paper-abc123"), false);
-    assert.equal(migrated.themeCategories.some(category => category.id === "shared"), true);
+    assert.equal(migrated.themeCategories.some(category => category.id === "shared"), false);
 });
 
 test("settings migration safely ignores malformed entries and deduplicates IDs", () => {
@@ -456,7 +456,7 @@ test("VIBGYOR no longer exposes or packages the obsolete seven-color note bridge
     assert.doesNotMatch(settingsSource, /noteCssBridgeEnabled|Individual note CSS bridge|vibgyor_note/);
     assert.doesNotMatch(readmeSource, /vibgyor-note-bridge\.css|Enable \*\*Individual note CSS bridge\*\*|Add a `vibgyor_note` block/);
     assert.doesNotMatch(workflowSource, /vibgyor-note-bridge/);
-    assert.match(mainSource, /delete loadedData\.noteCssBridgeEnabled/);
+    assert.match(mainSource, /sanitizeLoadedSettingsData/);
     assert.match(workflowSource, /vibgyor-plugin\.zip/);
 });
 
