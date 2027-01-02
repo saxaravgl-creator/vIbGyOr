@@ -230,14 +230,15 @@ test("settings normalization validates values and preserves duplicate active and
         ],
         archivedThemes: [
             {id:"archived",name:"Archived one",category:"custom",pageColor:"#abcdef"},
-            {id:"archived",name:"Archived two",category:"custom",pageColor:"#fedcba"}
+            {id:"archived",name:"Archived two",category:"custom",pageColor:"#fedcba"},
+            {id:"same",name:"Active ID collision",category:"custom",pageColor:"#abcdef"}
         ]
     }, defaults, issue => issues.push(issue));
     assert.deepEqual(result.themes.map(item=>item.id), ["same","same-duplicate-2"]);
     assert.equal(result.themes[0].pageColor, "#ffffff");
     assert.equal(Object.hasOwn(result.themes[0],"backgroundComposition"), false);
     assert.deepEqual(result.themes[0].invalidBackgroundComposition,{version:99,layers:[]});
-    assert.deepEqual(result.archivedThemes.map(item=>item.id), ["archived","archived-duplicate-2"]);
+    assert.deepEqual(result.archivedThemes.map(item=>item.id), ["archived","archived-duplicate-2","same-duplicate-3"]);
     assert.ok(issues.some(issue=>issue.code==="invalid-color" && issue.field==="pageColor"));
     assert.ok(issues.some(issue=>issue.code==="invalid-composition"));
     assert.equal(issues.filter(issue=>issue.code==="duplicate-id").length, 2);
