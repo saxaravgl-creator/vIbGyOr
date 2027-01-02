@@ -847,8 +847,8 @@ test("legacy previews disclose approximate rendering for dynamic SVG patterns", 
 });
 
 test("settings use popout-aware active document focus", () => {
-    assert.match(modalSource, /ownerDocument\\.activeElement/);
-    assert.doesNotMatch(modalSource, /document\\.activeElement/);
+    assert.match(modalSource, /ownerDocument\.activeElement/);
+    assert.doesNotMatch(modalSource, /document\.activeElement/);
 });
 
 
