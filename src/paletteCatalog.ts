@@ -271,8 +271,7 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
     const archivedById = new Map<string, T>();
     if (Array.isArray(loaded?.archivedThemes)) {
         loaded.archivedThemes.forEach(theme => {
-            if (theme && typeof theme.id === "string" && theme.id &&
-                typeof theme.name === "string" && typeof theme.category === "string") {
+            if (isValidTheme(theme)) {
                 archivedById.set(theme.id, normalizeLoadedTheme(theme));
             }
         });
