@@ -55,7 +55,8 @@ const LEGACY_GRADIENT_FUNCTIONS = new Set(["linear-gradient", "radial-gradient",
 function hasOnlyAllowedGradientFunctions(image: string): boolean {
     // Reject CSS escapes/comments so escaped identifiers cannot bypass the allowlist.
     if (!image || image.length > LEGACY_CSS_MAX_IMAGE_LENGTH ||
-        /[\\;<>\"'{}\u0000-\u001f]|\/\*|\*\//.test(image)) return false;
+        /[\\;<>"'{}]|\/\*|\*\//.test(image) ||
+        Array.from(image).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) return false;
     const topLevelLayers = splitTopLevelCssList(image);
     if (!topLevelLayers.length || topLevelLayers.some(layer =>
         !/^(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test(layer)
