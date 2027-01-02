@@ -713,3 +713,22 @@ test("CI attests the exact installable ZIP before uploading it", () => {
     assert.match(workflowSource, /subject-path: vibgyor-plugin\.zip/);
     assert.ok(workflowSource.indexOf("name: Attest install bundle") < workflowSource.indexOf("name: Upload install bundle"));
 });
+
+test("legacy CSS layers preserve exact gradient geometry in the shared renderer", () => {
+    const layer = {
+        id: "vel-001-pattern", kind: "css",
+        cssImage: "linear-gradient(30deg, rgba(20, 30, 40, 0.2) 1px, transparent 2px), radial-gradient(circle, #123456 0 1px, transparent 2px)",
+        cssSize: "16px 18px", cssPosition: "12% 34%", cssRepeat: "repeat",
+        color: "#3b181e", opacity: 100, scale: 1, angle: 0, positionX: 50, positionY: 50, blendMode: "normal", enabled: true
+    };
+    const normalized = composition.normalizeBackgroundComposition({version: 1, layers: [layer]});
+    assert.ok(normalized);
+    assert.equal(normalized.layers[0].cssImage, layer.cssImage);
+    const rendered = composition.renderBackgroundComposition(normalized);
+    assert.ok(rendered);
+    assert.equal(rendered.image, layer.cssImage);
+    assert.equal(rendered.size, "16px 18px, 16px 18px");
+    assert.equal(rendered.position, "12% 34%, 12% 34%");
+    assert.equal(rendered.repeat, "repeat, repeat");
+    assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...layer, cssImage: "url(https://example.com/a.png)"}]}), undefined);
+});
