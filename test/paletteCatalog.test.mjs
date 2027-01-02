@@ -868,6 +868,39 @@ test("legacy CSS metadata fields have bounded lengths", () => {
     }
 });
 
+test("legacy CSS metadata delegates valid CSS grammar to CSS.supports", () => {
+    const previous = globalThis.CSS;
+    const calls = [];
+    globalThis.CSS = {
+        supports(property, value) {
+            calls.push([property, value]);
+            if (property === "background-size") return !["cover cover", "auto cover", "cover 10px"].includes(value);
+            if (property === "background-position") return !["left right", "top bottom", "left left"].includes(value);
+            return true;
+        }
+    };
+    try {
+        const base = {id: "legacy-css-native", kind: "css", cssImage: "linear-gradient(0deg, red, blue)", cssRepeat: "repeat", color: "#123456"};
+        for (const cssSize of ["1cm 2in", "calc(10px + 2px)", "var(--size)", "initial"]) {
+            assert.ok(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, cssSize, cssPosition: "center"}]}), cssSize);
+        }
+        for (const cssPosition of ["1cm 2in", "calc(10px + 2px)", "var(--position)", "initial"]) {
+            assert.ok(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, cssSize: "cover", cssPosition}]}), cssPosition);
+        }
+        for (const cssSize of ["cover cover", "auto cover", "cover 10px"]) {
+            assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, cssSize, cssPosition: "center"}]}), undefined, cssSize);
+        }
+        for (const cssPosition of ["left right", "top bottom", "left left"]) {
+            assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, cssSize: "cover", cssPosition}]}), undefined, cssPosition);
+        }
+        assert.ok(calls.some(([property, value]) => property === "background-size" && value === "calc(10px + 2px)"));
+        assert.ok(calls.some(([property, value]) => property === "background-position" && value === "var(--position)"));
+    } finally {
+        if (previous === undefined) delete globalThis.CSS;
+        else globalThis.CSS = previous;
+    }
+});
+
 test("legacy CSS layers do not expose a type conversion control", () => {
     assert.match(modalSource, /if \(layer\.kind === "css"\) \{[\s\S]*?return;[\s\S]*?const layerTypeOptions/);
 });
