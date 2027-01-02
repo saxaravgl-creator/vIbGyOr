@@ -353,7 +353,7 @@ export class ThemeModal extends Modal {
                     const match = source.replace(/^\uFEFF/, "").match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
                     if (match) {
                         const yaml = match[1]!;
-                        const parsed = yaml.trim() ? parseYaml(yaml) : {};
+                        const parsed: unknown = yaml.trim() ? parseYaml(yaml) : {};
                         if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
                             currentFrontmatter = parsed as Record<string, unknown>;
                         } else {
