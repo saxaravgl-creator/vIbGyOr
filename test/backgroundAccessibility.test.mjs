@@ -7,8 +7,8 @@ const source = await readFile(new URL("../src/PaletteBrowserModal.ts", import.me
 test("background layer fields expose native controls through programmatically associated labels", () => {
     assert.match(source, /const field = \(label: string\): HTMLElement => \{[\s\S]*?return wrapper\.createEl\("label", \{text: label\}\);[\s\S]*?\};/);
     assert.match(source, /select\(field\("Тип слоя"\)/);
-    assert.match(source, /field\("Видимость слоя"\)\.createEl\("input"/);
-    assert.match(source, /field\("Цвет слоя"\)\.createEl\("input"/);
+    assert.match(source, /const enabledField = field\("Видимость слоя"\)/);
+    assert.match(source, /const colorField = field\("Цвет слоя"\)/);
 });
 
 test("layer action buttons have accessible names independent of icon glyphs", () => {
@@ -25,8 +25,8 @@ test("layer preview has a text alternative", () => {
 test("layer editor keeps native select, range, checkbox and color controls", () => {
     assert.match(source, /wrapper\.createEl\("select"\)/);
     assert.match(source, /wrapper\.createEl\("input", \{attr: \{type: "range"/);
-    assert.match(source, /enabledField\.createEl\("input", \{attr: \{type: "checkbox"//);
-    assert.match(source, /colorField\.createEl\("input", \{attr: \{type: "color"//);
+    assert.match(source, /enabledField\.createEl\("input", \{attr: \{type: "checkbox"/);
+    assert.match(source, /colorField\.createEl\("input", \{attr: \{type: "color"/);
 });
 
 import ts from "typescript";
