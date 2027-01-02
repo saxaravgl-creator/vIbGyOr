@@ -40,9 +40,10 @@ test("built-in recipes use valid renderer schema and bounded values", () => {
     }
 });
 
-test("composition engine enforces the mobile-safe layer ceiling", () => {
+test("composition engine has no fixed layer-count ceiling", () => {
     const source = readFileSync(new URL("../src/backgroundComposition.ts", import.meta.url), "utf8");
-    assert.match(source, /export const MAX_BACKGROUND_LAYERS = 24;/);
-    assert.match(source, /export const MAX_STORED_BACKGROUND_LAYERS = 40;/);
-    assert.ok(source.includes("value.layers.length > MAX_STORED_BACKGROUND_LAYERS"));
+    const editor = readFileSync(new URL("../src/PaletteBrowserModal.ts", import.meta.url), "utf8");
+    assert.doesNotMatch(source, /MAX_BACKGROUND_LAYERS|MAX_STORED_BACKGROUND_LAYERS/);
+    assert.doesNotMatch(source, /layers\.length\s*>\s*\d+/);
+    assert.doesNotMatch(editor, /MAX_BACKGROUND_LAYERS|Достигнут предел/);
 });
