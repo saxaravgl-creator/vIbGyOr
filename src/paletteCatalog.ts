@@ -208,9 +208,8 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
         const {linkColor: _linkColor, accentColor: _accentColor, penColor: _penColor, ...background} =
             theme as T & {linkColor?: string; accentColor?: string; penColor?: string};
         const prefix = theme.id.slice(0, 3).toLowerCase();
-        const category = theme.category === "builtin-280" &&
-            ["vel", "sil", "blo", "opu"].includes(prefix)
-            ? "builtin-280-" + prefix
+        const category = theme.category === "builtin-280"
+            ? (["vel", "sil", "blo", "opu"].includes(prefix) ? "builtin-280-" + prefix : "custom")
             : theme.category;
         return {...background, category} as T;
     };
