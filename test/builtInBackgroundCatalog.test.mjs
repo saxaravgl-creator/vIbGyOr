@@ -43,5 +43,5 @@ test("built-in recipes use valid renderer schema and bounded values", () => {
 test("composition engine enforces the mobile-safe layer ceiling", () => {
     const source = readFileSync(new URL("../src/backgroundComposition.ts", import.meta.url), "utf8");
     assert.match(source, /export const MAX_BACKGROUND_LAYERS = 24;/);
-    assert.match(source, /value\\.layers\\.length > MAX_BACKGROUND_LAYERS/);
+    assert.ok(source.includes("value.layers.length > MAX_BACKGROUND_LAYERS"));
 });
