@@ -887,3 +887,30 @@ test("legacy theme apply refuses to delete unknown or damaged compositions", () 
     assert.match(themeModalSource, /existingComposition !== undefined && !normalizeBackgroundComposition\(existingComposition\)/);
     assert.match(themeModalSource, /if \(blockedByUnknownComposition\)[\s\S]*new Notice\([\s\S]*?return;/);
 });
+
+
+test("persisted classic backgrounds migrate to four categories and drop obsolete color placeholders", () => {
+    const oldRecipe = {id: "VEL-001", name: "Classic", category: "builtin-280", pageColor: "#123456", isBackgroundOnly: true, linkColor: "", accentColor: "", penColor: ""};
+    const defaults = {
+        themes: [{...oldRecipe, category: "builtin-280-vel"}],
+        archivedThemes: [],
+        themeCategories: [
+            {id: "builtin-280-vel", name: "VEL — классические фоны (70)"},
+            {id: "builtin-280-sil", name: "SIL — классические фоны (70)"},
+            {id: "builtin-280-blo", name: "BLO — классические фоны (70)"},
+            {id: "builtin-280-opu", name: "OPU — классические фоны (70)"}
+        ],
+        removedThemeIds: [],
+        removedCategoryIds: []
+    };
+    const migrated = catalog.normalizePaletteCatalogSettings({
+        themes: [oldRecipe],
+        themeCategories: [{id: "builtin-280", name: "Классические фоны (280)"}]
+    }, defaults);
+    const recipe = migrated.themes.find(theme => theme.id === "VEL-001");
+    assert.equal(recipe.category, "builtin-280-vel");
+    assert.equal(Object.hasOwn(recipe, "linkColor"), false);
+    assert.equal(Object.hasOwn(recipe, "accentColor"), false);
+    assert.equal(Object.hasOwn(recipe, "penColor"), false);
+    assert.equal(migrated.themeCategories.some(category => category.id === "builtin-280"), false);
+});
