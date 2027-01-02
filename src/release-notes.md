@@ -4,23 +4,22 @@ After each update, you'll see these release notes so you know what's new (you ca
 
 I build this plugin as a passion project -> the idea that every note can have its own personality through colors and patterns is what drives vIbGyOr forward. If you run into bugs or have ideas, reach out on [GitHub Issues](https://github.com/ZeroDark-0/vIbGyOr/issues) or [Discord](https://discordapp.com/users/659447909208686632). If you find it valuable, say THANK YOU or...
 
-<div align="center">
-  <a href="https://www.buymeacoffee.com/ZeroDark"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-black.png" alt="Buy Me a Coffee" width="180" /></a>
-</div>
-
 ---
+
+## 1.2.0
+
+### 🎨 Background catalog and composition engine
+- Added separate background-only libraries with 695 new recipes and 280 classic recipes.
+- Added layered pattern, gradient and legacy CSS compositions through the shared renderer.
+- Added category browsing, live preview, apply, edit, duplicate and delete actions.
+- Background application writes only background-owned note properties and preserves unrelated frontmatter.
+- Added validation for stored background compositions and legacy CSS layers.
 
 ## 1.1.0
 
 ### ✨ New Features
 - **Pattern Color Customization:** Background patterns now have their own independent color! Previously, patterns always inherited the pen (text) color. Now you can set a completely separate `pattern-color` via frontmatter or the theme modal, giving you full creative control -> for example, a dark page with white text but subtle gold grid lines
-
-  ![Pattern color picker](https://raw.githubusercontent.com/ZeroDark-0/vIbGyOr/beta/assets/demo-pattern-color-picker.gif)
-
 - **Pattern Scale Slider:** A new slider in the theme modal lets you adjust the size and density of any background pattern in real-time. Go from tight fine grids to large spacious ones with a simple drag. The scale value is saved per-note via the `pattern-scale` frontmatter property
-
-  ![Pattern scaling](https://raw.githubusercontent.com/ZeroDark-0/vIbGyOr/beta/assets/demo-pattern-scaling.gif)
-
 - **Release Notes Modal:** You're looking at it! After every update, vIbGyOr will show you what changed so you never miss a new feature
 
 ### 🐛 Fixes

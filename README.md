@@ -160,7 +160,9 @@ grid-color: "#333333"           # Pattern grid color (optional)
 
 ## Background-only catalog
 
-The **Фоны** catalog applies only the note background. New background entries write `page-color`, `vibgyor-background-only: true`, and an optional `page-pattern`; they do not assign text, link, accent, or component colors.
+The **Фоны** catalog applies only the note background. New background entries write `page-color`, `vibgyor-background-only: true`, and, for layered backgrounds, a versioned `vibgyor-background` composition. A legacy single-pattern background may also use `page-pattern`. They do not assign text, link, accent, or component colors.
+
+The versioned composition currently uses `version: 1` and an ordered `layers` array. Each layer has an ID, kind, color, opacity, scale, angle, position, blend mode and enabled flag. Pattern layers also store `patternId`; classic 280 compatibility layers store validated `cssImage`, `cssSize`, `cssPosition` and `cssRepeat`. Unknown or damaged compositions are preserved and must be explicitly resolved before replacing the background. Legacy CSS image strings and companion metadata have strict length and grammar validation; the serialized composition payload is limited to 4 MB for resource safety. There is no fixed layer-count ceiling.
 
 The old optional seven-color `vibgyor_note` CSS Bridge is not part of the current architecture. Existing legacy theme tools and their frontmatter remain available for backward compatibility, but they are separate from the background catalog. For content styling, use the independent [universal CSS snippet](./snippets/vibgyor-universal-notes.css) and Obsidian's native Markdown/Callouts; the snippet does not read YAML or receive colors from VIBGYOR. The CSS file is present in this development branch and is included in PR #2. The companion guide and gallery are maintained in the separate [snippet branch](https://github.com/saxaravgl-creator/vIbGyOr/tree/feat/universal-note-design-snippet). The current install ZIP workflow does not package the snippet; install it separately as an Obsidian CSS snippet.
 

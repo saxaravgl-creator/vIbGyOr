@@ -403,7 +403,7 @@ test("background-only CSS changes note canvas surfaces but not global component 
 });
 
 
-test("settings migration ignores background tombstones for legacy themes and categories", () => {
+test("settings migration gives individual theme tombstones precedence over category tombstones", () => {
     const legacy = {id: "legacy-theme", name: "Legacy", category: "shared", isPreset: false};
     const background = {id: "paper-abc123", name: "Paper", category: "shared", pageColor: "#fff", isBackgroundOnly: true};
     const defaults = {
@@ -419,9 +419,9 @@ test("settings migration ignores background tombstones for legacy themes and cat
         removedThemeIds: ["legacy-theme", "paper-abc123"],
         removedCategoryIds: ["shared"]
     }, defaults);
-    assert.equal(migrated.themes.some(theme => theme.id === "legacy-theme"), true);
+    assert.equal(migrated.themes.some(theme => theme.id === "legacy-theme"), false);
     assert.equal(migrated.themes.some(theme => theme.id === "paper-abc123"), false);
-    assert.equal(migrated.themeCategories.some(category => category.id === "shared"), true);
+    assert.equal(migrated.themeCategories.some(category => category.id === "shared"), false);
 });
 
 test("settings migration safely ignores malformed entries and deduplicates IDs", () => {
@@ -456,7 +456,7 @@ test("VIBGYOR no longer exposes or packages the obsolete seven-color note bridge
     assert.doesNotMatch(settingsSource, /noteCssBridgeEnabled|Individual note CSS bridge|vibgyor_note/);
     assert.doesNotMatch(readmeSource, /vibgyor-note-bridge\.css|Enable \*\*Individual note CSS bridge\*\*|Add a `vibgyor_note` block/);
     assert.doesNotMatch(workflowSource, /vibgyor-note-bridge/);
-    assert.match(mainSource, /delete loadedData\.noteCssBridgeEnabled/);
+    assert.match(mainSource, /sanitizeLoadedSettingsData/);
     assert.match(workflowSource, /vibgyor-plugin\.zip/);
 });
 
@@ -698,7 +698,7 @@ test("composition notes receive a visible fallback base and retain lifecycle cle
     assert.match(mainSource, /background-only.*\|\| !!backgroundComposition/);
     assert.match(mainSource, /backgroundComposition \? '#ffffff' : undefined/);
     assert.match(mainSource, /pendingThemeTimeouts/);
-    assert.match(mainSource, /activeWindow\.clearTimeout/);
+    assert.match(mainSource, /window\.clearTimeout/);
     assert.match(mainSource, /removeProperty\('--dynamic-svg'\)/);
 });
 test("layer editor keeps its DOM position and restores keyboard focus after rerender", () => {
@@ -763,4 +763,163 @@ test("applying a classic 280 recipe writes only background-owned note properties
     assert.equal(frontmatter["text-color"], "#eeeeee");
     assert.deepEqual(frontmatter["custom-property"], {keep: true});
     assert.equal(Object.hasOwn(frontmatter, "page-pattern"), false);
+});
+
+
+test("valid background replacement preserves unknown and damaged saved compositions", async () => {
+    const replacement = {version: 1, layers: [{id: "safe", kind: "pattern", patternId: "dotted", color: "#123456", opacity: 20, scale: 1, angle: 45, positionX: 50, positionY: 50, blendMode: "normal", enabled: true}]};
+    for (const existing of [{version: 99, future: "preserve-me"}, {version: 1, layers: "damaged"}]) {
+        const frontmatter = {"vibgyor-background": existing, keep: "yes"};
+        await assert.rejects(catalog.writeBackgroundToNote(async mutate => mutate(frontmatter), "#ffffff", undefined, replacement), /Unknown or damaged background composition/);
+        assert.deepEqual(frontmatter, {"vibgyor-background": existing, keep: "yes"});
+    }
+});
+
+test("rollback restores in-place edits after a failed save", async () => {
+    const state = createState();
+    state.themes.push({id: "mutable", name: "Before", category: "custom"});
+    const result = await catalog.persistCatalogMutation(state, () => {
+        state.themes.find(theme => theme.id === "mutable").name = "After";
+    }, async () => { throw new Error("save failed"); });
+    assert.equal(result, false);
+    assert.equal(state.themes.find(theme => theme.id === "mutable").name, "Before");
+});
+
+test("individual legacy theme tombstone wins over a category tombstone", () => {
+    const defaults = createState();
+    defaults.themes.push({id: "legacy", name: "Legacy", category: "shared"});
+    const normalized = catalog.normalizePaletteCatalogSettings({
+        themes: [{id: "legacy", name: "Legacy", category: "shared"}],
+        removedThemeIds: ["legacy"],
+        removedCategoryIds: ["shared"]
+    }, defaults);
+    assert.equal(normalized.themes.some(theme => theme.id === "legacy"), false);
+});
+
+test("loaded settings sanitizer drops prototype keys and repairs originalImages", () => {
+    const input = JSON.parse('{"__proto__":{"polluted":true},"constructor":{"bad":true},"originalImages":"not-an-array","showReleaseNotes":"yes"}');
+    const sanitized = catalog.sanitizeLoadedSettingsData(input);
+    assert.equal(Object.getPrototypeOf(sanitized), null);
+    assert.equal(Object.hasOwn(sanitized, "__proto__"), false);
+    assert.equal(Object.hasOwn(sanitized, "constructor"), false);
+    assert.deepEqual(sanitized.originalImages, []);
+    assert.equal(sanitized.showReleaseNotes, true);
+    assert.equal({}.polluted, undefined);
+});
+
+test("legacy CSS validator rejects escaped identifiers and non-gradient functions", () => {
+    const base = {id: "legacy-safe", kind: "css", cssSize: "16px 16px", cssPosition: "50% 50%", cssRepeat: "repeat", color: "#123456"};
+    const unsafe = [
+        String.raw`linear-gradient(0deg, red, blue), u\72l(https://example.com/x)`,
+        String.raw`linear-gradient(0deg, red, blue), v\61r(--x)`,
+        String.raw`linear-gradient(0deg, red, blue), url\28 https://example.com/x\29`,
+        "linear-gradient(0deg, red, blue), image-set(url(x) 1x)",
+        "linear-gradient(0deg, red, blue), paint(foo)",
+        "linear-gradient(0deg, red, blue), expression(alert(1))",
+        "linear-gradient(0deg, red, blue), javascript:alert(1)",
+        "linear-gradient(0deg, red, blue)/*comment*/"
+    ];
+    for (const cssImage of unsafe) {
+        assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, cssImage}]}), undefined, cssImage);
+    }
+    for (const cssImage of ["linear-gradient(0deg, rgba(1, 2, 3, 0.2), transparent)", "repeating-linear-gradient(45deg, #123456 0 1px, transparent 1px 4px)", "conic-gradient(from 0deg, #123456, transparent)"]) {
+        assert.ok(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, cssImage}]}), cssImage);
+    }
+});
+
+test("legacy CSS metadata fields have bounded lengths", () => {
+    const base = {id: "legacy-bounded", kind: "css", cssImage: "linear-gradient(0deg, red, blue)", cssSize: "16px 16px", cssPosition: "50% 50%", cssRepeat: "repeat", color: "#123456"};
+    for (const field of ["cssSize", "cssPosition", "cssRepeat"]) {
+        assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, [field]: "1".repeat(129)}]}), undefined);
+    }
+});
+
+test("legacy CSS layers do not expose a type conversion control", () => {
+    assert.match(modalSource, /if \(layer\.kind === "css"\) \{[\s\S]*?return;[\s\S]*?const layerTypeOptions/);
+});
+
+test("new themed notes serialize frontmatter with Obsidian YAML serializer", () => {
+    assert.match(themeModalSource, /stringifyYaml/);
+    assert.doesNotMatch(themeModalSource, /theme-name: "\$\{themeName\}"/);
+});
+
+test("legacy previews disclose approximate rendering for dynamic SVG patterns", () => {
+    assert.match(modalSource, /предпросмотр приблизительный/);
+});
+
+test("settings use popout-aware active document focus", () => {
+    assert.match(modalSource, /ownerDocument\.activeElement/);
+    assert.doesNotMatch(modalSource, /document\.activeElement/);
+});
+
+
+test("background catalog settings no longer add empty legacy color fields", () => {
+    assert.doesNotMatch(settingsSource, /linkColor:\s*""/);
+    assert.doesNotMatch(settingsSource, /accentColor:\s*""/);
+    assert.doesNotMatch(settingsSource, /penColor:\s*""/);
+    assert.match(settingsSource, /\.\.\.BUILT_IN_BACKGROUND_CATALOG/);
+    assert.match(settingsSource, /\.\.\.LEGACY_280_BACKGROUND_CATALOG/);
+});
+
+test("release notes do not request remote image resources and document version 1.2.0", async () => {
+    const releaseNotes = await readFile(new URL("../src/release-notes.md", import.meta.url), "utf8");
+    assert.match(releaseNotes, /## 1\.2\.0/);
+    assert.doesNotMatch(releaseNotes, /<img\s|!\[[^\]]*\]\(https?:\/\//i);
+});
+
+
+test("composition payload has a byte-size safety bound but no layer-count ceiling", () => {
+    const layer = index => ({id: "layer-" + index, kind: "pattern", patternId: "dotted", color: "#123456", opacity: 18, scale: 1, angle: 45, positionX: 50, positionY: 50, blendMode: "normal", enabled: true});
+    assert.ok(composition.normalizeBackgroundComposition({version: 1, layers: Array.from({length: 1000}, (_, index) => layer(index))}));
+    const oversized = {version: 1, layers: Array.from({length: 30000}, (_, index) => layer(index))};
+    assert.equal(composition.normalizeBackgroundComposition(oversized), undefined);
+});
+
+
+test("settings tab exposes release-note preference to Obsidian settings search", () => {
+    assert.match(settingsSource, /getSettingDefinitions\(\): SettingDefinitionItem\[\]/);
+    assert.match(settingsSource, /key: "showReleaseNotes"/);
+});
+
+
+test("legacy theme apply refuses to delete unknown or damaged compositions", () => {
+    assert.match(themeModalSource, /blockedByUnknownComposition = false/);
+    assert.match(themeModalSource, /existingComposition !== undefined && !normalizeBackgroundComposition\(existingComposition\)/);
+    assert.match(themeModalSource, /if \(blockedByUnknownComposition\)[\s\S]*new Notice\([\s\S]*?return;/);
+});
+
+
+test("persisted classic backgrounds migrate to four categories and drop obsolete color placeholders", () => {
+    const oldRecipe = {id: "VEL-001", name: "Classic", category: "builtin-280", pageColor: "#123456", isBackgroundOnly: true, linkColor: "", accentColor: "", penColor: ""};
+    const customRecipe = {id: "custom-abc123", name: "User background", category: "builtin-280", pageColor: "#abcdef", isBackgroundOnly: true, linkColor: "", accentColor: "", penColor: ""};
+    const defaults = {
+        themes: [{...oldRecipe, category: "builtin-280-vel"}],
+        archivedThemes: [],
+        themeCategories: [
+            {id: "builtin-280-vel", name: "VEL — классические фоны (70)"},
+            {id: "builtin-280-sil", name: "SIL — классические фоны (70)"},
+            {id: "builtin-280-blo", name: "BLO — классические фоны (70)"},
+            {id: "builtin-280-opu", name: "OPU — классические фоны (70)"}
+        ],
+        removedThemeIds: [],
+        removedCategoryIds: []
+    };
+    const migrated = catalog.normalizePaletteCatalogSettings({
+        themes: [oldRecipe, customRecipe],
+        themeCategories: [{id: "builtin-280", name: "Классические фоны (280)"}]
+    }, defaults);
+    const recipe = migrated.themes.find(theme => theme.id === "VEL-001");
+    assert.equal(recipe.category, "builtin-280-vel");
+    assert.equal(Object.hasOwn(recipe, "linkColor"), false);
+    assert.equal(Object.hasOwn(recipe, "accentColor"), false);
+    assert.equal(Object.hasOwn(recipe, "penColor"), false);
+    assert.equal(migrated.themeCategories.some(category => category.id === "builtin-280"), false);
+    assert.equal(migrated.themes.find(theme => theme.id === "custom-abc123").category, "custom");
+    const deleted = catalog.normalizePaletteCatalogSettings({
+        themes: [oldRecipe],
+        themeCategories: [{id: "builtin-280", name: "Классические фоны (280)"}],
+        removedCategoryIds: ["builtin-280"]
+    }, defaults);
+    assert.equal(deleted.themes.some(theme => theme.id === "VEL-001"), false);
+    assert.equal(deleted.themeCategories.some(category => category.id.startsWith("builtin-280-")), false);
 });

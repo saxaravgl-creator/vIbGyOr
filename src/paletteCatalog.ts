@@ -33,6 +33,22 @@ export function isBackgroundCatalogEntry(theme: CatalogThemeLike): boolean {
         theme.penColor?.toLowerCase() === "#292b30";
 }
 
+/** Filter unsafe settings keys and normalize fields used by runtime array operations. */
+export function sanitizeLoadedSettingsData(value: unknown): Record<string, unknown> {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+    const blockedKeys = new Set(["__proto__", "constructor", "prototype"]);
+    const sanitized: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+    for (const [key, entry] of Object.entries(value)) {
+        if (!blockedKeys.has(key) && key !== "noteCssBridgeEnabled") sanitized[key] = entry;
+    }
+    sanitized.originalImages = Array.isArray(sanitized.originalImages)
+        ? sanitized.originalImages.filter((item): item is string => typeof item === "string")
+        : [];
+    if (typeof sanitized.lastSeenVersion !== "string") sanitized.lastSeenVersion = "";
+    if (typeof sanitized.showReleaseNotes !== "boolean") sanitized.showReleaseNotes = true;
+    return sanitized;
+}
+
 export function createUniqueCatalogId<T extends CatalogThemeLike>(
     value: string,
     state: Pick<PaletteCatalogState<T>, "themes" | "archivedThemes" | "themeCategories" | "removedThemeIds" | "removedCategoryIds">,
@@ -74,9 +90,13 @@ export async function persistCatalogMutation<T extends CatalogThemeLike>(
     catalogMutationQueues.set(state, queued);
     await previous;
 
+    const clone = <V>(value: V): V => value && typeof value === "object"
+        ? JSON.parse(JSON.stringify(value)) as V
+        : value;
+    const cloneArray = <V>(values: V[]): V[] => values.map(clone);
     const snapshot = {
-        themes: [...state.themes], archivedThemes: [...state.archivedThemes],
-        themeCategories: [...state.themeCategories], removedThemeIds: [...state.removedThemeIds],
+        themes: cloneArray(state.themes), archivedThemes: cloneArray(state.archivedThemes),
+        themeCategories: cloneArray(state.themeCategories), removedThemeIds: [...state.removedThemeIds],
         removedCategoryIds: [...state.removedCategoryIds]
     };
     let afterMutation: typeof snapshot | undefined;
@@ -84,21 +104,44 @@ export async function persistCatalogMutation<T extends CatalogThemeLike>(
         try {
             mutate();
         } finally {
-            // Capture even a partially completed mutation so rollback can distinguish
-            // it from writes that arrive concurrently through another settings path.
+            // Capture the mutation result deeply so in-place edits can be distinguished
+            // from writes made by another settings path while save() was pending.
             afterMutation = {
-                themes: [...state.themes], archivedThemes: [...state.archivedThemes],
-                themeCategories: [...state.themeCategories], removedThemeIds: [...state.removedThemeIds],
+                themes: cloneArray(state.themes), archivedThemes: cloneArray(state.archivedThemes),
+                themeCategories: cloneArray(state.themeCategories), removedThemeIds: [...state.removedThemeIds],
                 removedCategoryIds: [...state.removedCategoryIds]
             };
         }
         await save();
         return true;
     } catch (error) {
-        const mergeRollback = <T>(before: T[], after: T[], current: T[]): T[] => {
-            const externalRemovals = new Set(after.filter(item => !current.includes(item)));
-            const externalAdditions = current.filter(item => !after.includes(item));
-            return [...before.filter(item => !externalRemovals.has(item)), ...externalAdditions];
+        const keyOf = <V>(item: V): string => {
+            if (item && typeof item === "object" && "id" in item &&
+                typeof (item as {id?: unknown}).id === "string") {
+                return "id:" + (item as {id: string}).id;
+            }
+            return "value:" + String(item);
+        };
+        const same = (left: unknown, right: unknown): boolean => JSON.stringify(left) === JSON.stringify(right);
+        const mergeRollback = <V>(before: V[], after: V[], current: V[]): V[] => {
+            const beforeByKey = new Map(before.map(item => [keyOf(item), item]));
+            const afterByKey = new Map(after.map(item => [keyOf(item), item]));
+            const currentByKey = new Map(current.map(item => [keyOf(item), item]));
+            // Restore items removed by the failed mutation.
+            for (const [key, item] of beforeByKey) {
+                if (!afterByKey.has(key) && !currentByKey.has(key)) currentByKey.set(key, clone(item));
+                // Restore in-place edits only when no later writer changed that item.
+                if (afterByKey.has(key) && currentByKey.has(key) &&
+                    same(currentByKey.get(key), afterByKey.get(key)) &&
+                    !same(item, afterByKey.get(key))) currentByKey.set(key, clone(item));
+            }
+            // Remove additions from the failed mutation, but preserve later edits to them.
+            for (const [key, item] of afterByKey) {
+                if (!beforeByKey.has(key) && currentByKey.has(key) && same(currentByKey.get(key), item)) {
+                    currentByKey.delete(key);
+                }
+            }
+            return [...currentByKey.values()];
         };
         const after = afterMutation ?? snapshot;
         state.themes = mergeRollback(snapshot.themes, after.themes, state.themes);
@@ -154,22 +197,37 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
     const uniqueStrings = (values: unknown): string[] =>
         Array.isArray(values) ? [...new Set(values.filter((value): value is string => typeof value === "string" && value.length > 0))] : [];
     const removedThemeIds = uniqueStrings(loaded?.removedThemeIds);
-    const removedCategoryIds = uniqueStrings(loaded?.removedCategoryIds);
+    const removedCategoryIds = uniqueStrings(loaded?.removedCategoryIds).flatMap(id =>
+        id === "builtin-280"
+            ? ["builtin-280-vel", "builtin-280-sil", "builtin-280-blo", "builtin-280-opu"]
+            : [id]
+    );
     const isValidTheme = (value: unknown): value is T =>
         !!value && typeof value === "object" &&
         typeof (value as T).id === "string" && !!(value as T).id &&
         typeof (value as T).name === "string" &&
         typeof (value as T).category === "string";
-    const loadedThemes = Array.isArray(loaded?.themes) ? loaded.themes.filter(isValidTheme) : [];
+    const normalizeLoadedTheme = (theme: T): T => {
+        if (!isBackgroundCatalogEntry(theme)) return theme;
+        const {linkColor: _linkColor, accentColor: _accentColor, penColor: _penColor, ...background} =
+            theme as T & {linkColor?: string; accentColor?: string; penColor?: string};
+        const prefix = theme.id.slice(0, 3).toLowerCase();
+        const category = theme.category === "builtin-280"
+            ? (["vel", "sil", "blo", "opu"].includes(prefix) ? "builtin-280-" + prefix : "custom")
+            : theme.category;
+        return {...background, category} as T;
+    };
+    const loadedThemes = (Array.isArray(loaded?.themes) ? loaded.themes.filter(isValidTheme) : [])
+        .map(normalizeLoadedTheme);
     // Tombstones belong to the background catalog only. Never let them hide or
     // delete legacy full themes that happen to share an ID/category.
     const shouldKeepTheme = (theme: T): boolean => {
         if (isBackgroundCatalogEntry(theme)) {
             return !removedThemeIds.includes(theme.id) && !removedCategoryIds.includes(theme.category);
         }
-        // Older versions wrote every theme in a deleted category into removedThemeIds.
-        // A category tombstone therefore takes precedence for legacy themes, preserving them.
-        return !removedThemeIds.includes(theme.id) || removedCategoryIds.includes(theme.category);
+        // An explicit per-theme tombstone always wins. Category tombstones never
+        // resurrect a legacy theme that was individually removed.
+        return !removedThemeIds.includes(theme.id);
     };
     const customThemes = loadedThemes.filter(theme => !theme.isPreset && shouldKeepTheme(theme));
     const combinedThemes = [
@@ -184,6 +242,8 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
         const candidate = category as {id?: unknown; name?: unknown};
         if (typeof candidate.id !== "string" || !candidate.id ||
             typeof candidate.name !== "string" || !candidate.name) return;
+        // Remove the retired combined classic category from persisted pre-split settings.
+        if (candidate.id === "builtin-280") return;
         // Keep categories referenced by legacy themes even if the background
         // catalog has a tombstone for a category with the same ID.
         if (removedCategoryIds.includes(candidate.id) &&
@@ -258,7 +318,7 @@ export async function writeBackgroundToNote(
     if (backgroundComposition !== undefined && !normalizedComposition) throw new Error("Invalid background composition.");
     await write(frontmatter => {
         const hasExistingComposition = Object.prototype.hasOwnProperty.call(frontmatter, "vibgyor-background");
-        if (backgroundComposition === undefined && hasExistingComposition && !normalizeBackgroundComposition(frontmatter["vibgyor-background"])) {
+        if (hasExistingComposition && !normalizeBackgroundComposition(frontmatter["vibgyor-background"])) {
             throw new Error("Unknown or damaged background composition was preserved. Resolve or migrate it before replacing this background.");
         }
         frontmatter["page-color"] = normalizedPageColor;

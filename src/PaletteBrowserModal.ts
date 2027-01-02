@@ -124,7 +124,7 @@ class BackgroundEditorModal extends Modal {
     private renderLayers(): void {
         const editor = this.contentEl.querySelector<HTMLElement>(".vibgyor-background-layer-editor") ??
             this.contentEl.createDiv({cls: "vibgyor-background-layer-editor"});
-        const active = editor.contains(document.activeElement) ? document.activeElement as HTMLElement : null;
+        const active = editor.contains(editor.ownerDocument.activeElement) ? editor.ownerDocument.activeElement as HTMLElement : null;
         const focusedKey = active?.getAttribute("data-vibgyor-focus-key") ?? null;
         editor.empty();
         editor.createEl("h3", {text: `Слои композиции (${this.layers.length})`});
@@ -135,7 +135,7 @@ class BackgroundEditorModal extends Modal {
         const preview = editor.createDiv({cls: "vibgyor-background-composition-preview"});
         preview.setAttribute("role", "img");
         preview.setAttribute("aria-label", "Живой предпросмотр композиции фона");
-        preview.createEl("span", {text: "Предпросмотр заметки", cls: "vibgyor-background-preview-label"});
+        preview.createSpan({text: "Предпросмотр заметки", cls: "vibgyor-background-preview-label"});
         const list = editor.createDiv({cls: "vibgyor-background-layer-list"});
         if (this.layers.length > 12) {
             editor.createEl("p", {text: "Много слоёв могут замедлить прокрутку на мобильных устройствах. Формат не ограничивает их количество.", cls: "mod-warning"});
@@ -187,7 +187,7 @@ class BackgroundEditorModal extends Modal {
             const range = (wrapper: HTMLElement, value: number, min: number, max: number, step: number, onChange: (value: number) => void, suffix = "") => {
                 const input = wrapper.createEl("input", {attr: {type: "range", min: String(min), max: String(max), step: String(step), value: String(value)}});
                 input.setAttribute("data-vibgyor-focus-key", `field:${layer.id}:${wrapper.textContent?.trim() ?? "range"}`);
-                const output = wrapper.createEl("span", {text: `${value}${suffix}`});
+                const output = wrapper.createSpan({text: `${value}${suffix}`});
                 input.addEventListener("input", () => {
                     const next = Number(input.value);
                     output.setText(`${next}${suffix}`);
@@ -197,21 +197,20 @@ class BackgroundEditorModal extends Modal {
                 return input;
             };
 
+            if (layer.kind === "css") {
+                row.createEl("p", {text: "Исходный CSS-слой классического фона (280) доступен только для просмотра. Его тип и геометрия защищены от случайного изменения; для настройки используйте порядок, копирование или удаление слоя.", cls: "vibgyor-palette-description"});
+                return;
+            }
+
             const layerTypeOptions: Array<[string, string]> = [
                 ["pattern", "Узор"],
                 ["linear-gradient", "Линейный градиент"],
                 ["radial-gradient", "Световое пятно"]
             ];
-            if (layer.kind === "css") layerTypeOptions.push(["css", "Исходный CSS (только просмотр)"]);
             select(field("Тип слоя"), layer.kind, layerTypeOptions, value => {
                 setBackgroundLayerKind(layer, value as BackgroundLayer["kind"]);
                 this.renderLayers();
             });
-
-            if (layer.kind === "css") {
-                row.createEl("p", {text: "Слой сохранён из исторического каталога 280 фонов. Исходная CSS-геометрия защищена от случайного изменения.", cls: "vibgyor-palette-description"});
-                return;
-            }
 
             if (layer.kind === "pattern") {
                 select(field("Узор"), layer.patternId ?? "dotted",
@@ -301,10 +300,10 @@ class PaletteConfirmModal extends Modal {
             .addButton(button => button
                 .setButtonText("Отмена")
                 .onClick(() => this.finish(false)))
-            .addButton(button => button
-                .setButtonText("Удалить")
-                .setWarning()
-                .onClick(() => this.finish(true)));
+            .addButton(button => {
+                button.setButtonText("Удалить").onClick(() => this.finish(true));
+                button.buttonEl.classList.add("mod-warning");
+            });
     }
 
     private finish(confirmed: boolean): void {
@@ -433,12 +432,12 @@ export class PaletteBrowserModal extends Modal {
                         this.render();
                     }));
 
-            row.addButton(button => button
-                .setButtonText("Удалить")
-                .setWarning()
-                .onClick(() => {
+            row.addButton(button => {
+                button.setButtonText("Удалить").onClick(() => {
                     void this.deleteCategory(category.id, category.name);
-                }));
+                });
+                button.buttonEl.classList.add("mod-warning");
+            });
         });
     }
 
@@ -488,20 +487,27 @@ export class PaletteBrowserModal extends Modal {
             applyBackgroundCompositionStyles(preview, theme.backgroundComposition);
         } else if (theme.pagePattern) {
             preview.classList.add(`pattern-${theme.pagePattern}`);
-            preview.setAttribute("aria-label", `Применить фон ${theme.name}, узор: ${theme.pagePattern}`);
+            const approximateLegacyPatterns = new Set(["cosmos", "stars", "waves", "maze", "circuit"]);
+            const previewDescription = approximateLegacyPatterns.has(theme.pagePattern)
+                ? "; предпросмотр приблизительный, итоговый узор может отличаться"
+                : "";
+            preview.setAttribute("aria-label", `Применить фон ${theme.name}, узор: ${theme.pagePattern}${previewDescription}`);
+            if (approximateLegacyPatterns.has(theme.pagePattern)) {
+                preview.setAttribute("title", "Приблизительный предпросмотр. Итоговый узор отрисовывается в заметке.");
+            }
             preview.style.setProperty("--note-pattern-color", previewText);
             preview.style.setProperty("--note-grid-color", previewText);
         }
         preview.style.backgroundColor = theme.pageColor;
         preview.style.color = previewText;
         preview.style.borderColor = previewText;
-        preview.createEl("span", {text: "Заголовок", cls: "vibgyor-preview-heading"});
-        preview.createEl("span", {text: "Подзаголовок", cls: "vibgyor-preview-title"});
-        preview.createEl("span", {text: "Пример обычного текста на выбранном фоне.", cls: "vibgyor-preview-text"});
+        preview.createSpan({text: "Заголовок", cls: "vibgyor-preview-heading"});
+        preview.createSpan({text: "Подзаголовок", cls: "vibgyor-preview-title"});
+        preview.createSpan({text: "Пример обычного текста на выбранном фоне.", cls: "vibgyor-preview-text"});
         preview.addEventListener("click", () => void this.applyPalette(theme));
 
         const footer = card.createDiv({cls: "vibgyor-palette-card-footer"});
-        footer.createEl("span", {text: theme.name, cls: "vibgyor-palette-name"});
+        footer.createSpan({text: theme.name, cls: "vibgyor-palette-name"});
         const edit = footer.createEl("button", {text: "Изменить", cls: "vibgyor-palette-edit"});
         edit.type = "button";
         edit.addEventListener("click", event => {

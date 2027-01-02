@@ -1,4 +1,4 @@
-import {App, PluginSettingTab, Setting} from "obsidian";
+import {App, PluginSettingTab, Setting, SettingDefinitionItem} from "obsidian";
 import VibgyorPlugin from "./main";
 import {isBackgroundCatalogEntry} from "./paletteCatalog";
 import type {BackgroundComposition} from "./backgroundComposition";
@@ -16,9 +16,9 @@ export interface ThemeEntry {
     name: string;
     category: string;
     pageColor: string;
-    linkColor: string;
-    accentColor: string;
-    penColor: string;
+    linkColor?: string;
+    accentColor?: string;
+    penColor?: string;
     pagePattern?: string;
     backgroundComposition?: BackgroundComposition;
     patternColor?: string;
@@ -48,7 +48,10 @@ export const DEFAULT_SETTINGS: VibgyorSettings = {
         {id: "advanced", name: "Расширенные"},
         {id: "custom", name: "Мои палитры"},
         {id: "builtin-695", name: "Новые фоны (695)"},
-        {id: "builtin-280", name: "Классические фоны (280)"}
+        {id: "builtin-280-vel", name: "VEL — классические фоны (70)"},
+        {id: "builtin-280-sil", name: "SIL — классические фоны (70)"},
+        {id: "builtin-280-blo", name: "BLO — классические фоны (70)"},
+        {id: "builtin-280-opu", name: "OPU — классические фоны (70)"}
     ],
     removedThemeIds: [],
     removedCategoryIds: [],
@@ -66,18 +69,8 @@ export const DEFAULT_SETTINGS: VibgyorSettings = {
         { id: "twilight-harbor", name: "Twilight Harbor", category: "normal", pageColor: "#fbe4d6", linkColor: "#4338ca", accentColor: "#261fb3", penColor: "#0c0950", isPreset: true },
         { id: "imperial-noir", name: "Imperial Noir", category: "normal", pageColor: "#121312", linkColor: "#ad0013", accentColor: "#ad0013", penColor: "#a67d43", isPreset: true },
         { id: "mint-grove", name: "Midnight Mint", category: "normal", pageColor: "#091413", linkColor: "#285a48", accentColor: "#408a71", penColor: "#b0e4cc", isPreset: true },
-        ...BUILT_IN_BACKGROUND_CATALOG.map(entry => ({
-            ...entry,
-            linkColor: "",
-            accentColor: "",
-            penColor: ""
-        })),
-        ...LEGACY_280_BACKGROUND_CATALOG.map(entry => ({
-            ...entry,
-            linkColor: "",
-            accentColor: "",
-            penColor: ""
-        }))
+        ...BUILT_IN_BACKGROUND_CATALOG,
+        ...LEGACY_280_BACKGROUND_CATALOG
     ] as unknown as VibgyorSettings["themes"]
 }
 
@@ -87,6 +80,22 @@ export class VibgyorSettingTab extends PluginSettingTab {
     constructor(app: App, plugin: VibgyorPlugin) {
         super(app, plugin);
         this.plugin = plugin;
+    }
+
+    getSettingDefinitions(): SettingDefinitionItem[] {
+        return [{
+            type: "group",
+            heading: "Preferences",
+            items: [{
+                name: "Show release notes on update",
+                desc: "Show a popup detailing what's new when the plugin updates.",
+                control: {
+                    type: "toggle",
+                    key: "showReleaseNotes",
+                    defaultValue: true
+                }
+            }]
+        }];
     }
 
     display(): void {
@@ -199,7 +208,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
 
         // Color preview strip at the top
         const previewStrip = themeDiv.createDiv({cls: 'theme-preview-strip'});
-        const colors = [theme.pageColor, theme.linkColor, theme.accentColor, theme.penColor];
+        const colors = [theme.pageColor, theme.linkColor ?? "#3366cc", theme.accentColor ?? "#ff9900", theme.penColor ?? "#000000"];
         colors.forEach(color => {
             const swatch = previewStrip.createDiv({cls: 'theme-preview-swatch'});
             swatch.style.backgroundColor = color;
@@ -242,7 +251,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
                     this.display();
                 }))
             .addColorPicker(color => color
-                .setValue(theme.penColor)
+                .setValue(theme.penColor ?? "#000000")
                 .setDisabled(isPreset)
                 .onChange(async (value) => {
                     if (this.plugin.settings.themes[index]) this.plugin.settings.themes[index].penColor = value;
@@ -251,14 +260,14 @@ export class VibgyorSettingTab extends PluginSettingTab {
                 }))
             .then(setting => {
                 if (!isPreset) {
-                    setting.addButton(btn => btn
-                        .setButtonText('Remove')
-                        .setWarning()
-                        .onClick(async () => {
+                    setting.addButton(btn => {
+                        btn.setButtonText('Remove').onClick(async () => {
                             this.plugin.settings.themes.splice(index, 1);
                             await this.plugin.saveSettings();
                             this.display();
-                        }));
+                        });
+                        btn.buttonEl.classList.add("mod-warning");
+                    });
                 }
             });
     }

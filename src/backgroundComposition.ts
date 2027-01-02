@@ -38,6 +38,9 @@ const BLEND_MODES: readonly BackgroundBlendMode[] = [
     "normal", "multiply", "screen", "overlay", "soft-light"
 ];
 
+// Bound persisted composition payload size without imposing a fixed layer-count ceiling.
+const MAX_BACKGROUND_COMPOSITION_SERIALIZED_LENGTH = 4_000_000;
+
 
 const clamp = (value: number, min: number, max: number): number =>
     Math.min(max, Math.max(min, value));
@@ -45,7 +48,48 @@ const clamp = (value: number, min: number, max: number): number =>
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     !!value && typeof value === "object" && !Array.isArray(value);
 
-function isSafeLegacyCssLayer(value: Record<string, unknown>): boolean { const image = value.cssImage; const size = value.cssSize; const position = value.cssPosition; const repeat = value.cssRepeat; return typeof image === 'string' && image.length <= 8000 && image.includes('gradient(') && !/[;<>"']|url\s*\(|var\s*\(/i.test(image) && typeof size === 'string' && /^[\w.%\s,-]+$/.test(size) && typeof position === 'string' && /^[\w.%\s,-]+$/.test(position) && typeof repeat === 'string' && /^(repeat|no-repeat)(\s*,\s*(repeat|no-repeat))*$/i.test(repeat); }
+const LEGACY_CSS_MAX_IMAGE_LENGTH = 8000;
+const LEGACY_CSS_MAX_METADATA_LENGTH = 128;
+const LEGACY_GRADIENT_FUNCTIONS = new Set(["linear-gradient", "radial-gradient", "conic-gradient", "repeating-linear-gradient", "repeating-radial-gradient", "repeating-conic-gradient", "rgba"]);
+
+function hasOnlyAllowedGradientFunctions(image: string): boolean {
+    // Reject CSS escapes/comments so escaped identifiers cannot bypass the allowlist.
+    if (!image || image.length > LEGACY_CSS_MAX_IMAGE_LENGTH ||
+        /[\\;<>"'{}]|\/\*|\*\//.test(image) ||
+        Array.from(image).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) return false;
+    const topLevelLayers = splitTopLevelCssList(image);
+    if (!topLevelLayers.length || topLevelLayers.some(layer =>
+        !/^(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test(layer)
+    )) return false;
+
+    let depth = 0;
+    for (let index = 0; index < image.length; index++) {
+        if (image[index] === "(") {
+            const functionName = image.slice(0, index).match(/([a-z-]+)\s*$/i)?.[1]?.toLowerCase();
+            if (!functionName || !LEGACY_GRADIENT_FUNCTIONS.has(functionName)) return false;
+            depth++;
+        } else if (image[index] === ")") {
+            depth--;
+            if (depth < 0) return false;
+        }
+    }
+    return depth === 0;
+}
+
+function isSafeLegacyCssLayer(value: Record<string, unknown>): boolean {
+    const image = value.cssImage;
+    const size = value.cssSize;
+    const position = value.cssPosition;
+    const repeat = value.cssRepeat;
+    const safeMetadata = (candidate: unknown): candidate is string =>
+        typeof candidate === "string" && candidate.length > 0 &&
+        candidate.length <= LEGACY_CSS_MAX_METADATA_LENGTH &&
+        /^[\w.%\s,-]+$/.test(candidate);
+    return typeof image === "string" && hasOnlyAllowedGradientFunctions(image) &&
+        safeMetadata(size) && safeMetadata(position) &&
+        typeof repeat === "string" && repeat.length <= 64 &&
+        /^(repeat|no-repeat)(\s*,\s*(repeat|no-repeat))*$/i.test(repeat);
+}
 function normalizeNumber(value: unknown, fallback: number, min: number, max: number): number | undefined {
     if (value === undefined) return fallback;
     if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
@@ -93,6 +137,11 @@ export function normalizeBackgroundComposition(value: unknown): BackgroundCompos
     ]);
     if (!isRecord(value) || Object.keys(value).some(key => !compositionKeys.has(key)) ||
         value.version !== 1 || !Array.isArray(value.layers)) return undefined;
+    try {
+        if (JSON.stringify(value).length > MAX_BACKGROUND_COMPOSITION_SERIALIZED_LENGTH) return undefined;
+    } catch {
+        return undefined;
+    }
     const layers: BackgroundLayer[] = [];
     const layerIds = new Set<string>();
     for (const candidate of value.layers) {

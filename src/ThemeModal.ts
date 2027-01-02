@@ -1,4 +1,5 @@
-import {App, Modal, Setting, Notice, TFile, ColorComponent, DropdownComponent, SliderComponent} from "obsidian";
+import {App, Modal, Setting, Notice, TFile, ColorComponent, DropdownComponent, SliderComponent, stringifyYaml} from "obsidian";
+import {normalizeBackgroundComposition} from "./backgroundComposition";
 import VibgyorPlugin from "./main";
 import {isBackgroundCatalogEntry} from "./settings";
 import {BACKGROUND_PATTERNS, BACKGROUND_PATTERN_FAMILY_LABELS} from "./backgroundPatterns";
@@ -243,7 +244,6 @@ export class ThemeModal extends Modal {
                             slider
                                 .setLimits(0.5, 2.5, 0.1)
                                 .setValue(this.customPatternScale)
-                                .setDynamicTooltip()
                                 .onChange(v => {
                                     this.customPatternScale = v;
                                 });
@@ -294,9 +294,9 @@ export class ThemeModal extends Modal {
                 pgSetting.nameEl.innerText = "Preset preview (read-only)";
                 pgSetting.settingEl.classList.add("theme-preview-readonly");
                 if (cPage !== null) cPage.setValue(theme.pageColor);
-                if (cLink !== null) cLink.setValue(theme.linkColor);
-                if (cAcc !== null) cAcc.setValue(theme.accentColor);
-                if (cPen !== null) cPen.setValue(theme.penColor);
+                if (cLink !== null) cLink.setValue(theme.linkColor ?? this.customLinkColor);
+                if (cAcc !== null) cAcc.setValue(theme.accentColor ?? this.customAccentColor);
+                if (cPen !== null) cPen.setValue(theme.penColor ?? this.customPenColor);
                 if (patDropdown) {
                     if (theme.pagePattern) {
                         patDropdown.setValue(theme.pagePattern);
@@ -332,8 +332,8 @@ export class ThemeModal extends Modal {
             const theme = this.plugin.settings.themes.find(t => t.id === this.selectedThemeId);
             if (theme) {
                 themeName = theme.name;
-                pg = theme.pageColor; lnk = theme.linkColor;
-                acc = theme.accentColor; pen = theme.penColor;
+                pg = theme.pageColor; lnk = theme.linkColor ?? lnk;
+                acc = theme.accentColor ?? acc; pen = theme.penColor ?? pen;
                 if (theme.pagePattern) pat = theme.pagePattern;
                 if (theme.patternColor) patternCol = patternCol || theme.patternColor;
                 if (theme.gridColor) gridCol = theme.gridColor;
@@ -344,8 +344,14 @@ export class ThemeModal extends Modal {
         if (this.isEditMode) {
             const activeFile = this.app.workspace.getActiveFile();
             if (activeFile) {
+                let blockedByUnknownComposition = false;
                 await this.app.fileManager.processFrontMatter(activeFile, (frontmatter: Record<string, unknown>) => {
-                    // An explicit legacy-theme apply replaces the versioned background renderer atomically.
+                    const existingComposition = frontmatter["vibgyor-background"];
+                    if (existingComposition !== undefined && !normalizeBackgroundComposition(existingComposition)) {
+                        blockedByUnknownComposition = true;
+                        return;
+                    }
+                    // An explicit legacy-theme apply replaces a valid versioned background renderer atomically.
                     delete frontmatter['vibgyor-background'];
                     delete frontmatter['vibgyor-background-only'];
                     // Delete old properties first to help with cleanup/ordering
@@ -367,6 +373,10 @@ export class ThemeModal extends Modal {
                         if (gridCol) frontmatter['grid-color'] = gridCol;
                     }
                 });
+                if (blockedByUnknownComposition) {
+                    new Notice("Фон содержит неизвестную или повреждённую композицию. Данные сохранены без изменений; сначала восстановите или мигрируйте композицию.");
+                    return;
+                }
                 new Notice("Theme rules updated!");
                 this.close();
             }
@@ -377,17 +387,20 @@ export class ThemeModal extends Modal {
             }
             const fileName = `${this.noteTitle}.md`;
             
-            let fileContent = `---\n`;
-            fileContent += `theme-name: "${themeName}"\n`;
-            fileContent += `page-pattern: "${pat}"\n`;
-            if (patternCol) fileContent += `pattern-color: "${patternCol}"\n`;
-            if (pat !== "none" && patScale !== 1.0) fileContent += `pattern-scale: ${patScale}\n`;
-            
+            const frontmatter: Record<string, string | number> = {
+                "theme-name": themeName,
+                "page-pattern": pat
+            };
+            if (patternCol) frontmatter["pattern-color"] = patternCol;
+            if (pat !== "none" && patScale !== 1.0) frontmatter["pattern-scale"] = patScale;
             if (this.selectedThemeId === "custom") {
-                fileContent += `page-color: "${pg}"\nlink-color: "${lnk}"\naccent-color: "${acc}"\npen-color: "${pen}"\n`;
-                if (gridCol) fileContent += `grid-color: "${gridCol}"\n`;
+                frontmatter["page-color"] = pg;
+                frontmatter["link-color"] = lnk;
+                frontmatter["accent-color"] = acc;
+                frontmatter["pen-color"] = pen;
+                if (gridCol) frontmatter["grid-color"] = gridCol;
             }
-            fileContent += `---\n\n`;
+            const fileContent = `---\n${stringifyYaml(frontmatter)}---\n\n`;
 
             try {
                 const file = await this.app.vault.create(fileName, fileContent);

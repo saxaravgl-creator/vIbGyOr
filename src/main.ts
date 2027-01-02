@@ -3,7 +3,7 @@ import {DEFAULT_SETTINGS, VibgyorSettings, VibgyorSettingTab} from "./settings";
 import {ThemeModal} from "./ThemeModal";
 import {PaletteBrowserModal} from "./PaletteBrowserModal";
 import {ReleaseNotesModal} from "./ReleaseNotesModal";
-import {findThemeForNote, getPatternInkColor, normalizeHexColor, normalizePaletteCatalogSettings} from "./paletteCatalog";
+import {findThemeForNote, getPatternInkColor, normalizeHexColor, normalizePaletteCatalogSettings, sanitizeLoadedSettingsData} from "./paletteCatalog";
 import {BACKGROUND_PATTERN_IDS, isBackgroundPatternId} from "./backgroundPatterns";
 import {applyBackgroundCompositionStyles, normalizeBackgroundComposition} from "./backgroundComposition";
 
@@ -107,7 +107,7 @@ export default class VibgyorPlugin extends Plugin {
 	onunload() {
 		// Cancel deferred note styling before the plugin instance is unloaded.
 		for (const timeoutId of this.pendingThemeTimeouts) {
-			activeWindow.clearTimeout(timeoutId);
+			window.clearTimeout(timeoutId);
 		}
 		this.pendingThemeTimeouts.clear();
 
@@ -235,7 +235,7 @@ export default class VibgyorPlugin extends Plugin {
 
 	applyThemeToLeaf(file: TFile) {
 		// Wait a brief moment to ensure the DOM is ready for styles
-		const timeoutId = activeWindow.setTimeout(() => {
+		const timeoutId = window.setTimeout(() => {
 			this.pendingThemeTimeouts.delete(timeoutId);
 			const cache = this.app.metadataCache.getFileCache(file);
 			const frontmatter = (cache?.frontmatter ?? {}) as Record<string, unknown>;
@@ -466,12 +466,12 @@ export default class VibgyorPlugin extends Plugin {
 
 	async loadSettings() {
 		const rawData: unknown = await this.loadData();
-        const loadedData = rawData !== null && typeof rawData === 'object' && !Array.isArray(rawData)
-            ? rawData as Partial<VibgyorSettings> & {noteCssBridgeEnabled?: boolean}
-            : null;
-        // Drop the obsolete opt-in seven-color bridge setting during migration.
-        if (loadedData) delete loadedData.noteCssBridgeEnabled;
-        this.settings = Object.assign({}, DEFAULT_SETTINGS, loadedData);
+        const loadedData = sanitizeLoadedSettingsData(rawData) as Partial<VibgyorSettings>;
+        this.settings = {
+            ...DEFAULT_SETTINGS,
+            ...loadedData,
+            originalImages: Array.isArray(loadedData.originalImages) ? loadedData.originalImages : []
+        };
 		Object.assign(
 			this.settings,
 			normalizePaletteCatalogSettings(loadedData, DEFAULT_SETTINGS)
