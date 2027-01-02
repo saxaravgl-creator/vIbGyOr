@@ -1401,3 +1401,42 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 - Внутренний installable ZIP: vibgyor-plugin.zip, 118230 bytes, SHA-256 130b6b620abfe943c72a41ac0cfefe5e9812639311fe6c58366a58bc0c659403.
 - ZIP содержит каталог vibgyor/ с main.js, manifest.json, styles.css и README.md; manifest.id = vibgyor соответствует имени каталога. Attestation для внутреннего ZIP создана и опубликована: https://github.com/saxaravgl-creator/vIbGyOr/attestations/90151451.
 - Это CI artifact для проверки, не опубликованный GitHub Release. Установка в Obsidian Desktop/Android ещё не выполнена.
+
+
+## Контрольная точка глубокого аудита PR #24 — 2027-01-02
+
+### Исправления и проверенный commit
+- PR #26: https://github.com/saxaravgl-creator/vIbGyOr/pull/26
+- Head branch: `fix/pr24-deep-audit-findings-2027-01-02`
+- Проверенный кодовый commit: `ab2acbf0ca2957674f99418c037de8a9a8934b31`
+- Base PR #26: `fix/pr22-deep-audit-findings-2027-01-02`, SHA `364dbf0eb6a18a5435da94f6cf795d92d7558f9a`.
+- PR #26 остаётся Open/Draft. Merge не выполнялся.
+
+### Что исправлено по P24-01–P24-09
+- Rollback теперь захватывает частичную мутацию, если сам mutate() выбрасывает исключение; добавлены проверки новых root/nested properties и own undefined.
+- Three-way rollback проверяет конкурентное удаление и повторное добавление ID; тест подтверждает отсутствие duplicate ID и сохранение внешней замены.
+- Добавлена проверка внешнего удаления свойств и конкурентных изменений массивов.
+- Нормализация persisted settings проверяет HEX и composition payload, переносит повреждённую композицию в quarantine-поле, не пропускает prototype-sensitive ключи и не теряет дублирующие записи молча: конфликтующим записям назначаются детерминированные ID с диагностикой.
+- Исправлена семантика category tombstone: если категория общая для background-only записи и legacy full-theme, удаляются только background entries; legacy theme и категория остаются доступными. Tombstone категории записывается только когда legacy themes в ней не осталось.
+- Путь новой заметки проверяется через Obsidian normalizePath, с многократным percent-decoding, запретом traversal, hidden/config segments, абсолютных/URL/drive путей и Windows reserved names.
+- Для color-mix() добавлены Android WebView fallback-блоки в styles.css и universal notes snippet; они не должны менять базовый цвет фона заметки.
+- CSS list parser отклоняет пустые элементы, а CSS image/size/position/repeat проходят отдельные проверки; запрещены URL-функции и опасные схемы.
+- Слабая source-text проверка заменена/дополнена поведенческими regression scenarios; размер composition проверяется ограниченным UTF-8 preflight без фиксированного лимита количества слоёв.
+- Исправления категории и тестовых ожиданий проверены CI; прежние legacy/background разделение и tombstone precedence сохранены.
+
+### Автоматическая проверка последнего кодового commit
+- GitHub Actions PR checks для SHA `ab2acbf0ca2957674f99418c037de8a9a8934b31`: Node.js build — PASS; Dependency security and compatibility — PASS; CodeQL — PASS.
+- Node.js 22/24/26: TypeScript build, tests и ESLint — PASS.
+- Regression tests: 110/110 PASS, 0 failures.
+- Dependency audit и npm registry signature verification — PASS на Node 22/24/26.
+- Install bundle был собран, проверен по составу и аттестован. Artifact run: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53342424816
+- Artifact ID: `18483900771`, имя `vibgyor-plugin`, размер внешнего artifact 124379 bytes, срок хранения до 2027-02-01.
+- Внутренний installable ZIP SHA-256: `d190d57b2047a3b9e3fcb5521f159299a2355178d9115dff62fb74eff1f93377`.
+- Attestation: https://github.com/saxaravgl-creator/vIbGyOr/attestations/90187231
+
+### Границы приёмки
+- ZIP успешно распакован и проверен; внутри `vibgyor/`, `main.js`, `manifest.json`, `styles.css`, `README.md`. Manifest: version `1.2.0`, minAppVersion `1.4.4`, `isDesktopOnly: false`.
+- Реальная установка и функциональная приёмка в Obsidian Desktop и Android, Vault API, CSSOM/WebView и визуальное сравнение каталогов ещё не выполнены. Их нельзя считать пройденными на основании CI.
+- GitHub Release не создан. PR #26 остаётся Draft до ручной приёмки.
+- `main` не изменён: SHA `d9d968be30c2c74aa08683bb3a7a42b961748487`. PR #24 и PR #22 не объединялись.
+- Архитектура движка не переписывалась; фиксированное ограничение количества слоёв не вводилось; библиотеки 280 и 695 не объединялись.
