@@ -1,0 +1,110 @@
+# VIBGYOR — отчёт реализации расширяемого движка фонов
+
+**Ветка:** `feat/extensible-background-engine`  
+**База:** `feat/palette-browser`  
+**ТЗ:** [EXTENSIBLE_BACKGROUND_ENGINE_SPEC.md](./EXTENSIBLE_BACKGROUND_ENGINE_SPEC.md)  
+**Актуальное состояние:** [CURRENT_PROJECT_STATE.md](./CURRENT_PROJECT_STATE.md)
+
+## 1. Реализовано
+
+### Реестр узоров
+- `src/backgroundPatterns.ts` — единый источник истины для 46 стабильных ID: 13 прежних + 33 новых.
+- В реестре хранятся имя, семейство, описание и тип renderer.
+- Каталог и runtime используют реестр; не нужно синхронно редактировать несколько независимых allowlist.
+- Старые SVG-ветви для Cosmos, Stars, Waves, Maze и Circuit сохранены.
+- Добавлены CSS-рендереры новых одиночных узоров.
+
+### Многослойный renderer
+- `src/backgroundComposition.ts` содержит типы, валидатор и единый CSS renderer.
+- Схема `BackgroundComposition` версии 1.
+- Виды слоёв: pattern, linear-gradient, radial-gradient.
+- Параметры слоя: цвет, непрозрачность, масштаб, угол, позиция X/Y, blend mode, enabled.
+- Безопасные режимы смешивания: normal, multiply, screen, overlay, soft-light.
+- Значения HEX и числовые параметры валидируются/нормализуются.
+- Произвольные CSS/JS/HTML/URL не принимаются.
+- Число слоёв не ограничено форматом. При более чем 12 слоях UI показывает предупреждение о возможной нагрузке, но не запрещает добавлять.
+
+### Интерфейс существующего каталога «Фоны»
+- Добавление слоя.
+- Выбор типа слоя и одного из зарегистрированных узоров.
+- Настройка цвета, opacity, scale, angle, X/Y position, blend mode и видимости.
+- Перемещение слоя выше/ниже.
+- Дублирование и удаление.
+- Редактирование уже сохранённого фона.
+- Preview карточки и применение к заметке используют один renderer.
+- Категории, каталог и верхнеуровневые кнопки не дублировались.
+
+### Frontmatter и совместимость
+- `page-color` — базовый цвет.
+- `vibgyor-background-only: true` — фон не меняет цвет текста и компонентов.
+- `vibgyor-background` — новая схема версии 1 с массивом слоёв.
+- Старые `page-pattern` и `pattern-scale` продолжают поддерживаться без миграции.
+- Валидная композиция имеет приоритет над legacy pattern; при явном сохранении композиции `page-pattern` удаляется.
+- Неизвестная/повреждённая схема блокирует редактирование и применение, чтобы не потерять данные.
+
+## 2. Пример формата
+
+```yaml
+page-color: "#f4ecd8"
+vibgyor-background-only: true
+vibgyor-background:
+  version: 1
+  layers:
+    - id: layer-example
+      kind: pattern
+      patternId: dotted
+      color: "#222222"
+      opacity: 18
+      scale: 1
+      angle: 45
+      positionX: 50
+      positionY: 50
+      blendMode: normal
+      enabled: true
+```
+
+## 3. Изменённые файлы
+
+- `src/backgroundPatterns.ts` — реестр паттернов.
+- `src/backgroundComposition.ts` — schema, validation, renderer.
+- `src/main.ts` — подключение композиции к жизненному циклу заметки и очистке CSS state.
+- `src/PaletteBrowserModal.ts` — конструктор и редактирование в существующем UI.
+- `src/paletteCatalog.ts` — запись/удаление versioned frontmatter.
+- `src/settings.ts` — тип фоновой записи.
+- `styles.css` — canvas renderer и локальные стили конструктора.
+- `test/paletteCatalog.test.mjs` — регрессионные и композиционные тесты.
+- профильные документы.
+
+Не менялись: `manifest.json`, команды, settings tab, обработка изображений, release notes, legacy `ThemeModal`, единый пользовательский snippet.
+
+## 4. Автоматические тесты
+
+Добавлены проверки:
+- 40 слоёв принимаются без ограничения формата;
+- числовые значения ограничиваются безопасными диапазонами;
+- неизвестные ID, версия схемы и небезопасные цвета отклоняются;
+- renderer не допускает произвольный URL/CSS injection;
+- порядок слоёв сохраняется;
+- выключенные слои не рисуются;
+- frontmatter композиции сохраняет несвязанные свойства;
+- legacy `page-pattern` удаляется только при явной записи композиции;
+- catalog record хранит композицию;
+- UI и lifecycle подключены к одному renderer.
+
+## 5. Проверки CI и ручная приёмка
+
+**CI — успешно на последнем commit с изменениями кода `9d29c8383038ce4561fa99f5277bfda13eaa0afd`:** production build, все tests и lint прошли на Node.js 20 и 22; packaging install bundle прошёл на Node.js 22. Node.js 20 packaging в workflow намеренно пропускается.
+
+**Не выполнено:**
+- визуальная проверка Obsidian Desktop;
+- визуальная проверка Obsidian Android;
+- ручная проверка Reading View / Live Preview / прокрутки / длинных заметок / Callouts / таблиц / изображений / Light-Dark.
+
+Поэтому кодовую реализацию нельзя путать с окончательной визуальной приёмкой.
+
+## 6. Следующий шаг
+
+1. Получить успешный результат последнего CI (build, tests, lint, packaging).
+2. Провести визуальную проверку на Desktop и Android.
+3. Исправить только обнаруженные дефекты фоновой подсистемы.
+4. После подтверждения открыть PR из Draft для review. Не сливать автоматически.

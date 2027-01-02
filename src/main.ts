@@ -1,7 +1,9 @@
 import {Plugin, TFile, Notice, MarkdownView, setIcon} from 'obsidian';
 import {DEFAULT_SETTINGS, VibgyorSettings, VibgyorSettingTab} from "./settings";
 import {ThemeModal} from "./ThemeModal";
+import {PaletteBrowserModal} from "./PaletteBrowserModal";
 import {ReleaseNotesModal} from "./ReleaseNotesModal";
+import {findThemeForNote, getPatternInkColor, normalizeHexColor, normalizePaletteCatalogSettings} from "./paletteCatalog";
 
 export default class VibgyorPlugin extends Plugin {
 	settings: VibgyorSettings;
@@ -12,6 +14,17 @@ export default class VibgyorPlugin extends Plugin {
 
 		// Add our new settings tab
 		this.addSettingTab(new VibgyorSettingTab(this.app, this));
+
+		// Dedicated entry point for the background catalog (kept separate from legacy palette tools).
+		this.addRibbonIcon('image', 'Фоны', () => {
+			new PaletteBrowserModal(this.app, this).open();
+		});
+
+		this.addCommand({
+			id: 'open-backgrounds',
+			name: 'Открыть фоны',
+			callback: () => new PaletteBrowserModal(this.app, this).open()
+		});
 
 		// Add the Ribbon icon that triggers the Creation modal
 		this.addRibbonIcon('paintbrush', 'Create note with theme', () => {
@@ -71,15 +84,14 @@ export default class VibgyorPlugin extends Plugin {
 
 		// When the frontmatter changes (user edits YAML properties), instantly refresh
 		this.registerEvent(this.app.metadataCache.on('changed', (file) => {
-			if (file === this.app.workspace.getActiveFile()) {
-				this.applyThemeToLeaf(file);
-			}
+			if (file) this.applyThemeToLeaf(file);
 		}));
 
 		// On startup, style whatever is currently active
 		this.app.workspace.onLayoutReady(() => {
 			const file = this.app.workspace.getActiveFile();
 			if (file) this.applyThemeToLeaf(file);
+			
 		});
 
 		this.setupImageToggle();
@@ -99,6 +111,7 @@ export default class VibgyorPlugin extends Plugin {
 		this.app.workspace.iterateAllLeaves(leaf => {
 			if (!(leaf.view instanceof MarkdownView)) return;
 			const view = leaf.view;
+			
 			if (view.containerEl) {
 				view.containerEl.style.removeProperty('--note-page-color');
 				view.containerEl.style.removeProperty('--note-pen-color');
@@ -109,7 +122,7 @@ export default class VibgyorPlugin extends Plugin {
 				view.containerEl.style.removeProperty('--img-recolor-filter');
 				view.containerEl.style.removeProperty('--dynamic-svg');
 				view.containerEl.style.removeProperty('--note-pattern-scale');
-				view.containerEl.classList.remove('custom-note-theme',
+				view.containerEl.classList.remove('custom-note-theme', 'vibgyor-background-only',
 					'pattern-lined', 'pattern-dotted', 'pattern-grid',
 					'pattern-cornell', 'pattern-blueprint', 'pattern-woven',
 					'pattern-hexagonal', 'pattern-cosmos', 'pattern-stars',
@@ -146,7 +159,7 @@ export default class VibgyorPlugin extends Plugin {
 
 		this.registerDomEvent(activeDocument, 'mouseover', (e: MouseEvent) => {
 			const target = e.target as HTMLElement;
-			if (target.tagName === 'IMG' && target.closest('.custom-note-theme')) {
+			if (target.tagName === 'IMG' && target.closest('.custom-note-theme:not(.vibgyor-background-only)')) {
 				const img = target as HTMLImageElement;
 				currentImg = img;
 
@@ -226,54 +239,71 @@ export default class VibgyorPlugin extends Plugin {
 				const view = leaf.view;
 				// Target specifically the container showing THIS file
 				if (view.file && view.file.path === file.path && view.containerEl) {
+					/* Background-only notes do not consume per-note color YAML. */
 					// Clean up potential old pattern classes
 					view.containerEl.classList.remove('pattern-lined', 'pattern-dotted', 'pattern-grid', 'pattern-cornell', 'pattern-blueprint', 'pattern-woven', 'pattern-hexagonal', 'pattern-cosmos', 'pattern-stars', 'pattern-waves', 'pattern-maze', 'pattern-circuit', 'pattern-checkerboard');
 
-					let pg = gs('page-color');
-					let pen = gs('pen-color');
-					let lnk = gs('link-color');
-					let acc = gs('accent-color');
-					let pat = gs('page-pattern');
-					let gridCol = gs('grid-color');
-					let patCol = gs('pattern-color');
+					const backgroundOnly = frontmatter['vibgyor-background-only'] === true;
+					let pg = normalizeHexColor(gs('page-color'));
+                    let pen = backgroundOnly ? undefined : normalizeHexColor(gs('pen-color'));
+                    let lnk = backgroundOnly ? undefined : normalizeHexColor(gs('link-color'));
+                    let acc = backgroundOnly ? undefined : normalizeHexColor(gs('accent-color'));
+                    let pat = gs('page-pattern');
+                    let gridCol = backgroundOnly ? undefined : normalizeHexColor(gs('grid-color'));
+                    let patCol = backgroundOnly ? undefined : normalizeHexColor(gs('pattern-color'));
 
-					let patScaleVal = frontmatter['pattern-scale'];
-					let patScale = 1.0;
-					if (typeof patScaleVal === 'number') {
-						patScale = patScaleVal;
-					} else if (typeof patScaleVal === 'string') {
-						const parsed = parseFloat(patScaleVal);
-						if (!isNaN(parsed)) patScale = parsed;
-					}
+					const patScaleVal = frontmatter['pattern-scale'];
+                    const parsedPatScale = typeof patScaleVal === 'number'
+                        ? patScaleVal
+                        : typeof patScaleVal === 'string' ? Number(patScaleVal.trim()) : NaN;
+                    let patScale = Number.isFinite(parsedPatScale)
+                        ? Math.min(5, Math.max(0.1, parsedPatScale))
+                        : 1.0;
 
 					const themeId = gs('theme-id');
 					const themeName = gs('theme-name');
-					if (themeId || themeName) {
-						const theme = this.settings.themes.find(t =>
-							(themeId && themeId !== "custom" && t.id === themeId) ||
-							(themeName && themeName !== "Custom Colors" && t.name === themeName)
+					if (!backgroundOnly && (themeId || themeName)) {
+						const theme = findThemeForNote(
+							this.settings.themes,
+							this.settings.archivedThemes || [],
+							themeId,
+							themeName
 						);
 						if (theme) {
-							pg = pg || theme.pageColor;
-							pen = pen || theme.penColor;
-							lnk = lnk || theme.linkColor;
-							acc = acc || theme.accentColor;
-							pat = pat || theme.pagePattern;
-							patCol = patCol || theme.patternColor;
-							gridCol = gridCol || theme.gridColor;
-							if (frontmatter['pattern-scale'] === undefined && theme.patternScale !== undefined) {
-								patScale = theme.patternScale;
-							}
+							pg = pg || normalizeHexColor(theme.pageColor);
+                            pen = pen || normalizeHexColor(theme.penColor);
+                            lnk = lnk || normalizeHexColor(theme.linkColor);
+                            acc = acc || normalizeHexColor(theme.accentColor);
+                            pat = pat || theme.pagePattern;
+                            patCol = patCol || normalizeHexColor(theme.patternColor);
+                            gridCol = gridCol || normalizeHexColor(theme.gridColor);
+							if (frontmatter['pattern-scale'] === undefined && theme.patternScale !== undefined &&
+                                Number.isFinite(theme.patternScale)) {
+                                patScale = Math.min(5, Math.max(0.1, theme.patternScale));
+                            }
 						}
 					}
 
 					if (pg) {
 						view.containerEl.style.setProperty('--note-page-color', pg);
-						view.containerEl.style.setProperty('--note-pen-color', pen || 'inherit');
-						view.containerEl.style.setProperty('--note-pattern-color', patCol || pen || 'inherit');
-						view.containerEl.style.setProperty('--note-link-color', lnk || 'var(--text-a)');
-						view.containerEl.style.setProperty('--note-accent-color', acc || 'var(--text-accent)');
 						view.containerEl.style.setProperty('--note-pattern-scale', patScale.toString());
+						if (backgroundOnly) {
+							// Keep the background fixed while leaving all note text/components
+							// under the control of the note content and the active Obsidian theme.
+							view.containerEl.classList.add('vibgyor-background-only');
+							view.containerEl.style.setProperty('--note-pattern-color', getPatternInkColor(pg));
+							view.containerEl.style.removeProperty('--note-pen-color');
+							view.containerEl.style.removeProperty('--note-link-color');
+							view.containerEl.style.removeProperty('--note-accent-color');
+							view.containerEl.style.removeProperty('--note-grid-color');
+							view.containerEl.style.removeProperty('--img-recolor-filter');
+						} else {
+							view.containerEl.classList.remove('vibgyor-background-only');
+							view.containerEl.style.setProperty('--note-pen-color', pen || 'inherit');
+							view.containerEl.style.setProperty('--note-pattern-color', patCol || pen || 'inherit');
+							view.containerEl.style.setProperty('--note-link-color', lnk || 'var(--text-a)');
+							view.containerEl.style.setProperty('--note-accent-color', acc || 'var(--text-accent)');
+						}
 						if (gridCol) {
 							view.containerEl.style.setProperty('--note-grid-color', gridCol);
 						} else {
@@ -288,14 +318,14 @@ export default class VibgyorPlugin extends Plugin {
 
 							// Dynamic SVG Injection for Cosmos
 							if (pattern === 'cosmos') {
-								const penColor = patCol || pen || '#ffffff';
+								const penColor = backgroundOnly ? getPatternInkColor(pg) : (patCol || pen || '#ffffff');
 								const penHex = penColor.replace('#', '%23');
 								const svgStr = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'><circle cx='20' cy='20' r='2' fill='${penHex}' fill-opacity='0.2'/><circle cx='80' cy='40' r='3' fill='${penHex}' fill-opacity='0.15'/><circle cx='50' cy='80' r='1.5' fill='${penHex}' fill-opacity='0.3'/><path d='M70 15 L72 10 L74 15 L79 17 L74 19 L72 24 L70 19 L65 17 Z' fill='${penHex}' fill-opacity='0.25'/><circle cx='10' cy='60' r='1.5' fill='${penHex}' fill-opacity='0.25'/></svg>`;
 								view.containerEl.style.setProperty('--dynamic-svg', `url("${svgStr}")`);
 							}
 							// Dynamic SVG Injection for Stars
 							else if (pattern === 'stars') {
-								const penColor = patCol || pen || '#ffffff';
+								const penColor = backgroundOnly ? getPatternInkColor(pg) : (patCol || pen || '#ffffff');
 								const c = penColor.replace('#', '%23');
 								// 4-pointed star path helper
 								const sp = (cx: number, cy: number, s: number, op: number) => {
@@ -325,7 +355,7 @@ export default class VibgyorPlugin extends Plugin {
 							}
 							// Dynamic SVG Injection for Zen Waves
 							else if (pattern === 'waves') {
-								const penColor = patCol || pen || '#ffffff';
+								const penColor = backgroundOnly ? getPatternInkColor(pg) : (patCol || pen || '#ffffff');
 								const c = penColor.replace('#', '%23');
 								const svgStr = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50' width='100' height='50'>` +
 									`<circle cx='50' cy='50' r='40' fill='none' stroke='${c}' stroke-width='2' stroke-opacity='0.15'/>` +
@@ -345,7 +375,7 @@ export default class VibgyorPlugin extends Plugin {
 							}
 							// Dynamic SVG Injection for Cyber Maze
 							else if (pattern === 'maze') {
-								const penColor = patCol || pen || '#ffffff';
+								const penColor = backgroundOnly ? getPatternInkColor(pg) : (patCol || pen || '#ffffff');
 								const c = penColor.replace('#', '%23');
 								const svgStr = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' width='200' height='200'>` +
 									`<path d='M0 20 L40 20 L40 60 L10 60 L10 100 L60 100 L60 40 L100 40 L100 0 M120 0 L120 60 L80 60 L80 120 L20 120 L20 160 L80 160 L80 200 M140 200 L140 140 L100 140 L100 80 L160 80 L160 120 L200 120 M200 160 L160 160 L160 200 M0 180 L40 180 L40 140 L0 140 M180 0 L180 40 L140 40 L140 60 L200 60' fill='none' stroke='${c}' stroke-width='12' stroke-linecap='square' stroke-linejoin='miter' stroke-opacity='0.15'/>` +
@@ -355,7 +385,7 @@ export default class VibgyorPlugin extends Plugin {
 							}
 							// Dynamic SVG Injection for Cyber Circuit
 							else if (pattern === 'circuit') {
-								const penColor = patCol || pen || '#ffffff';
+								const penColor = backgroundOnly ? getPatternInkColor(pg) : (patCol || pen || '#ffffff');
 								const c = penColor.replace('#', '%23');
 								const svgStr = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'>` +
 									`<path d='M0 50 L30 50 L40 60 L40 100 M60 0 L60 40 L70 50 L100 50 M20 0 L20 20 L30 30 L70 30 L80 20 L80 0 M0 80 L20 80 L30 70 L70 70 L80 80 L80 100' fill='none' stroke='${c}' stroke-width='2' stroke-opacity='0.15'/>` +
@@ -374,9 +404,13 @@ export default class VibgyorPlugin extends Plugin {
 						// Auto-recolor images: generate an SVG filter that
 						// floods the pen color and composites with SourceAlpha,
 						// so only opaque pixels (ink) get the pen color.
-						const penColorForFilter = (pen || '#000000').replace('#', '%23');
-						const svgFilter = `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><filter id='recolor'><feFlood flood-color='${penColorForFilter}' result='flood'/><feComposite in='flood' in2='SourceAlpha' operator='in'/></filter></svg>#recolor")`;
-						view.containerEl.style.setProperty('--img-recolor-filter', svgFilter);
+						if (!backgroundOnly) {
+							const penColorForFilter = (pen || '#000000').replace('#', '%23');
+							const svgFilter = `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><filter id='recolor'><feFlood flood-color='${penColorForFilter}' result='flood'/><feComposite in='flood' in2='SourceAlpha' operator='in'/></filter></svg>#recolor")`;
+							view.containerEl.style.setProperty('--img-recolor-filter', svgFilter);
+						} else {
+							view.containerEl.style.removeProperty('--img-recolor-filter');
+						}
 
 						const imgs = view.containerEl.querySelectorAll('img');
 						imgs.forEach(img => {
@@ -397,7 +431,7 @@ export default class VibgyorPlugin extends Plugin {
 						view.containerEl.style.removeProperty('--note-grid-color');
 						view.containerEl.style.removeProperty('--img-recolor-filter');
 						view.containerEl.style.removeProperty('--note-pattern-scale');
-						view.containerEl.classList.remove('custom-note-theme');
+						view.containerEl.classList.remove('custom-note-theme', 'vibgyor-background-only');
 					}
 				}
 			});
@@ -405,16 +439,15 @@ export default class VibgyorPlugin extends Plugin {
 	}
 
 	async loadSettings() {
-		const loadedData = await this.loadData() as Partial<VibgyorSettings> | null;
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, loadedData) as VibgyorSettings;
-
-		// Extract custom themes from loaded settings (ignore old presets from data.json)
-		const customThemes = (this.settings.themes || []).filter(t => !t.isPreset);
-
-		// Guarantee that presets match the exact order and content of DEFAULT_SETTINGS, followed by custom themes
-		this.settings.themes = [...DEFAULT_SETTINGS.themes, ...customThemes];
+		const loadedData = await this.loadData() as (Partial<VibgyorSettings> & {noteCssBridgeEnabled?: boolean}) | null;
+        // Drop the obsolete opt-in seven-color bridge setting during migration.
+        if (loadedData) delete loadedData.noteCssBridgeEnabled;
+        this.settings = Object.assign({}, DEFAULT_SETTINGS, loadedData) as VibgyorSettings;
+		Object.assign(
+			this.settings,
+			normalizePaletteCatalogSettings(loadedData, DEFAULT_SETTINGS)
+		);
 	}
-
 	async saveSettings() {
 		await this.saveData(this.settings);
 	}

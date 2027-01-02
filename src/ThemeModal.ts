@@ -1,5 +1,6 @@
 import {App, Modal, Setting, Notice, TFile, ColorComponent, DropdownComponent, SliderComponent} from "obsidian";
 import VibgyorPlugin from "./main";
+import {isBackgroundCatalogEntry} from "./settings";
 
 export class ThemeModal extends Modal {
     plugin: VibgyorPlugin;
@@ -136,7 +137,7 @@ export class ThemeModal extends Modal {
         // Theme Selection Dropdown
         const options: Record<string, string> = isAdvancedOnly ? {} : { "custom": "Custom Colors..." };
         this.plugin.settings.themes
-            .filter(t => this.selectedCategory === "all" || t.category === this.selectedCategory)
+            .filter(t => !isBackgroundCatalogEntry(t) && (this.selectedCategory === "all" || t.category === this.selectedCategory))
             .forEach(t => {
                 options[t.id] = t.name;
             });
@@ -364,6 +365,8 @@ export class ThemeModal extends Modal {
             const activeFile = this.app.workspace.getActiveFile();
             if (activeFile) {
                 await this.app.fileManager.processFrontMatter(activeFile, (frontmatter: Record<string, unknown>) => {
+                    // Switching back to the legacy full-theme editor must restore its original renderer.
+                    delete frontmatter['vibgyor-background-only'];
                     // Delete old properties first to help with cleanup/ordering
                     const keysToDelete = ['page-color', 'link-color', 'accent-color', 'pen-color', 'grid-color', 'theme-id', 'theme-name', 'page-pattern', 'pattern-color', 'pattern-scale', 'theme-images'];
                     keysToDelete.forEach(k => delete frontmatter[k]);

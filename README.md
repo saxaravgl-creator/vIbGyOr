@@ -138,7 +138,7 @@ Open **Settings** → **vibgyor** to manage your theme library:
 
 ## Frontmatter Reference
 
-The plugin reads and writes these frontmatter properties:
+The background catalog writes only `page-color`, `vibgyor-background-only`, and optional `page-pattern`. The legacy full-theme editor still recognizes the older properties below for existing notes and backward compatibility:
 
 ```yaml
 ---
@@ -155,6 +155,15 @@ grid-color: "#333333"           # Pattern grid color (optional)
 > **Note:** When using a preset, only `theme-name` and `page-pattern` are stored. The colors are resolved from the preset at runtime, so updating a preset automatically updates all notes using it.
 
 ---
+
+
+## Background-only catalog
+
+The **Фоны** catalog applies only the note background. New background entries write `page-color`, `vibgyor-background-only: true`, and an optional `page-pattern`; they do not assign text, link, accent, or component colors.
+
+The old optional seven-color `vibgyor_note` CSS Bridge is not part of the current architecture. Existing legacy theme tools and their frontmatter remain available for backward compatibility, but they are separate from the background catalog. For content styling, use the independent [universal CSS snippet](./snippets/vibgyor-universal-notes.css) and Obsidian's native Markdown/Callouts; the snippet does not read YAML or receive colors from VIBGYOR. The CSS file is present in this development branch and is included in PR #2. The companion guide and gallery are maintained in the separate [snippet branch](https://github.com/saxaravgl-creator/vIbGyOr/tree/feat/universal-note-design-snippet). The current install ZIP workflow does not package the snippet; install it separately as an Obsidian CSS snippet.
+
+**Validation:** automated build, tests, and lint run in GitHub Actions. Visual verification in Obsidian Desktop/Android remains a separate manual acceptance step.
 
 ## Installation
 
@@ -216,3 +225,16 @@ If you enjoy vIbGyOr and want to support its development, any support means a lo
 ## License
 
 MIT License -> [MIT](LICENSE) © [ZeroDark-0](https://github.com/ZeroDark-0)
+
+---
+
+## Фоны и оформление содержимого заметок
+
+В текущей ветке разработки доступен отдельный каталог **«Фоны»**: просмотр по категориям, добавление и удаление категорий/фонов, предпросмотр и применение фонового оформления. Он предназначен только для фона заметки и не должен назначать цвета текста, ссылок или компонентов.
+
+- [Текущий статус проекта, установка, проверки и откат](docs/CURRENT_PROJECT_STATE.md)
+- [Техническое задание каталога «Фоны»](docs/BACKGROUNDS_CATALOG_SPEC.md)
+- [AI handoff](docs/PALETTE_BROWSER_AI_HANDOFF.md)
+- [Отдельный CSS-snippet v0.4.0](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/snippets/vibgyor-universal-notes.css) и [руководство](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/universal-note-design-snippet/docs/UNIVERSAL_NOTES_DESIGN_SNIPPET.md).
+
+**Важно:** каталог находится в ветке разработки и в PR #2; он ещё не объединён в `main`. CSS-файл snippet присутствует в ветке и PR, но не включается в install ZIP; руководство и галерея находятся в отдельной ветке snippet. CI успешен, но ручная приёмка в Obsidian Android/Desktop остаётся обязательной. Два изменения legacy-поведения (обработчик metadata и ограничение `pattern-scale`) отдельно отмечены для регрессионной проверки в [актуальном состоянии проекта](docs/CURRENT_PROJECT_STATE.md).

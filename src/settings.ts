@@ -1,10 +1,17 @@
 import {App, PluginSettingTab, Setting} from "obsidian";
 import VibgyorPlugin from "./main";
+import {isBackgroundCatalogEntry} from "./paletteCatalog";
+export {isBackgroundCatalogEntry} from "./paletteCatalog";
+
+export interface ThemeCategory {
+    id: string;
+    name: string;
+}
 
 export interface ThemeEntry {
     id: string;
     name: string;
-    category: "normal" | "advanced" | "custom";
+    category: string;
     pageColor: string;
     linkColor: string;
     accentColor: string;
@@ -14,16 +21,31 @@ export interface ThemeEntry {
     gridColor?: string;
     patternScale?: number;
     isPreset?: boolean;
+    /** Entry created by the background-only catalog; excluded from legacy palette editors. */
+    isBackgroundOnly?: boolean;
 }
 
 export interface VibgyorSettings {
     themes: ThemeEntry[];
+    /** Hidden theme definitions retained for notes that still reference them by theme-id/theme-name. */
+    archivedThemes: ThemeEntry[];
+    themeCategories: ThemeCategory[];
+    removedThemeIds: string[];
+    removedCategoryIds: string[];
     originalImages: string[];
     lastSeenVersion: string;
     showReleaseNotes: boolean;
 }
 
 export const DEFAULT_SETTINGS: VibgyorSettings = {
+    archivedThemes: [],
+    themeCategories: [
+        {id: "normal", name: "Основные"},
+        {id: "advanced", name: "Расширенные"},
+        {id: "custom", name: "Мои палитры"}
+    ],
+    removedThemeIds: [],
+    removedCategoryIds: [],
     originalImages: [],
     lastSeenVersion: '',
     showReleaseNotes: true,
@@ -78,7 +100,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
         const customSection = containerEl.createDiv({cls: 'theme-category-section'});
 
 
-        const customThemes = this.plugin.settings.themes.filter(t => t.category === "custom");
+        const customThemes = this.plugin.settings.themes.filter(t => !t.isPreset && !isBackgroundCatalogEntry(t));
         const customScrollArea = customSection.createDiv({cls: 'theme-scroll-area'});
 
         if (customThemes.length === 0) {
@@ -118,7 +140,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
         const normalSection = containerEl.createDiv({cls: 'theme-category-section'});
 
 
-        const normalThemes = this.plugin.settings.themes.filter(t => t.category === "normal");
+        const normalThemes = this.plugin.settings.themes.filter(t => t.category === "normal" && !isBackgroundCatalogEntry(t));
         const normalScrollArea = normalSection.createDiv({cls: 'theme-scroll-area'});
 
         if (normalThemes.length === 0) {
@@ -139,7 +161,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
         const advancedSection = containerEl.createDiv({cls: 'theme-category-section'});
 
 
-        const advancedThemes = this.plugin.settings.themes.filter(t => t.category === "advanced");
+        const advancedThemes = this.plugin.settings.themes.filter(t => t.category === "advanced" && !isBackgroundCatalogEntry(t));
 
         if (advancedThemes.length === 0) {
             const emptyDiv = advancedSection.createDiv({cls: 'theme-empty-state-box'});
