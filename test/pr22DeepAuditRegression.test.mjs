@@ -241,7 +241,7 @@ test("settings normalization validates values and preserves duplicate active and
     assert.deepEqual(result.archivedThemes.map(item=>item.id), ["archived","archived-duplicate-2","same-duplicate-3"]);
     assert.ok(issues.some(issue=>issue.code==="invalid-color" && issue.field==="pageColor"));
     assert.ok(issues.some(issue=>issue.code==="invalid-composition"));
-    assert.equal(issues.filter(issue=>issue.code==="duplicate-id").length, 2);
+    assert.equal(issues.filter(issue=>issue.code==="duplicate-id").length, 3);
 });
 
 test("existing background composition guard preserves unknown and own-undefined values", () => {
