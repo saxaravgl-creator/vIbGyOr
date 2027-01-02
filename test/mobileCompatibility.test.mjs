@@ -74,20 +74,20 @@ test("color-mix declarations have graceful fallbacks for older Android WebViews"
 
 
 test("Android fallback CSS begins with valid selectors rather than a stray comment terminator", () => {
-    assert.match(universalNotesSource, /@supports not \\(background-image: linear-gradient\\(color-mix\\([\\s\\S]*?\\) \\{\\s*body \\.custom-note-theme\\.vibgyor-background-only\\.pattern-lined/);
-    assert.doesNotMatch(universalNotesSource, /^\\s*--note-pattern-color, --note-pattern-scale/m);
+    assert.match(universalNotesSource, /@supports not \(background-image: linear-gradient\(color-mix\([\s\\S]*?\) \{\s*body \.custom-note-theme\.vibgyor-background-only\.pattern-lined/);
+    assert.doesNotMatch(universalNotesSource, /^\s*--note-pattern-color, --note-pattern-scale/m);
 });
 
 test("unknown compositions are checked before processFrontMatter can serialize YAML", () => {
     const preflight = themeModalSource.indexOf("await this.app.vault.read(activeFile)");
     const write = themeModalSource.indexOf("this.app.fileManager.processFrontMatter(activeFile");
     assert.ok(preflight >= 0 && write > preflight);
-    assert.match(themeModalSource, /throw new Error\\("Unknown or damaged background composition; frontmatter write aborted\\."/);
+    assert.match(themeModalSource, /throw new Error\("Unknown or damaged background composition; frontmatter write aborted\."/);
 });
 
 test("vault paths reject control characters and encoded path separators", () => {
-    const normalize = value => value.replace(/\\\\/g, "/");
-    for (const unsafe of ["bad\\nname", "bad\\rname", "bad\\tname", "bad\\u0001name", "folder%2Fnote", "folder%252Fnote", "folder%5Cnote"]) {
+    const normalize = value => value;
+    for (const unsafe of ["bad\nname", "bad\rname", "bad\tname", "bad\u0001name", "folder%2Fnote", "folder%252Fnote", "folder%5Cnote"]) {
         assert.equal(safeVaultPath.normalizeNewNotePath(unsafe, normalize), undefined, unsafe);
     }
     assert.equal(safeVaultPath.normalizeNewNotePath("folder/note", normalize), "folder/note.md");
