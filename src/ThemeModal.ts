@@ -1,6 +1,7 @@
 import {App, Modal, Setting, Notice, TFile, ColorComponent, DropdownComponent, SliderComponent} from "obsidian";
 import VibgyorPlugin from "./main";
 import {isBackgroundCatalogEntry} from "./settings";
+import {BACKGROUND_PATTERNS, BACKGROUND_PATTERN_FAMILY_LABELS} from "./backgroundPatterns";
 
 export class ThemeModal extends Modal {
     plugin: VibgyorPlugin;
@@ -94,14 +95,9 @@ export class ThemeModal extends Modal {
                     }
 
                     if (this.customPagePattern !== "none") {
-                        const allPatterns: Record<string, string> = {
-                            "lined": "basic", "dotted": "basic", "grid": "basic", "cornell": "basic", "blueprint": "basic",
-                            "woven": "geometry", "hexagonal": "geometry",
-                            "cosmos": "artistic", "stars": "artistic", "waves": "artistic", "maze": "artistic", "circuit": "artistic"
-                        };
-                        this.selectedPatternCategory = allPatterns[this.customPagePattern] || "";
+                        this.selectedPatternCategory = BACKGROUND_PATTERNS.find(pattern => pattern.id === this.customPagePattern)?.family ?? "";
                     } else {
-                        this.selectedPatternCategory = "basic"; // Default to basic if none
+                        this.selectedPatternCategory = "paper"; // Default to the registry's paper family if none
                     }
                 }
             } else {
@@ -198,12 +194,10 @@ export class ThemeModal extends Modal {
             new Setting(containerEl).setName("Pattern type")
                 .setDesc("Filter patterns by style.")
                 .addDropdown(dropdown => {
-                    dropdown.addOptions({
-                        "": "Select pattern type...",
-                        "basic": "Note / Paper",
-                        "geometry": "Geometric",
-                        "artistic": "Artistic / Space"
-                    });
+                    dropdown.addOptions(Object.fromEntries([
+                        ["", "Select pattern type..."],
+                        ...Object.entries(BACKGROUND_PATTERN_FAMILY_LABELS)
+                    ]));
                     dropdown.setValue(this.selectedPatternCategory);
                     dropdown.onChange(value => {
                         this.selectedPatternCategory = value;
@@ -213,25 +207,8 @@ export class ThemeModal extends Modal {
 
             if (this.selectedPatternCategory) {
                 const patternOptions: Record<string, string> = { "none": "None" };
-                const allPatterns: Record<string, {name: string, cat: string}> = {
-                    "lined": {name: "Lined", cat: "basic"},
-                    "dotted": {name: "Dotted", cat: "basic"},
-                    "grid": {name: "Grid", cat: "basic"},
-                    "cornell": {name: "Cornell", cat: "basic"},
-                    "blueprint": {name: "Blueprint", cat: "basic"},
-                    "woven": {name: "Woven", cat: "geometry"},
-                    "hexagonal": {name: "Hexagonal", cat: "geometry"},
-                    "cosmos": {name: "Space / Cosmos (Icon)", cat: "artistic"},
-                    "stars": {name: "Starfield", cat: "artistic"},
-                    "waves": {name: "Zen Waves", cat: "artistic"},
-                    "maze": {name: "Cyber Maze", cat: "artistic"},
-                    "circuit": {name: "Cyber Circuit", cat: "artistic"}
-                };
-
-                for (const [id, info] of Object.entries(allPatterns)) {
-                    if (info.cat === this.selectedPatternCategory) {
-                        patternOptions[id] = info.name;
-                    }
+                for (const pattern of BACKGROUND_PATTERNS) {
+                    if (pattern.family === this.selectedPatternCategory) patternOptions[pattern.id] = pattern.name;
                 }
 
                 new Setting(containerEl).setName("Page pattern")
@@ -368,7 +345,8 @@ export class ThemeModal extends Modal {
             const activeFile = this.app.workspace.getActiveFile();
             if (activeFile) {
                 await this.app.fileManager.processFrontMatter(activeFile, (frontmatter: Record<string, unknown>) => {
-                    // Switching back to the legacy full-theme editor must restore its original renderer.
+                    // An explicit legacy-theme apply replaces the versioned background renderer atomically.
+                    delete frontmatter['vibgyor-background'];
                     delete frontmatter['vibgyor-background-only'];
                     // Delete old properties first to help with cleanup/ordering
                     const keysToDelete = ['page-color', 'link-color', 'accent-color', 'pen-color', 'grid-color', 'theme-id', 'theme-name', 'page-pattern', 'pattern-color', 'pattern-scale', 'theme-images'];

@@ -8,16 +8,31 @@ import ts from "typescript";
 const source = await readFile(new URL("../src/paletteCatalog.ts", import.meta.url), "utf8");
 const styles = await readFile(new URL("../styles.css", import.meta.url), "utf8");
 const modalSource = await readFile(new URL("../src/PaletteBrowserModal.ts", import.meta.url), "utf8");
+const patternsSource = await readFile(new URL("../src/backgroundPatterns.ts", import.meta.url), "utf8");
+const compositionSource = await readFile(new URL("../src/backgroundComposition.ts", import.meta.url), "utf8");
 const mainSource = await readFile(new URL("../src/main.ts", import.meta.url), "utf8");
+const themeModalSource = await readFile(new URL("../src/ThemeModal.ts", import.meta.url), "utf8");
 const settingsSource = await readFile(new URL("../src/settings.ts", import.meta.url), "utf8");
 const readmeSource = await readFile(new URL("../README.md", import.meta.url), "utf8");
 const workflowSource = await readFile(new URL("../.github/workflows/lint.yml", import.meta.url), "utf8");
-const compiled = ts.transpileModule(source, {
+const catalogSource = source
+    .replace('import {normalizeBackgroundComposition} from "./backgroundComposition";',
+        'const normalizeBackgroundComposition = value => value && value.version === 1 && Array.isArray(value.layers) ? value : undefined;')
+    .replace('import {isBackgroundPatternId} from "./backgroundPatterns";',
+        `const BACKGROUND_PATTERN_IDS = ${JSON.stringify([...patternsSource.matchAll(/\{id:"([^"]+)"/g)].map(match => match[1]))}; const isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);`);
+const compiled = ts.transpileModule(catalogSource, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
 }).outputText;
-// This data URL is generated only from the repository's own TypeScript source in this test; it is not user-controlled input.
-// eslint-disable-next-line no-unsanitized/method -- The data URL is generated from local checked-in TypeScript, not untrusted input.
 const catalog = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
+const registeredPatternIds = [...patternsSource.matchAll(/\{id:"([^"]+)"/g)].map(match => match[1]);
+const compositionModuleSource = compositionSource.replace(
+    'import {isBackgroundPatternId, BackgroundPatternId} from "./backgroundPatterns";',
+    `const BACKGROUND_PATTERN_IDS = ${JSON.stringify(registeredPatternIds)};\nconst isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);`
+);
+const compositionCompiled = ts.transpileModule(compositionModuleSource, {
+    compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
+}).outputText;
+const composition = await import(`data:text/javascript;base64,${Buffer.from(compositionCompiled).toString("base64")}`);
 
 function createState() {
     const legacy = {
@@ -275,7 +290,8 @@ test("new background records contain no legacy palette color placeholders", () =
     const patterned = catalog.createBackgroundCatalogEntry("paper-abc124", "Dotted", "paper", "#f4ecd8", "dotted");
     assert.equal(patterned.pagePattern, "dotted");
     assert.match(modalSource, /createBackgroundCatalogEntry/);
-    assert.match(modalSource, /addOption\("dotted", "Точки"\)/);
+    assert.match(modalSource, /BACKGROUND_PATTERNS\.map/);
+    assert.match(patternsSource, /id:"dotted",name:"Точки"/);
     assert.match(modalSource, /theme\.pagePattern/);
     assert.doesNotMatch(modalSource, /linkColor:\s*"#315f9b"/);
     assert.doesNotMatch(modalSource, /accentColor:\s*"#b46a35"/);
@@ -359,10 +375,17 @@ test("checkerboard pattern does not paint an overlay over note content", () => {
     assert.doesNotMatch(styles, /pattern-checkerboard[^}]*cm-content[^}]*background\\s*:/s);
 });
 
-test("background catalog previews expose all 13 supported pattern variants", () => {
+test("background catalog previews expose every registered pattern variant", () => {
     assert.ok(modalSource.includes("pattern-${theme.pagePattern}"));
-    const patterns = ["lined", "dotted", "grid", "cornell", "blueprint", "woven", "hexagonal", "checkerboard", "cosmos", "stars", "waves", "maze", "circuit"];
-    for (const pattern of patterns) assert.ok(styles.includes("vibgyor-palette-preview.pattern-" + pattern), pattern);
+    assert.match(modalSource, /BACKGROUND_PATTERNS\.map/);
+    const patterns = [...patternsSource.matchAll(/\{id:"([^"]+)"/g)].map(match => match[1]);
+    assert.equal(patterns.length, 46);
+    assert.equal(new Set(patterns).size, patterns.length);
+    for (const pattern of patterns) {
+        assert.ok(styles.includes("vibgyor-palette-preview.pattern-" + pattern), pattern);
+    }
+    assert.match(mainSource, /isBackgroundPatternId\(pattern\)/);
+    assert.match(mainSource, /BACKGROUND_PATTERN_IDS\.map/);
 });
 test("background-only CSS changes note canvas surfaces but not global component color tokens", () => {
     const start = styles.indexOf("body .vibgyor-background-only .markdown-reading-view");
@@ -432,4 +455,247 @@ test("VIBGYOR no longer exposes or packages the obsolete seven-color note bridge
     assert.doesNotMatch(workflowSource, /vibgyor-note-bridge/);
     assert.match(mainSource, /delete loadedData\.noteCssBridgeEnabled/);
     assert.match(workflowSource, /vibgyor-plugin\.zip/);
+});
+
+
+test("versioned background composition accepts many safe layers and clamps controls", () => {
+    const layers = Array.from({length: 40}, (_, index) => ({
+        id: `layer-${index}`,
+        kind: "pattern",
+        patternId: index % 2 ? "dotted" : "aurora",
+        color: "#abc",
+        opacity: 140,
+        scale: 99,
+        angle: -10,
+        positionX: 120,
+        positionY: -5,
+        blendMode: "normal",
+        enabled: true
+    }));
+    const normalized = composition.normalizeBackgroundComposition({version: 1, layers});
+    assert.equal(normalized.layers.length, 40);
+    assert.equal(normalized.layers[0].opacity, 100);
+    assert.equal(normalized.layers[0].scale, 5);
+    assert.equal(normalized.layers[0].angle, 0);
+    assert.equal(normalized.layers[0].positionX, 100);
+    assert.equal(normalized.layers[0].positionY, 0);
+    assert.equal(normalized.layers[0].blendMode, "normal");
+});
+
+test("composition renderer preserves layer order and emits only validated CSS image data", () => {
+    const rendered = composition.renderBackgroundComposition({
+        version: 1,
+        layers: [
+            {id: "base", kind: "pattern", patternId: "grid", color: "#123456", opacity: 20, scale: 1, enabled: true},
+            {id: "glow", kind: "radial-gradient", color: "#abcdef", opacity: 35, scale: 1.2, positionX: 20, positionY: 70, enabled: true},
+            {id: "hidden", kind: "pattern", patternId: "stars", color: "#fff", opacity: 80, enabled: false}
+        ]
+    });
+    assert.ok(rendered);
+    assert.match(rendered.image, /rgba\(18, 52, 86, 0.2\)/);
+    assert.match(rendered.image, /rgba\(171, 205, 239, 0.35\)/);
+    assert.doesNotMatch(rendered.image, /javascript:|url\(/i);
+    assert.doesNotMatch(rendered.image, /stars/);
+    assert.equal(rendered.blendMode.split(",").length, 3);
+});
+
+test("composition validator rejects unsupported schema versions, unsafe colors and unknown patterns", () => {
+    assert.equal(composition.normalizeBackgroundComposition({version: 2, layers: []}), undefined);
+    assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{id: "x", kind: "pattern", patternId: "unknown", color: "#fff"}]}), undefined);
+    assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{id: "x", kind: "pattern", patternId: "dotted", color: "red"}]}), undefined);
+    assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: "bad"}), undefined);
+    assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [], futureField: true}), undefined);
+    assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{id: "x", kind: "pattern", patternId: "dotted", color: "#fff", futureField: true}]}), undefined);
+    assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{id: "x", kind: "pattern", patternId: "dotted", color: "#fff"}, {id: "x", kind: "pattern", patternId: "grid", color: "#000"}]}), undefined);
+});
+
+test("applying a composition to a note stores a versioned object and removes the ambiguous legacy pattern", async () => {
+    const frontmatter = {"page-pattern": "grid", "other-property": "keep"};
+    const value = {version: 1, layers: [{id: "one", kind: "pattern", patternId: "dotted", color: "#000000", opacity: 20, scale: 1, enabled: true}]};
+    await catalog.writeBackgroundToNote(async mutate => mutate(frontmatter), "#f4ecd8", undefined, value);
+    assert.equal(frontmatter["page-color"], "#f4ecd8");
+    assert.equal(frontmatter["vibgyor-background-only"], true);
+    assert.deepEqual(frontmatter["vibgyor-background"], value);
+    assert.equal("page-pattern" in frontmatter, false);
+    assert.equal(frontmatter["other-property"], "keep");
+});
+
+test("background catalog records can store an optional composition without legacy color fields", () => {
+    const value = {version: 1, layers: []};
+    const entry = catalog.createBackgroundCatalogEntry("layered-abc123", "Layered", "paper", "#fafafa", undefined, value);
+    assert.deepEqual(entry.backgroundComposition, value);
+    assert.equal(entry.isBackgroundOnly, true);
+    assert.equal("linkColor" in entry, false);
+});
+
+test("layered composition renderer and editor are integrated only through the existing background UI", () => {
+    assert.ok(mainSource.includes("normalizeBackgroundComposition(frontmatter['vibgyor-background'])"));
+    assert.match(mainSource, /applyBackgroundCompositionStyles/);
+    assert.ok(mainSource.includes("applyBackgroundCompositionStyles(view.containerEl, undefined)"));
+    assert.match(modalSource, /Добавить слой/);
+    assert.match(modalSource, /Дублировать слой/);
+    assert.match(modalSource, /Видимость слоя/);
+    assert.match(modalSource, /Переместить выше/);
+    assert.match(modalSource, /private async editPalette/);
+    assert.match(styles, /vibgyor-has-composition/);
+});
+
+
+test("switching a layer renderer removes incompatible pattern data and restores a safe default", () => {
+    const layer = {id: "switchable", kind: "pattern", patternId: "aurora", color: "#abcdef", opacity: 40, scale: 1, angle: 45, positionX: 50, positionY: 50, blendMode: "normal", enabled: true};
+    composition.setBackgroundLayerKind(layer, "linear-gradient");
+    assert.equal(layer.kind, "linear-gradient");
+    assert.equal("patternId" in layer, false);
+    assert.ok(composition.normalizeBackgroundComposition({version: 1, layers: [layer]}));
+    composition.setBackgroundLayerKind(layer, "pattern");
+    assert.equal(layer.patternId, "dotted");
+    assert.ok(composition.normalizeBackgroundComposition({version: 1, layers: [layer]}));
+});
+
+test("every registered pattern has a distinct multi-layer renderer output", () => {
+    const ids = [...patternsSource.matchAll(/\{id:"([^"]+)"/g)].map(match => match[1]);
+    const outputs = ids.map(patternId => {
+        const rendered = composition.renderBackgroundComposition({version: 1, layers: [{id: "pattern", kind: "pattern", patternId, color: "#345678", opacity: 32, scale: 1, angle: 45, positionX: 50, positionY: 50, blendMode: "normal", enabled: true}]});
+        assert.ok(rendered, `missing renderer for ${patternId}`);
+        assert.ok(rendered.image.length > 0, `empty renderer for ${patternId}`);
+        return JSON.stringify(rendered);
+    });
+    assert.equal(new Set(outputs).size, ids.length, "each registered ID must produce a distinct rendered composition");
+});
+
+test("layer editor includes a live preview and refreshes it for every visual control", () => {
+    assert.match(modalSource, /vibgyor-background-composition-preview/);
+    assert.match(modalSource, /private updatePreview\(\)/);
+    assert.match(modalSource, /this\.updatePreview\(\)/);
+    assert.match(modalSource, /setBackgroundLayerKind\(layer/);
+});
+
+
+test("linear gradient scale changes rendered background dimensions", () => {
+    const make = scale => composition.renderBackgroundComposition({
+        version: 1,
+        layers: [{id: "linear", kind: "linear-gradient", color: "#123456", opacity: 40, scale, angle: 35, positionX: 50, positionY: 50, blendMode: "normal", enabled: true}]
+    });
+    assert.notEqual(make(0.5).size, make(2).size);
+    assert.match(make(2).size, /200% 200%/);
+});
+
+test("radial gradient position and scale are represented in rendered CSS", () => {
+    const rendered = composition.renderBackgroundComposition({
+        version: 1,
+        layers: [{id: "radial", kind: "radial-gradient", color: "#abcdef", opacity: 40, scale: 1.8, positionX: 17, positionY: 83, enabled: true}]
+    });
+    assert.match(rendered.image, /17% 83%/);
+    assert.match(rendered.size, /180% 180%/);
+    assert.match(rendered.position, /17% 83%/);
+});
+
+test("fixed-tile pattern families respond to scale", () => {
+    const make = scale => composition.renderBackgroundComposition({
+        version: 1,
+        layers: [{id: "stars", kind: "pattern", patternId: "stars", color: "#123456", opacity: 40, scale, positionX: 50, positionY: 50, enabled: true}]
+    });
+    assert.notEqual(make(0.5).size, make(2).size);
+});
+
+test("legacy background editor migrates pattern scale and blocks unknown legacy IDs", () => {
+    assert.match(modalSource, /legacyLayer\.scale = Number\.isFinite\(legacyScale\)/);
+    assert.match(modalSource, /unknownLegacyPattern/);
+    assert.match(modalSource, /this\.invalidInitialComposition = \(hasSavedComposition && !saved\) \|\| unknownLegacyPattern/);
+});
+
+test("invalid versioned note composition suppresses legacy fallback", () => {
+    assert.match(mainSource, /invalidBackgroundComposition = hasBackgroundComposition && !backgroundComposition/);
+    assert.match(mainSource, /backgroundComposition \|\| invalidBackgroundComposition/);
+});
+
+
+test("composition style application updates real CSS properties and clears stale state", () => {
+    const properties = new Map();
+    const classes = new Set();
+    const element = {
+        style: {
+            setProperty: (key, value) => properties.set(key, value),
+            removeProperty: key => properties.delete(key)
+        },
+        classList: {
+            add: value => classes.add(value),
+            remove: value => classes.delete(value)
+        }
+    };
+    const layer = {id: "preview", kind: "linear-gradient", color: "#123456", opacity: 40, scale: 1, angle: 45, enabled: true};
+    assert.equal(composition.applyBackgroundCompositionStyles(element, {version: 1, layers: [layer]}), true);
+    assert.equal(classes.has("vibgyor-has-composition"), true);
+    const originalSize = properties.get("--vibgyor-composition-size");
+    layer.scale = 2;
+    composition.applyBackgroundCompositionStyles(element, {version: 1, layers: [layer]});
+    assert.notEqual(properties.get("--vibgyor-composition-size"), originalSize);
+    assert.equal(composition.applyBackgroundCompositionStyles(element, undefined), false);
+    assert.equal(classes.has("vibgyor-has-composition"), false);
+    assert.equal(properties.size, 0);
+});
+
+test("invalid note composition displays a warning only once per open file", () => {
+    assert.match(mainSource, /invalidBackgroundNoticePaths/);
+    assert.match(mainSource, /неизвестная или повреждённая композиция фона/);
+});
+
+test("composition validator rejects present wrong numeric types and invalid blend modes", () => {
+    const base = {id: "strict", kind: "pattern", patternId: "dotted", color: "#abc"};
+    for (const [field, value] of [["opacity", null], ["opacity", ""], ["opacity", true], ["opacity", [42]], ["scale", "2"], ["positionX", false]]) {
+        assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, [field]: value}]}), undefined);
+    }
+    assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...base, blendMode: "url(javascript:bad)"}]}), undefined);
+    assert.equal(composition.normalizeBackgroundComposition({version: 1, layers: [{...base}]}).layers[0].opacity, 18);
+});
+test("CSS background image and companion lists stay aligned for all registered patterns", () => {
+    const split = value => { const out=[]; let d=0,s=0; for(let i=0;i<value.length;i++){if(value[i]==="(")d++;else if(value[i]===")")d--;else if(value[i]===","&&d===0){out.push(value.slice(s,i).trim());s=i+1;}} out.push(value.slice(s).trim()); return out; };
+    for (const patternId of registeredPatternIds) {
+        const rendered = composition.renderBackgroundComposition({version:1,layers:[{id:"one",kind:"pattern",patternId,color:"#123456",opacity:40,scale:1,enabled:true}]});
+        const count=split(rendered.image).length;
+        for(const key of ["size","position","repeat","blendMode"]) assert.equal(split(rendered[key]).length,count,patternId+":"+key);
+    }
+});
+test("plain background writes preserve unknown and damaged compositions", async () => {
+    for(const existing of [{version:99,future:"preserve"},{version:1,layers:"damaged"}]){
+        const fm={"vibgyor-background":existing,other:"keep"};
+        await assert.rejects(catalog.writeBackgroundToNote(async mutate=>mutate(fm),"#ffffff"),/Unknown or damaged background composition/);
+        assert.deepEqual(fm,{"vibgyor-background":existing,other:"keep"});
+    }
+});
+test("legacy background writer accepts every registry pattern", async () => {
+    for(const patternId of registeredPatternIds){const fm={};await catalog.writeBackgroundToNote(async mutate=>mutate(fm),"#ffffff",patternId);assert.equal(fm["page-pattern"],patternId);}
+});
+
+test("failed catalog save rolls back its own addition without erasing a concurrent settings writer", async () => {
+    const state = createState();
+    let releaseSave, notifyStarted;
+    const started = new Promise(resolve => { notifyStarted = resolve; });
+    const gate = new Promise(resolve => { releaseSave = resolve; });
+    const mutation = catalog.persistCatalogMutation(state, () => {
+        state.themes.push({id: "failed-write", name: "Failed", category: "custom"});
+    }, async () => { notifyStarted(); await gate; throw new Error("save failed"); });
+    await started;
+    state.themes.push({id: "later", name: "Later", category: "custom"});
+    releaseSave();
+    assert.equal(await mutation, false);
+    assert.equal(state.themes.some(theme => theme.id === "failed-write"), false);
+    assert.equal(state.themes.some(theme => theme.id === "later"), true);
+});
+
+test("legacy theme apply switches away from a versioned composition atomically", () => {
+    assert.match(themeModalSource, /delete frontmatter\['vibgyor-background'\]/);
+    assert.match(themeModalSource, /delete frontmatter\['vibgyor-background-only'\]/);
+});
+test("composition notes receive a visible fallback base and retain lifecycle cleanup", () => {
+    assert.match(mainSource, /background-only.*\|\| !!backgroundComposition/);
+    assert.match(mainSource, /backgroundComposition \? '#ffffff' : undefined/);
+    assert.match(mainSource, /pendingThemeTimeouts/);
+    assert.match(mainSource, /activeWindow\.clearTimeout/);
+    assert.match(mainSource, /removeProperty\('--dynamic-svg'\)/);
+});
+test("layer editor keeps its DOM position and restores keyboard focus after rerender", () => {
+    assert.match(modalSource, /querySelector<HTMLElement>\("\.vibgyor-background-layer-editor"\)/);
+    assert.match(modalSource, /data-vibgyor-focus-key/);
+    assert.match(modalSource, /nextFocus \?\? editor\.querySelector/);
 });
