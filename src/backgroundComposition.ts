@@ -114,27 +114,42 @@ function hasOnlyAllowedGradientFunctions(image: string): boolean {
         CSS.supports("background-image", image);
 }
 
-const CSS_SIZE_LENGTH_TOKEN = /^(?:0|(?:\d+(?:\.\d*)?|\.\d+)(?:px|em|rem|vw|vh|vmin|vmax|%))$/i;
-const CSS_POSITION_LENGTH_TOKEN = /^(?:0|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:px|em|rem|vw|vh|vmin|vmax|%))$/i;
+const CSS_SIZE_LENGTH_TOKEN = /^(?:0|(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:px|em|rem|vw|vh|vmin|vmax|%|cm|mm|q|in|pt|pc|ch|ex|cap|ic|lh|rlh|svw|svh|lvw|lvh|dvw|dvh))$/i;
+const CSS_POSITION_LENGTH_TOKEN = /^(?:0|[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:px|em|rem|vw|vh|vmin|vmax|%|cm|mm|q|in|pt|pc|ch|ex|cap|ic|lh|rlh|svw|svh|lvw|lvh|dvw|dvh))$/i;
 const CSS_SIZE_TOKEN = /^(?:auto|cover|contain)$/i;
 const CSS_POSITION_TOKEN = /^(?:left|right|top|bottom|center)$/i;
+const CSS_WIDE_KEYWORD = /^(?:initial|inherit|unset|revert|revert-layer)$/i;
 
 function isValidCssSize(value: string): boolean {
     const layers = splitTopLevelCssList(value);
     return layers.length > 0 && layers.every(layer => {
-        const tokens = layer.split(/\s+/);
-        return tokens.length >= 1 && tokens.length <= 2 &&
-            tokens.every(token => CSS_SIZE_TOKEN.test(token) || CSS_SIZE_LENGTH_TOKEN.test(token));
+        if (CSS_WIDE_KEYWORD.test(layer)) return true;
+        const tokens = layer.split(/\\s+/);
+        if (tokens.length === 1 && /^(?:cover|contain)$/i.test(tokens[0]!)) return true;
+        if (tokens.length < 1 || tokens.length > 2 || tokens.some(token => /^(?:cover|contain)$/i.test(token))) return false;
+        return tokens.every(token => token.toLowerCase() === "auto" || CSS_SIZE_LENGTH_TOKEN.test(token));
     });
 }
 
 function isValidCssPosition(value: string): boolean {
     const layers = splitTopLevelCssList(value);
     return layers.length > 0 && layers.every(layer => {
-        const tokens = layer.split(/\s+/);
-        return tokens.length >= 1 && tokens.length <= 4 &&
-            tokens.every(token => CSS_POSITION_TOKEN.test(token) || CSS_POSITION_LENGTH_TOKEN.test(token));
+        if (CSS_WIDE_KEYWORD.test(layer)) return true;
+        const tokens = layer.split(/\\s+/);
+        if (tokens.length < 1 || tokens.length > 4) return false;
+        if (!tokens.every(token => CSS_POSITION_TOKEN.test(token) || CSS_POSITION_LENGTH_TOKEN.test(token))) return false;
+        const horizontal = tokens.filter(token => /^(?:left|right)$/i.test(token));
+        const vertical = tokens.filter(token => /^(?:top|bottom)$/i.test(token));
+        return horizontal.length <= 1 && vertical.length <= 1;
     });
+}
+
+function hasSafeCssMetadata(value: string, maxLength: number): boolean {
+    return value.length > 0 && value.length <= maxLength &&
+        !/[\\\\;{}<>"']/u.test(value) &&
+        !/\\burl\\s*\\(/i.test(value) &&
+        !/(?:javascript|https?|file|data|blob|ftp):/i.test(value) &&
+        !Array.from(value).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127);
 }
 
 function isSafeLegacyCssLayer(value: Record<string, unknown>): boolean {
@@ -143,25 +158,25 @@ function isSafeLegacyCssLayer(value: Record<string, unknown>): boolean {
     const position = value.cssPosition;
     const repeat = value.cssRepeat;
     if (typeof image !== "string" || !hasOnlyAllowedGradientFunctions(image) ||
-        typeof size !== "string" || size.length > LEGACY_CSS_MAX_METADATA_LENGTH || !isValidCssSize(size) ||
-        typeof position !== "string" || position.length > LEGACY_CSS_MAX_METADATA_LENGTH || !isValidCssPosition(position) ||
-        typeof repeat !== "string" || repeat.length > 64) return false;
+        typeof size !== "string" || !hasSafeCssMetadata(size, LEGACY_CSS_MAX_METADATA_LENGTH) ||
+        typeof position !== "string" || !hasSafeCssMetadata(position, LEGACY_CSS_MAX_METADATA_LENGTH) ||
+        typeof repeat !== "string" || !hasSafeCssMetadata(repeat, 64)) return false;
 
     const imageCount = splitTopLevelCssList(image).length;
     const sizeCount = splitTopLevelCssList(size).length;
     const positionCount = splitTopLevelCssList(position).length;
     const repeats = splitTopLevelCssList(repeat);
     if (!repeats.length || !repeats.every(item => /^(?:repeat|no-repeat)$/i.test(item))) return false;
-
     const isAligned = (count: number): boolean => count === 1 || count === imageCount;
     if (!isAligned(sizeCount) || !isAligned(positionCount) || !isAligned(repeats.length)) return false;
 
+    // Native CSS parsing owns grammar; this allowlist remains the security boundary.
     if (typeof CSS !== "undefined" && typeof CSS.supports === "function") {
         return CSS.supports("background-size", size) &&
             CSS.supports("background-position", position) &&
             CSS.supports("background-repeat", repeat);
     }
-    return true;
+    return isValidCssSize(size) && isValidCssPosition(position);
 }
 
 /** Count JSON-compatible UTF-8 bytes without allocating a serialized copy. */
