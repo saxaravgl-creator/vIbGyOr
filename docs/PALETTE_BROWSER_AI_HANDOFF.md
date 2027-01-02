@@ -224,3 +224,15 @@ Validation run `53305400580` targets `c8a1c72` and completed successfully: all t
 - Packaging и upload install bundle: success на Node.js 22; на Node.js 24 и 26 эти шаги пропущены настройкой workflow.
 - Это подтверждает CI только для указанной рабочей ветки/commit. Это не означает, что PR #3 или PR #18 слиты либо что их текущие головы прошли тот же набор проверок.
 - Ручная приёмка в Obsidian Desktop и Android всё ещё не выполнена. Не снимать Draft, не сливать PR и не публиковать релиз без отдельного разрешения.
+
+
+### Lifecycle cleanup fix and final validation — 2027-01-02
+
+- `src/main.ts`: deferred note-background application timers are now tracked and cancelled in `onunload()`; each completed timer removes itself from the pending set.
+- This prevents queued styling callbacks from continuing after the plugin is unloaded.
+- Fix commit: `0def1a3599a9cfeb4058bf7f23bacea9ba5bb03e`.
+- Validation run [53306937157](https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53306937157) completed successfully for the exact fix commit.
+- Node.js 22, 24 and 26: dependency install, build, all 53 tests and lint passed.
+- Packaging and install-bundle upload passed on Node.js 22; packaging/upload were skipped on Node.js 24 and 26 by workflow configuration.
+- No merge, Draft-state change or release was performed.
+- Remaining acceptance: install/run in Obsidian Desktop and Android, then visually verify Reading View, Live Preview, note switching, plugin reload/unload, and long notes. CI cannot replace this manual runtime check.
