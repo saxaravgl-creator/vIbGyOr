@@ -16,9 +16,9 @@ export interface ThemeEntry {
     name: string;
     category: string;
     pageColor: string;
-    linkColor?: string;
-    accentColor?: string;
-    penColor?: string;
+    linkColor: string;
+    accentColor: string;
+    penColor: string;
     pagePattern?: string;
     backgroundComposition?: BackgroundComposition;
     patternColor?: string;
