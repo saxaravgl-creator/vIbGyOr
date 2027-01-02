@@ -45,7 +45,20 @@ test("mobile-compatible manifest does not ship Node.js or Electron runtime impor
 });
 
 const mainSource = await readFile(new URL("../src/main.ts", import.meta.url), "utf8");
+const stylesSource = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+const universalNotesSource = await readFile(new URL("../snippets/vibgyor-universal-notes.css", import.meta.url), "utf8");
 
 test("image color toggle can be revealed with touch pointer events", () => {
     assert.match(mainSource, /registerDomEvent\(activeDocument, ['"]pointerover['"]/);
+});
+
+
+test("color-mix declarations have graceful fallbacks for older Android WebViews", () => {
+    const fallbackMarker = /@supports not \\(background-image: linear-gradient\\(color-mix\\(in srgb, black 10%, transparent\\), transparent\\)\\)/;
+    assert.match(stylesSource, fallbackMarker);
+    assert.match(universalNotesSource, fallbackMarker);
+    assert.match(stylesSource, /rgba\\(0, 0, 0, 0\\.\d+\\)/);
+    assert.match(universalNotesSource, /rgba\\(0, 0, 0, 0\\.\d+\\)/);
+    assert.match(stylesSource, /pattern-starfield-dense/);
+    assert.match(universalNotesSource, /vibgyor-background-only\\.pattern-woven/);
 });
