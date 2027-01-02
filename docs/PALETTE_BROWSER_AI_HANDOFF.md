@@ -1,14 +1,66 @@
 # VIBGYOR — единый постоянный AI handoff
 
 > **Единственный канонический документ проекта.** Поддерживать этот файл как главный источник текущего состояния, архитектурных решений, ограничений и истории работ. Не создавать параллельные версии handoff в других ветках/файлах.
-> **Последнее обновление:** 2026-12-29.
+> **Последнее обновление:** 2027-01-02.
 > **Канонический путь:** `docs/PALETTE_BROWSER_AI_HANDOFF.md`.
 > **Каноническая рабочая линия документа:** `feat/palette-browser` (базовая ветка PR #18); актуальная копия также синхронизируется в `fix/dependency-security-2026-12-29`.
 > **Актуальный PR:** [#18 — Resolve dependency vulnerabilities without weakening ESLint or Obsidian compatibility](https://github.com/saxaravgl-creator/vIbGyOr/pull/18).
 > **Состояние PR #18 на 2026-12-29:** Open, Draft, не слит; base `feat/palette-browser`; head `fix/dependency-security-2026-12-29`; 12 изменённых файлов. Текущие HEAD SHA и число коммитов не дублируются здесь, поскольку меняются при каждом обновлении документа; их следует читать непосредственно на странице PR. Merge и публикация релиза не выполнялись.
 > **Главное правило:** текущие решения и статус ниже имеют приоритет над любыми более ранними датированными записями в исторических разделах. Исторические результаты сохраняются как журнал происхождения, но не являются текущими задачами.
 
-## Текущая контрольная точка — 2026-12-29
+## Текущая контрольная точка — 2027-01-02
+
+### 1. Независимый аудит Background Engine / PR #3
+
+- Основной объект аудита: PR [#3 — extensible VIBGYOR background composer and pattern registry](https://github.com/saxaravgl-creator/vIbGyOr/pull/3), ветка `feat/extensible-background-engine`, проверенный head SHA: `799c527ffbaf3241bcc42d69a0c7657b055d0c0c`.
+- PR #3 на момент обновления: **Open, Draft**, head SHA не изменился. PR не слит; его статус не менялся.
+- Первый полный аудит Куэна завершился вердиктом **PASS WITH LIMITATIONS**. Подтверждены на уровне static review/unit: 46 pattern ID и 46 renderer cases; schema v1 и allowlist validation; HEX-only цвета; общий apply path для preview/note; catalog mutation queue и rollback; frontmatter safety; cleanup; 48/48 существующих тестов; TypeScript, ESLint и build — успешны на проверенном SHA.
+- Независимая документальная перепроверка Грока в целом подтвердила выводы Куэна. Грок сгруппировал 48 тестов по сценариям и уточнил, что это не 48 требований ТЗ; UI/E2E, keyboard runtime, visual parity, Android/Desktop и performance measurements остаются неподтверждёнными.
+- STRIDE выполнен статически. Подтверждённых P0/P1 на уровне проверенного кода и unit не найдено; это не является гарантией отсутствия дефектов при реальном запуске.
+- Рекомендация Куэна об обязательном hard-limit/обрезании числа слоёв **не принята как дефект**: измерений производительности нет. Не вводить искусственный лимит и не обрезать пользовательские композиции без воспроизводимого риска и измерений.
+- Полные тексты результатов: [ТЗ аудита](https://github.com/saxaravgl-creator/vIbGyOr/blob/feat/palette-browser/docs/audits/VIBGYOR_ADDED_FEATURES_FULL_AUDIT_TZ.md). Первый отчёт Куэна и независимый второй этап Грока были переданы текстом в чате; GitHub-файлы отчётов не создавались из-за отсутствия у аудиторов write-доступа.
+- Итоговая граница: **основная статическая/модульная техническая проверка завершена; пользовательская платформенная приёмка не завершена**. Не снимать Draft и не сливать PR автоматически.
+
+### 2. Незакрытые проверки PR #3
+
+Требуют реального Obsidian Desktop и/или Android:
+1. Reading View и Live Preview, Light/Dark, визуальное соответствие preview и заметки.
+2. Несколько leaf одного файла, быстрое переключение и закрытие leaf во время отложенного apply.
+3. Invalid YAML/unknown version/large compositions: Notice и сохранность исходных данных.
+4. Plugin unload/reload без остаточных CSS variables/classes.
+5. Android modal, touch, apply/clear и WebView CSS.
+6. Keyboard-only, focus order, Escape/focus behavior и screen reader в реальном интерфейсе.
+7. Измерения 1/10/40 layers, частые metadata events и нагрузка на несколько leaf.
+8. ThemeModal/legacy regression smoke.
+
+Не отмечать эти пункты PASS по результатам статического анализа. Для performance сначала измерять; hard limit не является согласованным исправлением.
+
+### 3. Адресные follow-up изменения после аудитов
+
+Создана отдельная ветка [`fix/background-engine-audit-followups-2027-01-02`](https://github.com/saxaravgl-creator/vIbGyOr/tree/fix/background-engine-audit-followups-2027-01-02), основанная на проверенном SHA PR #3 `799c527ffbaf3241bcc42d69a0c7657b055d0c0c`.
+
+- Текущий известный tip: `f505f02e5b1e60e3fde45680e61d663321291b4e`; ветка на 4 commits впереди исходного SHA, не отстаёт.
+- Изменён `src/PaletteBrowserModal.ts`: native layer controls теперь вкладываются в соответствующие label; action buttons получают явные `aria-label`.
+- Добавлен `test/backgroundAccessibility.test.mjs`: проверки programmatic labels, accessible names кнопок, текстовой альтернативы preview и native controls; добавлен детерминированный corpus из 500 malformed/adversarial composition inputs для проверки нормализации, числовых границ и отсутствия опасных CSS URL.
+- **Проверка этих новых тестов ещё не выполнена**: для tip ветки запрос workflow runs вернул пустой список; локальный запуск npm test/build/lint не подтверждён. Не считать follow-up PASS до фактического CI или локального запуска.
+- Эти изменения пока находятся только в follow-up ветке. Они **не входят в PR #3**, не меняют его head и не были слиты. Не cherry-pick/merge без отдельной проверки тестов и решения владельца.
+- Новые изменения не вводят hard-limit слоёв и не меняют schema/renderer.
+
+### 4. PR #18 — зависимости и CI/CD
+
+- PR [#18](https://github.com/saxaravgl-creator/vIbGyOr/pull/18) при обновлении остаётся **Open, Draft**, не слит; наблюдавшийся head SHA: `5c4c947655cc779e83c4baa189d22323c5d24f0a`.
+- Его исторические результаты security/build workflows и ограничения release provenance сохранены в нижнем журнале. Не переносить старые CI PASS на новые SHA без проверки конкретных workflow runs.
+- Не выполнять merge, не снимать Draft и не публиковать release без отдельного прямого указания пользователя.
+
+### 5. Следующий порядок работы
+
+1. Сначала проверить и запустить CI для follow-up ветки; исправлять только подтверждённые ошибки новых тестов/изменений.
+2. Отдельно выполнить реальные Desktop/Android smoke tests и зафиксировать evidence.
+3. После этого сопоставить результаты с требованиями ТЗ и принять решение о PR #3.
+4. Сохранить раздельность PR #3 и PR #18; не смешивать follow-up изменения с ними без явного решения.
+5. Не повторять полный аудит кода: он уже выполнен двумя независимыми проходами. Возвращаться к нему только при конкретном воспроизводимом дефекте.
+
+## Историческая контрольная точка — 2026-12-29 (сохранена для истории)
 
 ### 1. PR #18 — зависимости, совместимость и CI/CD
 
