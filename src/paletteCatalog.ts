@@ -68,7 +68,7 @@ function sanitizeSettingsValue(value: unknown, seen = new WeakMap<object, unknow
         for (const item of value) result.push(sanitizeSettingsValue(item, seen));
         return result;
     }
-    const result: Record<string, unknown> = {};
+    const result = Object.create(null) as Record<string, unknown>;
     seen.set(source, result);
     const blockedKeys = new Set(["__proto__", "constructor", "prototype"]);
     for (const [key, entry] of Object.entries(value)) {
@@ -118,6 +118,76 @@ export function createUniqueCatalogId<T extends CatalogThemeLike>(
 /** Serialize mutations per settings object and roll back failed writes without clobbering later edits. */
 const catalogMutationQueues = new WeakMap<object, Promise<void>>();
 
+function catalogValuesEqual(left: unknown, right: unknown, seen = new WeakMap<object, object>()): boolean {
+    if (Object.is(left, right)) return true;
+    if (!left || !right || typeof left !== "object" || typeof right !== "object") return false;
+    const previous = seen.get(left);
+    if (previous) return previous === right;
+    if (Array.isArray(left) !== Array.isArray(right)) return false;
+    seen.set(left, right);
+    const leftKeys = Reflect.ownKeys(left);
+    const rightKeys = Reflect.ownKeys(right);
+    if (leftKeys.length !== rightKeys.length) return false;
+    for (const key of leftKeys) {
+        if (!Object.prototype.hasOwnProperty.call(right, key)) return false;
+        if (!catalogValuesEqual(
+            (left as Record<PropertyKey, unknown>)[key],
+            (right as Record<PropertyKey, unknown>)[key], seen
+        )) return false;
+    }
+    return true;
+}
+
+function mergeCatalogRollbackValue(before: unknown, after: unknown, current: unknown): unknown {
+    if (catalogValuesEqual(current, after)) return cloneCatalogValue(before);
+    if (Array.isArray(before) && Array.isArray(after) && Array.isArray(current)) {
+        const getId = (value: unknown): string | undefined =>
+            value && typeof value === "object" && !Array.isArray(value) &&
+            typeof (value as {id?: unknown}).id === "string" ? (value as {id: string}).id : undefined;
+        const allHaveIds = [...before, ...after, ...current].every(item => getId(item) !== undefined);
+        if (allHaveIds) {
+            const afterById = new Map(after.map(item => [getId(item)!, item]));
+            const currentById = new Map(current.map(item => [getId(item)!, item]));
+            const restored = before.map(item => {
+                const id = getId(item)!;
+                return afterById.has(id) && currentById.has(id)
+                    ? mergeCatalogRollbackValue(item, afterById.get(id), currentById.get(id))
+                    : cloneCatalogValue(item);
+            });
+            return [...restored, ...cloneCatalogValue(current.filter(item => !afterById.has(getId(item)!)))];
+        }
+        const remaining = [...current];
+        for (const item of after) {
+            const match = remaining.findIndex(candidate => catalogValuesEqual(candidate, item));
+            if (match >= 0) remaining.splice(match, 1);
+        }
+        return [...cloneCatalogValue(before), ...cloneCatalogValue(remaining)];
+    }
+    if (before && after && current && typeof before === "object" && typeof after === "object" &&
+        typeof current === "object" && !Array.isArray(before) && !Array.isArray(after) && !Array.isArray(current)) {
+        const result = cloneCatalogValue(before) as Record<PropertyKey, unknown>;
+        const keys = new Set([...Reflect.ownKeys(before), ...Reflect.ownKeys(after), ...Reflect.ownKeys(current)]);
+        for (const key of keys) {
+            const beforeHas = Object.prototype.hasOwnProperty.call(before, key);
+            const afterHas = Object.prototype.hasOwnProperty.call(after, key);
+            const currentHas = Object.prototype.hasOwnProperty.call(current, key);
+            const b = (before as Record<PropertyKey, unknown>)[key];
+            const a = (after as Record<PropertyKey, unknown>)[key];
+            const v = (current as Record<PropertyKey, unknown>)[key];
+            if (afterHas && currentHas) {
+                if (beforeHas && !catalogValuesEqual(a, b)) result[key] = mergeCatalogRollbackValue(b, a, v);
+                else if (beforeHas || !catalogValuesEqual(v, a)) result[key] = cloneCatalogValue(v);
+            } else if (afterHas && !currentHas) {
+                if (beforeHas) result[key] = cloneCatalogValue(b);
+            } else if (!afterHas && currentHas) {
+                result[key] = cloneCatalogValue(v);
+            }
+        }
+        return result;
+    }
+    return cloneCatalogValue(current);
+}
+
 export async function persistCatalogMutation<T extends CatalogThemeLike>(
     state: PaletteCatalogState<T>,
     mutate: () => void,
@@ -130,29 +200,38 @@ export async function persistCatalogMutation<T extends CatalogThemeLike>(
     const queued = previous.then(() => gate);
     catalogMutationQueues.set(state, queued);
     let snapshot: typeof state | undefined;
+    let afterMutation: typeof state | undefined;
     try {
         await previous;
-        // Snapshot inside the protected region so every exit path releases the queue.
         snapshot = cloneCatalogValue(state);
         mutate();
+        afterMutation = cloneCatalogValue(state);
         await save();
         return true;
     } catch (error) {
-        if (snapshot) {
-            // All catalog/settings writers use this queue; restore the complete settings
-            // object, including array order, own undefined properties and auxiliary fields.
-            for (const key of Reflect.ownKeys(state)) {
-                if (!Object.prototype.hasOwnProperty.call(snapshot, key)) {
-                    Reflect.deleteProperty(state, key);
+        if (snapshot && afterMutation) {
+            for (const key of Reflect.ownKeys(snapshot)) {
+                if (Object.prototype.hasOwnProperty.call(afterMutation, key) &&
+                    Object.prototype.hasOwnProperty.call(state, key)) {
+                    const b = (snapshot as Record<PropertyKey, unknown>)[key];
+                    const a = (afterMutation as Record<PropertyKey, unknown>)[key];
+                    const v = (state as Record<PropertyKey, unknown>)[key];
+                    (state as Record<PropertyKey, unknown>)[key] = mergeCatalogRollbackValue(b, a, v);
+                } else if (Object.prototype.hasOwnProperty.call(snapshot, key) &&
+                    !Object.prototype.hasOwnProperty.call(afterMutation, key) &&
+                    !Object.prototype.hasOwnProperty.call(state, key)) {
+                    (state as Record<PropertyKey, unknown>)[key] =
+                        cloneCatalogValue((snapshot as Record<PropertyKey, unknown>)[key]);
                 }
             }
-            Object.assign(state, cloneCatalogValue(snapshot));
-        }
-        try {
-            onError?.(error);
-        } catch {
-            // Error reporting must not turn a handled persistence failure into an unhandled rejection.
-        }
+            for (const key of Reflect.ownKeys(afterMutation)) {
+                if (!Object.prototype.hasOwnProperty.call(snapshot, key) &&
+                    Object.prototype.hasOwnProperty.call(state, key) &&
+                    catalogValuesEqual((state as Record<PropertyKey, unknown>)[key],
+                        (afterMutation as Record<PropertyKey, unknown>)[key])) Reflect.deleteProperty(state, key);
+            }
+        } else if (snapshot) Object.assign(state, cloneCatalogValue(snapshot));
+        try { onError?.(error); } catch { /* Preserve the original persistence failure. */ }
         return false;
     } finally {
         release();
