@@ -60,6 +60,6 @@ test("ships the separate legacy library with all 280 original recipes", () => {
         assert.match(entry.pageColor, /^#[0-9a-f]{6}$/i, entry.id);
         assert.equal(entry.backgroundComposition.version, 1, entry.id);
         assert.ok(entry.backgroundComposition.layers.length >= 3, entry.id);
-        assert.ok(entry.backgroundComposition.layers.every(layer => layer.kind === "css" && typeof layer.cssImage === "string" && layer.cssImage.includes("gradient(") && !/url\\s*\\(|var\\s*\\(/i.test(layer.cssImage)), entry.id);
+        assert.ok(entry.backgroundComposition.layers.every(layer => layer.kind === "css" && typeof layer.cssImage === "string" && layer.cssImage.includes("gradient(") && !new RegExp("url\\s*\\(|var\\s*\\(", "i").test(layer.cssImage)), entry.id);
     }
 });
