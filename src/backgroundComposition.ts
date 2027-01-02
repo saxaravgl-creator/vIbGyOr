@@ -59,7 +59,7 @@ function splitTopLevelCssList(value: string): string[] {
     for (let i = 0; i < value.length; i++) {
         const ch = value[i]!;
         if (escaped) { escaped = false; continue; }
-        if (ch === "\\") { escaped = true; continue; }
+        if (ch === "\") { escaped = true; continue; }
         if (quote) {
             if (ch === quote) quote = null;
             continue;
@@ -88,19 +88,19 @@ function hasOnlyAllowedGradientFunctions(image: string): boolean {
     // URL-bearing protocols are rejected even when nested in a gradient token.
     if (!image || image.length > LEGACY_CSS_MAX_IMAGE_LENGTH ||
         /(?:javascript|https?|file|data|blob|ftp):/i.test(image) ||
-        /\\burl\\s*\\(/i.test(image) ||
-        /[\\\\;<>"'{}]|\\/\\*|\\*\\//.test(image) ||
+        /\burl\s*\(/i.test(image) ||
+        /[\\;<>"'{}]|\/\*|\*\//.test(image) ||
         Array.from(image).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) return false;
 
     const topLevelLayers = splitTopLevelCssList(image);
     if (!topLevelLayers.length || topLevelLayers.some(layer =>
-        !/^(?:repeating-)?(?:linear|radial|conic)-gradient\\(/i.test(layer)
+        !/^(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test(layer)
     )) return false;
 
     let depth = 0;
     for (let index = 0; index < image.length; index++) {
         if (image[index] === "(") {
-            const functionName = image.slice(0, index).match(/([a-z-]+)\\s*$/i)?.[1]?.toLowerCase();
+            const functionName = image.slice(0, index).match(/([a-z-]+)\s*$/i)?.[1]?.toLowerCase();
             if (!functionName || !LEGACY_GRADIENT_FUNCTIONS.has(functionName)) return false;
             depth++;
         } else if (image[index] === ")") {
@@ -114,14 +114,14 @@ function hasOnlyAllowedGradientFunctions(image: string): boolean {
         CSS.supports("background-image", image);
 }
 
-const CSS_LENGTH_TOKEN = /^(?:0|[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:px|em|rem|vw|vh|vmin|vmax|%)?)$/i;
+const CSS_LENGTH_TOKEN = /^(?:0|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:px|em|rem|vw|vh|vmin|vmax|%)?)$/i;
 const CSS_SIZE_TOKEN = /^(?:auto|cover|contain)$/i;
 const CSS_POSITION_TOKEN = /^(?:left|right|top|bottom|center)$/i;
 
 function isValidCssSize(value: string): boolean {
     const layers = splitTopLevelCssList(value);
     return layers.length > 0 && layers.every(layer => {
-        const tokens = layer.split(/\\s+/);
+        const tokens = layer.split(/\s+/);
         return tokens.length >= 1 && tokens.length <= 2 &&
             tokens.every(token => CSS_SIZE_TOKEN.test(token) || CSS_LENGTH_TOKEN.test(token));
     });
@@ -130,7 +130,7 @@ function isValidCssSize(value: string): boolean {
 function isValidCssPosition(value: string): boolean {
     const layers = splitTopLevelCssList(value);
     return layers.length > 0 && layers.every(layer => {
-        const tokens = layer.split(/\\s+/);
+        const tokens = layer.split(/\s+/);
         return tokens.length >= 1 && tokens.length <= 4 &&
             tokens.every(token => CSS_POSITION_TOKEN.test(token) || CSS_LENGTH_TOKEN.test(token));
     });
