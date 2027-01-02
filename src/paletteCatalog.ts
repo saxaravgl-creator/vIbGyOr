@@ -212,20 +212,20 @@ function mergeCatalogRollbackValue(before: unknown, after: unknown, current: unk
             };
 
             const beforeKeys = assignOccurrenceKeys(before, []);
-            const beforeReferences: OccurrenceReference[] = before.map((item, index) => ({
+            const beforeReferences: OccurrenceReference[] = before.map((item: unknown, index: number) => ({
                 item, key: beforeKeys[index]!
             }));
             const afterKeys = assignOccurrenceKeys(after, beforeReferences);
-            const afterReferences: OccurrenceReference[] = after.map((item, index) => ({
+            const afterReferences: OccurrenceReference[] = after.map((item: unknown, index: number) => ({
                 item, key: afterKeys[index]!
             }));
             const currentKeys = assignOccurrenceKeys(current, [...afterReferences, ...beforeReferences]);
             const beforeByKey = new Map<string, unknown>();
-            before.forEach((item, index) => beforeByKey.set(beforeKeys[index]!, item));
+            before.forEach((item: unknown, index: number) => beforeByKey.set(beforeKeys[index]!, item));
             const afterByKey = new Map<string, unknown>();
-            after.forEach((item, index) => afterByKey.set(afterKeys[index]!, item));
+            after.forEach((item: unknown, index: number) => afterByKey.set(afterKeys[index]!, item));
             const currentByKey = new Map<string, unknown>();
-            current.forEach((item, index) => currentByKey.set(currentKeys[index]!, item));
+            current.forEach((item: unknown, index: number) => currentByKey.set(currentKeys[index]!, item));
             const restored: unknown[] = [];
             const emitted = new Set<string>();
 
