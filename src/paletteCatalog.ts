@@ -211,6 +211,13 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
         }
         return true;
     };
+    const isValidArchivedTheme = (value: unknown): value is T => {
+        if (!value || typeof value !== "object") return false;
+        const candidate = value as T;
+        return typeof candidate.id === "string" && !!candidate.id &&
+            typeof candidate.name === "string" && typeof candidate.category === "string" &&
+            (candidate.pageColor === undefined || typeof candidate.pageColor === "string");
+    };
     const normalizeLoadedTheme = (theme: T): T => {
         if (!isBackgroundCatalogEntry(theme)) {
             const safe = {...theme};
@@ -272,7 +279,7 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
     const archivedById = new Map<string, T>();
     if (Array.isArray(loaded?.archivedThemes)) {
         loaded.archivedThemes.forEach(theme => {
-            if (isValidTheme(theme)) {
+            if (isValidArchivedTheme(theme)) {
                 archivedById.set(theme.id, normalizeLoadedTheme(theme));
             }
         });
