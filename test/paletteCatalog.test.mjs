@@ -882,10 +882,13 @@ test("settings tab exposes release-note preference to Obsidian settings search",
 });
 
 
-test("legacy theme apply refuses to delete unknown or damaged compositions", () => {
-    assert.match(themeModalSource, /blockedByUnknownComposition = false/);
-    assert.match(themeModalSource, /existingComposition !== undefined && !normalizeBackgroundComposition\(existingComposition\)/);
-    assert.match(themeModalSource, /if \(blockedByUnknownComposition\)[\s\S]*new Notice\([\s\S]*?return;/);
+test("legacy theme apply refuses unknown and own-undefined background compositions", () => {
+    assert.equal(catalog.canReplaceExistingBackgroundComposition({}), true);
+    assert.equal(catalog.canReplaceExistingBackgroundComposition({"vibgyor-background": undefined}), false);
+    assert.equal(catalog.canReplaceExistingBackgroundComposition({"vibgyor-background": {version: 99, layers: []}}), false);
+    assert.equal(catalog.canReplaceExistingBackgroundComposition({"vibgyor-background": {version: 1, layers: []}}), true);
+    assert.match(themeModalSource, /canReplaceExistingBackgroundComposition/);
+    assert.match(themeModalSource, /runFrontmatterMutation/);
 });
 
 
