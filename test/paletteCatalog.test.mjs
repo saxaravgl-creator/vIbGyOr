@@ -18,7 +18,7 @@ const catalogSource = source
     .replace('import {normalizeBackgroundComposition} from "./backgroundComposition";',
         'const normalizeBackgroundComposition = value => value && value.version === 1 && Array.isArray(value.layers) ? value : undefined;')
     .replace('import {isBackgroundPatternId} from "./backgroundPatterns";',
-        `const BACKGROUND_PATTERN_IDS = ${JSON.stringify([...patternsSource.matchAll(/\\{id:"([^"]+)"/g)].map(match => match[1]))}; const isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);`);
+        `const BACKGROUND_PATTERN_IDS = ${JSON.stringify([...patternsSource.matchAll(/\{id:"([^"]+)"/g)].map(match => match[1]))}; const isBackgroundPatternId = value => BACKGROUND_PATTERN_IDS.includes(value);`);
 const compiled = ts.transpileModule(catalogSource, {
     compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
 }).outputText;
