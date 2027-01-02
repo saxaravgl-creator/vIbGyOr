@@ -4,6 +4,16 @@ import VibgyorPlugin from "./main";
 import {isBackgroundCatalogEntry} from "./settings";
 import {BACKGROUND_PATTERNS, BACKGROUND_PATTERN_FAMILY_LABELS} from "./backgroundPatterns";
 
+function normalizeNewNotePath(value: string): string | undefined {
+    const title = value.trim().replace(/\\.md$/i, "");
+    if (!title || title.startsWith("/") || title.includes("\\\\") ||
+        /^[a-z]:/i.test(title) || /^[a-z][a-z0-9+.-]*:\/\//i.test(title) ||
+        title.includes("\\0")) return undefined;
+    const segments = title.split("/");
+    if (segments.some(segment => !segment || segment === "." || segment === "..")) return undefined;
+    return segments.join("/") + ".md";
+}
+
 export class ThemeModal extends Modal {
     plugin: VibgyorPlugin;
     noteTitle: string = "";
@@ -345,9 +355,11 @@ export class ThemeModal extends Modal {
             const activeFile = this.app.workspace.getActiveFile();
             if (activeFile) {
                 let blockedByUnknownComposition = false;
-                await this.app.fileManager.processFrontMatter(activeFile, (frontmatter: Record<string, unknown>) => {
+                try {
+                    await this.app.fileManager.processFrontMatter(activeFile, (frontmatter: Record<string, unknown>) => {
+                    const hasExistingComposition = Object.prototype.hasOwnProperty.call(frontmatter, "vibgyor-background");
                     const existingComposition = frontmatter["vibgyor-background"];
-                    if (existingComposition !== undefined && !normalizeBackgroundComposition(existingComposition)) {
+                    if (hasExistingComposition && !normalizeBackgroundComposition(existingComposition)) {
                         blockedByUnknownComposition = true;
                         return;
                     }
@@ -372,7 +384,12 @@ export class ThemeModal extends Modal {
                         frontmatter['pen-color'] = pen;
                         if (gridCol) frontmatter['grid-color'] = gridCol;
                     }
-                });
+                    });
+                } catch (error) {
+                    const reason = error instanceof Error ? ` ${error.message}` : "";
+                    new Notice(`Не удалось изменить frontmatter заметки.${reason} Данные не были успешно сохранены.`);
+                    return;
+                }
                 if (blockedByUnknownComposition) {
                     new Notice("Фон содержит неизвестную или повреждённую композицию. Данные сохранены без изменений; сначала восстановите или мигрируйте композицию.");
                     return;
@@ -385,7 +402,11 @@ export class ThemeModal extends Modal {
                 new Notice("Please enter a note title.");
                 return;
             }
-            const fileName = `${this.noteTitle}.md`;
+            const fileName = normalizeNewNotePath(this.noteTitle);
+            if (!fileName) {
+                new Notice("Недопустимый путь заметки. Используйте имя или безопасный относительный путь внутри хранилища; сегменты '..', абсолютные пути и URL запрещены.");
+                return;
+            }
             
             const frontmatter: Record<string, string | number> = {
                 "theme-name": themeName,
