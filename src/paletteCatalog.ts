@@ -715,10 +715,14 @@ export function findThemeForNote<T extends CatalogThemeLike>(
     themeId?: string,
     themeName?: string
 ): T | undefined {
-    return [...themes, ...archivedThemes].find(theme =>
-        !isBackgroundCatalogEntry(theme) && (
-            (!!themeId && themeId !== "custom" && theme.id === themeId) ||
-            (!!themeName && themeName !== "Custom Colors" && theme.name === themeName)
-        )
-    );
+    const candidates = [...themes, ...archivedThemes].filter(theme => !isBackgroundCatalogEntry(theme));
+    // A persisted ID is the stable reference. Never silently apply a different
+    // theme merely because a stale ID happens to have another theme's name.
+    if (themeId && themeId !== "custom") {
+        return candidates.find(theme => theme.id === themeId);
+    }
+    if (themeName && themeName !== "Custom Colors") {
+        return candidates.find(theme => theme.name === themeName);
+    }
+    return undefined;
 }
