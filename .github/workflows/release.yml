@@ -109,4 +109,4 @@ jobs:
             --title="$VERSION" \
             --draft=false \
             --prerelease=false \
-            manifest.json main.js styles.css
+            manifest.json main.js styles.css "dist/vibgyor-${VERSION}.zip"
