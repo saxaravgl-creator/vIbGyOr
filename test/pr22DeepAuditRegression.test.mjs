@@ -348,6 +348,38 @@ test("active background-first ID collision preserves the legacy note theme refer
     assert.equal(catalog.findThemeForNote(normalized.themes,normalized.archivedThemes,"same","Legacy").name,"Legacy");
 });
 
+test("keyed rollback identifies duplicate records across deletion and concurrent changes", async () => {
+    const value = state();
+    value.themes = [
+        {id:"same",name:"First",category:"x",pageColor:"#ffffff"},
+        {id:"same",name:"Second",category:"x",pageColor:"#eeeeee"}
+    ];
+    const saved = await catalog.persistCatalogMutation(value, () => {
+        value.themes.splice(0,1);
+    }, async () => {
+        value.themes[1].name = "Second external";
+        throw new Error("disk full");
+    });
+    assert.equal(saved,false);
+    assert.deepEqual(value.themes.map(item=>item.name),["First","Second external"]);
+});
+
+test("keyed rollback preserves an external deletion of a different duplicate-ID record", async () => {
+    const value = state();
+    value.themes = [
+        {id:"same",name:"First",category:"x",pageColor:"#ffffff"},
+        {id:"same",name:"Second",category:"x",pageColor:"#eeeeee"}
+    ];
+    const saved = await catalog.persistCatalogMutation(value, () => {
+        value.themes.splice(0,1);
+    }, async () => {
+        value.themes.splice(0,1);
+        throw new Error("disk full");
+    });
+    assert.equal(saved,false);
+    assert.deepEqual(value.themes.map(item=>item.name),["First"]);
+});
+
 test("keyed rollback preserves duplicate-ID records during a concurrent addition", async () => {
     const value = state();
     value.themes = [
