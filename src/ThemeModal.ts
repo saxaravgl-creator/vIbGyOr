@@ -1,5 +1,4 @@
 import {App, Modal, Setting, Notice, TFile, ColorComponent, DropdownComponent, SliderComponent, stringifyYaml, normalizePath} from "obsidian";
-import {normalizeBackgroundComposition} from "./backgroundComposition";
 import VibgyorPlugin from "./main";
 import {isBackgroundCatalogEntry} from "./settings";
 import {canReplaceExistingBackgroundComposition, runFrontmatterMutation} from "./paletteCatalog";
