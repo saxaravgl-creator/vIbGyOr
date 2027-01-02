@@ -94,7 +94,7 @@ export class ThemeModal extends Modal {
                     if (this.customPagePattern !== "none") {
                         this.selectedPatternCategory = BACKGROUND_PATTERNS.find(pattern => pattern.id === this.customPagePattern)?.family ?? "";
                     } else {
-                        this.selectedPatternCategory = "basic"; // Default to basic if none
+                        this.selectedPatternCategory = "paper"; // Default to the registry's paper family if none
                     }
                 }
             } else {
