@@ -114,8 +114,8 @@ function hasOnlyAllowedGradientFunctions(image: string): boolean {
         CSS.supports("background-image", image);
 }
 
-const CSS_SIZE_LENGTH_TOKEN = /^(?:0|(?:\d+(?:\\.\d*)?|\\.\d+)(?:px|em|rem|vw|vh|vmin|vmax|%|cm|mm|q|in|pt|pc|ch|ex|cap|ic|lh|rlh|svw|svh|lvw|lvh|dvw|dvh))$/i;
-const CSS_POSITION_LENGTH_TOKEN = /^(?:0|[+-]?(?:\d+(?:\\.\d*)?|\\.\d+)(?:px|em|rem|vw|vh|vmin|vmax|%|cm|mm|q|in|pt|pc|ch|ex|cap|ic|lh|rlh|svw|svh|lvw|lvh|dvw|dvh))$/i;
+const CSS_SIZE_LENGTH_TOKEN = /^(?:0|(?:\d+(?:\.\d*)?|\.\d+)(?:px|em|rem|vw|vh|vmin|vmax|%|cm|mm|q|in|pt|pc|ch|ex|cap|ic|lh|rlh|svw|svh|lvw|lvh|dvw|dvh))$/i;
+const CSS_POSITION_LENGTH_TOKEN = /^(?:0|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:px|em|rem|vw|vh|vmin|vmax|%|cm|mm|q|in|pt|pc|ch|ex|cap|ic|lh|rlh|svw|svh|lvw|lvh|dvw|dvh))$/i;
 const CSS_SIZE_TOKEN = /^(?:auto|cover|contain)$/i;
 const CSS_POSITION_TOKEN = /^(?:left|right|top|bottom|center)$/i;
 const CSS_WIDE_KEYWORD = /^(?:initial|inherit|unset|revert|revert-layer)$/i;
