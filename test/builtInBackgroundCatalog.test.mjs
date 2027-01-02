@@ -7,6 +7,7 @@ const catalogMatch = catalogSource.match(/export const BUILT_IN_BACKGROUND_CATAL
 assert.ok(catalogMatch, "built-in catalog must export a JSON-compatible array");
 const catalog = JSON.parse(catalogMatch[1]);
 const legacySource = readFileSync(new URL("../src/legacy280BackgroundCatalog.ts", import.meta.url), "utf8");
+const settingsSource = readFileSync(new URL("../src/settings.ts", import.meta.url), "utf8");
 const legacyMatch = legacySource.match(new RegExp("export const LEGACY_280_BACKGROUND_CATALOG: readonly Legacy280BackgroundEntry\\[\\] = (\\[.*\\]);", "s"));
 assert.ok(legacyMatch, "legacy 280 catalog must export its recipe data");
 const legacyCatalog = JSON.parse(legacyMatch[1]);
@@ -62,4 +63,12 @@ test("ships the separate legacy library with all 280 original recipes", () => {
         assert.ok(entry.backgroundComposition.layers.length >= 3, entry.id);
         assert.ok(entry.backgroundComposition.layers.every(layer => layer.kind === "css" && typeof layer.cssImage === "string" && layer.cssImage.includes("gradient(") && !new RegExp("url\\s*\\(|var\\s*\\(", "i").test(layer.cssImage)), entry.id);
     }
+});
+
+test("keeps both background libraries separate and registered in default settings", () => {
+    assert.equal(new Set([...catalog, ...legacyCatalog].map(entry => entry.id)).size, 975);
+    assert.ok(settingsSource.includes("BUILT_IN_BACKGROUND_CATALOG"));
+    assert.ok(settingsSource.includes("LEGACY_280_BACKGROUND_CATALOG"));
+    assert.ok(settingsSource.includes('id: "builtin-695"')));
+    assert.ok(settingsSource.includes('id: "builtin-280"')));
 });
