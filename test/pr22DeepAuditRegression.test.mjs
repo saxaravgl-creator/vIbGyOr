@@ -357,7 +357,7 @@ test("keyed rollback identifies duplicate records across deletion and concurrent
     const saved = await catalog.persistCatalogMutation(value, () => {
         value.themes.splice(0,1);
     }, async () => {
-        value.themes[1].name = "Second external";
+        value.themes[0].name = "Second external";
         throw new Error("disk full");
     });
     assert.equal(saved,false);
