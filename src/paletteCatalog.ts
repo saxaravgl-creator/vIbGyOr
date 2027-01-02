@@ -478,7 +478,8 @@ export function normalizePaletteCatalogSettings<T extends CatalogThemeLike>(
     // Tombstones belong to the background catalog only. Never let them hide or
     // delete legacy full themes that happen to share an ID/category.
     const shouldKeepTheme = (theme: T): boolean =>
-        !removedThemeIds.includes(theme.id) && !removedCategoryIds.includes(theme.category);
+        !removedThemeIds.includes(theme.id) &&
+        (!isBackgroundCatalogEntry(theme) || !removedCategoryIds.includes(theme.category));
     const customThemes = loadedThemes.filter(theme => !theme.isPreset && shouldKeepTheme(theme));
     const normalizedDefaultThemes = defaults.themes
         .map(theme => normalizeLoadedTheme(theme, "themes"))
