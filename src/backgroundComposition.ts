@@ -114,8 +114,8 @@ function hasOnlyAllowedGradientFunctions(image: string): boolean {
         CSS.supports("background-image", image);
 }
 
-const CSS_SIZE_LENGTH_TOKEN = /^(?:0|(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:px|em|rem|vw|vh|vmin|vmax|%|cm|mm|q|in|pt|pc|ch|ex|cap|ic|lh|rlh|svw|svh|lvw|lvh|dvw|dvh))$/i;
-const CSS_POSITION_LENGTH_TOKEN = /^(?:0|[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:px|em|rem|vw|vh|vmin|vmax|%|cm|mm|q|in|pt|pc|ch|ex|cap|ic|lh|rlh|svw|svh|lvw|lvh|dvw|dvh))$/i;
+const CSS_SIZE_LENGTH_TOKEN = /^(?:0|(?:\d+(?:\\.\d*)?|\\.\d+)(?:px|em|rem|vw|vh|vmin|vmax|%|cm|mm|q|in|pt|pc|ch|ex|cap|ic|lh|rlh|svw|svh|lvw|lvh|dvw|dvh))$/i;
+const CSS_POSITION_LENGTH_TOKEN = /^(?:0|[+-]?(?:\d+(?:\\.\d*)?|\\.\d+)(?:px|em|rem|vw|vh|vmin|vmax|%|cm|mm|q|in|pt|pc|ch|ex|cap|ic|lh|rlh|svw|svh|lvw|lvh|dvw|dvh))$/i;
 const CSS_SIZE_TOKEN = /^(?:auto|cover|contain)$/i;
 const CSS_POSITION_TOKEN = /^(?:left|right|top|bottom|center)$/i;
 const CSS_WIDE_KEYWORD = /^(?:initial|inherit|unset|revert|revert-layer)$/i;
@@ -124,7 +124,7 @@ function isValidCssSize(value: string): boolean {
     const layers = splitTopLevelCssList(value);
     return layers.length > 0 && layers.every(layer => {
         if (CSS_WIDE_KEYWORD.test(layer)) return true;
-        const tokens = layer.split(/\\s+/);
+        const tokens = layer.split(/\s+/);
         if (tokens.length === 1 && /^(?:cover|contain)$/i.test(tokens[0]!)) return true;
         if (tokens.length < 1 || tokens.length > 2 || tokens.some(token => /^(?:cover|contain)$/i.test(token))) return false;
         return tokens.every(token => token.toLowerCase() === "auto" || CSS_SIZE_LENGTH_TOKEN.test(token));
@@ -135,7 +135,7 @@ function isValidCssPosition(value: string): boolean {
     const layers = splitTopLevelCssList(value);
     return layers.length > 0 && layers.every(layer => {
         if (CSS_WIDE_KEYWORD.test(layer)) return true;
-        const tokens = layer.split(/\\s+/);
+        const tokens = layer.split(/\s+/);
         if (tokens.length < 1 || tokens.length > 4) return false;
         if (!tokens.every(token => CSS_POSITION_TOKEN.test(token) || CSS_POSITION_LENGTH_TOKEN.test(token))) return false;
         const horizontal = tokens.filter(token => /^(?:left|right)$/i.test(token));
@@ -147,7 +147,7 @@ function isValidCssPosition(value: string): boolean {
 function hasSafeCssMetadata(value: string, maxLength: number): boolean {
     return value.length > 0 && value.length <= maxLength &&
         !/[\\\\;{}<>"']/u.test(value) &&
-        !/\\burl\\s*\\(/i.test(value) &&
+        !/\burl\s*\(/i.test(value) &&
         !/(?:javascript|https?|file|data|blob|ftp):/i.test(value) &&
         !Array.from(value).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127);
 }
