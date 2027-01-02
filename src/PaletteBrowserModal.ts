@@ -135,7 +135,7 @@ class BackgroundEditorModal extends Modal {
         const preview = editor.createDiv({cls: "vibgyor-background-composition-preview"});
         preview.setAttribute("role", "img");
         preview.setAttribute("aria-label", "Живой предпросмотр композиции фона");
-        preview.createEl("span", {text: "Предпросмотр заметки", cls: "vibgyor-background-preview-label"});
+        preview.createSpan({text: "Предпросмотр заметки", cls: "vibgyor-background-preview-label"});
         const list = editor.createDiv({cls: "vibgyor-background-layer-list"});
         if (this.layers.length > 12) {
             editor.createEl("p", {text: "Много слоёв могут замедлить прокрутку на мобильных устройствах. Формат не ограничивает их количество.", cls: "mod-warning"});
@@ -187,7 +187,7 @@ class BackgroundEditorModal extends Modal {
             const range = (wrapper: HTMLElement, value: number, min: number, max: number, step: number, onChange: (value: number) => void, suffix = "") => {
                 const input = wrapper.createEl("input", {attr: {type: "range", min: String(min), max: String(max), step: String(step), value: String(value)}});
                 input.setAttribute("data-vibgyor-focus-key", `field:${layer.id}:${wrapper.textContent?.trim() ?? "range"}`);
-                const output = wrapper.createEl("span", {text: `${value}${suffix}`});
+                const output = wrapper.createSpan({text: `${value}${suffix}`});
                 input.addEventListener("input", () => {
                     const next = Number(input.value);
                     output.setText(`${next}${suffix}`);
@@ -302,7 +302,7 @@ class PaletteConfirmModal extends Modal {
                 .onClick(() => this.finish(false)))
             .addButton(button => button
                 .setButtonText("Удалить")
-                .setWarning()
+                .setDestructive()
                 .onClick(() => this.finish(true)));
     }
 
@@ -501,13 +501,13 @@ export class PaletteBrowserModal extends Modal {
         preview.style.backgroundColor = theme.pageColor;
         preview.style.color = previewText;
         preview.style.borderColor = previewText;
-        preview.createEl("span", {text: "Заголовок", cls: "vibgyor-preview-heading"});
-        preview.createEl("span", {text: "Подзаголовок", cls: "vibgyor-preview-title"});
-        preview.createEl("span", {text: "Пример обычного текста на выбранном фоне.", cls: "vibgyor-preview-text"});
+        preview.createSpan({text: "Заголовок", cls: "vibgyor-preview-heading"});
+        preview.createSpan({text: "Подзаголовок", cls: "vibgyor-preview-title"});
+        preview.createSpan({text: "Пример обычного текста на выбранном фоне.", cls: "vibgyor-preview-text"});
         preview.addEventListener("click", () => void this.applyPalette(theme));
 
         const footer = card.createDiv({cls: "vibgyor-palette-card-footer"});
-        footer.createEl("span", {text: theme.name, cls: "vibgyor-palette-name"});
+        footer.createSpan({text: theme.name, cls: "vibgyor-palette-name"});
         const edit = footer.createEl("button", {text: "Изменить", cls: "vibgyor-palette-edit"});
         edit.type = "button";
         edit.addEventListener("click", event => {
