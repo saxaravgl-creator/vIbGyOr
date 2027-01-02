@@ -28,7 +28,7 @@ These counts are not a safe cherry-pick or merge plan. Both source branches have
 
 ## Integration progress — latest verified commit
 
-Current integration branch HEAD: `37e5f268b88d7946654a0ca2b4990ebbf633b31d`.
+Validated code integration commit: `37e5f268b88d7946654a0ca2b4990ebbf633b31d` (subsequent commits only update this checkpoint document).
 
 The following security baseline has been applied from `fix/dependency-security-2026-12-29` without replacing the Palette Browser implementation:
 
@@ -50,7 +50,7 @@ The background-engine implementation (D-01–D-10) has NOT yet been merged into 
 
 ## Validation boundary
 
-GitHub's repository API has been used to inspect refs, compare histories and read source files. It does not provide a shell/checkout environment in this session. No integrated source changes have been applied yet; no integrated build, tests, lint, dependency audit, ZIP, or Obsidian Desktop/Android runtime validation is claimed.
+GitHub's repository API has been used to inspect refs, compare histories and read source files; source changes are committed through Git objects on the isolated integration branch. GitHub Actions provides remote build/test/lint/audit/ZIP checks. A local interactive Obsidian installation is not available in this session, so Desktop/Android runtime acceptance remains unverified.
 
 ## Required next actions
 
