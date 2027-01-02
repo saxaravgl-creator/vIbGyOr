@@ -372,18 +372,17 @@ const compiledSafeFrontmatter = ts.transpileModule(safeFrontmatterSource, {
 const safeFrontmatter = await import(`data:text/javascript;base64,${Buffer.from(compiledSafeFrontmatter).toString("base64")}`);
 
 test("frontmatter preflight accepts empty and BOM blocks but fails closed on unclosed YAML", () => {
-    const parse = yaml => Object.fromEntries(yaml.split("\\n").filter(Boolean).map(line => {
+    const parse = yaml => Object.fromEntries(yaml.split("\n").filter(Boolean).map(line => {
         const index = line.indexOf(":");
         return [line.slice(0,index),line.slice(index+1).trim()];
     }));
-    assert.deepEqual(safeFrontmatter.parseFrontmatterForPreflight("\\uFEFF---\\n---\\nBody",parse),{});
-    assert.deepEqual(safeFrontmatter.parseFrontmatterForPreflight("---\\nkey: value\\n---\\nBody",parse),{key:"value"});
+    assert.deepEqual(safeFrontmatter.parseFrontmatterForPreflight("\uFEFF---\n---\nBody",parse),{});
+    assert.deepEqual(safeFrontmatter.parseFrontmatterForPreflight("---\nkey: value\n---\nBody",parse),{key:"value"});
     assert.deepEqual(safeFrontmatter.parseFrontmatterForPreflight("Body without frontmatter",parse),{});
-    assert.throws(() => safeFrontmatter.parseFrontmatterForPreflight("---\\nkey: value\\n",parse),/closing delimiter/);
-    assert.deepEqual(safeFrontmatter.parseFrontmatterForPreflight("---\\n---",parse),{});
+    assert.throws(() => safeFrontmatter.parseFrontmatterForPreflight("---\nkey: value\n",parse),/closing delimiter/);
+    assert.deepEqual(safeFrontmatter.parseFrontmatterForPreflight("---\n---",parse),{});
     assert.throws(() => safeFrontmatter.parseFrontmatterForPreflight("---",parse),/opening delimiter/);
 });
-
 test("CSS validation accepts safe modern functions and rejects invalid fallback lists/order", () => {
     const originalCss = globalThis.CSS;
     try {
