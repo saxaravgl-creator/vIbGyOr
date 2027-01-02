@@ -1492,3 +1492,50 @@ CI для текущего HEAD: [Run #766](https://github.com/saxaravgl-creator
 - Это **не означает завершённую пользовательскую приёмку**: реальная установка в Obsidian Desktop/Android, Vault byte-level проверка, CSSOM/WebView smoke test и визуальная проверка 280/695 остаются NOT RUN.
 - PR #26 остаётся Open/Draft. Не объединять и не публиковать Release до ручной приёмки.
 - Старый ZIP `d190d57b…` относится к прежнему коду. Для установки использовать только внутренний ZIP с SHA-256 `bc18fa0d…c75cc` из artifact `18483864764`.
+
+
+## Контрольная точка повторного аудита PR #26 — исправления R-01–R-05
+
+Дата: 2027-01-02.
+
+### Ветка и код
+- Исправления находятся в Draft PR #29: https://github.com/saxaravgl-creator/vIbGyOr/pull/29
+- Рабочая ветка: `fix/pr26-recheck-audit-2027-01-02`.
+- Проверенный кодовый commit: `0a3bbd23b85346783e5b9edf867aad0a7725a99d`.
+- Base — точный PR #26 head `e3258e814fa339afb0c080f946f8879bd7e56bea`.
+- PR #26, PR #28 и `main` не изменялись. PR #29 остаётся Draft.
+
+### Исправленные находки
+- R-01: legacy IDs предварительно резервируются до назначения ID background-only entries. При совпадении переименовывается background-only запись; legacy ID остаётся прежним и уникальным.
+- R-02: rollback сопоставляет duplicate-ID записи по порядковому вхождению ID; независимые внешние добавления сохраняются.
+- R-03: добавлен `src/safeFrontmatter.ts`. Raw frontmatter проверяется до `processFrontMatter`; BOM и пустой блок `---\n---` допустимы; незакрытый/невалидный YAML блокирует запись.
+- R-04: CSS security scanner разрешает безопасные color/math функции (`rgb`, `color-mix`, `calc`, `var` и др.), запрещает resource-loading функции и опасные токены; fallback расширен для calc/var и edge-offset positions до четырёх значений. Неверные CSS-wide keyword lists и позиционный порядок отклоняются.
+- R-05: C0, DEL и C1 управляющие символы блокируются в путях Vault и CSS metadata.
+- O-01: принят ID-first контракт. При заданном, но неразрешимом `theme-id` поиск по имени не подменяет тему; name fallback действует, когда ID отсутствует или равен `custom`.
+- O-02: `originalImages` не переводился на order-aware rollback: независимый аудит не установил, что порядок массива является частью контракта; он используется как membership list.
+
+### CI для кодового commit 0a3bbd23
+- PR Node.js build run: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53351345155 — Node 22/24/26: build, tests, ESLint PASS.
+- PR Dependency security and compatibility run: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53351345213 — Node 22/24/26 PASS; dependency audit и registry signature verification PASS.
+- PR CodeQL run: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53351345396 — PASS.
+- Регрессионный suite: 125 tests, 0 failures.
+- Registry signatures: 327 packages; verified attestations: 92.
+- Отдельные push workflow runs для того же кода также завершились PASS.
+
+### ZIP и provenance для кодового commit 0a3bbd23
+- Artifact name: `vibgyor-plugin`.
+- Artifact ID: `18486904119`.
+- Build run: `53351345155`.
+- Artifact page: https://github.com/saxaravgl-creator/vIbGyOr/actions/runs/53351345155/artifacts/18486904119
+- Внешний Actions artifact SHA-256: `6fdfcc13cb6c5e2c7e71d3fd89a58752cb545428ffbf32c7f45d31c4498e2d5a`.
+- Внутренний installable ZIP `vibgyor-plugin.zip` SHA-256: `7d21b49107c40103538573cdcdbec3168363b35d385902abfe3cac89186816bf`.
+- Build provenance attestation: https://github.com/saxaravgl-creator/vIbGyOr/attestations/90207007
+- Workflow проверил состав ZIP (`main.js`, `manifest.json`, `styles.css`, `README.md`) и создал provenance для внутреннего ZIP. Artifact действует до 2027-02-01.
+- Этот архив относится к кодовому commit `0a3bbd23`. Последующее изменение только handoff-документа не меняет production payload; не путать внешний digest artifact с SHA внутреннего installable ZIP.
+
+### Ограничения приёмки
+- R-06: handoff теперь указывает на актуальные run/artifact/hash/attestation для текущего исправленного кода.
+- ZIP — проверенный CI candidate, не опубликованный Release и не заявление о полной пользовательской приёмке.
+- Реальные Obsidian Desktop/Android, WebView CSSOM/rendering, Vault API byte-level сохранение YAML, визуальная проверка старых заметок и производительность на устройстве остаются NOT RUN.
+- Не снимать Draft, не merge и не выпускать Release до независимой повторной проверки и ручной приёмки.
+- Движок фонов и архитектура слоёв не переписывались; каталоги 280 и 695 не объединялись и не изменялись.
