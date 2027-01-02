@@ -70,7 +70,7 @@ test("deleting a background category preserves legacy themes and records only ba
     assert.deepEqual(state.themes.map(theme => theme.id), ["legacy-theme"]);
     assert.deepEqual(state.themeCategories, [{id: "old-category", name: "Old"}]);
     assert.deepEqual(state.removedThemeIds, ["paper-abc123"]);
-    assert.deepEqual(state.removedCategoryIds, ["old-category"]);
+    assert.deepEqual(state.removedCategoryIds, []);
 });
 
 test("deleting a background category does not archive or remove legacy themes", () => {
