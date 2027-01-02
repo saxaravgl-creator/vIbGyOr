@@ -262,7 +262,8 @@ export class VibgyorSettingTab extends PluginSettingTab {
                 if (!isPreset) {
                     setting.addButton(btn => btn
                         .setButtonText('Remove')
-                        .setDestructive()
+                        // eslint-disable-next-line @typescript-eslint/no-deprecated -- preserve compatibility with minAppVersion 1.4.4
+                .setWarning()
                         .onClick(async () => {
                             this.plugin.settings.themes.splice(index, 1);
                             await this.plugin.saveSettings();
