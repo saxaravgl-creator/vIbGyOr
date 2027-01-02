@@ -74,7 +74,7 @@ test("color-mix declarations have graceful fallbacks for older Android WebViews"
 
 
 test("Android fallback CSS begins with valid selectors rather than a stray comment terminator", () => {
-    assert.match(universalNotesSource, /@supports not \(background-image: linear-gradient\(color-mix\([\s\\S]*?\) \{\s*body \.custom-note-theme\.vibgyor-background-only\.pattern-lined/);
+    assert.match(universalNotesSource, /@supports not \(background-image: linear-gradient\(color-mix\([\s\S]*?\) \{\s*body \.custom-note-theme\.vibgyor-background-only\.pattern-lined/);
     assert.doesNotMatch(universalNotesSource, /^\s*--note-pattern-color, --note-pattern-scale/m);
 });
 
