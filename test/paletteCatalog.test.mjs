@@ -891,6 +891,7 @@ test("legacy theme apply refuses to delete unknown or damaged compositions", () 
 
 test("persisted classic backgrounds migrate to four categories and drop obsolete color placeholders", () => {
     const oldRecipe = {id: "VEL-001", name: "Classic", category: "builtin-280", pageColor: "#123456", isBackgroundOnly: true, linkColor: "", accentColor: "", penColor: ""};
+    const customRecipe = {id: "custom-abc123", name: "User background", category: "builtin-280", pageColor: "#abcdef", isBackgroundOnly: true, linkColor: "", accentColor: "", penColor: ""};
     const defaults = {
         themes: [{...oldRecipe, category: "builtin-280-vel"}],
         archivedThemes: [],
@@ -904,7 +905,7 @@ test("persisted classic backgrounds migrate to four categories and drop obsolete
         removedCategoryIds: []
     };
     const migrated = catalog.normalizePaletteCatalogSettings({
-        themes: [oldRecipe],
+        themes: [oldRecipe, customRecipe],
         themeCategories: [{id: "builtin-280", name: "Классические фоны (280)"}]
     }, defaults);
     const recipe = migrated.themes.find(theme => theme.id === "VEL-001");
@@ -913,4 +914,5 @@ test("persisted classic backgrounds migrate to four categories and drop obsolete
     assert.equal(Object.hasOwn(recipe, "accentColor"), false);
     assert.equal(Object.hasOwn(recipe, "penColor"), false);
     assert.equal(migrated.themeCategories.some(category => category.id === "builtin-280"), false);
+    assert.equal(migrated.themes.find(theme => theme.id === "custom-abc123").category, "custom");
 });
