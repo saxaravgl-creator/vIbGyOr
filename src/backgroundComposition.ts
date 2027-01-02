@@ -38,6 +38,9 @@ const BLEND_MODES: readonly BackgroundBlendMode[] = [
     "normal", "multiply", "screen", "overlay", "soft-light"
 ];
 
+// Bound persisted composition payload size without imposing a fixed layer-count ceiling.
+const MAX_BACKGROUND_COMPOSITION_SERIALIZED_LENGTH = 4_000_000;
+
 
 const clamp = (value: number, min: number, max: number): number =>
     Math.min(max, Math.max(min, value));
@@ -133,6 +136,11 @@ export function normalizeBackgroundComposition(value: unknown): BackgroundCompos
     ]);
     if (!isRecord(value) || Object.keys(value).some(key => !compositionKeys.has(key)) ||
         value.version !== 1 || !Array.isArray(value.layers)) return undefined;
+    try {
+        if (JSON.stringify(value).length > MAX_BACKGROUND_COMPOSITION_SERIALIZED_LENGTH) return undefined;
+    } catch {
+        return undefined;
+    }
     const layers: BackgroundLayer[] = [];
     const layerIds = new Set<string>();
     for (const candidate of value.layers) {
