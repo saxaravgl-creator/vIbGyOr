@@ -865,3 +865,11 @@ test("release notes do not request remote image resources and document version 1
     assert.match(releaseNotes, /## 1\.2\.0/);
     assert.doesNotMatch(releaseNotes, /<img\s|!\[[^\]]*\]\(https?:\/\//i);
 });
+
+
+test("composition payload has a byte-size safety bound but no layer-count ceiling", () => {
+    const layer = index => ({id: "layer-" + index, kind: "pattern", patternId: "dotted", color: "#123456", opacity: 18, scale: 1, angle: 45, positionX: 50, positionY: 50, blendMode: "normal", enabled: true});
+    assert.ok(composition.normalizeBackgroundComposition({version: 1, layers: Array.from({length: 1000}, (_, index) => layer(index))}));
+    const oversized = {version: 1, layers: Array.from({length: 30000}, (_, index) => layer(index))};
+    assert.equal(composition.normalizeBackgroundComposition(oversized), undefined);
+});
