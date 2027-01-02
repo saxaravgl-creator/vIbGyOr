@@ -258,7 +258,7 @@ export async function writeBackgroundToNote(
     if (backgroundComposition !== undefined && !normalizedComposition) throw new Error("Invalid background composition.");
     await write(frontmatter => {
         const hasExistingComposition = Object.prototype.hasOwnProperty.call(frontmatter, "vibgyor-background");
-        if (backgroundComposition === undefined && hasExistingComposition && !normalizeBackgroundComposition(frontmatter["vibgyor-background"])) {
+        if (hasExistingComposition && !normalizeBackgroundComposition(frontmatter["vibgyor-background"])) {
             throw new Error("Unknown or damaged background composition was preserved. Resolve or migrate it before replacing this background.");
         }
         frontmatter["page-color"] = normalizedPageColor;
