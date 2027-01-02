@@ -820,6 +820,18 @@ test("removing a background with a shared ID preserves the legacy record and avo
     assert.equal(state.removedThemeIds.includes("shared-id"), false);
 });
 
+test("removing a shared category does not tombstone a surviving legacy ID", () => {
+    const state = createState();
+    state.themes = [
+        {id: "same-category-id", name: "Background", category: "old-category", pageColor: "#fff", isBackgroundOnly: true},
+        {id: "same-category-id", name: "Legacy", category: "old-category", pageColor: "#fff"}
+    ];
+    assert.equal(catalog.removeCategoryFromCatalog(state, "old-category"), 1);
+    assert.deepEqual(state.themes.map(theme => theme.name), ["Legacy"]);
+    assert.equal(state.removedThemeIds.includes("same-category-id"), false);
+    assert.equal(state.removedCategoryIds.includes("old-category"), false);
+});
+
 test("background-only active ID does not rename archived legacy note references", () => {
     const defaults = {...createState(), themes: [], archivedThemes: []};
     const normalized = catalog.normalizePaletteCatalogSettings({
