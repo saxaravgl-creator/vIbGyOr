@@ -16,9 +16,9 @@ export interface ThemeEntry {
     name: string;
     category: string;
     pageColor: string;
-    linkColor: string;
-    accentColor: string;
-    penColor: string;
+    linkColor?: string;
+    accentColor?: string;
+    penColor?: string;
     pagePattern?: string;
     backgroundComposition?: BackgroundComposition;
     patternColor?: string;
@@ -192,7 +192,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
 
         // Color preview strip at the top
         const previewStrip = themeDiv.createDiv({cls: 'theme-preview-strip'});
-        const colors = [theme.pageColor, theme.linkColor, theme.accentColor, theme.penColor];
+        const colors = [theme.pageColor, theme.linkColor ?? "#3366cc", theme.accentColor ?? "#ff9900", theme.penColor ?? "#000000"];
         colors.forEach(color => {
             const swatch = previewStrip.createDiv({cls: 'theme-preview-swatch'});
             swatch.style.backgroundColor = color;
@@ -235,7 +235,7 @@ export class VibgyorSettingTab extends PluginSettingTab {
                     this.display();
                 }))
             .addColorPicker(color => color
-                .setValue(theme.penColor)
+                .setValue(theme.penColor ?? "#000000")
                 .setDisabled(isPreset)
                 .onChange(async (value) => {
                     if (this.plugin.settings.themes[index]) this.plugin.settings.themes[index].penColor = value;
