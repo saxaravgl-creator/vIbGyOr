@@ -85,11 +85,17 @@ function isSafeLegacyCssLayer(value: Record<string, unknown>): boolean {
     const safeMetadata = (candidate: unknown): candidate is string =>
         typeof candidate === "string" && candidate.length > 0 &&
         candidate.length <= LEGACY_CSS_MAX_METADATA_LENGTH &&
-        /^[\w.%\s,-]+$/.test(candidate);
-    return typeof image === "string" && hasOnlyAllowedGradientFunctions(image) &&
-        safeMetadata(size) && safeMetadata(position) &&
-        typeof repeat === "string" && repeat.length <= 64 &&
-        /^(repeat|no-repeat)(\s*,\s*(repeat|no-repeat))*$/i.test(repeat);
+        /^[\\w.%\\s,-]+$/.test(candidate);
+    if (typeof image !== "string" || !hasOnlyAllowedGradientFunctions(image) ||
+        !safeMetadata(size) || !safeMetadata(position) ||
+        typeof repeat !== "string" || repeat.length > 64 ||
+        !/^(repeat|no-repeat)(\\s*,\\s*(repeat|no-repeat))*$/i.test(repeat)) return false;
+    const imageCount = splitTopLevelCssList(image).length;
+    const isAligned = (metadata: string): boolean => {
+        const count = splitTopLevelCssList(metadata).length;
+        return count === 1 || count === imageCount;
+    };
+    return isAligned(size) && isAligned(position) && isAligned(repeat);
 }
 function normalizeNumber(value: unknown, fallback: number, min: number, max: number): number | undefined {
     if (value === undefined) return fallback;
