@@ -54,11 +54,11 @@ test("image color toggle can be revealed with touch pointer events", () => {
 
 
 test("color-mix declarations have graceful fallbacks for older Android WebViews", () => {
-    const fallbackMarker = /@supports not \\(background-image: linear-gradient\\(color-mix\\(in srgb, black 10%, transparent\\), transparent\\)\\)/;
+    const fallbackMarker = /@supports not \(background-image: linear-gradient\(color-mix\(in srgb, black 10%, transparent\), transparent\)\)/;
     assert.match(stylesSource, fallbackMarker);
     assert.match(universalNotesSource, fallbackMarker);
-    assert.match(stylesSource, /rgba\\(0, 0, 0, 0\\.\d+\\)/);
-    assert.match(universalNotesSource, /rgba\\(0, 0, 0, 0\\.\d+\\)/);
+    assert.match(stylesSource, /rgba\(0, 0, 0, 0\.\d+\)/);
+    assert.match(universalNotesSource, /rgba\(0, 0, 0, 0\.\d+\)/);
     assert.match(stylesSource, /pattern-starfield-dense/);
-    assert.match(universalNotesSource, /vibgyor-background-only\\.pattern-woven/);
+    assert.match(universalNotesSource, /vibgyor-background-only\.pattern-woven/);
 });
