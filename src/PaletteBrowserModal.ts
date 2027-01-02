@@ -300,11 +300,10 @@ class PaletteConfirmModal extends Modal {
             .addButton(button => button
                 .setButtonText("Отмена")
                 .onClick(() => this.finish(false)))
-            .addButton(button => button
-                .setButtonText("Удалить")
-                // eslint-disable-next-line @typescript-eslint/no-deprecated -- preserve compatibility with minAppVersion 1.4.4
-                .setWarning()
-                .onClick(() => this.finish(true)));
+            .addButton(button => {
+                button.setButtonText("Удалить").onClick(() => this.finish(true));
+                button.buttonEl.classList.add("mod-warning");
+            });
     }
 
     private finish(confirmed: boolean): void {
@@ -433,13 +432,12 @@ export class PaletteBrowserModal extends Modal {
                         this.render();
                     }));
 
-            row.addButton(button => button
-                .setButtonText("Удалить")
-                // eslint-disable-next-line @typescript-eslint/no-deprecated -- preserve compatibility with minAppVersion 1.4.4
-                .setWarning()
-                .onClick(() => {
+            row.addButton(button => {
+                button.setButtonText("Удалить").onClick(() => {
                     void this.deleteCategory(category.id, category.name);
-                }));
+                });
+                button.buttonEl.classList.add("mod-warning");
+            });
         });
     }
 
